@@ -1,6 +1,6 @@
 # Meme Fighter: thiết kế
 
-Ngày: 2026-12-28. Trạng thái: đã duyệt hướng đi; thông số chi tiết là giá trị khởi điểm, sẽ chỉnh khi chơi thử.
+Ngày: 2026-12-28. Trạng thái: đã duyệt; thông số chi tiết là giá trị khởi điểm, sẽ chỉnh khi chơi thử. Những chỗ đổi sau khi lập kế hoạch và chạy thử bản nháp được liệt kê ở mục 16.
 
 ## 1. Ý tưởng và lý do
 
@@ -28,14 +28,14 @@ Thành công nghĩa là: gửi một link cho bạn bè → mở trình duyệt 
 ## 3. Ràng buộc
 
 - Chỉ chạy trên trình duyệt; online P2P dùng WebRTC DataChannel
-- Hạ tầng trên GCP, chủ dự án có 300$ credit. **Lưu ý:** credit dùng thử của GCP thường hết hạn sau 90 ngày. Chi phí phải gần 0 để sau đó vẫn chạy được (ước tính dưới 10$/tháng)
+- Hạ tầng trên GCP, chủ dự án có 300$ credit. **Lưu ý:** credit dùng thử hết hạn sau 90 ngày, và lúc đó mọi thứ trên GCP sẽ dừng nếu tài khoản chưa được nâng lên loại trả phí. Chi phí phải gần 0 để sau đó vẫn chạy được (xem mục 11)
 - Người chơi ở Việt Nam → đặt máy chủ ở `asia-southeast1` (Singapore)
 - Phần luật đánh phải **tất định** (deterministic): cùng trạng thái + cùng input → cùng kết quả, từng bit, trên mọi trình duyệt
 - Bàn phím là chính; tay cầm (Gamepad API) là phụ
 
 ## 4. Các hướng đã cân nhắc
 
-1. **Đã chọn: Phaser 3 + TypeScript, luật đánh tự viết, rollback P2P.** Phaser nhẹ, làm cho web, toàn bộ là code nên subagent làm được từ đầu đến cuối. Luật đánh viết tách riêng bằng TS thuần, dùng số nguyên → tất định → rollback được. Máy chủ chỉ làm sảnh nên rẻ.
+1. **Đã chọn: Phaser + TypeScript, luật đánh tự viết, rollback P2P.** Phaser nhẹ, làm cho web, toàn bộ là code nên subagent làm được từ đầu đến cuối. Luật đánh viết tách riêng bằng TS thuần, dùng số nguyên → tất định → rollback được. Máy chủ chỉ làm sảnh nên rẻ.
 2. **Unity / Godot.** Bỏ. Bản web nặng, WebRTC trên web cần plugin, workflow dựa vào editor có giao diện. Vật lý của engine dùng số thực nên không tất định, đằng nào cũng phải tự viết luật đánh. Godot là phương án dự phòng tốt nhất nhưng vẫn kém Phaser cho mục tiêu này.
 3. **Máy chủ chạy trận đấu (server-authoritative).** Bỏ. Mỗi input phải đi lên server rồi quay về nên trễ gấp đôi, tốn tiền máy chủ chạy liên tục, và vẫn cần dự đoán phía client.
 4. **Lockstep chỉ chờ input (delay-based), không rollback.** Bỏ làm hướng chính vì mạng trễ là đánh bị dính. Tuy vậy rollback vẫn có độ trễ input cố định 2 khung hình, nên thực chất là lai giữa hai cách.
@@ -52,7 +52,7 @@ packages/netcode    rollback + đồng bộ input, không phụ thuộc kiểu k
 packages/protocol   kiểu dữ liệu tin nhắn giữa client và lobby, giữa 2 peer
 apps/web            client Phaser + Vite: màn hình, vẽ, âm thanh, input, AI, WebRTC
 apps/lobby          máy chủ sảnh Node.js + ws
-infra/              cấu hình coturn, script deploy GCP
+infra/              script deploy GCP, cấu hình TURN
 ```
 
 Luồng một khung hình:
@@ -71,8 +71,8 @@ Quy tắc cứng:
 ## 6. Mô phỏng (packages/sim)
 
 ### 6.1 Đơn vị và vòng lặp
-- 60 bước mỗi giây, cố định. Phaser dùng accumulator: tích thời gian thật, đủ 16.67 ms thì gọi một bước; render vẽ state mới nhất. Không nội suy giữa hai state ở bản đầu.
-- Khung hình logic 640×360 px, scale lên màn hình (giữ tỉ lệ, nearest-neighbor).
+- 60 bước mỗi giây, cố định. Phaser dùng accumulator: tích thời gian thật, đủ 16.67 ms thì gọi một bước, không tua bù quá 5 bước; render vẽ state mới nhất. Không nội suy giữa hai state ở bản đầu.
+- Khung hình logic 640×360 px, vẽ trên canvas 1280×720 (phóng 2 lần) rồi co giãn theo cửa sổ, giữ tỉ lệ, làm mịn. Chữ tiếng Việt ở 360p không đọc được.
 - Vị trí và vận tốc là số nguyên theo đơn vị **subpixel = 1/100 px**. Mọi phép chia dùng `Math.trunc` hoặc dịch bit; không có số thực trong state.
 - Sàn đấu cố định rộng 640 px, camera đứng yên. Tường ở x = 20 px và x = 620 px. Hai nhân vật không đi xuyên qua nhau (đẩy nhau theo hộp va chạm thân).
 
@@ -82,11 +82,12 @@ State là object thuần, tuần tự hoá được (JSON-safe, chỉ có số n
 Gồm: số khung hình, đồng hồ hiệp, hiệp hiện tại, số hiệp thắng, freeze (siêu dừng hình), mảng 2 fighter (vị trí, vận tốc, hướng mặt, máu, nộ, trạng thái hành động, đòn đang ra + khung hình thứ mấy, hitstun/blockstun còn lại, combo count, cờ bất tử…), danh sách projectile, danh sách events của bước vừa chạy.
 
 ### 6.3 Input
-`InputFrame` là bitmask 8 bit: `LEFT, RIGHT, UP, DOWN, LIGHT, HEAVY, SPECIAL` (+1 bit dự trữ). Sim tự đổi trái/phải thành tới/lùi theo hướng mặt. Sim tự nhận biết "vừa bấm" bằng cách so với input khung hình trước (lưu trong state). Nút bấm được giữ trong bộ đệm 4 khung hình: bấm sớm trong lúc đang hồi chiêu thì chiêu vẫn ra ngay khi được phép.
+`InputFrame` là bitmask 8 bit: `LEFT, RIGHT, UP, DOWN, LIGHT, HEAVY, SPECIAL` (+1 bit dự trữ). Sim tự đổi trái/phải thành tới/lùi theo hướng mặt. Sim tự nhận biết "vừa bấm" bằng cách so với input khung hình trước (lưu trong state). Nút bấm được giữ trong bộ đệm 4 khung hình: bấm sớm trong lúc đang hồi chiêu thì chiêu vẫn ra ngay khi được phép. Hướng và nút bấm lệch nhau tối đa 2 khung hình vẫn tính là cùng lúc.
 
 Phím mặc định:
 - P1: `W A S D` di chuyển, `J` Nhẹ, `K` Mạnh, `L` Chiêu
-- P2 (chơi chung bàn phím): mũi tên, `Numpad1` Nhẹ, `Numpad2` Mạnh, `Numpad3` Chiêu
+- P2 (chơi chung bàn phím): mũi tên, `Numpad1` Nhẹ, `Numpad2` Mạnh, `Numpad3` Chiêu; laptop không có cụm phím số thì dùng `,` `.` `/`
+- Unikey đang bật Telex sẽ nuốt mất phím `W`: game nhận ra và hiện cảnh báo tắt bộ gõ
 - Tay cầm: D-pad/cần trái, `A/X/B` (hoặc tương đương); đổi phím ở màn Cài đặt (lưu localStorage)
 
 ### 6.4 Điều khiển của người chơi
@@ -162,20 +163,23 @@ Doge đánh từ xa bằng Such Wow, Gigachad phải áp sát. Gigachad có Sigm
 1. Nhập biệt danh (lưu localStorage)
 2. Sảnh: danh sách phòng công khai đang chờ (tên phòng, chủ phòng, ping ước tính), nút **Tạo phòng** (tên, công khai/riêng tư) và ô **Vào bằng mã**
 3. Trong phòng: thấy người kia, cả hai chọn nhân vật, bấm Sẵn sàng. Chủ phòng bấm Bắt đầu khi cả hai sẵn sàng
-4. Kết nối P2P → đếm ngược → đánh → màn kết quả có **Đánh lại** (cả hai đồng ý) và **Rời phòng**
+4. Kết nối P2P → đếm ngược → đánh → màn kết quả có **Đánh lại** (cả hai đồng ý), **Đổi nhân vật** (về phòng) và **Rời phòng**
+5. Mỗi phòng có một link `/?room=MÃ`, bạn bè bấm vào là tới thẳng phòng
 
 Mã phòng: 5 ký tự in hoa, bỏ các ký tự dễ nhầm (0/O, 1/I).
 
 ### 8.2 Máy chủ sảnh (apps/lobby)
 - Node.js + `ws`, trạng thái giữ trong RAM (danh sách người, phòng). Chạy đúng **1 instance** (Cloud Run `max-instances=1`), nên không cần database
 - Nhiệm vụ: quản lý phòng, chuyển tiếp tín hiệu WebRTC (SDP offer/answer, ICE candidate) giữa 2 người trong phòng, cấp thông tin TURN tạm thời
-- Phòng tự xoá khi không còn ai hoặc chờ quá 30 phút. Client gửi ping 20 giây/lần để giữ kết nối
+- Phòng đóng khi chủ phòng rời đi hoặc chờ quá 30 phút. Client gửi ping 20 giây/lần để giữ kết nối
+- Ai mở sảnh mà không làm gì 15 phút (ngoài trận) thì bị ngắt: Cloud Run tính tiền chừng nào còn kết nối mở
+- Hai người phải chạy cùng một bản game, khác bản thì không cho vào phòng và nhắc bấm F5. Khác bản nghĩa là luật đánh có thể khác, trận sẽ lệch nhau
 - Tin nhắn là JSON có trường `type`, kiểu dữ liệu chung khai báo trong `packages/protocol`, kiểm tra dữ liệu đầu vào ở server (zod)
 - Sau khi P2P đã thông, kết nối WebSocket vẫn giữ để biết trạng thái phòng và để đánh lại
 
 ### 8.3 WebRTC
 - 1 DataChannel `ordered: false, maxRetransmits: 0` cho input (mất gói thì thôi, gói sau đã gửi kèm), 1 DataChannel tin cậy cho điều khiển trận (bắt đầu, đánh lại, hash kiểm tra desync)
-- ICE: STUN công cộng của Google + TURN riêng (coturn) cho mạng bị chặn. TURN dùng `use-auth-secret`: lobby tạo username/password có hạn 1 giờ, client không chứa khoá cố định
+- ICE: STUN công cộng của Google + TURN cho mạng không nối thẳng được (dùng dịch vụ nào thì xem mục 11). Lobby cấp username/password có hạn 12 giờ, client không chứa khoá cố định
 
 ### 8.4 Rollback (packages/netcode)
 - Không phụ thuộc WebRTC: nhận một interface `Transport { send(bytes), onReceive }` để test được bằng transport giả
@@ -183,10 +187,12 @@ Mã phòng: 5 ký tự in hoa, bỏ các ký tự dễ nhầm (0/O, 1/I).
 - **Dự đoán:** thiếu input đối thủ thì coi như họ giữ nguyên input cuối
 - **Rollback tối đa 8 khung hình:** lưu snapshot state trong bộ đệm vòng. Input thật đến khác dự đoán → nạp lại snapshot, chạy lại đến khung hiện tại trong cùng một lần render
 - Thiếu input đối thủ quá 8 khung → tạm dừng mô phỏng (đứng hình) chờ gói đến
-- **Gói input:** mỗi gói chứa số khung + input của 10 khung gần nhất chưa được xác nhận + ack khung cuối đã nhận của đối thủ. Mã hoá nhị phân gọn (không JSON)
-- **Đồng bộ thời gian:** mỗi bên ước lượng mình đi trước bao nhiêu khung. Đi trước quá 1 khung thì thỉnh thoảng bỏ một bước (chậm lại) cho đến khi cân
+- **Gói input:** mỗi gói chứa số khung + **mọi** input chưa được đối thủ xác nhận, cũ nhất trước, tối đa 32 + khung tiếp theo mình đang chờ. Mã hoá nhị phân gọn (không JSON)
+- **Đồng bộ thời gian:** mỗi bên ước lượng mình đi trước bao nhiêu khung. Đi trước quá 1 khung (trung bình 30 lần đo) thì bỏ một bước cho đến khi cân
 - **Phát hiện desync:** mỗi 60 khung, gửi hash state của khung đã xác nhận đủ input hai bên. Lệch → hiện "Lỗi đồng bộ", kết thúc trận, ghi log
-- **Mất kết nối:** không nhận gói 5 giây → báo đối thủ rời trận, người còn lại thắng
+- **Mất kết nối:** không nhận gói 5 giây → báo đối thủ rời trận, người còn lại thắng. Đóng tab thì báo ngay
+- **Tab bị ẩn:** trình duyệt ngừng vẽ, nên trận chạy tiếp theo nhịp gói tin nhận được, để người kia không bị đứng hình
+- **Hết trận** chỉ được tính khi khung đó đã có đủ input thật của hai bên; KO do dự đoán có thể bị rollback xoá
 - Bắt đầu trận: chủ phòng gửi `start { p1Char, p2Char, startAt }` qua kênh tin cậy, hai bên khởi tạo state giống hệt rồi chạy sau đếm ngược
 
 ### 8.5 Thứ tự người chơi
@@ -210,6 +216,8 @@ Sim sinh `events` (trúng đòn, đỡ, ra chiêu, KO…) kèm số khung. Rende
 ## 10. Client (apps/web)
 
 ### 10.1 Màn hình
+Menu làm bằng HTML thường phủ lên canvas, Phaser chỉ vẽ trận đấu.
+
 Màn chính → Đánh với máy / 2 người 1 máy / Luyện tập / Online / Cài đặt → Chọn nhân vật (2 ô, có tên + mô tả 1 dòng) → Trận đấu → Kết quả.
 
 HUD trong trận: hai thanh máu ở trên (máu mất hiện vệt đỏ rút dần), đồng hồ ở giữa, chấm số hiệp thắng, tên nhân vật, thanh nộ ở dưới, chữ "3 HIT COMBO" bên phía người đánh.
@@ -234,8 +242,10 @@ HUD trong trận: hai thanh máu ở trên (máu mất hiện vệt đỏ rút d
 ## 11. Hạ tầng (GCP, asia-southeast1)
 
 - **Web tĩnh:** Firebase Hosting (miễn phí, có CDN)
-- **Lobby:** Cloud Run, `min-instances=0`, `max-instances=1`, timeout 3600 giây (WebSocket), 256 MB RAM. Client tự kết nối lại nếu bị ngắt
-- **TURN:** coturn trên Compute Engine `e2-micro`, IP tĩnh, mở UDP 3478 + dải port relay. Khoảng 7–9$/tháng
+- **Lobby:** Cloud Run, `min-instances=0`, `max-instances=1`, timeout 3600 giây (WebSocket), 512 MB RAM. Tính tiền theo số giờ có người mở sảnh, không ai mở thì 0$. Client tự kết nối lại nếu bị ngắt
+- **TURN, chủ dự án chọn một trước khi làm giai đoạn 5:**
+  - A: coturn trên Compute Engine `e2-micro`, IP tĩnh, mở UDP 3478 + dải port relay. Khoảng 11–12$/tháng, kể cả khi không ai chơi
+  - B (đề xuất): Cloudflare TURN. Miễn phí 1.000 GB/tháng, không phải trông máy chủ, cần một tài khoản Cloudflare
 - Script deploy trong `infra/` dùng `gcloud` + `firebase` CLI. Không cần Terraform
 - URL lobby và TURN được cấu hình lúc build qua biến môi trường Vite
 
@@ -278,4 +288,33 @@ HUD trong trận: hai thanh máu ở trên (máu mất hiện vệt đỏ rút d
 - Thông số máu, tốc độ, frame data ở mục 7
 - Cho phép hai bên chọn cùng một nhân vật (bên P2 đổi màu)
 - Đồng hồ hiệp dừng trong lúc dừng hình tuyệt chiêu và cinematic
-- Dùng Phaser bản ổn định mới nhất tại thời điểm làm (3.x hoặc 4.x)
+- Dùng Phaser 4.3.0 và TypeScript 6.0.3 (TypeScript 7 chưa được công cụ lint hỗ trợ)
+
+## 16. Đổi so với bản đã duyệt
+
+Trước khi viết kế hoạch, mọi con số và luật được chạy thử trên một bản nháp để ngoài dự án. Dưới đây là những chỗ phải đổi và lý do.
+
+**Đổi vì bản cũ chạy sai:**
+
+| Chỗ | Trước | Bây giờ | Vì sao |
+|---|---|---|---|
+| Gói input (8.4) | gửi 10 input gần nhất | gửi mọi input chưa được xác nhận, cũ nhất trước, tối đa 32 | rớt 10 gói liền (khoảng 0,17 giây) là cả hai đứng hình mãi mãi; 465/500 lần chạy thử bị |
+| Đồng bộ thời gian (8.4) | đi trước quá 1 khung thì bỏ bước | thêm luật: chỉ đo khi có gói mới, đủ 30 lần đo mới quyết định | không có thì cả hai cùng bỏ bước, trận chậm lại vô ích |
+| Hết trận (8.4) | hết máu là hết trận | chờ tới khi khung đó có đủ input thật của hai bên | KO do dự đoán có thể bị rollback xoá |
+| Tab bị ẩn (8.4) | chưa nói tới | trận chạy theo nhịp gói tin nhận được | trình duyệt ngừng vẽ tab ẩn, người kia sẽ bị đứng hình |
+
+**Thêm cho dễ chơi:**
+- Hướng và nút Chiêu lệch nhau 1 đến 2 khung vẫn tính là cùng lúc. Bấm nhảy rồi bấm Chiêu ngay vẫn ra chiêu lên. Không có luật này thì người mới rất hay ra nhầm chiêu.
+- Đang khựng vì đỡ thì coi như vẫn giữ lùi, chỉ cần đúng cao hoặc thấp.
+- P2 có thêm phím `,` `.` `/` cho laptop không có cụm phím số. Game cảnh báo khi Unikey nuốt phím.
+- Mỗi phòng online có link riêng để gửi thẳng cho bạn.
+
+**Chốt những chỗ trước đây để ngỏ:**
+- Thứ tự ưu tiên: trúng cùng khung thì đòn đánh thắng cú túm; hai cú túm cùng khung thì cùng trượt; túm thắng giáp và thế phản đòn.
+- Dogecoin Rain tính là một đòn khi giảm sát thương combo, nên đánh trần đúng 300. Chỉ đồng xu cuối làm ngã.
+- Đạn chạm đạn thì cả hai biến mất. Đối thủ hết máu giữa cảnh Gigachad Mode thì chạy hết cảnh rồi mới KO.
+- Chưa có hurtbox riêng cho từng đòn (6.5); thêm khi thật sự cần.
+- KO không làm chậm hình (6.6) mà loé sáng và rung, vì làm chậm khi chơi online sẽ lệch nhịp hai máy.
+- Menu là HTML, canvas vẽ ở 1280×720. Phiên bản ghim: Phaser 4.3.0, TypeScript 6.0.3.
+
+**Tiền (mục 11):** TURN tự dựng tốn khoảng 11 đến 12$ mỗi tháng, không phải 7 đến 9$. Vì vậy có thêm phương án B miễn phí để chọn.
