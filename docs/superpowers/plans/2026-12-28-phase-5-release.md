@@ -1246,7 +1246,8 @@ test('2 người 1 máy: một tay cầm thì của P2, hai thì mỗi người 
 ```ts
 // apps/lobby/test/turn.test.ts
 import { afterEach, expect, test, vi } from 'vitest';
-import { STUN, cloudflareIce, coturnIce } from '../src/turn.ts';
+import { STUN } from '../src/ice.ts';
+import { cloudflareIce, coturnIce } from '../src/turn.ts';
 
 afterEach(() => { vi.restoreAllMocks(); });
 const reply = (status: number, body: string) => vi.fn<typeof fetch>(async () => new Response(body, { status }));
@@ -1321,7 +1322,7 @@ gcloud run deploy meme-lobby --source infra/.out/lobby --project P --region asia
 - [ ] **Step 1: Viết `infra/deploy.ts` và các file cấu hình.** Run: `npm run deploy -- lobby --dry-run`. Expected: in đúng các lệnh ở trên, không chạy lệnh nào.
 - [ ] **Step 2: Kiểm tra những việc chủ dự án phải tự làm đã xong** (danh sách trong `2026-12-28-overview.md`). Run: `gcloud auth list` và `npx firebase projects:list`. Expected: thấy tài khoản và dự án. Chưa có thì dừng và nhờ chủ dự án.
 - [ ] **Step 3: Hỏi chủ dự án rồi mới chạy lệnh tạo tài nguyên thật.** Run: `npm run deploy -- setup`, `secret`, `lobby`, `web`.
-- [ ] **Step 4: Kiểm tra bản thật.** `curl -s <địa chỉ lobby>/healthz` trả `ok`. `curl -sI https://P.web.app/` có `cache-control: no-cache`; một file trong `/assets/` có `immutable`. Mở web, tạo phòng, vào phòng bằng link ở một trình duyệt khác.
+- [ ] **Step 4: Kiểm tra bản thật.** `curl -s <địa chỉ lobby>/health` trả `ok` (Cloud Run có thể giữ riêng đường dẫn kết thúc bằng `z`). `curl -sI https://P.web.app/` có `cache-control: no-cache`; một file trong `/assets/` có `immutable`. Mở web, tạo phòng, vào phòng bằng link ở một trình duyệt khác.
 - [ ] **Step 5: Đặt cảnh báo tiền 5$.** Run: `gcloud billing budgets create --billing-account=MA_THANH_TOAN --display-name="meme-fighter" --budget-amount=5USD --threshold-rule=percent=0.5 --threshold-rule=percent=1.0`. Cảnh báo chỉ gửi mail, không tự tắt dịch vụ.
 - [ ] **Step 6: Viết `docs/deploy.md`** (deploy lại thế nào, xem log ở đâu, tắt hết để khỏi tốn tiền ra sao) và commit: `chore: deploy scripts for Cloud Run and Firebase Hosting`
 
