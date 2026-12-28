@@ -1,7 +1,8 @@
 import { expect, test } from 'vitest';
 import { Btn, METER_MAX } from '../src/index.ts';
 import { fight, run, runUntil } from './helpers.ts';
-const { RIGHT, DOWN, ATTACK, JUMP, SKILL, SUPER } = Btn;
+const { RIGHT, DOWN, ATTACK, JUMP, SKILL } = Btn;
+const SUPER = Btn.DOWN | Btn.SUPER; // đại chiêu 3 vạch
 const hits = (events: { type: string }[]) => events.filter((e) => e.type === 'hit').length;
 
 test('đánh trần đúng 12 đòn, 300 máu, đòn cuối làm ngã', () => {

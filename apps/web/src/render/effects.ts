@@ -30,6 +30,13 @@ export function effectsFor(e: GameEvent, pair: readonly [Skin, Skin]): EffectSpe
         { kind: 'flash', ...at, frames: 6, shake: 6 },
         { kind: 'word', ...at, frames: 50, text: 'SIGMA' },
       ];
+    case 'moveStart':
+      return e.move === 'burst'
+        ? [
+            { kind: 'flash', ...at, frames: 6, shake: 6 },
+            { kind: 'word', ...at, frames: 40, text: 'THOÁT!' },
+          ]
+        : [];
     case 'guardBreak':
       return [
         { kind: 'flash', ...at, frames: 6, shake: 6 },

@@ -335,6 +335,7 @@ Chủ dự án muốn chơi giống Bleach vs Naruto. Mục này **thay** mọi 
 - **Đỡ:** giữ xuống, chỉ đỡ phía trước, mất thể lực; cạn thì vỡ thủ, choáng 75 khung.
 - **Đòn thường:** chuỗi 4 đòn, hất tung, quét chân, đòn lướt, hai đòn trên không. Bị đánh trên không thì nảy lên, combo tối đa 15 đòn rồi phải ngã.
 - **Di chuyển:** chạy, nhảy hai tầng, đổi hướng trên không, lướt ngang/chéo/lao xuống/áp sát; lướt xuyên qua đối thủ.
-- **Nộ:** chia 3 vạch, tuyệt chiêu hiện có cần đủ 3.
+- **Nộ:** chia 3 vạch. I là tuyệt chiêu một vạch, S + I là đại chiêu ba vạch, O thoát combo tốn một vạch và 300 thể lực.
+- **Vật** bằng A/D + J khi đứng sát, **chiêu trên không** bằng U, **bật dậy nhanh** bằng L khi nằm sàn.
 
-Các đợt tiếp: (2) tuyệt chiêu một vạch, chiêu trên không, vật bằng A/D + J, thoát combo bằng O, bật dậy nhanh; (3) biến hình J + K và trợ thủ.
+Còn lại: biến hình J + K và trợ thủ.

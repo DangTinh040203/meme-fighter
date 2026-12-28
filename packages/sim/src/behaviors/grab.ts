@@ -1,5 +1,6 @@
 import { knockDown } from '../actions.ts';
 import { dealDamage } from '../damage.ts';
+import { isGrabbable } from '../input.ts';
 import { emit, moveOf, otherPlayer } from '../state.ts';
 import type { GameState, PlayerIndex } from '../types.ts';
 import { isInvulnerable } from './defense.ts';
@@ -10,14 +11,7 @@ function reaches(s: GameState, i: PlayerIndex): boolean {
   const m = moveOf(a);
   const g = findBehavior(m, 'commandGrab');
   if (!m || !g || a.hitDone || a.actionFrame <= m.startup || a.actionFrame > m.startup + m.active) return false;
-  if (
-    isInvulnerable(d) ||
-    d.y > 0 ||
-    d.action === 'prejump' ||
-    d.action === 'blockstun' ||
-    (d.action === 'hitstun' && !g.grabsHitstun)
-  )
-    return false;
+  if (isInvulnerable(d) || !isGrabbable(d, g.grabsHitstun)) return false;
   const dist = (d.x - a.x) * a.facing;
   return dist >= 0 && dist <= g.range;
 }
@@ -57,8 +51,14 @@ export function resolveGrabs(s: GameState): void {
 }
 function release(s: GameState, i: PlayerIndex): void {
   const a = s.fighters[i];
-  a.moveEnd = a.actionFrame + (findBehavior(moveOf(a), 'commandGrab')?.recovery ?? 0);
-  knockDown(s.fighters[otherPlayer(i)], a.facing);
+  const m = moveOf(a);
+  const d = s.fighters[otherPlayer(i)];
+  a.moveEnd = a.actionFrame + (findBehavior(m, 'commandGrab')?.recovery ?? 0);
+  knockDown(d, a.facing);
+  if (!m?.launch || d.hp <= 0) return;
+  d.action = 'hitstun'; // vật nhẹ: tung lên cho đánh tiếp
+  d.vx = a.facing * 60;
+  d.vy = m.launch;
 }
 export function stepHolds(s: GameState): void {
   for (const i of [0, 1] as const) {

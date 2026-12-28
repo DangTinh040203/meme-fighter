@@ -14,6 +14,7 @@ const MAP = [
   [0, Btn.JUMP],
   [1, Btn.DASH],
   [3, Btn.SKILL],
+  [4, Btn.BURST],
   [5, Btn.SUPER],
   [7, Btn.SUPER],
 ] as const;

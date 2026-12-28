@@ -1,8 +1,10 @@
 import {
   APPROACH_COST,
+  BURST_COST,
   Btn,
   KNOCKDOWN_FRAMES,
   LENIENCY_FRAMES,
+  METER_BAR,
   METER_MAX,
   PX,
   STAGE_LEFT,
@@ -35,9 +37,13 @@ const KEYS: Record<MoveId, InputFrame> = {
   forwardS: Btn.SKILL,
   upS: Btn.UP | Btn.SKILL,
   downS: Btn.DOWN | Btn.SKILL,
-  super: Btn.SUPER,
+  airS: Btn.SKILL,
+  throwJ: Btn.ATTACK,
+  burst: Btn.BURST,
+  ult: Btn.SUPER,
+  super: Btn.DOWN | Btn.SUPER,
 };
-const BUTTONS = Btn.ATTACK | Btn.JUMP | Btn.SKILL | Btn.DASH | Btn.SUPER;
+const BUTTONS = Btn.ATTACK | Btn.JUMP | Btn.SKILL | Btn.DASH | Btn.SUPER | Btn.BURST;
 const GROUND: readonly MoveId[] = ['j1', 'launch', 'sweep', 'neutralS', 'forwardS', 'upS', 'downS'];
 const LOOK = 70; // đoán trước tối đa 70 khung
 const HOLD = 10; // giữ một hướng ít nhất 10 khung, không thì rung ở mép tầm đòn
@@ -78,6 +84,11 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
     hopNow = false,
     punishNow = false,
     antiAirNow = false,
+    ultNow = false,
+    airSkill = false,
+    burstNow = false,
+    riseNow = false,
+    wasHit = false,
     shotId = 0,
     guardShot = false,
     hopShot = false;
@@ -140,10 +151,12 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
     const usable = (id: MoveId): boolean =>
       id === 'super'
         ? self.meter >= METER_MAX
-        : !findBehavior(mine.moves[id], 'projectile') || !s.projectiles.some((q) => q.owner === me);
+        : id === 'ult'
+          ? self.meter >= METER_BAR && ultNow
+          : !findBehavior(mine.moves[id], 'projectile') || !s.projectiles.some((q) => q.owner === me);
     const fresh = (keys: InputFrame): InputFrame => (keys & BUTTONS & self.input ? keys & ~BUTTONS : keys); // nút còn đang giữ thì nhả ra trước đã
     const press = (id: MoveId): InputFrame => {
-      const keys = KEYS[id] | (id === 'forwardS' ? toward : 0);
+      const keys = KEYS[id] | (id === 'forwardS' || id === 'throwJ' ? toward : 0);
       return fresh(keys);
     };
     const start = (id: MoveId, certain: boolean): InputFrame => {
@@ -154,6 +167,7 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
       repeats++;
       running = id;
       length = 1;
+      ultNow = chance(50);
       sure = certain;
       touchedAt = -1;
       thinkAt = 0;
@@ -161,14 +175,26 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
     };
     const jump = (direction: InputFrame): InputFrame => {
       jumpKeys = direction | Btn.JUMP;
+      airSkill = chance(35);
       return fresh(jumpKeys);
     };
 
     // 1. đang làm dở
+    const hurt = self.action === 'hitstun' || self.action === 'falling';
+    if (hurt && !wasHit) {
+      burstNow = chance(p.burst);
+      riseNow = chance(p.burst * 2);
+    }
+    wasHit = hurt;
+    if (self.action === 'hitstun' && burstNow && self.comboHits >= 3 && self.meter >= METER_BAR && self.stamina >= BURST_COST)
+      return press('burst');
+    if (self.action === 'knockdown' && riseNow && self.actionFrame > p.delay) return fresh(Btn.DASH);
     if (self.action === 'prejump') return jumpKeys;
     if (self.y > 0 && (self.action === 'jump' || self.action === 'move')) {
       const hold = gap > 20 * PX ? jumpKeys & (Btn.LEFT | Btn.RIGHT) : 0;
       if (self.action === 'move') return self.contact !== 'none' && self.move === 'airJ' && p.combo > 1 ? press('airJ2') : hold;
+      if (airSkill && !self.airAttackUsed && self.vy < 0 && here.y === 0 && self.y < 80 * PX && gap < 60 * PX)
+        return press('airS');
       const juggle = here.y > 0 && Math.abs(here.y - self.y) < 50 * PX;
       return !self.airAttackUsed &&
         gap < 60 * PX &&
@@ -265,6 +291,7 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
             }
     }
     // 5. tự quyết định
+    const shell = seen.action === 'guard' && gap <= 42 * PX && !jumping; // đối thủ thủ lì thì vật
     const down =
       seen.action === 'falling' ||
       seen.action === 'grabbed' ||
@@ -279,6 +306,9 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
       giveGround = chance(60);
       if (room < CORNER && !jumping && gap < mine.jumpVx * 36 && chance(down ? 60 : 30)) return jump(toward);
       if (!down && !jumping) {
+        if (shell && chance(p.punish)) return start('throwJ', true);
+        if (usable('ult') && contactFrame(mine, 'ult', their, foeAt) > 0 && gap > 60 * PX && chance(p.super))
+          return start('ult', false);
         if (usable('super') && contactFrame(mine, 'super', their, foeAt) > 0 && chance(p.super)) return start('super', true);
         if (bored || chance(p.attack)) {
           const list = plan.openers.filter(

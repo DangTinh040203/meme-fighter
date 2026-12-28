@@ -1,8 +1,9 @@
 import { describe, expect, test } from 'vitest';
-import { Btn, METER_MAX, characters, isActionable } from '../src/index.ts';
+import { Btn, METER_BAR, METER_MAX, characters, isActionable } from '../src/index.ts';
 import type { GameState, MoveId } from '../src/index.ts';
 import { fight, run, runUntil } from './helpers.ts';
-const { LEFT, RIGHT, UP, DOWN, ATTACK, JUMP, SKILL, SUPER } = Btn;
+const { LEFT, RIGHT, UP, DOWN, ATTACK, JUMP, SKILL } = Btn;
+const SUPER = Btn.DOWN | Btn.SUPER; // đại chiêu 3 vạch
 const touched = (type: 'hit' | 'block') => (s: GameState) => s.events.some((e) => e.type === type);
 
 test.each([
@@ -39,7 +40,7 @@ test.each([
   expect([late(1), late(2), late(3)]).toEqual([id, id, 'neutralS']);
 });
 
-test('giữ W trước rồi mới bấm Chiêu vẫn ra chiêu lên; trên không thì chưa có chiêu', () => {
+test('giữ W trước rồi mới bấm Chiêu vẫn ra chiêu lên; trên không thì ra chiêu trên không', () => {
   const s = fight('doge', 'gigachad', { gap: 400 });
   run(s, 3, UP);
   run(s, 1, UP | SKILL);
@@ -47,7 +48,7 @@ test('giữ W trước rồi mới bấm Chiêu vẫn ra chiêu lên; trên khô
   const air = fight('doge', 'gigachad', { gap: 400 });
   run(air, 10, JUMP);
   run(air, 1, UP | SKILL);
-  expect([air.fighters[0].action, air.fighters[0].move]).toEqual(['jump', null]);
+  expect([air.fighters[0].action, air.fighters[0].move]).toEqual(['move', 'airS']);
 });
 
 describe('tuyệt chiêu', () => {
@@ -62,10 +63,13 @@ describe('tuyệt chiêu', () => {
     run(s, 1, 0, LEFT);
     expect([s.fighters[1].x, s.fighters[0].actionFrame]).toEqual([x - characters.gigachad.run, 2]);
   });
-  test('thiếu nộ thì không ra gì', () => {
+  test('chưa đủ 3 vạch thì S + I ra tuyệt chiêu một vạch, dưới một vạch thì không ra gì', () => {
     const s = fight('doge', 'gigachad', { gap: 400, meter: [METER_MAX - 1, 0] });
     run(s, 1, SUPER);
-    expect(s.fighters[0].move).toBeNull();
+    expect([s.fighters[0].move, s.fighters[0].meter]).toEqual(['ult', METER_MAX - 1 - METER_BAR]);
+    const none = fight('doge', 'gigachad', { gap: 400, meter: [METER_BAR - 1, 0] });
+    run(none, 1, SUPER);
+    expect(none.fighters[0].move).toBeNull();
   });
 });
 
@@ -125,9 +129,9 @@ test.each([
   expect(runUntil(s, (q) => isActionable(q.fighters[0]))).toBe(total);
 });
 
-test('hai nhân vật đủ 14 đòn, hitbox nằm đúng trong khung active', () => {
+test('hai nhân vật đủ 18 đòn, hitbox nằm đúng trong khung active', () => {
   for (const c of Object.values(characters)) {
-    expect(Object.keys(c.moves)).toHaveLength(14);
+    expect(Object.keys(c.moves)).toHaveLength(18);
     for (const id of Object.keys(c.moves) as MoveId[])
       for (const w of c.moves[id].hitboxes)
         expect([id, w.from > c.moves[id].startup, w.to <= c.moves[id].startup + c.moves[id].active]).toEqual([id, true, true]);

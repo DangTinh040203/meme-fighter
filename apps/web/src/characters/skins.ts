@@ -10,6 +10,12 @@ import chadPortrait from '../art/gigachad/portrait.png';
 import chadSpritesP2 from '../art/gigachad/sprites-p2.png';
 import chadSprites from '../art/gigachad/sprites.png';
 import type { CharacterArt } from '../render/animation.ts';
+import { dogeCinematic } from '../render/cinematics/doge.ts';
+import { gigachadCinematic } from '../render/cinematics/gigachad.ts';
+import type { MakeCinematic } from '../render/cinematics/types.ts';
+import type { MoveFxTable } from '../render/moveFx.ts';
+import { dogeFx } from './dogeFx.ts';
+import { gigachadFx } from './gigachadFx.ts';
 export interface Look {
   color: number;
   sprites: string;
@@ -21,15 +27,19 @@ export interface Skin {
   moveWords?: Partial<Record<MoveId, string>>;
   winQuote: string;
   art: CharacterArt;
+  fx: MoveFxTable;
+  cinematic: MakeCinematic;
   looks: readonly [normal: Look, mirror: Look];
 }
 export const skins: Record<CharacterId, Skin> = {
   doge: {
     color: 0xe8a33d,
     hitWords: ['wow', 'such pain', 'much ouch', 'very hit', 'so toang'],
-    moveWords: { downS: 'BONK!' },
+    moveWords: { downS: 'BONK!', airS: 'BONK!', ult: 'MEGA WOW!!!' },
     winQuote: 'such win. very fighter. wow.',
     art: dogeArt,
+    fx: dogeFx,
+    cinematic: dogeCinematic,
     looks: [
       { color: 0xffc46b, sprites: dogeSprites, portrait: dogePortrait },
       { color: 0xb7aac9, sprites: dogeSpritesP2, portrait: dogePortraitP2 },
@@ -38,8 +48,11 @@ export const skins: Record<CharacterId, Skin> = {
   gigachad: {
     color: 0x9aa0a6,
     hitWords: ['YES.', 'GIGA', 'SIGMA', 'CẰM', 'QUÁ ĐẲNG CẤP'],
+    moveWords: { ult: 'GIGA HÚC!!!', airS: 'RẦM!' },
     winQuote: 'Tôi không thắng. Bạn tự thua.',
     art: chadArt,
+    fx: gigachadFx,
+    cinematic: gigachadCinematic,
     looks: [
       { color: 0xdcdee2, sprites: chadSprites, portrait: chadPortrait },
       { color: 0xf2c65c, sprites: chadSpritesP2, portrait: chadPortraitP2 },

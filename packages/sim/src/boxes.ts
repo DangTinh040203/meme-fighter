@@ -1,6 +1,6 @@
 import { PX } from './constants.ts';
 import { defOf, moveOf } from './state.ts';
-import type { Box, FighterState } from './types.ts';
+import type { Box, FighterState, HitWindow } from './types.ts';
 export interface Rect {
   left: number;
   right: number;
@@ -19,7 +19,9 @@ export const hurtRect = (f: FighterState): Rect => {
   return worldRect(f.y > 0 ? d.air : d.stand, f.x, f.y, f.facing);
 };
 export const pushRect = (f: FighterState): Rect => worldRect(defOf(f).push, f.x, f.y, f.facing);
+export const hitWindow = (f: FighterState): HitWindow | undefined =>
+  moveOf(f)?.hitboxes.find((h) => f.actionFrame >= h.from && f.actionFrame <= h.to);
 export function hitRect(f: FighterState): Rect | null {
-  const w = moveOf(f)?.hitboxes.find((h) => f.actionFrame >= h.from && f.actionFrame <= h.to);
+  const w = hitWindow(f);
   return w ? worldRect(w.box, f.x, f.y, f.facing) : null;
 }

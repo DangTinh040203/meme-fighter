@@ -1,12 +1,13 @@
-import { BUFFER_FRAMES, LENIENCY_FRAMES, METER_MAX } from './constants.ts';
-import { defOf } from './state.ts';
+import { BUFFER_FRAMES, LENIENCY_FRAMES, METER_BAR, METER_MAX } from './constants.ts';
+import { findBehavior } from './behaviors/find.ts';
+import { defOf, otherPlayer } from './state.ts';
 import { Btn } from './types.ts';
 import type { FighterState, GameState, InputFrame, MoveId, PlayerIndex } from './types.ts';
 const specialByDir: readonly MoveId[] = ['neutralS', 'forwardS', 'upS', 'downS'];
 /** Nút nào được ưu tiên khi bấm cùng một khung. */
-const PRIORITY = [Btn.SUPER, Btn.SKILL, Btn.DASH, Btn.JUMP, Btn.ATTACK] as const;
+const PRIORITY = [Btn.BURST, Btn.SUPER, Btn.SKILL, Btn.DASH, Btn.JUMP, Btn.ATTACK] as const;
 export function cleanInput(raw: InputFrame): InputFrame {
-  let i = raw & 511;
+  let i = raw & 1023;
   if ((i & 3) === 3) i &= ~3;
   if ((i & 12) === 12) i &= ~12;
   return i;
@@ -43,6 +44,7 @@ export function ageBuffers(s: GameState): void {
 }
 export function canStart(s: GameState, i: PlayerIndex, id: MoveId): boolean {
   if (id === 'super') return s.fighters[i].meter >= METER_MAX;
+  if (id === 'ult') return s.fighters[i].meter >= METER_BAR;
   return !(
     defOf(s.fighters[i]).moves[id].behaviors.some((b) => b.type === 'projectile') && s.projectiles.some((p) => p.owner === i)
   );
@@ -55,15 +57,35 @@ export function chainedMove(f: FighterState): MoveId | null {
   if (f.y > 0) return next === 'airJ2' ? next : null;
   return next !== 'airJ2' && f.bufDir < 2 ? next : null;
 }
+/** Đối thủ đứng sát trước mặt và đang vật được. */
+export function canThrow(s: GameState, i: PlayerIndex): boolean {
+  const f = s.fighters[i];
+  const o = s.fighters[otherPlayer(i)];
+  const free = isGrabbable(o, false);
+  const dist = (o.x - f.x) * (sideOf(f) || f.facing);
+  return free && dist >= 0 && dist <= (findBehavior(defOf(f).moves.throwJ, 'commandGrab')?.range ?? 0);
+}
+export const isGrabbable = (o: FighterState, inHitstun: boolean): boolean =>
+  o.y === 0 &&
+  !['prejump', 'blockstun', 'falling', 'knockdown', 'grabbed', 'ko', ...(inHitstun ? [] : ['hitstun'])].includes(o.action);
 /** Đòn mặt đất ứng với nút đang chờ. */
 export function bufferedMove(s: GameState, i: PlayerIndex): MoveId | null {
   const f = s.fighters[i];
   let id: MoveId | null = chainedMove(f);
   if (id) return id;
-  if (f.bufButton === Btn.SUPER) id = 'super';
+  if (f.bufButton === Btn.SUPER) id = f.bufDir === 3 && f.meter >= METER_MAX ? 'super' : 'ult';
   else if (f.bufButton === Btn.SKILL) id = specialByDir[f.bufDir] ?? null;
   else if (f.bufButton === Btn.ATTACK)
-    id = f.bufDir === 2 ? 'launch' : f.bufDir === 3 ? 'sweep' : f.action === 'dash' ? 'dashJ' : 'j1';
+    id =
+      f.bufDir === 2
+        ? 'launch'
+        : f.bufDir === 3
+          ? 'sweep'
+          : f.action === 'dash'
+            ? 'dashJ'
+            : f.bufDir === 1 && canThrow(s, i)
+              ? 'throwJ'
+              : 'j1';
   return id && canStart(s, i, id) ? id : null;
 }
 /** Bấm U trước rồi mới tới hướng, chậm không quá LENIENCY_FRAMES khung, vẫn ra chiêu có hướng. */

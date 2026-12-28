@@ -20,6 +20,7 @@ export function stepProjectiles(s: GameState): void {
     const f = s.fighters[i];
     const b = findBehavior(moveOf(f), 'projectile');
     if (b && f.move && f.actionFrame === b.frame) {
+      s.projectiles = s.projectiles.filter((p) => p.owner !== i);
       s.projectiles.push({ id: s.nextProjectileId++, owner: i, move: f.move, x: f.x, y: 0, dir: f.facing, traveled: 0 });
       emit(s, 'projectileSpawn', i, f.move);
     }
@@ -32,7 +33,9 @@ export function stepProjectiles(s: GameState): void {
   const mine = s.projectiles.find((p) => p.owner === 0);
   const theirs = s.projectiles.find((p) => p.owner === 1);
   if (mine && theirs && overlaps(projectileRect(s, mine), projectileRect(s, theirs))) {
-    s.projectiles = [];
+    // đạn tuyệt chiêu xuyên qua đạn thường, còn lại thì cùng tan
+    s.projectiles =
+      mine.move === theirs.move || (mine.move !== 'ult' && theirs.move !== 'ult') ? [] : [mine.move === 'ult' ? mine : theirs];
     emit(s, 'projectileClash', 0, mine.move);
   }
 }
@@ -49,6 +52,7 @@ export function projectileContact(s: GameState, i: PlayerIndex): Contact | null 
     melee: false,
     countsAsMove: true,
     knockdown: m.knockdown,
+    launch: m.launch,
     projectileId: p.id,
   };
 }

@@ -2,13 +2,20 @@ import { isAirMove, toNeutral } from './actions.ts';
 import { dashStep } from './behaviors/dash.ts';
 import { overlaps, pushRect } from './boxes.ts';
 import { STAGE_LEFT, STAGE_RIGHT } from './constants.ts';
-import { defOf, emit, otherPlayer } from './state.ts';
+import { findBehavior } from './behaviors/find.ts';
+import { defOf, emit, moveOf, otherPlayer } from './state.ts';
 import type { GameState, PlayerIndex } from './types.ts';
 export const clampX = (x: number): number => Math.max(STAGE_LEFT, Math.min(STAGE_RIGHT, x));
 export function moveFighter(s: GameState, i: PlayerIndex): void {
   const f = s.fighters[i];
   if (dashStep(f)) {
     f.x = clampX(f.x);
+    const d = findBehavior(moveOf(f), 'dash');
+    if (d && d.dy < 0 && f.y <= 0) {
+      f.y = 0; // lao xuống tới đất thì hết đòn, đứng dậy thu thế
+      f.actionFrame = d.to + 1;
+      emit(s, 'land', i);
+    }
     return;
   }
   f.x += f.vx;

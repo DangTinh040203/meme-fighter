@@ -24,10 +24,12 @@ Cách bấm theo kiểu Bleach vs Naruto.
 | Nhảy, bấm lần nữa để nhảy hai tầng | K | Số 2 hoặc `.` |
 | Lướt | L | Số 3 hoặc `/` |
 | Chiêu | U | Số 4 hoặc `;` |
-| Tuyệt chiêu (đầy 3 vạch nộ) | I | Số 5 hoặc `'` |
+| Tuyệt chiêu (1 vạch nộ) | I | Số 5 hoặc `'` |
+| Thoát combo khi đang bị đánh (1 vạch nộ) | O | Số 6 hoặc `[` |
 
 - **J J J J**: chuỗi 4 đòn khác nhau. **W + J**: hất tung. **S + J**: quét chân. **L rồi J**: đánh khi lướt. Trên không J J được hai đòn.
-- **U**, **A/D + U**, **W + U**, **S + U**: bốn chiêu khác nhau.
+- **U**, **A/D + U**, **W + U**, **S + U**: bốn chiêu khác nhau; **U** trên không là chiêu thứ năm.
+- **S + I**: đại chiêu, tốn 3 vạch nộ. **A/D + J** khi đứng sát: vật, phá được thế đỡ. **L** khi nằm sàn: bật dậy nhanh.
 - **S + L**: áp sát đối thủ, cũng dùng để huỷ động tác giữa combo; trên không thì lao xuống. **W + L**: lướt chéo lên.
 - Combo mẫu: J J, W + J, K, J, K, J J.
 - Chỉ đỡ được phía trước mặt; đang giữ S thì bấm A hoặc D để quay. Đỡ và lướt tốn thể lực (thanh xanh lá), đỡ tới cạn thì vỡ thủ và choáng.

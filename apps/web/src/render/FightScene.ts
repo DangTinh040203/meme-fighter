@@ -4,6 +4,7 @@ import { skins } from '../characters/skins.ts';
 import { FixedTicker } from '../loop/fixedTicker.ts';
 import type { Match } from '../match/match.ts';
 import { lookOf } from './animation.ts';
+import type { CinematicView } from './cinematics/types.ts';
 import { VIEW } from './coords.ts';
 import { effectsFor } from './effects.ts';
 import { FighterView, fxFrame, fxImage, preloadArt } from './fighterView.ts';
@@ -28,6 +29,8 @@ export class FightScene extends Phaser.Scene {
   #shots: Phaser.GameObjects.Image[] = [];
   #coins: Phaser.GameObjects.Image[] = [];
   #live: Live[] = [];
+  #scene: CinematicView | null = null;
+  #fx: [Phaser.GameObjects.Image[], Phaser.GameObjects.Image[]] = [[], []];
   #boxes!: Phaser.GameObjects.Graphics;
   showBoxes = false;
   paused = false;
@@ -41,6 +44,8 @@ export class FightScene extends Phaser.Scene {
     this.#hud = new HudModel();
     this.#live = [];
     this.#grey = null;
+    this.#scene = null;
+    this.#fx = [[], []];
     this.paused = false;
   }
   preload(): void {
@@ -98,8 +103,8 @@ export class FightScene extends Phaser.Scene {
         n = Math.trunc(p.traveled / 1800) % 3;
       img
         .setFrame(fxFrame(`${kind?.range === null ? 'wow' : 'wave'}${n + 1}`), false, false)
-        .setPosition(Math.round(p.x / 50) / 2, VIEW.floorY)
-        .setScale(p.dir * 0.5, 0.5);
+        .setPosition(Math.round(p.x / 50) / 2, VIEW.floorY + (p.move === 'ult' ? 30 : 0)) // đạn tuyệt chiêu to gấp 1,8
+        .setScale(p.dir * (p.move === 'ult' ? 0.9 : 0.5), p.move === 'ult' ? 0.9 : 0.5);
     });
     const rain = s.fighters.find(
       (f) => f.action === 'move' && characters[f.char].moves[f.move!].behaviors.some((b) => b.type === 'multiHitField'),
@@ -113,7 +118,8 @@ export class FightScene extends Phaser.Scene {
     });
     this.#dark.setVisible(s.freeze > 0 || !!s.cinematic);
     this.#cutIn();
-    this.#grey?.setActive(!!s.cinematic);
+    this.#cinema();
+    this.#moveFx();
     this.#live = this.#live.filter((l) => {
       const t = s.frame - l.born,
         k = t / l.frames;
@@ -139,27 +145,66 @@ export class FightScene extends Phaser.Scene {
       for (const p of s.projectiles) r(projectileRect(s, p), 0xff0000);
     }
   }
+  /** Cảnh đại chiêu của riêng nhân vật. */
+  #cinema(): void {
+    const s = this.#match.state,
+      c = s.cinematic;
+    if (!c) {
+      this.#scene?.destroy();
+      this.#scene = null;
+    } else {
+      this.#scene ??= skins[s.fighters[c.attacker].char].cinematic(this, s, c.attacker);
+      this.#scene.update(s, c.frame);
+    }
+    for (const v of this.#views) v.visible = !this.#scene?.fullScreen;
+    this.#grey?.setActive(this.#scene?.grey ?? false);
+  }
+  /** Mỗi hiệu ứng tính lại từ actionFrame mỗi lần vẽ, nên không cần nhớ gì và tua lại vẫn đúng. */
+  #moveFx(): void {
+    const s = this.#match.state;
+    this.#fx.forEach((pool, i) => {
+      const f = s.fighters[i as 0 | 1],
+        list = f.action === 'move' && f.move && !s.cinematic ? (skins[f.char].fx[f.move] ?? []) : [];
+      while (pool.length < list.length) pool.push(fxImage(this));
+      pool.forEach((img, k) => {
+        const x = list[k],
+          t = x ? f.actionFrame - x.at : -1;
+        if (!x || t < 0 || t >= x.frames) {
+          img.setVisible(false);
+          return;
+        }
+        if (t === 0 || !img.visible) img.setData({ x: f.x / 100, y: f.y / 100, facing: f.facing });
+        const from = x.follow
+          ? { x: f.x / 100, y: f.y / 100, facing: f.facing }
+          : { x: img.getData('x') as number, y: img.getData('y') as number, facing: img.getData('facing') as number };
+        const n = x.each ? Math.trunc(t / x.each) % x.sprites.length : Math.trunc((t * x.sprites.length) / x.frames),
+          p = t / x.frames,
+          z = (x.scale ?? 1) + ((x.scaleTo ?? x.scale ?? 1) - (x.scale ?? 1)) * p;
+        if (t === 0 && x.shake && !img.visible) this.cameras.main.shake(150, x.shake / 4000, true);
+        img
+          .setVisible(true)
+          .setFrame(fxFrame(x.sprites[n]!), false, false)
+          .setPosition(from.x + from.facing * (x.x + (x.vx ?? 0) * t), VIEW.floorY - from.y - x.y - (x.vy ?? 0) * t)
+          .setScale(from.facing * 0.5 * z, 0.5 * z)
+          .setAngle(from.facing * ((x.angle ?? 0) + (x.spin ?? 0) * t))
+          .setAlpha(x.fade ? 1 - p : 1)
+          .setDepth(x.behind ? 9 : 22);
+      });
+    });
+  }
   #cutIn(): void {
     const s = this.#match.state,
-      i = s.cinematic
-        ? s.cinematic.attacker
-        : s.freeze > 0
-          ? s.fighters[0].action === 'move' && s.fighters[0].move === 'super' && s.fighters[0].actionFrame === 1
-            ? 0
-            : 1
-          : null;
+      big = (k: 0 | 1) =>
+        s.fighters[k].action === 'move' && s.fighters[k].actionFrame === 1 && ['super', 'ult'].includes(s.fighters[k].move ?? ''),
+      i = !s.cinematic && s.freeze > 0 ? (big(0) ? 0 : 1) : null;
     this.#cut.setVisible(i !== null);
     if (i === null) return;
-    const side = i === 0 ? 1 : -1;
-    this.#cut.setTexture(`${lookOf(s, i)}-portrait`).setAlpha(1);
-    if (s.cinematic) {
-      const k = Math.min(3, Math.trunc(s.cinematic.frame / 30));
-      const z = [0.4, 0.5, 0.62, 0.78][k]!;
-      this.#cut.setPosition(320, 362 + (s.cinematic.frame % 30 < 4 ? 4 : 0)).setScale(side * z, z);
-    } else {
-      const k = Math.min(2, Math.trunc((SUPER_FREEZE_FRAMES - s.freeze) / 3));
-      this.#cut.setPosition(320 - side * [270, 200, 180][k]!, 362).setScale(side * 0.6, 0.6);
-    }
+    const side = i === 0 ? 1 : -1,
+      k = Math.min(2, Math.trunc((SUPER_FREEZE_FRAMES - s.freeze) / 3));
+    this.#cut
+      .setTexture(`${lookOf(s, i)}-portrait`)
+      .setPosition(320 - side * [270, 200, 180][k]!, 362)
+      .setScale(side * 0.6, 0.6);
   }
   #spawn(kind: string, x: number, y: number, frames: number, born: number, text?: string): void {
     if (kind === 'flash') return;

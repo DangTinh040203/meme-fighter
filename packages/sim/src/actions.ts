@@ -1,8 +1,10 @@
 import {
+  AIR_SKILL_VY,
   APPROACH_COST,
   APPROACH_FRAMES,
   APPROACH_GAP,
   APPROACH_SPEED,
+  BURST_COST,
   CHAIN_FRAMES,
   DASH_COST,
   DASH_FRAMES,
@@ -12,19 +14,23 @@ import {
   FALL_VY,
   KNOCKDOWN_FRAMES,
   LENIENCY_FRAMES,
+  METER_BAR,
+  METER_MAX,
   PREJUMP_FRAMES,
+  QUICK_RISE_FRAMES,
   RISE_VX,
   RISE_VY,
   STAMINA_MAX,
   STAMINA_REGEN,
   SUPER_FREEZE_FRAMES,
+  ULT_FREEZE_FRAMES,
 } from './constants.ts';
 import { bufferedMove, chainedMove, lateDirection, sideOf } from './input.ts';
 import { defOf, emit, moveOf, otherPlayer } from './state.ts';
 import { Btn } from './types.ts';
 import type { ActionId, FighterState, GameState, MoveId, PlayerIndex } from './types.ts';
 export const isActionable = (f: FighterState): boolean => f.action === 'idle' || f.action === 'run' || f.action === 'guard';
-export const isAirMove = (id: MoveId | null): boolean => id === 'airJ' || id === 'airJ2';
+export const isAirMove = (id: MoveId | null): boolean => id === 'airJ' || id === 'airJ2' || id === 'airS';
 export function toNeutral(f: FighterState): void {
   f.action = 'idle';
   f.actionFrame = 0;
@@ -79,14 +85,14 @@ export function startMove(s: GameState, i: PlayerIndex, id: MoveId): void {
   f.bufButton = 0;
   f.chainFrom = id;
   f.chainLeft = f.moveEnd + CHAIN_FRAMES;
-  if (!isAirMove(id)) {
+  if (!isAirMove(id) || id === 'airS') {
     f.vx = 0;
-    f.vy = 0;
+    f.vy = id === 'airS' ? AIR_SKILL_VY : 0;
   }
   emit(s, 'moveStart', i, id);
   if (m.kind === 'super') {
-    f.meter = 0;
-    s.freeze = SUPER_FREEZE_FRAMES;
+    f.meter -= id === 'super' ? METER_MAX : METER_BAR;
+    s.freeze = id === 'super' ? SUPER_FREEZE_FRAMES : ULT_FREEZE_FRAMES;
     emit(s, 'superFreeze', i, id);
   }
 }
@@ -195,7 +201,25 @@ function decideAir(s: GameState, i: PlayerIndex): boolean {
     startMove(s, i, id);
     return true;
   }
+  if (f.bufButton === Btn.SKILL && !f.airAttackUsed) {
+    f.airAttackUsed = true;
+    startMove(s, i, 'airS');
+    return true;
+  }
   return false;
+}
+/** O khi đang bị đánh: nổ tung, hất đối thủ ra. Không thoát được khi bị vật hay đang ăn tuyệt chiêu. */
+function tryBurst(s: GameState, i: PlayerIndex): boolean {
+  const f = s.fighters[i];
+  if (f.bufButton !== Btn.BURST || f.meter < METER_BAR || f.stamina < BURST_COST) return false;
+  if (moveOf(s.fighters[otherPlayer(i)])?.kind === 'super') return false;
+  f.meter -= METER_BAR;
+  f.stamina -= BURST_COST;
+  f.comboHits = 0;
+  f.comboMoves = 0;
+  f.pushLeft = 0;
+  startMove(s, i, 'burst');
+  return true;
 }
 function cancelInto(s: GameState, i: PlayerIndex): MoveId | null {
   const f = s.fighters[i];
@@ -237,6 +261,7 @@ export function advanceFighter(s: GameState, i: PlayerIndex): void {
   if (f.holdLeft > 0) return;
   switch (f.action) {
     case 'hitstun':
+      if (tryBurst(s, i)) return;
       f.actionFrame++;
       if (f.y > 0) return; // bị hất lên thì bay tới khi chạm đất
       if (f.stun > 0) {
@@ -257,7 +282,17 @@ export function advanceFighter(s: GameState, i: PlayerIndex): void {
       decide(s, i);
       return;
     case 'knockdown':
-      if (f.actionFrame < KNOCKDOWN_FRAMES) f.actionFrame++;
+      if (
+        f.bufButton === Btn.DASH &&
+        f.stamina >= DASH_COST &&
+        f.hp > 0 &&
+        f.actionFrame < KNOCKDOWN_FRAMES - QUICK_RISE_FRAMES
+      ) {
+        f.bufButton = 0;
+        f.stamina -= DASH_COST;
+        f.actionFrame = KNOCKDOWN_FRAMES - QUICK_RISE_FRAMES;
+        emit(s, 'dash', i);
+      } else if (f.actionFrame < KNOCKDOWN_FRAMES) f.actionFrame++;
       else {
         toNeutral(f);
         decide(s, i);
@@ -307,6 +342,7 @@ export function advanceFighter(s: GameState, i: PlayerIndex): void {
       if (cancelByMoving(s, i)) return;
       if (isAirMove(f.move) && f.contact === 'hit' && f.bufButton && decideAir(s, i)) return; // trúng trên không: nối tiếp ngay
       f.actionFrame++;
+      if (f.hitDone && moveOf(f)?.hitboxes.some((h, k) => k > 0 && h.from === f.actionFrame)) f.hitDone = false; // nhịp kế tiếp
       if (f.actionFrame <= f.moveEnd) return;
       if (f.y > 0) {
         if (isAirMove(f.move)) toAir(f);

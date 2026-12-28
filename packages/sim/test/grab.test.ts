@@ -2,7 +2,8 @@ import { expect, test } from 'vitest';
 import { Btn, METER_MAX } from '../src/index.ts';
 import type { GameState } from '../src/index.ts';
 import { fight, run, runUntil } from './helpers.ts';
-const { LEFT, RIGHT, DOWN, ATTACK, JUMP, SKILL, SUPER } = Btn;
+const { LEFT, RIGHT, DOWN, ATTACK, JUMP, SKILL } = Btn;
+const SUPER = Btn.DOWN | Btn.SUPER; // đại chiêu 3 vạch
 const types = (events: { type: string }[]) => events.map((e) => e.type);
 const SUPLEX = RIGHT | SKILL;
 

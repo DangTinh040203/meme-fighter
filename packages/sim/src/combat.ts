@@ -4,7 +4,7 @@ import { absorbs, applyArmor, applyCounter, counters, isInvulnerable } from './b
 import { fieldContact } from './behaviors/field.ts';
 import { resolveGrabs } from './behaviors/grab.ts';
 import { projectileContact } from './behaviors/projectile.ts';
-import { hitRect, hurtRect, overlaps } from './boxes.ts';
+import { hitWindow, hurtRect, overlaps, worldRect } from './boxes.ts';
 import { COMBO_MAX, DIZZY_FRAMES, GUARD_COST, JUGGLE_VY, PUSH_FRAMES, PX, STAMINA_MAX } from './constants.ts';
 import { dealDamage, gainMeter, loseHp } from './damage.ts';
 import type { Contact } from './damage.ts';
@@ -74,8 +74,8 @@ function applyContact(s: GameState, c: Contact, outcome: Outcome): void {
       d.vx = 0;
       d.vy = 0;
       push(m.pushHit);
-      if (m.launch) {
-        d.vy = m.launch;
+      if (c.launch) {
+        d.vy = c.launch;
         if (d.y === 0) d.y = 1;
       } else if (d.y > 0) {
         d.vy = JUGGLE_VY;
@@ -84,22 +84,25 @@ function applyContact(s: GameState, c: Contact, outcome: Outcome): void {
     }
     emit(s, 'hit', c.attacker, c.moveId, d.comboHits);
   }
-  if (c.melee) stopDashOnContact(a, m);
+  if (c.melee && m.hitboxes.length < 2) stopDashOnContact(a, m);
 }
 export function strikeContact(s: GameState, i: PlayerIndex): Contact | null {
   const a = s.fighters[i];
   const m = moveOf(a);
-  const box = hitRect(a);
-  if (!m || !a.move || !box || a.hitDone || !overlaps(box, hurtRect(s.fighters[otherPlayer(i)]))) return null;
+  const w = hitWindow(a);
+  if (!m || !a.move || !w || a.hitDone) return null;
+  if (!overlaps(worldRect(w.box, a.x, a.y, a.facing), hurtRect(s.fighters[otherPlayer(i)]))) return null;
+  const last = w === m.hitboxes[m.hitboxes.length - 1];
   return {
     attacker: i,
     moveId: a.move,
     move: m,
-    base: m.damage,
+    base: w.damage ?? m.damage,
     fromX: a.x,
     melee: true,
-    countsAsMove: true,
-    knockdown: m.knockdown,
+    countsAsMove: w === m.hitboxes[0],
+    knockdown: m.knockdown && last,
+    launch: last ? m.launch : 0,
     projectileId: null,
   };
 }

@@ -22,13 +22,14 @@ function keyHelp(app: App): HTMLElement {
   const line = (p: 0 | 1) => {
     const k = app.settings.value.keys[p];
     const name = (a: keyof typeof k) => k[a].map(keyLabel).join(' hoặc ');
-    return `Người ${p + 1}: ${name('left')} ${name('right')} chạy · ${name('down')} đỡ · ${name('attack')} đánh · ${name('jump')} nhảy · ${name('dash')} lướt · ${name('skill')} chiêu · ${name('super')} tuyệt chiêu`;
+    return `Người ${p + 1}: ${name('left')} ${name('right')} chạy · ${name('down')} đỡ · ${name('attack')} đánh · ${name('jump')} nhảy · ${name('dash')} lướt · ${name('skill')} chiêu · ${name('super')} tuyệt chiêu · ${name('burst')} thoát combo`;
   };
   el.textContent = [
     line(0),
     line(1),
+    'Tuyệt chiêu: 1 vạch nộ, thêm Xuống: đại chiêu 3 vạch · Thoát combo: 1 vạch · Sát đối thủ, hướng + Đánh: vật · Bị ngã, Lướt: bật dậy',
     'Đánh liên tục: chuỗi 4 đòn · Lên + Đánh: hất tung rồi nhảy theo đánh tiếp · Xuống + Đánh: quét chân',
-    'Nhảy hai lần được · Xuống + Lướt: áp sát · Lên + Lướt: bay chéo · hướng + Chiêu: chiêu khác · Tuyệt chiêu khi đầy 3 vạch nộ',
+    'Nhảy hai lần được · Xuống + Lướt: áp sát · Lên + Lướt: bay chéo · hướng + Chiêu: chiêu khác, trên không cũng có',
   ].join('\n');
   return el;
 }

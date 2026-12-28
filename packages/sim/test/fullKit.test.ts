@@ -1,9 +1,10 @@
 import { expect, test } from 'vitest';
-import { Btn, METER_MAX, cloneState, createMatch, hashState, step } from '../src/index.ts';
+import { Btn, METER_MAX, characters, cloneState, createMatch, hashState, step } from '../src/index.ts';
 import type { CharacterId, GameEventType, GameState } from '../src/index.ts';
 import { fight, rng } from './helpers.ts';
 import type { FightOptions } from './helpers.ts';
-const { LEFT, RIGHT, UP, DOWN, ATTACK, JUMP, SKILL, DASH, SUPER } = Btn;
+const { LEFT, RIGHT, UP, DOWN, ATTACK, JUMP, SKILL, DASH } = Btn;
+const SUPER = Btn.DOWN | Btn.SUPER; // đại chiêu 3 vạch
 const flip = (i: number) => (i & ~3) | ((i & 1) << 1) | ((i & 2) >> 1);
 
 type Script = [frames: number, p1: number, p2: number][];
@@ -82,7 +83,7 @@ test.each(scenes)('%s: tua lại 8 khung ở mọi thời điểm đều ra như
   expect([...seen]).toContain(must);
 });
 
-test('hai bên bấm đối xứng thì trận đối xứng, với đủ 28 đòn', () => {
+test('hai bên bấm đối xứng thì trận đối xứng, với đủ 36 đòn', () => {
   const KEYS = [
     0,
     RIGHT,
@@ -99,7 +100,10 @@ test('hai bên bấm đối xứng thì trận đối xứng, với đủ 28 đ�
     UP | SKILL,
     DOWN | SKILL,
     SUPER,
-    DOWN | ATTACK,
+    Btn.SUPER,
+    Btn.BURST,
+    RIGHT | ATTACK,
+    JUMP,
   ];
   const started = new Set<string>();
   for (const c of ['doge', 'gigachad'] as const)
@@ -107,15 +111,17 @@ test('hai bên bấm đối xứng thì trận đối xứng, với đủ 28 đ�
       const s = createMatch(c, c, { infiniteTime: true, autoRefill: true }),
         r = rng(seed * 977);
       for (let i = 0, a = 0; i < 4000; i++) {
-        if (r() % 8 === 0) a = KEYS[r() % 16]!;
+        if (r() % 8 === 0) a = KEYS[r() % KEYS.length]!;
         if (i % 500 < 60) a = i % 8 < 3 ? ATTACK : 0; // đoạn bấm J liên tục, để ra đủ chuỗi J J J J
         if (i % 500 >= 100 && i % 500 < 170) a = i % 500 < 103 ? JUMP : i % 8 < 3 ? ATTACK : 0; // và chuỗi trên không
         if (i % 500 >= 200 && i % 500 < 230) a = i % 500 < 203 ? DASH : i % 500 < 208 ? ATTACK : 0;
+        if (i % 500 >= 300 && i % 500 < 345) a = i % 500 < 303 ? DOWN | DASH : i % 500 === 340 ? RIGHT | ATTACK : 0; // áp sát rồi vật
         step(s, a, flip(a));
         for (const e of s.events) if (e.type === 'moveStart') started.add(`${c} ${e.move}`);
         const [p, q] = s.fighters.map((f, k) => [k === 0 ? f.x : 64000 - f.x, f.y, f.hp, f.meter, f.action]);
         expect(p, `${c}, seed ${seed}, khung ${i}`).toEqual(q);
       }
     }
-  expect(started.size).toBe(28);
+  const all = (['doge', 'gigachad'] as const).flatMap((c) => Object.keys(characters[c].moves).map((m) => `${c} ${m}`));
+  expect(all.filter((m) => !started.has(m))).toEqual([]);
 });

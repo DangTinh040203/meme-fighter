@@ -1,4 +1,6 @@
 import type { Art, Pose, Rig } from './rig.ts';
+import { dogeArt } from './fxParts/doge.ts';
+import { gigachadArt } from './fxParts/gigachad.ts';
 const INK = '#241712';
 const line = (d: string, w: number, c: string) => `<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
 const fill = (d: string, c: string) => `<path d="${d}" fill="${c}"/>`;
@@ -17,6 +19,7 @@ const art = {
   spark1: burst(13, 6, '#ffd23f'), spark2: burst(20, 7, '#ff8a1f'),
   shield1: { shape: '', detail: line('M-4 -17Q9 0 -4 17', 7, INK) + line('M-4 -17Q9 0 -4 17', 3.6, '#8fe3ff') + line('M8 -9L14 -13M10 0H17M8 9L14 13', 2.4, '#fff') },
   dust1: puffs([[-8, -3, 4], [0, -5, 5], [8, -3, 4]]), dust2: puffs([[-15, -5, 3], [-5, -9, 3.4], [6, -9, 3], [15, -5, 3]]),
+  ...dogeArt, ...gigachadArt,
 } satisfies Record<string, Art>;
 export const rig: Rig = { ink: INK, line: 2, parts: { fx: { at: [0, 0], z: 1, art } }, limbs: {} };
 export const poses: Readonly<Record<string, Pose>> = Object.fromEntries(Object.keys(art).map((k) => [k, { fx: { art: k } }]));

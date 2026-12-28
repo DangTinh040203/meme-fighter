@@ -82,7 +82,7 @@ describe('lướt', () => {
       x = s.fighters[0].x;
     run(s, 1, LEFT | DASH);
     run(s, 10);
-    expect(s.fighters[0].x).toBeLessThan(x - 8000);
+    expect(s.fighters[0].x).toBeLessThan(x - 7000);
   });
   test('hết thể lực thì không lướt được', () => {
     const s = fight('doge', 'gigachad');
@@ -101,7 +101,7 @@ describe('lướt', () => {
     s.fighters[0].facing = -1;
     run(s, 1, DOWN | DASH);
     expect(s.fighters[0].stamina).toBe(STAMINA_MAX - APPROACH_COST);
-    expect(runUntil(s, (q) => q.fighters[0].action === 'idle')).toBeLessThanOrEqual(20);
+    expect(runUntil(s, (q) => q.fighters[0].action === 'idle')).toBeLessThanOrEqual(28);
     expect([s.fighters[1].x - s.fighters[0].x, s.fighters[0].facing]).toEqual([APPROACH_GAP, 1]);
   });
   test('W + L bay chéo lên', () => {

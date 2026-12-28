@@ -2,7 +2,8 @@ import { describe, expect, test } from 'vitest';
 import { Btn, COMBO_MAX } from '../src/index.ts';
 import type { GameState, InputFrame } from '../src/index.ts';
 import { fight, run, runUntil } from './helpers.ts';
-const { UP, DOWN, ATTACK, JUMP, DASH, SKILL, SUPER } = Btn;
+const { UP, DOWN, ATTACK, JUMP, DASH, SKILL } = Btn;
+const SUPER = Btn.DOWN | Btn.SUPER; // đại chiêu 3 vạch
 type Events = ReturnType<typeof run>;
 const moves = (events: Events) => events.filter((e) => e.type === 'moveStart' && e.fighter === 0).map((e) => e.move);
 const hits = (events: Events) => events.filter((e) => e.type === 'hit' && e.fighter === 0).map((e) => [e.move, e.value]);

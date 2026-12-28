@@ -4,7 +4,7 @@ export interface InputSource {
   read(state: Readonly<GameState>): InputFrame;
   dispose(): void;
 }
-export type Action = 'left' | 'right' | 'up' | 'down' | 'attack' | 'jump' | 'dash' | 'skill' | 'super';
+export type Action = 'left' | 'right' | 'up' | 'down' | 'attack' | 'jump' | 'dash' | 'skill' | 'super' | 'burst';
 export type Bindings = Readonly<Record<Action, readonly string[]>>;
 export const P1_KEYS: Bindings = {
   left: ['KeyA'],
@@ -16,6 +16,7 @@ export const P1_KEYS: Bindings = {
   dash: ['KeyL'],
   skill: ['KeyU'],
   super: ['KeyI'],
+  burst: ['KeyO'],
 };
 export const P2_KEYS: Bindings = {
   left: ['ArrowLeft'],
@@ -27,6 +28,7 @@ export const P2_KEYS: Bindings = {
   dash: ['Numpad3', 'Slash'],
   skill: ['Numpad4', 'Semicolon'],
   super: ['Numpad5', 'Quote'],
+  burst: ['Numpad6', 'BracketLeft'],
 };
 const bit: Record<Action, number> = {
   left: Btn.LEFT,
@@ -38,6 +40,7 @@ const bit: Record<Action, number> = {
   dash: Btn.DASH,
   skill: Btn.SKILL,
   super: Btn.SUPER,
+  burst: Btn.BURST,
 };
 export class KeyboardSource implements InputSource {
   #held = new Set<string>();

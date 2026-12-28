@@ -12,6 +12,7 @@ const ROWS: readonly [Action, string][] = [
   ['dash', 'Lướt'],
   ['skill', 'Chiêu'],
   ['super', 'Tuyệt chiêu'],
+  ['burst', 'Thoát combo'],
 ];
 export function settingsScreen(app: App, o: { back(): void }): Screen {
   const el = document.createElement('div');

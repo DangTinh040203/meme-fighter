@@ -42,6 +42,10 @@ export class FighterView {
   #shadow: Phaser.GameObjects.Ellipse;
   #i: PlayerIndex;
   #key = '';
+  set visible(on: boolean) {
+    this.#img.setVisible(on);
+    this.#shadow.setVisible(on);
+  }
   constructor(scene: Phaser.Scene, i: PlayerIndex) {
     this.#i = i;
     this.#shadow = scene.add.ellipse(0, VIEW.floorY, 46, 7, 0x000000, 0.28);

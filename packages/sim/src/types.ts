@@ -1,10 +1,21 @@
 export type CharacterId = 'doge' | 'gigachad';
 export type PlayerIndex = 0 | 1;
 export type InputFrame = number;
-export const Btn = { LEFT: 1, RIGHT: 2, UP: 4, DOWN: 8, ATTACK: 16, JUMP: 32, SKILL: 64, DASH: 128, SUPER: 256 } as const;
+export const Btn = {
+  LEFT: 1,
+  RIGHT: 2,
+  UP: 4,
+  DOWN: 8,
+  ATTACK: 16,
+  JUMP: 32,
+  SKILL: 64,
+  DASH: 128,
+  SUPER: 256,
+  BURST: 512,
+} as const;
 export type NormalId = 'j1' | 'j2' | 'j3' | 'j4' | 'launch' | 'sweep' | 'dashJ' | 'airJ' | 'airJ2';
-export type SpecialId = 'neutralS' | 'forwardS' | 'upS' | 'downS';
-export type MoveId = NormalId | SpecialId | 'super';
+export type SpecialId = 'neutralS' | 'forwardS' | 'upS' | 'downS' | 'airS';
+export type MoveId = NormalId | SpecialId | 'throwJ' | 'burst' | 'ult' | 'super';
 export type Guard = 'mid' | 'unblockable';
 export interface Box {
   x: number;
@@ -16,6 +27,8 @@ export interface HitWindow {
   from: number;
   to: number;
   box: Box;
+  /** đòn nhiều nhịp: mỗi cửa sổ đánh trúng một lần, chỉ cửa sổ cuối mới làm ngã hoặc hất tung; bỏ trống = dùng `damage` của đòn */
+  damage?: number;
 }
 export type Behavior =
   | { type: 'projectile'; frame: number; box: Box; speed: number; range: number | null }

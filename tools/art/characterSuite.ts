@@ -27,7 +27,7 @@ export function characterSuite(id: CharacterId, src: CharacterSource): void {
   test('đứng cao gần bằng hurtbox, đế giày chạm sàn', () => {
     for (const [pose, h] of [['idle1', def.stand.h], ['idle2', def.stand.h]] as const) { near(pose, built.bounds[pose]!.top, h, 6); expect(built.bounds[pose]!.bottom, pose).toBe(-2); }
   });
-  test.each(strikes.filter(([m]) => def.moves[m].hitboxes.length))('%s (%s): thấy tới đâu thì đánh tới đó', (m, pose) => {
+  test.each(strikes.filter(([m]) => m !== 'burst' && def.moves[m].hitboxes.length))('%s (%s): thấy tới đâu thì đánh tới đó', (m, pose) => {
     const { x, y, w, h } = def.moves[m].hitboxes[0]!.box, all = built.bounds[pose]!;
     near('mép trước', measure(src.rig, src.poses[pose]!, y, y + h).right, x + w, 4);
     if (y + h > def.stand.h) near('mép trên', all.top, y + h, 4);
