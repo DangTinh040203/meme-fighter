@@ -10,13 +10,18 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const vec = (a: Vec, b: Vec, t: number): Vec => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)];
 const both = (s: PartPose['scale'] = 1): Vec => (typeof s === 'number' ? [s, s] : s);
 const hidden = (rig: Rig, k: string, q: Any | undefined) => q?.hide ?? (!!rig.parts[k]?.hidden && !q);
+const torso = (rig: Rig, p: Pose) => p.body?.art ?? Object.keys(rig.parts.body?.art ?? {})[0];
 const flips = (a: Pose, b: Pose) => both(a.root?.scale)[0] * both(b.root?.scale)[0] < 0;
 
 /** Dáng ở `t` giữa a (0) và b (1); t > 1 là vung quá đà. Số thì nội suy; mặt, thứ tự lớp, khớp gập thì đổi ở giữa đường. */
 export function between(rig: Rig, a: Pose, b: Pose, t: number): Pose {
-  if (flips(a, b)) { // quay lưng: bóp ngang như lật tờ giấy, qua giữa đường thì thay bằng dáng kia
+  if (flips(a, b)) { // quay lưng: chỉ bóp nhẹ (bóp mạnh thì người dẹt như que), qua giữa đường thì thay bằng dáng kia
     const p = t < 0.5 ? a : b, [x, y] = both(p.root?.scale);
-    return { ...p, root: { ...p.root, scale: [x * Math.max(0.35, Math.abs(Math.cos(Math.PI * t))), y] } };
+    return { ...p, root: { ...p.root, scale: [x * Math.max(0.8, Math.abs(Math.cos(Math.PI * t))), y] } };
+  }
+  if (torso(rig, a) !== torso(rig, b)) { // hai kiểu thân khác nhau (đứng, bốn chân, ngồi): trộn khớp sẽ rời đầu, lệch vai, nên đổi hẳn dáng ở giữa đường
+    const p = t < 0.5 ? a : b, r = a.root ?? {}, s = b.root ?? {};
+    return { ...p, root: { move: vec(r.move ?? [0, 0], s.move ?? [0, 0], t), rot: lerp(r.rot ?? 0, s.rot ?? 0, t), scale: vec(both(r.scale), both(s.scale), t) } };
   }
   const out: Record<string, Any> = {};
   for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {

@@ -120,7 +120,7 @@ test.each([
   ['doge', 'downS', DOWN, 37],
   ['gigachad', 'neutralS', 0, 56],
   ['gigachad', 'forwardS', RIGHT, 48],
-  ['gigachad', 'upS', UP, 51],
+  ['gigachad', 'upS', UP, 59],
   ['gigachad', 'downS', DOWN, 45],
 ] as const)('%s %s đánh trượt dài đúng tổng số khung', (who, id, direction, total) => {
   const s = fight(who, 'doge', { gap: 500 });

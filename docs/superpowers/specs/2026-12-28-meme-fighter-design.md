@@ -339,3 +339,21 @@ Chủ dự án muốn chơi giống Bleach vs Naruto. Mục này **thay** mọi 
 - **Vật** bằng A/D + J khi đứng sát, **chiêu trên không** bằng U, **bật dậy nhanh** bằng L khi nằm sàn.
 
 Còn lại: biến hình J + K và trợ thủ.
+
+### 17.1 Bộ chiêu làm lại (29/12/2026)
+
+Thay cho danh sách chiêu ở phần nhân vật phía trên; số liệu chính xác nằm trong `packages/sim/src/characters/`.
+
+| Phím | Doge (940 máu) | Gigachad (1100 máu) |
+|---|---|---|
+| J J J J | chạm mũi, tát, lắc mông, quay khúc xương rồi chóng mặt | chọc một ngón, gồng bắp tay, hích ngực, búa hai tay |
+| W + J / S + J | hất bát cơm / đào đất | nâng tạ bằng đối thủ / hít đất rung sàn |
+| U | bắn chữ WOW | Phonk Drop: sóng nhạc rồi hai nhịp cột nhạc |
+| A/D + U | lao theo bóng tennis, 3 nhịp | nâng đối thủ 3 lần rồi quật |
+| W + U | cưỡi tên lửa, 3 nhịp | húc cằm hai nhịp |
+| S + U | BONK | thế phản đòn, trúng thì đeo kính râm |
+| U trên không | BONK từ trên trời | ngồi ghế vô hình rơi xuống |
+| I | GỒNG: phồng cơ bắp, đấm liên hoàn, BONK (180) | Chém Hàm: bốn nhát chém bằng quai hàm (180) |
+| S + I | Bay Lên Trăng (340) | Gigachad Mode (400) |
+
+Hình trung gian giữa các dáng do `tools/art/tween.ts` tự vẽ. Hai dáng khác kiểu thân (đứng, bốn chân, ngồi) thì đổi hẳn ở giữa đường, không trộn khớp.

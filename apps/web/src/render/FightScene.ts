@@ -20,6 +20,11 @@ interface Live {
   frames: number;
   spec: EffectSpec;
 }
+interface Spot {
+  x: number;
+  y: number;
+}
+const spot = (f: { x: number; y: number }): Spot => ({ x: f.x / 100, y: f.y / 100 });
 export class FightScene extends Phaser.Scene {
   #match!: Match;
   #ticker = new FixedTicker();
@@ -30,7 +35,7 @@ export class FightScene extends Phaser.Scene {
   #cut!: Phaser.GameObjects.Image;
   #grey: Phaser.Filters.ColorMatrix | null = null;
   #shots: Phaser.GameObjects.Image[] = [];
-  #coins: Phaser.GameObjects.Image[] = [];
+  #before: { frame: number; at: readonly [Spot, Spot] } | null = null;
   #live: Live[] = [];
   #scene: CinematicView | null = null;
   #fx: [Phaser.GameObjects.Image[], Phaser.GameObjects.Image[]] = [[], []];
@@ -69,7 +74,6 @@ export class FightScene extends Phaser.Scene {
     this.#cut = this.add.image(0, 0, 'fx').setOrigin(0.5, 1).setDepth(8).setVisible(false);
     this.#views = [new FighterView(this, 0), new FighterView(this, 1)];
     this.#shots = [fxImage(this).setDepth(20), fxImage(this).setDepth(20)];
-    this.#coins = Array.from({ length: 24 }, () => fxImage(this).setDepth(21));
     this.#dust = [fxImage(this).setDepth(12), fxImage(this).setDepth(12)];
     this.#rays = this.add.graphics().setDepth(7);
     this.#title = this.add
@@ -102,9 +106,23 @@ export class FightScene extends Phaser.Scene {
   }
   override update(time: number): void {
     this.#ticker.pump(time, () => {
-      if (!this.paused) this.#match.tick();
+      if (this.paused) return;
+      const s = this.#match.state;
+      this.#before = { frame: s.frame, at: [spot(s.fighters[0]), spot(s.fighters[1])] };
+      this.#match.tick();
     });
     this.render();
+  }
+  /** Màn hình nhanh hơn 60 Hz: vẽ nhân vật trượt dần từ chỗ của nhịp trước tới chỗ của nhịp này. */
+  #slip(i: 0 | 1): { x: number; y: number } {
+    const s = this.#match.state,
+      b = this.#before,
+      now = spot(s.fighters[i]);
+    if (!b || this.paused || s.cinematic || s.frame !== b.frame + 1) return { x: 0, y: 0 };
+    const dx = b.at[i].x - now.x,
+      dy = b.at[i].y - now.y,
+      k = 1 - this.#ticker.alpha;
+    return Math.abs(dx) + Math.abs(dy) > 40 ? { x: 0, y: 0 } : { x: dx * k, y: dy * k }; // nhảy xa là bị đặt chỗ mới, không phải đang đi
   }
   render(): void {
     const s = this.#match.state,
@@ -127,7 +145,7 @@ export class FightScene extends Phaser.Scene {
     }
     const shot = shotAt(s.frame, s.cinematic ? null : this.#blow);
     this.cameras.main.setZoom(VIEW.zoom * shot.zoom).centerOn(shot.x, shot.y);
-    this.#views.forEach((v, i) => v.update(s, s.frame - this.#landed[i as 0 | 1]));
+    this.#views.forEach((v, i) => v.update(s, s.frame - this.#landed[i as 0 | 1], this.#slip(i as 0 | 1)));
     this.#dust.forEach((img, i) => {
       const p = runDust(s, i as 0 | 1);
       img.setVisible(!!p);
@@ -148,16 +166,6 @@ export class FightScene extends Phaser.Scene {
         .setFrame(fxFrame(`${kind?.range === null ? 'wow' : 'wave'}${n + 1}`), false, false)
         .setPosition(Math.round(p.x / 50) / 2, VIEW.floorY + (p.move === 'ult' ? 30 : 0)) // đạn tuyệt chiêu to gấp 1,8
         .setScale(p.dir * (p.move === 'ult' ? 0.9 : 0.5), p.move === 'ult' ? 0.9 : 0.5);
-    });
-    const rain = s.fighters.find(
-      (f) => f.action === 'move' && characters[f.char].moves[f.move!].behaviors.some((b) => b.type === 'multiHitField'),
-    );
-    this.#coins.forEach((c, i) => {
-      const t = (rain?.actionFrame ?? 0) - 1 - i * 3,
-        y = t * 9 - 20,
-        on = !!rain && t > 0 && y < 300;
-      c.setVisible(on);
-      if (on) c.setPosition((i * 263 + 40) % 640, y).setFrame(fxFrame(`coin${(Math.trunc((t + i) / 3) % 4) + 1}`), false, false);
     });
     this.#dark.setVisible(s.freeze > 0 || !!s.cinematic);
     this.#cutIn();
@@ -233,7 +241,7 @@ export class FightScene extends Phaser.Scene {
         }
         if (t === 0 || !img.visible) img.setData({ x: f.x / 100, y: f.y / 100, facing: f.facing });
         const from = x.follow
-          ? { x: f.x / 100, y: f.y / 100, facing: f.facing }
+          ? { x: f.x / 100 + this.#slip(i as 0 | 1).x, y: f.y / 100 + this.#slip(i as 0 | 1).y, facing: f.facing }
           : { x: img.getData('x') as number, y: img.getData('y') as number, facing: img.getData('facing') as number };
         const n = x.each ? Math.trunc(t / x.each) % x.sprites.length : Math.trunc((t * x.sprites.length) / x.frames),
           p = t / x.frames,

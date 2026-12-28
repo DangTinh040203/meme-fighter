@@ -68,8 +68,9 @@ test('đứng hình tung chiêu: đúng người, đúng độ dài của từng
 test('đòn nặng nổ to hơn đòn nhẹ, tia lửa bay theo hướng đòn, bị đánh từ bên phải thì lật lại', () => {
   const pair = [skins.doge, skins.gigachad] as const,
     s = scene({ x: 30000, action: 'move', move: 'j1', actionFrame: characters.doge.moves.j1.startup + 1 }, { x: 34000 });
-  const light = impactOf(s, hit('j1')),
-    heavy = impactOf(s, hit('j4'));
+  const light = impactOf(s, hit('j1'));
+  s.fighters[0].actionFrame = characters.doge.moves.j4.hitboxes.at(-1)!.from; // nhịp chốt của đòn nhiều nhịp
+  const heavy = impactOf(s, hit('j4'));
   expect([light.strength, heavy.strength, light.dir]).toEqual([1, 3, 1]);
   expect(impactOf(s, hit('launch')).angle).toBeLessThan(0);
   s.fighters[1].x = 20000;

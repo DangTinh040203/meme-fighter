@@ -6,6 +6,10 @@ export class FixedTicker {
   constructor(maxTicksPerPump = 5) {
     this.#max = maxTicksPerPump;
   }
+  /** Đã đi được bao nhiêu phần của nhịp kế tiếp (0..1), để vẽ trượt giữa hai nhịp trên màn hình nhanh hơn 60 Hz. */
+  get alpha(): number {
+    return Math.max(0, Math.min(1, this.#acc / TICK));
+  }
   pump(nowMs: number, onTick: () => void): number {
     if (this.#last === null) {
       this.#last = nowMs;

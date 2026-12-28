@@ -1,26 +1,32 @@
 import { expect, test } from 'vitest';
-import { Btn, METER_MAX, STAMINA_MAX, STAGE_LEFT, STAGE_RIGHT, step } from '../src/index.ts';
+import { Btn, METER_MAX, STAMINA_MAX, STAGE_LEFT, STAGE_RIGHT, characters, step } from '../src/index.ts';
+import type { GameState } from '../src/index.ts';
 import { advantage, fight, rng, runUntil, run } from './helpers.ts';
 const { LEFT, RIGHT, UP, DOWN, ATTACK, JUMP, SKILL, DASH, SUPER } = Btn;
 
+/** nhịp cuối của đòn đã chạm (đòn nhiều nhịp thì chờ đủ nhịp) */
+const lastTouch = (type: 'hit' | 'block', who: 'doge' | 'gigachad', key: number) => {
+  const id = key & UP ? 'upS' : key & DOWN ? 'downS' : key & RIGHT ? 'forwardS' : 'neutralS';
+  let left = Math.max(1, characters[who].moves[id].hitboxes.length);
+  return (s: GameState) => s.events.some((e) => e.type === type) && --left === 0;
+};
 // lời khi trúng, lời khi bị đỡ, chạm ở khoảng cách 40 px
 test.each([
   ['doge', SKILL, -3, -9],
   ['doge', RIGHT | SKILL, 2, -10],
-  ['doge', UP | SKILL, null, -23],
+  ['doge', UP | SKILL, null, -17],
   ['doge', DOWN | SKILL, 8, 2],
   ['gigachad', SKILL, 0, -6],
-  ['gigachad', UP | SKILL, null, -24],
+  ['gigachad', UP | SKILL, null, -32],
 ] as const)('%s, phím %i: đúng lời/thiệt', (who, key, onHit, onBlock) => {
   const s = fight(who, 'gigachad', { gap: 40 });
   run(s, 1, key);
-  runUntil(s, (q) => q.events.some((e) => e.type === 'hit'));
-  if (onHit === null)
-    runUntil(s, (q) => q.fighters[1].action === 'falling'); // đòn nhiều nhịp: nhịp cuối mới ngã
+  runUntil(s, lastTouch('hit', who, key));
+  if (onHit === null) runUntil(s, (q) => q.fighters[1].action === 'falling');
   else expect(advantage(s, 0)).toBe(onHit);
   const b = fight(who, 'gigachad', { gap: 40 });
   run(b, 1, key, DOWN);
-  runUntil(b, (q) => q.events.some((e) => e.type === 'block'), 0, DOWN);
+  runUntil(b, lastTouch('block', who, key), 0, DOWN);
   expect(advantage(b, 0, DOWN)).toBe(onBlock);
 });
 

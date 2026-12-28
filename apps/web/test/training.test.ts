@@ -48,7 +48,7 @@ test('guardAfterFirst: trúng đòn đầu rồi mới đỡ', () => {
 test('máu và nộ tự đầy lại, đồng hồ không chạy, không bao giờ KO', () => {
   const d = drill('stand', ATTACK);
   expect(d.match.state.fighters.map((f) => [f.hp, f.meter])).toEqual([
-    [900, METER_MAX],
+    [940, METER_MAX],
     [1100, METER_MAX],
   ]);
   for (let i = 0; i < 100; i++) {

@@ -128,7 +128,7 @@ function text(
   edge = '#000000',
   align: CanvasTextAlign = 'center',
 ) {
-  c.font = `italic 900 ${size}px "Arial Black", Impact, sans-serif`;
+  c.font = `italic 900 ${size}px Arial, sans-serif`;
   c.textAlign = align;
   c.textBaseline = 'middle';
   c.lineJoin = 'round';

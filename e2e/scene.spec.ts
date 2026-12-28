@@ -21,7 +21,7 @@ test('tuyệt chiêu của cả hai, KO rồi đánh lại: đủ hình, không 
   await page.waitForTimeout(100);
   await photo('stand');
   for (const [i, keys, wait, name] of [
-    [0, ['KeyS', 'KeyI'], `fighters[0].move === 'super' && ${state}.fighters[0].actionFrame > 40`, 'rain'],
+    [0, ['KeyS', 'KeyI'], 'cinematic?.frame > 60', 'moon'],
     [1, ['ArrowDown', 'Quote'], 'cinematic?.frame > 60', 'cinematic'],
   ] as const) {
     await page.evaluate(`${state}.fighters[${i}].meter = 1200; ${state}.fighters[0].x = 29000; ${state}.fighters[1].x = 35000`);

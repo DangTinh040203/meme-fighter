@@ -98,7 +98,7 @@ export const gigachad: CharacterDef = {
       kind: 'special',
       startup: 5,
       active: 10,
-      recovery: 36,
+      recovery: 44,
       damage: 80,
       guard: 'mid',
       hitstun: 20,

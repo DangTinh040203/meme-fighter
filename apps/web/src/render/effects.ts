@@ -45,6 +45,8 @@ export interface Impact {
   dir: 1 | -1;
   up: number;
   angle: number;
+  /** nhịp giữa của đòn nhiều nhịp: chưa hiện chữ, để dành cho nhịp chốt */
+  midway?: boolean;
 }
 export function impactOf(s: Readonly<GameState>, e: GameEvent): Impact {
   const a = s.fighters[e.fighter],
@@ -52,7 +54,8 @@ export function impactOf(s: Readonly<GameState>, e: GameEvent): Impact {
     m = e.move ? characters[a.char].moves[e.move] : null,
     w = m && (m.hitboxes.find((h) => a.actionFrame >= h.from && a.actionFrame <= h.to) ?? m.hitboxes[0]),
     field = m?.behaviors.find((b) => b.type === 'multiHitField'),
-    damage = field?.damage ?? w?.damage ?? m?.damage ?? 50,
+    last = !!m && m.hitboxes.length > 1 && w === m.hitboxes.at(-1), // nhịp chốt của đòn nhiều nhịp thì nổ to như cả đòn
+    damage = last ? m.damage : (field?.damage ?? w?.damage ?? m?.damage ?? 50),
     dir = d.x === a.x ? a.facing : d.x > a.x ? 1 : -1;
   const strength =
     damage >= 75 || (m?.knockdown && damage >= 50) ? 3 : (m?.kind === 'light' && damage < 45) || damage < 20 ? 1 : 2;
@@ -61,6 +64,7 @@ export function impactOf(s: Readonly<GameState>, e: GameEvent): Impact {
     strength,
     dir,
     up: Math.max(12, Math.min(characters[d.char].stand.h - 14, middle)),
+    midway: !!m && m.hitboxes.length > 1 && !last,
     angle: m?.launch ? -60 : e.move === 'airJ2' || e.move === 'airS' ? 40 : 0,
   };
 }
@@ -91,7 +95,7 @@ export function effectsFor(e: GameEvent, pair: readonly [Words, Words], hit: Imp
         { kind: 'streak', ...blow, frames: 6 + n * 2, scale: 0.7 + 0.35 * n, grow: 0.8 + 0.5 * n },
         ...(n > 1 ? [{ kind: 'chip' as const, ...blow, frames: 10 + n * 2, scale: 0.8 + 0.2 * n }] : []),
         ...(n > 2 ? [{ kind: 'ring' as const, ...blow, angle: 0, frames: 12, scale: 0.35, grow: 1.15 }] : []),
-        ...(heavy ? [{ kind: 'word' as const, ...at, frames: 40, text: own ?? w[e.frame % w.length]! }] : []),
+        ...(heavy && !hit.midway ? [{ kind: 'word' as const, ...at, frames: 40, text: own ?? w[e.frame % w.length]! }] : []),
       ];
     }
     case 'block':

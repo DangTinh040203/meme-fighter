@@ -6,7 +6,7 @@ test('trận mới có đúng giá trị khởi điểm', () => {
   const s = createMatch('doge', 'gigachad');
   expect(s).toMatchObject({ frame: 0, phase: 'intro', timer: 5940, round: 1, wins: [0, 0], winner: null });
   expect(s.fighters.map((f) => [f.x, f.y, f.facing, f.hp, f.meter])).toEqual([
-    [22000, 0, 1, 900, 0],
+    [22000, 0, 1, 940, 0],
     [42000, 0, -1, 1100, 0],
   ]);
 });

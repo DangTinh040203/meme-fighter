@@ -43,7 +43,7 @@ test('dáng xen giữa: số nội suy đều, hình và lớp đổi ở giữa
   expect(between(r, a, b, 0.25).arm!.z).toBeUndefined(); expect(between(r, a, b, 0.75)).toMatchObject({ arm: { z: 7 }, body: { art: 'thin' }, wind: { hide: true } });
   const s = between(r, a, b, 0.75).bat!; expect(s.hide).toBeUndefined(); expect((s.scale as Vec)[0]).toBeGreaterThan(0.4);
   expect(between(r, a, b, 1.1).arm!.to![0]).toBeCloseTo(42);
-  const turn = { ...a, root: { scale: [-1, 1] } } as Pose; expect((between(r, a, turn, 0.5).root!.scale as Vec)[0]).toBeCloseTo(-0.35);
+  const turn = { ...a, root: { scale: [-1, 1] } } as Pose; expect((between(r, a, turn, 0.5).root!.scale as Vec)[0]).toBeCloseTo(-0.8);
 });
 test('tween cho ra đúng một kết quả mỗi lần chạy, thưa hơn thì ít hình hơn', () => {
   const names = (px: number) => Object.keys(tween(source, characters.gigachad, px).poses);
@@ -55,4 +55,10 @@ test('--check báo tên file lệch mà không ghi', () => {
     expect([sync(v1, dir, true), sync(v1, dir, false), sync(v1, dir, true)]).toEqual([all, all, []]);
     expect(sync({ ...v1, 'doge/sprites.png': Buffer.from([2]) }, dir, true)).toEqual(['doge/sprites.png']); expect([...readFileSync(join(dir, 'doge/sprites.png'))]).toEqual([1]);
   } finally { rmSync(dir, { recursive: true }); }
+});
+test('đổi kiểu thân (đứng, bốn chân, ngồi) thì không trộn khớp, để đầu không rời khỏi thân', async () => {
+  const { source: doge } = await import('./doge.ts'), pose = (k: string): Pose => (doge.poses as Record<string, Pose>)[k]!;
+  for (const [a, b] of [['deflate1', 'deflate2'], ['idle1', 'dash1'], ['drop2', 'getUp']] as const) for (const [t, near] of [[0.4, a], [0.6, b]] as const) {
+    const mid = between(doge.rig, pose(a), pose(b), t); expect([mid.head, mid.body]).toEqual([pose(near).head, pose(near).body]);
+  }
 });

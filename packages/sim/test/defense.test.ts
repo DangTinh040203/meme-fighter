@@ -45,7 +45,7 @@ test('Sigma Stance bắt đòn cận chiến: không mất máu, trả 100 và l
   run(s, 3);
   run(s, 1, DOWN | SKILL);
   expect(types(run(s, 40))).toContain('counter');
-  expect(s.fighters.map((f) => f.hp)).toEqual([1100, 800]);
+  expect(s.fighters.map((f) => f.hp)).toEqual([1100, 840]);
 });
 
 test('Sigma Stance bắt được cả đòn nhảy', () => {
@@ -62,5 +62,5 @@ test('Sigma Stance không bắt được chữ WOW', () => {
   run(s, 18);
   run(s, 1, DOWN | SKILL);
   expect(types(run(s, 40))).toContain('hit');
-  expect(s.fighters.map((f) => f.hp)).toEqual([1040, 900]);
+  expect(s.fighters.map((f) => f.hp)).toEqual([1040, 940]);
 });

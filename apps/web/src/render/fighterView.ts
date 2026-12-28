@@ -63,10 +63,11 @@ export class FighterView {
     this.#img = scene.add.image(0, 0, 'fx', 0);
   }
   /** `landed`: số khung từ lúc chạm đất gần nhất, để bẹp người xuống rồi nảy lại. */
-  update(s: Readonly<GameState>, landed: number): void {
+  update(s: Readonly<GameState>, landed: number, slip = { x: 0, y: 0 }): void {
     const f = s.fighters[this.#i],
       c = arts[f.char].cell,
-      v = spriteAt(arts, s, this.#i),
+      at = spriteAt(arts, s, this.#i),
+      v = { ...at, x: at.x + slip.x, y: at.y + slip.y }, // slip: vị trí vẽ lùi lại giữa hai nhịp
       w = warpAt(s, this.#i, landed),
       key = lookOf(s, this.#i);
     if (this.#key !== key) {

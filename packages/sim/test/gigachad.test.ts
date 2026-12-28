@@ -35,7 +35,7 @@ test('Jawline Uppercut hai nhịp, nhịp sau mới ngã', () => {
     ['upS', 1],
     ['upS', 2],
   ]);
-  expect(s.fighters[1].hp).toBe(780);
+  expect(s.fighters[1].hp).toBe(820);
 });
 test('Búa Kép: búa đầu giữ chân, búa sau mới ngã', () => {
   const s = fight('gigachad', 'doge', { gap: 45 });

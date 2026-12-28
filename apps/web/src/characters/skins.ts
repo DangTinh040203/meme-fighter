@@ -34,8 +34,8 @@ export interface Skin {
 export const skins: Record<CharacterId, Skin> = {
   doge: {
     color: 0xe8a33d,
-    hitWords: ['wow', 'such pain', 'much ouch', 'very hit', 'so toang'],
-    moveWords: { downS: 'BONK!', airS: 'BONK!', ult: 'MEGA WOW!!!' },
+    hitWords: ['wow', 'such fight', 'very skill', 'much ouch', 'so toang'],
+    moveWords: { airS: 'BONK!', j4: 'such xương', upS: 'much nướng', throwJ: 'very lick' },
     winQuote: 'such win. very fighter. wow.',
     art: dogeArt,
     fx: dogeFx,

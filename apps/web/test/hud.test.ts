@@ -25,12 +25,12 @@ test('vệt máu chờ 30 khung rồi rút 1% mỗi khung', () => {
   const s = createMatch('doge', 'gigachad'),
     hud = new HudModel();
   hud.update(at(s, 1));
-  s.fighters[0].hp = 450;
+  s.fighters[0].hp = 470;
   expect(hud.update(at(s, 2))).toMatchObject({ hp: [0.5, 1], trail: [1, 1] });
   expect(hud.update(at(s, 32)).trail[0]).toBeCloseTo(1);
   expect(hud.update(at(s, 52)).trail[0]).toBeCloseTo(0.8);
   expect(hud.update(at(s, 200)).trail[0]).toBeCloseTo(0.5);
-  s.fighters[0].hp = 900;
+  s.fighters[0].hp = 940;
   expect(hud.update(at(s, 201)).trail[0]).toBe(1);
 });
 test('combo hiện từ 2 đòn ở phía người đánh và còn 45 khung', () => {

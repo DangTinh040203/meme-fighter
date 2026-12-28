@@ -31,7 +31,7 @@ test('hai viên đạn chạm nhau thì cùng biến mất', () => {
     const s = fight('doge', foe, { gap: 200 });
     run(s, 1, SKILL, SKILL);
     expect(types(run(s, 40))).toContain('projectileClash');
-    expect([s.projectiles.length, s.fighters[0].hp]).toEqual([0, 900]);
+    expect([s.projectiles.length, s.fighters[0].hp]).toEqual([0, 940]);
   }
 });
 
@@ -55,10 +55,10 @@ test('Phonk Flex: S đỡ được, tan sau 200 px', () => {
   run(s, 1, SKILL);
   runUntil(s, touched('projectileSpawn'));
   expect(runUntil(s, (q) => q.projectiles.length === 0)).toBe(26); // 25 khung x 8 px
-  expect(s.fighters[1].hp).toBe(900);
+  expect(s.fighters[1].hp).toBe(940);
 });
 
-test('Much Zoom: đi đúng 160 px; trúng +2, bị đỡ -10', () => {
+test('Much Zoom: đi đúng 160 px; trúng đủ 3 nhịp thì lời, bị đỡ thì hớ', () => {
   const s = fight('doge', 'gigachad', { gap: 400 });
   const x = s.fighters[0].x;
   run(s, 1, RIGHT | SKILL);
@@ -68,9 +68,10 @@ test('Much Zoom: đi đúng 160 px; trúng +2, bị đỡ -10', () => {
     ['hit', 0, 2],
     ['block', DOWN, -10],
   ] as const) {
-    const g = fight('doge', 'gigachad', { gap: 120 });
+    const g = fight('doge', 'gigachad', { gap: 40 });
     run(g, 1, RIGHT | SKILL, held);
-    runUntil(g, touched(type), 0, held);
+    let left = 3;
+    runUntil(g, (q) => touched(type)(q) && --left === 0, 0, held);
     expect(advantage(g, 0, held)).toBe(expected);
   }
 });
@@ -86,7 +87,7 @@ test('To The Moon: bay cao 90 px, trúng thì đối thủ ngã', () => {
   expect(top).toBe(9000);
   const g = fight('doge', 'gigachad', { gap: 40 });
   run(g, 1, UP | SKILL);
-  run(g, 15);
+  runUntil(g, (q) => q.fighters[1].action === 'falling');
   expect([g.fighters[1].hp, g.fighters[1].action]).toEqual([990, 'falling']);
 });
 
@@ -96,5 +97,5 @@ test('To The Moon đánh bật đối thủ nhảy vào mà không mất máu', 
   run(s, 18, 0, LEFT);
   run(s, 1, UP | SKILL, Btn.ATTACK);
   run(s, 25);
-  expect([s.fighters[0].hp, s.fighters[1].hp]).toEqual([900, 990]);
+  expect([s.fighters[0].hp, s.fighters[1].hp]).toEqual([940, 990]);
 });

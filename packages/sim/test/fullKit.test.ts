@@ -62,7 +62,8 @@ const scenes: [name: string, p1: CharacterId, p2: CharacterId, start: FightOptio
   ['túm', 'gigachad', 'doge', { gap: 50 }, [[1, RIGHT | SKILL, 0]], 'grab'],
   ['hai bên cùng túm', 'gigachad', 'gigachad', { gap: 50 }, [[1, RIGHT | SKILL, LEFT | SKILL]], 'moveStart'],
   ['Gigachad Mode', 'gigachad', 'doge', { gap: 60, meter: [METER_MAX, 0] }, [[1, SUPER, 0]], 'cinematicEnd'],
-  ['mưa Dogecoin', 'doge', 'gigachad', { gap: 300, meter: [METER_MAX, 0] }, [[1, SUPER, 0]], 'hit'],
+  ['BAY LÊN TRĂNG', 'doge', 'gigachad', { gap: 80, meter: [METER_MAX, 0] }, [[1, SUPER, 0]], 'cinematicEnd'],
+  ['GỒNG', 'doge', 'gigachad', { gap: 110, meter: [METER_MAX, 0] }, [[1, Btn.SUPER, 0]], 'hit'],
   ['đạn chạm đạn', 'doge', 'gigachad', { gap: 200 }, [[1, SKILL, SKILL]], 'projectileClash'],
   ['cùng ra tuyệt chiêu', 'doge', 'gigachad', { gap: 60, meter: [METER_MAX, METER_MAX] }, [[1, SUPER, SUPER]], 'superFreeze'],
 ];
@@ -70,7 +71,7 @@ test.each(scenes)('%s: tua lại 8 khung ở mọi thời điểm đều ra như
   const s = fight(p1, p2, start);
   const past: { copy: GameState; input: readonly [number, number] }[] = [],
     seen = new Set<string>();
-  for (const [frames, a, b] of [...script, [270, 0, 0]] as Script)
+  for (const [frames, a, b] of [...script, [300, 0, 0]] as Script)
     for (let i = 0; i < frames; i++) {
       past.push({ copy: cloneState(s), input: [a, b] });
       if (past.length > 8) past.shift();

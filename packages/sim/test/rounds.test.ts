@@ -37,10 +37,10 @@ test('hiệp quyết định cũng hoà thì trận hoà', () => {
 });
 
 test('hết 99 giây thì so phần trăm máu', () => {
-  const s = fight('doge', 'gigachad', { hp: [450, 540] }); // 50% và 49%
+  const s = fight('doge', 'gigachad', { hp: [470, 540] }); // 50% và 49%
   run(s, 5940);
   expect([s.phase, s.roundWinner, s.wins]).toEqual(['roundEnd', 0, [1, 0]]);
-  const even = fight('doge', 'gigachad', { hp: [450, 550] });
+  const even = fight('doge', 'gigachad', { hp: [470, 550] });
   run(even, 5940);
   expect([even.roundWinner, even.wins]).toEqual(['draw', [1, 1]]);
 });
@@ -50,7 +50,7 @@ test('hiệp mới đầy máu, về chỗ cũ, giữ nguyên nộ', () => {
   [s.fighters[0].meter, s.fighters[1].meter] = [300, 700];
   finishRound(s, 1);
   expect(s.fighters.map((f) => [f.x, f.hp, f.meter])).toEqual([
-    [22000, 900, 300],
+    [22000, 940, 300],
     [42000, 1100, 700],
   ]);
   expect(s.timer).toBe(5940);
