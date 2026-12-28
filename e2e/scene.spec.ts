@@ -21,10 +21,10 @@ test('tuyệt chiêu của cả hai, KO rồi đánh lại: đủ hình, không 
   await page.waitForTimeout(100);
   await photo('stand');
   for (const [i, keys, wait, name] of [
-    [0, ['KeyK', 'KeyL'], `fighters[0].move === 'super' && ${state}.fighters[0].actionFrame > 40`, 'rain'],
-    [1, ['Period', 'Slash'], 'cinematic?.frame > 60', 'cinematic'],
+    [0, ['KeyI'], `fighters[0].move === 'super' && ${state}.fighters[0].actionFrame > 40`, 'rain'],
+    [1, ['Quote'], 'cinematic?.frame > 60', 'cinematic'],
   ] as const) {
-    await page.evaluate(`${state}.fighters[${i}].meter = 1000; ${state}.fighters[0].x = 29000; ${state}.fighters[1].x = 35000`);
+    await page.evaluate(`${state}.fighters[${i}].meter = 1200; ${state}.fighters[0].x = 29000; ${state}.fighters[1].x = 35000`);
     for (const k of keys) await page.keyboard.down(k);
     await page.waitForFunction(`${state}.${wait}`);
     for (const k of keys) await page.keyboard.up(k);
@@ -36,7 +36,7 @@ test('tuyệt chiêu của cả hai, KO rồi đánh lại: đủ hình, không 
   await page.waitForFunction(`${state}.phase === 'intro'`);
   await page.evaluate(`${meme}.skip(250)`);
   await page.keyboard.down('KeyD');
-  await page.waitForFunction(`${state}.fighters[0].action === 'walkF'`);
+  await page.waitForFunction(`${state}.fighters[0].action === 'run'`);
   await page.keyboard.up('KeyD');
   await photo('again');
   expect(problems).toEqual([]);

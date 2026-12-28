@@ -1,9 +1,10 @@
-import { characters } from '@meme/sim';
+import { METER_MAX, STAMINA_MAX, characters } from '@meme/sim';
 import type { GameState } from '@meme/sim';
 export interface HudView {
   hp: readonly [number, number];
   trail: readonly [number, number];
   meter: readonly [number, number];
+  stamina: readonly [number, number];
   clock: string;
   pips: readonly [number, number];
   combo: { side: 0 | 1; hits: number } | null;
@@ -37,7 +38,8 @@ export class HudModel {
     return {
       hp: [...this.#hp],
       trail: [...this.#trail],
-      meter: [s.fighters[0].meter / 1000, s.fighters[1].meter / 1000],
+      meter: [s.fighters[0].meter / METER_MAX, s.fighters[1].meter / METER_MAX],
+      stamina: [s.fighters[0].stamina / STAMINA_MAX, s.fighters[1].stamina / STAMINA_MAX],
       clock: s.rules.infiniteTime ? '∞' : String(Math.ceil(s.timer / 60)),
       pips: [Math.min(2, s.wins[0]), Math.min(2, s.wins[1])],
       combo: this.#combo ? { side: this.#combo.side, hits: this.#combo.hits } : null,

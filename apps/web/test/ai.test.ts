@@ -35,7 +35,7 @@ test.each([
 ] as const)('%s không phản ứng trước %i khung', (level, delay) => {
   let earliest = 999; // hai thế giới giống hệt, một bên đối thủ bấm nút ở khung T
   for (const [foe, me] of PAIRS)
-    for (const key of [Btn.SPECIAL, Btn.UP | Btn.SPECIAL, Btn.RIGHT | Btn.SPECIAL, Btn.RIGHT])
+    for (const key of [Btn.SKILL, Btn.UP | Btn.SKILL, Btn.RIGHT | Btn.SKILL, Btn.RIGHT])
       for (let seed = 1; seed <= 10; seed++) {
         const a = fight(foe, me, { gap: 380 }),
           b = cloneState(a),
@@ -96,7 +96,7 @@ test('không đứng đơ, không nép tường, không lặp một đòn', { ti
         play(pair, ai(level), foe, 3, (s) => {
           const [f, o] = s.fighters,
             on = s.phase === 'fight' && !s.freeze && !s.cinematic;
-          still = on && (f.action === 'idle' || f.action === 'crouch') ? still + 1 : 0;
+          still = on && (f.action === 'idle' || f.action === 'guard') ? still + 1 : 0;
           stillMax = Math.max(stillMax, still);
           wall = on && Math.min(f.x - 2000, 62000 - f.x) < 4000 && Math.abs(f.x - o.x) > 15000 ? wall + 1 : 0;
           wallMax = Math.max(wallMax, wall);
@@ -110,14 +110,14 @@ test('không đứng đơ, không nép tường, không lặp một đòn', { ti
       }
 });
 test.each([
-  ['doge', 'standL', 60],
+  ['doge', 'j1', 60],
   ['doge', 'neutralS', 600],
   ['doge', 'upS', 60],
-  ['doge', 'jumpH', 170],
+  ['doge', 'airJ', 170],
   ['gigachad', 'forwardS', 56],
   ['gigachad', 'neutralS', 220],
   ['gigachad', 'upS', 60],
-  ['gigachad', 'jumpH', 120],
+  ['gigachad', 'airJ', 120],
 ] as const)('lặp một đòn không thắng được Khó: %s %s', (who, id, range) => {
   let won = 0;
   for (const me of ['doge', 'gigachad'] as const)

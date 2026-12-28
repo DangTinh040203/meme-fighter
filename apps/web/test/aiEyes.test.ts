@@ -5,16 +5,15 @@ import type { MoveId } from '@meme/sim';
 import { fight } from '../../../packages/sim/test/helpers.ts';
 import { contactFrame } from '../src/ai/frameData.ts';
 import { Memory, predict } from '../src/ai/memory.ts';
-const { RIGHT, UP, DOWN, LIGHT, HEAVY, SPECIAL } = Btn;
+const { RIGHT, UP, DOWN, ATTACK, JUMP, SKILL } = Btn;
 const KEYS: [MoveId, number][] = [
-  ['standL', LIGHT],
-  ['standH', HEAVY],
-  ['crouchL', DOWN | LIGHT],
-  ['crouchH', DOWN | HEAVY],
-  ['neutralS', SPECIAL],
-  ['forwardS', RIGHT | SPECIAL],
-  ['upS', UP | SPECIAL],
-  ['downS', DOWN | SPECIAL],
+  ['j1', ATTACK],
+  ['launch', UP | ATTACK],
+  ['sweep', DOWN | ATTACK],
+  ['neutralS', SKILL],
+  ['forwardS', RIGHT | SKILL],
+  ['upS', UP | SKILL],
+  ['downS', DOWN | SKILL],
 ];
 
 test('contactFrame khớp với luật đánh thật ở mọi khoảng cách', () => {
@@ -34,18 +33,18 @@ test('contactFrame khớp với luật đánh thật ở mọi khoảng cách', 
   expect(wrong).toEqual([]);
 });
 test.each([
-  ['doge', UP | RIGHT, 5],
-  ['gigachad', UP | RIGHT, 5],
-  ['doge', RIGHT | SPECIAL, 1],
-  ['doge', UP | SPECIAL, 1],
-  ['gigachad', UP | SPECIAL, 1],
+  ['doge', JUMP | RIGHT, 5],
+  ['gigachad', JUMP | RIGHT, 5],
+  ['doge', RIGHT | SKILL, 1],
+  ['doge', UP | SKILL, 1],
+  ['gigachad', UP | SKILL, 1],
 ] as const)('predict: %s, phím %i, đoán đúng đường bay', (who, key, hold) => {
   const s = fight(who, 'doge', { gap: 500 });
   for (let i = 0; i < hold; i++) step(s, key, 0);
   const path = predict(new Memory(1, 0).look(s).seen, characters[who], 25),
     c = cloneState(s);
   for (let k = 1; k <= 25; k++) {
-    step(c, 0, 0);
+    step(c, key & RIGHT, 0); // trên không phải giữ hướng mới bay tiếp
     expect(Math.abs(path[k]!.x - c.fighters[0].x) + Math.abs(path[k]!.y - c.fighters[0].y)).toBeLessThanOrEqual(3);
   }
 });

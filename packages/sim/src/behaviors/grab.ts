@@ -48,7 +48,7 @@ export function resolveGrabs(s: GameState): void {
   d.vx = 0;
   d.vy = 0;
   d.pushLeft = 0;
-  d.crouching = false;
+  d.dashLeft = 0;
   emit(s, 'grab', i, a.move);
   if (findBehavior(m, 'cinematic')) {
     s.cinematic = { attacker: i, frame: 0 };

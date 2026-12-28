@@ -49,7 +49,6 @@ export function projectileContact(s: GameState, i: PlayerIndex): Contact | null 
     melee: false,
     countsAsMove: true,
     knockdown: m.knockdown,
-    juggle: false,
     projectileId: p.id,
   };
 }

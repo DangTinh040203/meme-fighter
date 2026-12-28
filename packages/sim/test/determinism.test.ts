@@ -9,8 +9,8 @@ function mash(seed: number) {
   let a = 0,
     b = 0;
   return () => {
-    if (r() % 6 === 0) a = r() & 127;
-    if (r() % 6 === 0) b = r() & 127;
+    if (r() % 6 === 0) a = r() & 511;
+    if (r() % 6 === 0) b = r() & 511;
     return [a, b] as const;
   };
 }
@@ -73,7 +73,7 @@ test('input đối xứng cho trận đấu đối xứng, không thiên vị P1
         r = rng(seed * 977);
       let a = 0;
       for (let i = 0; i < 4000; i++) {
-        if (r() % 6 === 0) a = r() & 127;
+        if (r() % 6 === 0) a = r() & 511;
         step(s, a, flip(a));
         const [p, q] = view(s);
         expect(p, `${c}, seed ${seed}, khung ${i}`).toEqual(q);

@@ -13,10 +13,10 @@ test('trận mới có đúng giá trị khởi điểm', () => {
 
 test('intro dài 150 khung, bỏ qua nút bấm, rồi phát sự kiện fight', () => {
   const s = createMatch('doge', 'gigachad');
-  run(s, INTRO_FRAMES - 1, Btn.HEAVY);
+  run(s, INTRO_FRAMES - 1, Btn.ATTACK);
   expect(s.phase).toBe('intro');
-  expect(run(s, 1, Btn.HEAVY).map((e) => e.type)).toEqual(['fight']);
-  run(s, 5, Btn.HEAVY); // giữ nút từ trước thì không tính là vừa bấm
+  expect(run(s, 1, Btn.ATTACK).map((e) => e.type)).toEqual(['fight']);
+  run(s, 5, Btn.ATTACK); // giữ nút từ trước thì không tính là vừa bấm
   expect([s.phase, s.fighters[0].move, s.timer]).toEqual(['fight', null, 5935]);
 });
 
@@ -53,6 +53,6 @@ test('đổi bất kỳ field nào, trừ events, thì hash đổi', () => {
 });
 
 test('trái + phải và lên + xuống triệt tiêu nhau, các nút khác giữ nguyên', () => {
-  expect(cleanInput(Btn.LEFT | Btn.RIGHT | Btn.LIGHT)).toBe(Btn.LIGHT);
+  expect(cleanInput(Btn.LEFT | Btn.RIGHT | Btn.ATTACK)).toBe(Btn.ATTACK);
   expect(cleanInput(Btn.UP | Btn.DOWN | Btn.RIGHT)).toBe(Btn.RIGHT);
 });

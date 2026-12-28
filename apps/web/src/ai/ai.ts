@@ -1,4 +1,5 @@
 import {
+  APPROACH_COST,
   Btn,
   KNOCKDOWN_FRAMES,
   LENIENCY_FRAMES,
@@ -21,23 +22,23 @@ import type { AiLevel } from './params.ts';
 export type { AiLevel } from './params.ts';
 
 const KEYS: Record<MoveId, InputFrame> = {
-  standL: Btn.LIGHT,
-  standL2: Btn.LIGHT,
-  standL3: Btn.LIGHT,
-  standH: Btn.HEAVY,
-  standH2: Btn.HEAVY,
-  crouchL: Btn.DOWN | Btn.LIGHT,
-  crouchH: Btn.DOWN | Btn.HEAVY,
-  jumpL: Btn.LIGHT,
-  jumpH: Btn.HEAVY,
-  neutralS: Btn.SPECIAL,
-  forwardS: Btn.SPECIAL,
-  upS: Btn.UP | Btn.SPECIAL,
-  downS: Btn.DOWN | Btn.SPECIAL,
-  super: Btn.HEAVY | Btn.SPECIAL,
+  j1: Btn.ATTACK,
+  j2: Btn.ATTACK,
+  j3: Btn.ATTACK,
+  j4: Btn.ATTACK,
+  launch: Btn.UP | Btn.ATTACK,
+  sweep: Btn.DOWN | Btn.ATTACK,
+  dashJ: Btn.ATTACK,
+  airJ: Btn.ATTACK,
+  airJ2: Btn.ATTACK,
+  neutralS: Btn.SKILL,
+  forwardS: Btn.SKILL,
+  upS: Btn.UP | Btn.SKILL,
+  downS: Btn.DOWN | Btn.SKILL,
+  super: Btn.SUPER,
 };
-const BUTTONS = Btn.LIGHT | Btn.HEAVY | Btn.SPECIAL;
-const GROUND: readonly MoveId[] = ['standL', 'standH', 'crouchL', 'crouchH', 'neutralS', 'forwardS', 'upS', 'downS'];
+const BUTTONS = Btn.ATTACK | Btn.JUMP | Btn.SKILL | Btn.DASH | Btn.SUPER;
+const GROUND: readonly MoveId[] = ['j1', 'launch', 'sweep', 'neutralS', 'forwardS', 'upS', 'downS'];
 const LOOK = 70; // đoán trước tối đa 70 khung
 const HOLD = 10; // giữ một hướng ít nhất 10 khung, không thì rung ở mép tầm đòn
 const CORNER = 80 * PX; // không tự lùi vào 80 px sát tường
@@ -50,7 +51,7 @@ const ready = (f: FighterState): boolean =>
   (f.y === 0 &&
     f.holdLeft === 0 &&
     ((f.action === 'move' && f.actionFrame >= f.moveEnd) ||
-      ((f.action === 'hitstun' || f.action === 'blockstun') && f.stun === 0) ||
+      ((f.action === 'hitstun' || f.action === 'blockstun' || f.action === 'dizzy') && f.stun === 0) ||
       (f.action === 'knockdown' && f.actionFrame >= KNOCKDOWN_FRAMES)));
 
 export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): InputSource {
@@ -128,11 +129,11 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
       gap = Math.abs(here.x - self.x);
     const toward = side === 1 ? Btn.RIGHT : Btn.LEFT,
       back = side === 1 ? Btn.LEFT : Btn.RIGHT,
-      low = back | Btn.DOWN;
+      guard = toward | Btn.DOWN; // đỡ thì phải quay mặt về đối thủ
     const foeAt = (n: number): Spot => ({ gap: (at(n).x - self.x) * side, y: at(n).y });
     const theirMove = seen.action === 'move' && seen.move ? their.moves[seen.move] : null,
       theirFrame = seen.actionFrame + dt;
-    const jumping = (seen.y > 0 || seen.action === 'prejump') && (!theirMove || seen.move === 'jumpL' || seen.move === 'jumpH');
+    const jumping = (seen.y > 0 || seen.action === 'prejump') && (!theirMove || seen.move === 'airJ' || seen.move === 'airJ2');
     const attacking = theirMove !== null && theirFrame <= lastActive(theirMove);
 
     const tired = (id: MoveId): boolean => id === last && repeats >= REPEAT;
@@ -140,9 +141,10 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
       id === 'super'
         ? self.meter >= METER_MAX
         : !findBehavior(mine.moves[id], 'projectile') || !s.projectiles.some((q) => q.owner === me);
+    const fresh = (keys: InputFrame): InputFrame => (keys & BUTTONS & self.input ? keys & ~BUTTONS : keys); // nút còn đang giữ thì nhả ra trước đã
     const press = (id: MoveId): InputFrame => {
-      const keys = KEYS[id] | (id === 'forwardS' ? (self.facing === 1 ? Btn.RIGHT : Btn.LEFT) : 0);
-      return keys & BUTTONS & self.input ? keys & ~BUTTONS : keys; // nút còn đang giữ thì nhả ra trước đã
+      const keys = KEYS[id] | (id === 'forwardS' ? toward : 0);
+      return fresh(keys);
     };
     const start = (id: MoveId, certain: boolean): InputFrame => {
       if (id !== last) {
@@ -158,19 +160,25 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
       return press(id);
     };
     const jump = (direction: InputFrame): InputFrame => {
-      jumpKeys = direction | Btn.UP;
-      return jumpKeys;
+      jumpKeys = direction | Btn.JUMP;
+      return fresh(jumpKeys);
     };
 
     // 1. đang làm dở
-    const upright = jumping || (attacking && theirMove?.guard === 'overhead');
     if (self.action === 'prejump') return jumpKeys;
-    if (self.action === 'jump')
-      return !self.airAttackUsed && gap < 90 * PX && framesToLand(self.y, self.vy, mine.gravity) <= mine.moves.jumpH.startup + 3
-        ? press('jumpH')
-        : 0;
+    if (self.y > 0 && (self.action === 'jump' || self.action === 'move')) {
+      const hold = gap > 20 * PX ? jumpKeys & (Btn.LEFT | Btn.RIGHT) : 0;
+      if (self.action === 'move') return self.contact !== 'none' && self.move === 'airJ' && p.combo > 1 ? press('airJ2') : hold;
+      const juggle = here.y > 0 && Math.abs(here.y - self.y) < 50 * PX;
+      return !self.airAttackUsed &&
+        gap < 60 * PX &&
+        (juggle || framesToLand(self.y, self.vy, mine.gravity) <= mine.moves.airJ.startup + 6)
+        ? press('airJ')
+        : hold;
+    }
+    if (self.action === 'dash') return gap < 62 * PX ? press('dashJ') : 0;
     if (!ready(self)) {
-      if (self.action !== 'move' || self.y > 0) return guardNext || (attacking && guardNow) ? (upright ? back : low) : 0;
+      if (self.action !== 'move' || self.y > 0) return guardNext || (attacking && guardNow) ? guard : 0;
       if (self.move !== running) {
         running = self.move;
         length++;
@@ -185,8 +193,9 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
             ? plan.follow[running!]?.find((id) => usable(id) && contactFrame(mine, id, their, apart) > 0)
             : undefined;
         if (next) return press(next);
+        if (running === 'launch' && landed) return jump(toward);
       }
-      return guardNext && self.actionFrame > LENIENCY_FRAMES + 1 ? low : 0;
+      return guardNext && self.actionFrame > LENIENCY_FRAMES + 1 ? guard : 0;
     }
     // 2. đòn đang tới
     let open = false;
@@ -197,7 +206,7 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
       !findBehavior(theirMove, 'projectile') &&
       contactFrame(their, seen.move!, mine, Math.max(0, gap - 6 * PX)) > 0
     ) {
-      if (guardNow) return theirMove.guard === 'unblockable' ? jump(back) : upright ? back : low;
+      if (guardNow) return theirMove.guard === 'unblockable' ? jump(back) : guard;
       open = true;
     }
     const flights = seen.shots.map((q) => ({ ...q, flown: dt, guard: guardShot, hop: hopShot }));
@@ -224,7 +233,7 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
       const lead = framesToRise(mine, (shot.box.y + shot.box.h) * PX);
       if (q.hop && arrives >= lead && arrives <= lead + 8) return jump(toward);
       if (arrives > 6) continue;
-      if (q.guard) return low;
+      if (q.guard) return guard;
       open = true;
     }
     // 3. đối thủ nhảy vào
@@ -234,7 +243,7 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
       const onMe = seen.y > 0 ? Math.abs(at(end).x - self.x) < 80 * PX || gap < 60 * PX : gap < 160 * PX;
       if (onMe && antiAirNow)
         return seen.y > 0 && here.y > 0 && usable('upS') && contactFrame(mine, 'upS', their, foeAt) > 0 ? start('upS', true) : 0;
-      if (onMe && guardNext) return back;
+      if (onMe && guardNext) return guard;
     }
     // 4. đối thủ không đỡ được
     const free = seen.action === 'hitstun' ? seen.stun - dt : theirMove && !attacking ? seen.moveEnd - theirFrame : 0;
@@ -249,16 +258,17 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
                 ? shot.frame
                 : contactFrame(mine, id, their, (n) => {
                     const f = foeAt(w + n);
-                    return { gap: Math.max(Math.min(touching, f.gap), f.gap - w * mine.walkF), y: f.y };
+                    return { gap: Math.max(Math.min(touching, f.gap), f.gap - w * mine.run), y: f.y };
                   });
               if (hit > 0 && w + hit <= free && (!grounded || at(w + hit).y === 0))
-                return w === 0 ? start(id, true) : gap > touching + mine.walkF ? toward : 0;
+                return w === 0 ? start(id, true) : gap > touching + mine.run ? toward : 0;
             }
     }
     // 5. tự quyết định
     const down =
       seen.action === 'falling' ||
       seen.action === 'grabbed' ||
+      (seen.action === 'hitstun' && here.y > 0) ||
       (seen.action === 'knockdown' && theirFrame < KNOCKDOWN_FRAMES - 6);
     const room = side === 1 ? self.x - STAGE_LEFT : STAGE_RIGHT - self.x;
     const bored = still >= PATIENCE;
@@ -275,7 +285,8 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
             ([id, from, to]) =>
               gap >= from * PX &&
               gap <= to * PX &&
-              (id === 'jump' || (id === 'wait' ? !bored : usable(id) && !tired(id))) &&
+              (id === 'jump' ||
+                (id === 'dash' ? self.stamina >= 2 * APPROACH_COST : id === 'wait' ? !bored : usable(id) && !tired(id))) &&
               (!incoming || id === 'neutralS' || id === 'wait'),
           );
           let pick = random(
@@ -286,6 +297,10 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
           );
           const id = list.find((x) => (pick -= x[3]) < 0)?.[0];
           if (id === 'jump') return jump(toward);
+          if (id === 'dash') {
+            thinkAt = 0;
+            return fresh(Btn.DOWN | Btn.DASH);
+          }
           if (id && id !== 'wait') return start(id, false);
         }
       }
@@ -302,22 +317,20 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
         const c = their.moves[id].guard === 'unblockable' ? 0 : contactFrame(their, id, mine, Math.max(0, gap - 4 * PX));
         return c > 0 && c < p.delay + 2;
       });
-    const mayGuard = !open && (guardNext || !unseen);
+    const face = self.facing === side ? 0 : toward;
     const go =
-      unseen && guardNext && !open
+      unseen && guardNext && !open && self.stamina > 150
         ? want === toward && stepIn
           ? toward
-          : want === back
-            ? back
-            : low
-        : want === toward || (want === back && mayGuard)
+          : guard
+        : want !== 0
           ? want
           : sway === 0
             ? toward
-            : sway === 1 && mayGuard && room > CORNER
+            : sway === 1 && !unseen && room > CORNER
               ? back
-              : 0;
-    if (go !== walk && go !== low && s.frame < walkUntil && (mayGuard || !(walk & back))) return walk;
+              : face;
+    if (go !== walk && go !== guard && s.frame < walkUntil) return walk === back && unseen ? face : walk;
     if (go !== walk) {
       walk = go;
       walkUntil = s.frame + HOLD;
@@ -331,7 +344,7 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
       const { seen, dt } = memory.look(s),
         self = s.fighters[me];
       roll(seen);
-      still = s.phase === 'fight' && (self.action === 'idle' || self.action === 'crouch') ? still + 1 : 0;
+      still = s.phase === 'fight' && (self.action === 'idle' || self.action === 'guard') ? still + 1 : 0;
       if (s.phase !== 'fight') thinkAt = s.frame + 1 + random(p.think[1]);
       lastFrame = s.frame;
       lastOut = s.phase === 'fight' ? decide(s, seen, dt) : 0;

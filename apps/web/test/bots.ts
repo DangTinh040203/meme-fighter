@@ -1,5 +1,5 @@
 // apps/web/test/bots.ts
-import { Btn, characters, createMatch, isActionable, step } from '@meme/sim';
+import { Btn, STAMINA_MAX, characters, createMatch, isActionable, step } from '@meme/sim';
 import type { CharacterId, GameState, InputFrame, MoveId, PlayerIndex } from '@meme/sim';
 import { rng } from '../../../packages/sim/test/helpers.ts';
 import { createAi } from '../src/ai/ai.ts';
@@ -12,7 +12,7 @@ export const PAIRS = [
   ['doge', 'doge'],
   ['gigachad', 'gigachad'],
 ] as const;
-const { LEFT, RIGHT, UP, DOWN, LIGHT, HEAVY, SPECIAL } = Btn;
+const { LEFT, RIGHT, UP, DOWN, ATTACK, JUMP, SKILL, DASH, SUPER } = Btn;
 const dice = (seed: number, me: PlayerIndex) => {
   const r = rng(Math.imul(seed + 1, 2654435761) ^ (me * 40503));
   r();
@@ -43,7 +43,7 @@ export const masher: Player = (seed, me) => {
       left = 6 + r(15);
       way = r(100);
       const k = r(100);
-      button = k < 28 ? LIGHT : k < 56 ? HEAVY : k < 82 ? SPECIAL : k < 86 ? HEAVY | SPECIAL : 0;
+      button = k < 45 ? ATTACK : k < 54 ? JUMP : k < 62 ? DASH : k < 82 ? SKILL : k < 86 ? SUPER : 0;
     }
     const { toward, back } = view(s, me);
     return (
@@ -64,7 +64,7 @@ export const masher: Player = (seed, me) => {
     );
   };
 };
-/** Người mới: đi thẳng tới, tới gần thì Mạnh hoặc tới + Chiêu, đỡ 30% số đòn và trễ 20 khung. */
+/** Người mới: đi thẳng tới, tới gần thì bấm J vài cái hoặc tới + Chiêu, đỡ 30% số đòn và trễ 20 khung. */
 export const beginner: Player = (seed, me) => {
   const r = dice(seed, me),
     past: boolean[] = [];
@@ -73,14 +73,14 @@ export const beginner: Player = (seed, me) => {
     wait = 0,
     release = 0;
   return (s) => {
-    const { foe, toward, back, gap } = view(s, me);
+    const { self, foe, toward, gap } = view(s, me);
     past.push(foe.action === 'move');
     const seen = past.length > 20 && past.shift()!;
     if (seen && !was && r(100) < 30) guard = 24;
     was = seen;
     if (guard > 0) {
       guard--;
-      return back;
+      return DOWN | toward;
     }
     if (release > 0) {
       release--;
@@ -88,21 +88,20 @@ export const beginner: Player = (seed, me) => {
     }
     if (gap > 80) return toward;
     if (wait-- > 0) return 0;
-    wait = 12 + r(25);
+    wait = self.action === 'move' && r(100) < 60 ? 6 : 12 + r(25);
     release = 2;
-    return r(100) < 60 ? HEAVY : SPECIAL | toward;
+    return r(100) < 70 ? ATTACK : SKILL | toward;
   };
 };
 const KEYS: Partial<Record<MoveId, InputFrame>> = {
-  standL: LIGHT,
-  standH: HEAVY,
-  crouchL: DOWN | LIGHT,
-  crouchH: DOWN | HEAVY,
-  neutralS: SPECIAL,
-  upS: UP | SPECIAL,
-  downS: DOWN | SPECIAL,
+  j1: ATTACK,
+  launch: UP | ATTACK,
+  sweep: DOWN | ATTACK,
+  neutralS: SKILL,
+  upS: UP | SKILL,
+  downS: DOWN | SKILL,
 };
-/** Tới cách `range` px rồi lặp mãi một đòn, nghỉ ngẫu nhiên 0 đến `pause` khung. `jumpH`: nhảy vào từ `range - 40` đến `range` px, đá 16 khung trước khi chạm đất. */
+/** Tới cách `range` px rồi lặp mãi một đòn, nghỉ ngẫu nhiên 0 đến `pause` khung. `airJ`: nhảy vào từ `range - 40` đến `range` px, đá 16 khung trước khi chạm đất. */
 export const spam =
   (id: MoveId, range: number, pause: number): Player =>
   (seed, me) => {
@@ -116,23 +115,24 @@ export const spam =
         release = false;
         return 0;
       }
-      if (id === 'jumpH' && self.action === 'jump') {
+      if (id === 'airJ' && self.action === 'jump') {
         for (let y = self.y, vy = self.vy; y > 0 && fall < 90; fall++) {
           y += vy;
           vy -= characters[self.char].gravity;
         }
         release = !self.airAttackUsed && fall <= 16;
-        return release ? HEAVY : 0;
+        return release ? ATTACK : toward; // trên không phải giữ hướng mới bay tới
       }
-      if (self.action === 'prejump') return toward | UP; // hướng nhảy chốt ở khung rời đất
+      if (self.action === 'move' && self.y > 0) return toward;
+      if (self.action === 'prejump') return toward | JUMP; // hướng nhảy chốt ở khung rời đất
       if (!isActionable(self)) return 0;
       if (gap > range) return toward;
-      if (id === 'jumpH' && gap < range - 40) return back;
+      if (id === 'airJ' && gap < range - 40) return back;
       if (wait-- > 0) return 0;
       wait = r(pause + 1);
-      if (id === 'jumpH') return toward | UP;
+      if (id === 'airJ') return toward | JUMP;
       release = true;
-      return KEYS[id] ?? SPECIAL | toward;
+      return KEYS[id] ?? SKILL | toward;
     };
   };
 /** Đánh hết một trận; `watch` được gọi sau mỗi khung. */
@@ -162,22 +162,20 @@ export function winRate(a: Player, b: Player, n: number, seed = 1): number {
   return (100 * won) / (8 * n);
 }
 const ATTACKS = [
-  ['doge', 'standL', 60],
-  ['doge', 'standH', 74],
-  ['doge', 'crouchL', 62],
-  ['doge', 'crouchH', 78],
+  ['doge', 'j1', 60],
+  ['doge', 'launch', 58],
+  ['doge', 'sweep', 74],
   ['doge', 'forwardS', 170],
   ['doge', 'downS', 76],
   ['doge', 'neutralS', 300],
-  ['doge', 'jumpH', 170],
-  ['gigachad', 'standL', 62],
-  ['gigachad', 'standH', 78],
-  ['gigachad', 'crouchL', 64],
-  ['gigachad', 'crouchH', 82],
+  ['doge', 'airJ', 170],
+  ['gigachad', 'j1', 62],
+  ['gigachad', 'launch', 62],
+  ['gigachad', 'sweep', 78],
   ['gigachad', 'neutralS', 220],
-  ['gigachad', 'jumpH', 120],
+  ['gigachad', 'airJ', 120],
 ] as const;
-const JUMP = { doge: 14280, gigachad: 9120 };
+const RANGE = { doge: 14280, gigachad: 9120 };
 /** Kẻ lặp đòn đánh vào AI, máu luôn đầy, không có nộ. guard: % đòn mặt đất đỡ được lúc rảnh tay; antiAir: % cú nhảy vào bị chiêu lên đánh rớt. */
 export function drill(level: AiLevel, frames: number, seed = 1): { guard: number; antiAir: number } {
   let free = 0,
@@ -190,14 +188,14 @@ export function drill(level: AiLevel, frames: number, seed = 1): { guard: number
         p1 = spam(id, range, 50)(seed, 0),
         p2 = ai(level)(seed, 1);
       let inAir = false;
-      while (s.frame < frames * (id === 'jumpH' ? 6 : 1)) {
+      while (s.frame < frames * (id === 'airJ' ? 6 : 1)) {
         // cú nhảy hiếm hơn nên chạy lâu hơn
         const could = isActionable(s.fighters[1]),
           was = s.fighters[0].action;
         step(s, p1(s), p2(s));
         const [f, target] = s.fighters;
         if (was === 'prejump' && f.action === 'jump') {
-          inAir = could && Math.abs(f.x + f.facing * JUMP[foe] - target.x) < 6000;
+          inAir = could && Math.abs(f.x + f.facing * RANGE[foe] - target.x) < 6000;
           if (inAir) jumps++;
         }
         for (const e of s.events) {
@@ -207,7 +205,7 @@ export function drill(level: AiLevel, frames: number, seed = 1): { guard: number
               inAir = false;
               if (e.fighter === 1 && e.type === 'hit' && e.move === 'upS') shotDown++;
             }
-          } else if (touch && could && e.fighter === 0 && id !== 'jumpH') {
+          } else if (touch && could && e.fighter === 0 && id !== 'airJ') {
             free++;
             if (e.type === 'block') guarded++;
           }
@@ -215,6 +213,7 @@ export function drill(level: AiLevel, frames: number, seed = 1): { guard: number
         for (const q of s.fighters) {
           q.hp = characters[q.char].maxHp;
           q.meter = 0;
+          q.stamina = STAMINA_MAX;
         }
       }
     }

@@ -38,7 +38,8 @@ export class HudDraw {
         g.fillStyle(c, 1).fillRect(i === 0 ? anchor - w * k : 640 - anchor, y, w * k, h);
       g.fillStyle(0x241712, 1)
         .fillRect(i === 0 ? 18 : 348, 12, 274, 16)
-        .fillRect(i === 0 ? 18 : 460, 340, 162, 10);
+        .fillRect(i === 0 ? 18 : 460, 340, 162, 10)
+        .fillRect(i === 0 ? 18 : 510, 331, 112, 8);
       bar(14, 270, 12, v.trail[i], 0xd8343f, 290);
       bar(14, 270, 12, v.hp[i], 0xffd23f, 290);
       g.fillStyle(v.meter[i] >= 1 && s.frame % 16 < 8 ? 0xffffff : 0x37a8ff, 1).fillRect(
@@ -47,6 +48,11 @@ export class HudDraw {
         158 * v.meter[i],
         6,
       );
+      // 3 vạch nộ, phía trên là thanh thể lực (đỏ khi sắp cạn)
+      g.fillStyle(0xc9b8b0, 1);
+      for (const k of [1, 2]) g.fillRect((i === 0 ? 20 : 462) + Math.round((158 * k) / 3) - 1, 341, 2, 8);
+      const st = v.stamina[i];
+      g.fillStyle(st < 0.3 ? 0xff5a3c : 0x6fdc5a, 1).fillRect(i === 0 ? 20 : 620 - 108 * st, 333, 108 * st, 4);
       for (let k = 0; k < 2; k++) {
         const x = i === 0 ? 284 - k * 12 : 356 + k * 12;
         g.fillStyle(0x241712, 1)

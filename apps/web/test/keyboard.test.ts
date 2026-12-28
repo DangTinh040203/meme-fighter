@@ -16,15 +16,15 @@ test('giữ phím, nhả phím', () => {
   const [t, k] = open(P1_KEYS);
   fire(t, 'keydown', { code: 'KeyD' });
   fire(t, 'keydown', { code: 'KeyJ' });
-  expect([k.read(s), k.read(s)]).toEqual([Btn.RIGHT | Btn.LIGHT, Btn.RIGHT | Btn.LIGHT]);
+  expect([k.read(s), k.read(s)]).toEqual([Btn.RIGHT | Btn.ATTACK, Btn.RIGHT | Btn.ATTACK]);
   fire(t, 'keyup', { code: 'KeyD' });
-  expect(k.read(s)).toBe(Btn.LIGHT);
+  expect(k.read(s)).toBe(Btn.ATTACK);
 });
 test('bấm và nhả giữa hai tick vẫn được tính đúng một lần', () => {
   const [t, k] = open(P1_KEYS);
   fire(t, 'keydown', { code: 'KeyK' });
   fire(t, 'keyup', { code: 'KeyK' });
-  expect([k.read(s), k.read(s)]).toEqual([Btn.HEAVY, 0]);
+  expect([k.read(s), k.read(s)]).toEqual([Btn.JUMP, 0]);
 });
 test('mất focus thì nhả hết phím', () => {
   const [t, k] = open(P1_KEYS);
@@ -36,7 +36,7 @@ test('P2 đánh được bằng cả cụm phím số lẫn dấu câu', () => {
   for (const code of ['Numpad3', 'Slash']) {
     const [t, k] = open(P2_KEYS);
     fire(t, 'keydown', { code });
-    expect(k.read(s)).toBe(Btn.SPECIAL);
+    expect(k.read(s)).toBe(Btn.DASH);
   }
 });
 test('phát hiện Unikey, không báo nhầm phím thường', () => {

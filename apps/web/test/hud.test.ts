@@ -14,7 +14,7 @@ const event = (e: Partial<GameEvent>): GameEvent => ({
   frame: 7,
   type: 'hit',
   fighter: 0,
-  move: 'standH',
+  move: 'launch',
   x: 0,
   y: 0,
   value: 1,
@@ -65,6 +65,6 @@ test('đòn mạnh bay chữ meme của người đánh, đòn nhẹ thì không
       .map((x) => x.text)
       .filter(Boolean),
   ).toEqual([skins.doge.hitWords[7 % 5]]);
-  expect(effectsFor(event({ move: 'standL' }), pair).some((x) => x.kind === 'word')).toBe(false);
-  expect(effectKey(event({}))).toBe('7:hit:0:standH');
+  expect(effectsFor(event({ move: 'j1' }), pair).some((x) => x.kind === 'word')).toBe(false);
+  expect(effectKey(event({}))).toBe('7:hit:0:launch');
 });

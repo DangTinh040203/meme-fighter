@@ -14,14 +14,23 @@ npm run dev      # mở http://localhost:5173
 
 ## Phím
 
-| | Di chuyển | Nhẹ | Mạnh | Chiêu |
-|---|---|---|---|---|
-| Người 1 | W A S D | J | K | L |
-| Người 2 | phím mũi tên | Số 1 hoặc `,` | Số 2 hoặc `.` | Số 3 hoặc `/` |
+Cách bấm theo kiểu Bleach vs Naruto.
 
-- Giữ lùi để đỡ; ngồi đỡ đòn thấp, đứng đỡ đòn từ trên xuống.
-- Chiêu, tới + Chiêu, lên + Chiêu, xuống + Chiêu: bốn chiêu khác nhau.
-- Mạnh + Chiêu cùng lúc khi đầy thanh nộ: tuyệt chiêu.
+| | Người 1 | Người 2 |
+|---|---|---|
+| Chạy | A D | ← → |
+| Đỡ (giữ) | S | ↓ |
+| Đánh | J | Số 1 hoặc `,` |
+| Nhảy, bấm lần nữa để nhảy hai tầng | K | Số 2 hoặc `.` |
+| Lướt | L | Số 3 hoặc `/` |
+| Chiêu | U | Số 4 hoặc `;` |
+| Tuyệt chiêu (đầy 3 vạch nộ) | I | Số 5 hoặc `'` |
+
+- **J J J J**: chuỗi 4 đòn khác nhau. **W + J**: hất tung. **S + J**: quét chân. **L rồi J**: đánh khi lướt. Trên không J J được hai đòn.
+- **U**, **A/D + U**, **W + U**, **S + U**: bốn chiêu khác nhau.
+- **S + L**: áp sát đối thủ, cũng dùng để huỷ động tác giữa combo; trên không thì lao xuống. **W + L**: lướt chéo lên.
+- Combo mẫu: J J, W + J, K, J, K, J J.
+- Chỉ đỡ được phía trước mặt; đang giữ S thì bấm A hoặc D để quay. Đỡ và lướt tốn thể lực (thanh xanh lá), đỡ tới cạn thì vỡ thủ và choáng.
 - `Esc` tạm dừng, `F1` hiện khung va chạm. Tắt Unikey trước khi chơi. Đổi phím trong Cài đặt.
 
 ## Kiểm tra

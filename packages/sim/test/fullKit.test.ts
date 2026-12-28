@@ -1,23 +1,48 @@
 import { expect, test } from 'vitest';
-import { Btn, cloneState, createMatch, hashState, step } from '../src/index.ts';
+import { Btn, METER_MAX, cloneState, createMatch, hashState, step } from '../src/index.ts';
 import type { CharacterId, GameEventType, GameState } from '../src/index.ts';
 import { fight, rng } from './helpers.ts';
 import type { FightOptions } from './helpers.ts';
-const { LEFT, RIGHT, UP, DOWN, LIGHT, HEAVY, SPECIAL } = Btn;
-const SUPER = HEAVY | SPECIAL;
+const { LEFT, RIGHT, UP, DOWN, ATTACK, JUMP, SKILL, DASH, SUPER } = Btn;
 const flip = (i: number) => (i & ~3) | ((i & 1) << 1) | ((i & 2) >> 1);
 
 type Script = [frames: number, p1: number, p2: number][];
 const scenes: [name: string, p1: CharacterId, p2: CharacterId, start: FightOptions, script: Script, must: GameEventType][] = [
+  [
+    'combo trên không',
+    'doge',
+    'gigachad',
+    { gap: 42 },
+    [
+      [1, UP | ATTACK, 0],
+      [16, 0, 0],
+      [1, JUMP, 0],
+      [4, 0, 0],
+      [1, ATTACK, 0],
+    ],
+    'hit',
+  ],
+  [
+    'lướt áp sát',
+    'doge',
+    'gigachad',
+    { gap: 200 },
+    [
+      [1, DOWN | DASH, 0],
+      [6, 0, 0],
+      [1, ATTACK, DASH],
+    ],
+    'dash',
+  ],
   [
     'phản đòn',
     'gigachad',
     'doge',
     { gap: 45 },
     [
-      [1, 0, HEAVY],
+      [1, 0, UP | ATTACK],
       [3, 0, 0],
-      [1, DOWN | SPECIAL, 0],
+      [1, DOWN | SKILL, 0],
     ],
     'counter',
   ],
@@ -27,18 +52,18 @@ const scenes: [name: string, p1: CharacterId, p2: CharacterId, start: FightOptio
     'doge',
     { gap: 120 },
     [
-      [1, 0, SPECIAL],
+      [1, 0, SKILL],
       [14, 0, 0],
-      [1, SPECIAL, 0],
+      [1, SKILL, 0],
     ],
     'armor',
   ],
-  ['túm', 'gigachad', 'doge', { gap: 50 }, [[1, RIGHT | SPECIAL, 0]], 'grab'],
-  ['hai bên cùng túm', 'gigachad', 'gigachad', { gap: 50 }, [[1, RIGHT | SPECIAL, LEFT | SPECIAL]], 'moveStart'],
-  ['Gigachad Mode', 'gigachad', 'doge', { gap: 60, meter: [1000, 0] }, [[1, SUPER, 0]], 'cinematicEnd'],
-  ['mưa Dogecoin', 'doge', 'gigachad', { gap: 300, meter: [1000, 0] }, [[1, SUPER, 0]], 'hit'],
-  ['đạn chạm đạn', 'doge', 'gigachad', { gap: 200 }, [[1, SPECIAL, SPECIAL]], 'projectileClash'],
-  ['cùng ra tuyệt chiêu', 'doge', 'gigachad', { gap: 60, meter: [1000, 1000] }, [[1, SUPER, SUPER]], 'superFreeze'],
+  ['túm', 'gigachad', 'doge', { gap: 50 }, [[1, RIGHT | SKILL, 0]], 'grab'],
+  ['hai bên cùng túm', 'gigachad', 'gigachad', { gap: 50 }, [[1, RIGHT | SKILL, LEFT | SKILL]], 'moveStart'],
+  ['Gigachad Mode', 'gigachad', 'doge', { gap: 60, meter: [METER_MAX, 0] }, [[1, SUPER, 0]], 'cinematicEnd'],
+  ['mưa Dogecoin', 'doge', 'gigachad', { gap: 300, meter: [METER_MAX, 0] }, [[1, SUPER, 0]], 'hit'],
+  ['đạn chạm đạn', 'doge', 'gigachad', { gap: 200 }, [[1, SKILL, SKILL]], 'projectileClash'],
+  ['cùng ra tuyệt chiêu', 'doge', 'gigachad', { gap: 60, meter: [METER_MAX, METER_MAX] }, [[1, SUPER, SUPER]], 'superFreeze'],
 ];
 test.each(scenes)('%s: tua lại 8 khung ở mọi thời điểm đều ra như cũ', (_name, p1, p2, start, script, must) => {
   const s = fight(p1, p2, start);
@@ -64,17 +89,17 @@ test('hai bên bấm đối xứng thì trận đối xứng, với đủ 28 đ�
     RIGHT,
     RIGHT,
     LEFT,
-    UP | RIGHT,
+    JUMP | RIGHT,
     DOWN,
-    LIGHT,
-    HEAVY,
-    DOWN | HEAVY,
-    SPECIAL,
-    RIGHT | SPECIAL,
-    UP | SPECIAL,
-    DOWN | SPECIAL,
+    DASH,
+    UP | ATTACK,
+    DOWN | ATTACK,
+    SKILL,
+    RIGHT | SKILL,
+    UP | SKILL,
+    DOWN | SKILL,
     SUPER,
-    DOWN | LIGHT,
+    DOWN | ATTACK,
   ];
   const started = new Set<string>();
   for (const c of ['doge', 'gigachad'] as const)
@@ -83,7 +108,9 @@ test('hai bên bấm đối xứng thì trận đối xứng, với đủ 28 đ�
         r = rng(seed * 977);
       for (let i = 0, a = 0; i < 4000; i++) {
         if (r() % 8 === 0) a = KEYS[r() % 16]!;
-        if (i % 500 < 60) a = i % 8 < 3 ? LIGHT : 0; // đoạn bấm J liên tục, để ra đủ chuỗi J J J
+        if (i % 500 < 60) a = i % 8 < 3 ? ATTACK : 0; // đoạn bấm J liên tục, để ra đủ chuỗi J J J J
+        if (i % 500 >= 100 && i % 500 < 170) a = i % 500 < 103 ? JUMP : i % 8 < 3 ? ATTACK : 0; // và chuỗi trên không
+        if (i % 500 >= 200 && i % 500 < 230) a = i % 500 < 203 ? DASH : i % 500 < 208 ? ATTACK : 0;
         step(s, a, flip(a));
         for (const e of s.events) if (e.type === 'moveStart') started.add(`${c} ${e.move}`);
         const [p, q] = s.fighters.map((f, k) => [k === 0 ? f.x : 64000 - f.x, f.y, f.hp, f.meter, f.action]);

@@ -4,34 +4,40 @@ export interface InputSource {
   read(state: Readonly<GameState>): InputFrame;
   dispose(): void;
 }
-export type Action = 'left' | 'right' | 'up' | 'down' | 'light' | 'heavy' | 'special';
+export type Action = 'left' | 'right' | 'up' | 'down' | 'attack' | 'jump' | 'dash' | 'skill' | 'super';
 export type Bindings = Readonly<Record<Action, readonly string[]>>;
 export const P1_KEYS: Bindings = {
   left: ['KeyA'],
   right: ['KeyD'],
   up: ['KeyW'],
   down: ['KeyS'],
-  light: ['KeyJ'],
-  heavy: ['KeyK'],
-  special: ['KeyL'],
+  attack: ['KeyJ'],
+  jump: ['KeyK'],
+  dash: ['KeyL'],
+  skill: ['KeyU'],
+  super: ['KeyI'],
 };
 export const P2_KEYS: Bindings = {
   left: ['ArrowLeft'],
   right: ['ArrowRight'],
   up: ['ArrowUp'],
   down: ['ArrowDown'],
-  light: ['Numpad1', 'Comma'],
-  heavy: ['Numpad2', 'Period'],
-  special: ['Numpad3', 'Slash'],
+  attack: ['Numpad1', 'Comma'],
+  jump: ['Numpad2', 'Period'],
+  dash: ['Numpad3', 'Slash'],
+  skill: ['Numpad4', 'Semicolon'],
+  super: ['Numpad5', 'Quote'],
 };
 const bit: Record<Action, number> = {
   left: Btn.LEFT,
   right: Btn.RIGHT,
   up: Btn.UP,
   down: Btn.DOWN,
-  light: Btn.LIGHT,
-  heavy: Btn.HEAVY,
-  special: Btn.SPECIAL,
+  attack: Btn.ATTACK,
+  jump: Btn.JUMP,
+  dash: Btn.DASH,
+  skill: Btn.SKILL,
+  super: Btn.SUPER,
 };
 export class KeyboardSource implements InputSource {
   #held = new Set<string>();

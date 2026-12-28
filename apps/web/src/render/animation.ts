@@ -20,7 +20,7 @@ export interface MoveClip {
   victim?: readonly Victim[];
   hit?: Clip;
 }
-export type ActionClip = Exclude<ActionId, 'move'> | 'hitstunLow' | 'blockstunLow' | 'win';
+export type ActionClip = Exclude<ActionId, 'move'> | 'win';
 /** Kích thước tính bằng px của ảnh (2 px ảnh = 1 px logic). (x, y) = điểm giữa hai bàn chân trong ô. */
 export interface SheetInfo {
   cell: { w: number; h: number; x: number; y: number };
@@ -79,8 +79,7 @@ export function poseAt(art: CharacterArt, s: Readonly<GameState>, i: PlayerIndex
   if ((s.phase === 'roundEnd' || s.phase === 'matchEnd') && s.roundWinner === i && isActionable(f))
     return pick(a.win, s.phaseFrame, 1);
   if (f.action === 'jump') return pick(a.jump, f.vy > 0 ? 0 : 1, 2);
-  if (f.action === 'hitstun') return pick(f.crouching ? a.hitstunLow : a.hitstun, f.actionFrame, 1);
-  if (f.action === 'blockstun') return pick(f.crouching ? a.blockstunLow : a.blockstun, f.actionFrame, 1);
+  if (f.action === 'dash') return pick(a.dash, f.vy > 0 ? 1 : f.vy < 0 ? 2 : 0, 3); // lướt ngang, lên, xuống
   return pick(
     a[f.action as ActionClip],
     f.action === 'idle' && s.phase === 'intro' ? s.phaseFrame : f.actionFrame - 1,

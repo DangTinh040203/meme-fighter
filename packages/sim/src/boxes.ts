@@ -16,7 +16,7 @@ export const overlaps = (a: Rect, b: Rect): boolean =>
   a.left < b.right && b.left < a.right && a.bottom < b.top && b.bottom < a.top;
 export const hurtRect = (f: FighterState): Rect => {
   const d = defOf(f);
-  return worldRect(f.y > 0 ? d.air : f.crouching ? d.crouch : d.stand, f.x, f.y, f.facing);
+  return worldRect(f.y > 0 ? d.air : d.stand, f.x, f.y, f.facing);
 };
 export const pushRect = (f: FighterState): Rect => worldRect(defOf(f).push, f.x, f.y, f.facing);
 export function hitRect(f: FighterState): Rect | null {

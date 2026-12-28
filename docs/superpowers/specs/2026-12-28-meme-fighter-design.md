@@ -325,3 +325,16 @@ Trước khi viết kế hoạch, mọi con số và luật được chạy th�
 - Đấu gương thì người 2 dùng bộ ảnh riêng: Shiba đen, Gigachad vàng.
 
 **Tiền (mục 11):** TURN tự dựng tốn khoảng 11 đến 12$ mỗi tháng, không phải 7 đến 9$. Vì vậy có thêm phương án B miễn phí để chọn.
+
+## 17. Đổi cách chơi (2026-12-29)
+
+Chủ dự án muốn chơi giống Bleach vs Naruto. Mục này **thay** mọi chỗ ở trên nói về nút bấm, đỡ đòn, đòn thường và di chuyển. Nhân vật, chiêu, tuyệt chiêu giữ nguyên. Số liệu đúng nằm trong `packages/sim/src/constants.ts` và `characters/`.
+
+- **Nút:** Đánh, Nhảy, Lướt, Chiêu, Tuyệt chiêu (bảng phím trong README). Không còn Nhẹ/Mạnh, không còn giữ lùi để đỡ, không còn đòn thấp/cao.
+- **Quay mặt:** theo hướng bấm. Ra đòn mà không giữ hướng thì tự quay về phía đối thủ.
+- **Đỡ:** giữ xuống, chỉ đỡ phía trước, mất thể lực; cạn thì vỡ thủ, choáng 75 khung.
+- **Đòn thường:** chuỗi 4 đòn, hất tung, quét chân, đòn lướt, hai đòn trên không. Bị đánh trên không thì nảy lên, combo tối đa 15 đòn rồi phải ngã.
+- **Di chuyển:** chạy, nhảy hai tầng, đổi hướng trên không, lướt ngang/chéo/lao xuống/áp sát; lướt xuyên qua đối thủ.
+- **Nộ:** chia 3 vạch, tuyệt chiêu hiện có cần đủ 3.
+
+Các đợt tiếp: (2) tuyệt chiêu một vạch, chiêu trên không, vật bằng A/D + J, thoát combo bằng O, bật dậy nhanh; (3) biến hình J + K và trợ thủ.

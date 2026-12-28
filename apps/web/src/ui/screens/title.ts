@@ -22,12 +22,13 @@ function keyHelp(app: App): HTMLElement {
   const line = (p: 0 | 1) => {
     const k = app.settings.value.keys[p];
     const name = (a: keyof typeof k) => k[a].map(keyLabel).join(' hoặc ');
-    return `Người ${p + 1}: ${name('up')} ${name('left')} ${name('down')} ${name('right')} di chuyển · ${name('light')} Nhẹ · ${name('heavy')} Mạnh · ${name('special')} Chiêu`;
+    return `Người ${p + 1}: ${name('left')} ${name('right')} chạy · ${name('down')} đỡ · ${name('attack')} đánh · ${name('jump')} nhảy · ${name('dash')} lướt · ${name('skill')} chiêu · ${name('super')} tuyệt chiêu`;
   };
   el.textContent = [
     line(0),
     line(1),
-    'Giữ lùi để đỡ · hướng + Chiêu ra chiêu khác nhau · Mạnh + Chiêu cùng lúc khi đầy nộ: tuyệt chiêu · Esc tạm dừng',
+    'Đánh liên tục: chuỗi 4 đòn · Lên + Đánh: hất tung rồi nhảy theo đánh tiếp · Xuống + Đánh: quét chân',
+    'Nhảy hai lần được · Xuống + Lướt: áp sát · Lên + Lướt: bay chéo · hướng + Chiêu: chiêu khác · Tuyệt chiêu khi đầy 3 vạch nộ',
   ].join('\n');
   return el;
 }

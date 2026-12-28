@@ -57,14 +57,14 @@ test('trình duyệt cấm lưu trữ thì vẫn đổi được trong phiên', 
 describe('đổi phím', () => {
   const keys = [P1_KEYS, P2_KEYS] as const;
   test('phím trống thì gán thẳng', () => {
-    expect(rebind(keys, 0, 'light', 'KeyU')).toEqual([{ ...P1_KEYS, light: ['KeyU'] }, P2_KEYS]);
+    expect(rebind(keys, 0, 'attack', 'KeyP')).toEqual([{ ...P1_KEYS, attack: ['KeyP'] }, P2_KEYS]);
   });
   test('phím đang dùng thì hai hành động đổi chỗ, không ai mất phím', () => {
-    expect(rebind(keys, 0, 'light', 'KeyK')[0]).toMatchObject({ light: ['KeyK'], heavy: ['KeyJ'] });
-    const [p1, p2] = rebind(keys, 0, 'light', 'Numpad1'); // P2 còn phím dấu phẩy nên chỉ mất Numpad1
-    expect([p1.light, p2.light]).toEqual([['Numpad1'], ['Comma']]);
+    expect(rebind(keys, 0, 'attack', 'KeyK')[0]).toMatchObject({ attack: ['KeyK'], jump: ['KeyJ'] });
+    const [p1, p2] = rebind(keys, 0, 'attack', 'Numpad1'); // P2 còn phím dấu phẩy nên chỉ mất Numpad1
+    expect([p1.attack, p2.attack]).toEqual([['Numpad1'], ['Comma']]);
   });
   test('không gán được phím hệ thống và phím Unikey nuốt', () => {
-    for (const code of ['Escape', 'Enter', 'F1', 'F5', 'Tab', '']) expect(rebind(keys, 0, 'light', code)).toEqual(keys);
+    for (const code of ['Escape', 'Enter', 'F1', 'F5', 'Tab', '']) expect(rebind(keys, 0, 'attack', code)).toEqual(keys);
   });
 });

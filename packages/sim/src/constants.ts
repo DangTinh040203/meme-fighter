@@ -5,10 +5,30 @@ export const START_X: readonly [number, number] = [22000, 42000];
 export const ROUND_FRAMES = 5940;
 export const INTRO_FRAMES = 150;
 export const ROUND_END_FRAMES = 120;
-export const METER_MAX = 1000;
+/** nộ chia 3 vạch */
+export const METER_BAR = 400;
+export const METER_MAX = 1200;
+export const STAMINA_MAX = 1000;
+export const STAMINA_REGEN = 5;
+export const DASH_COST = 200;
+export const APPROACH_COST = 300;
+export const DIZZY_FRAMES = 75;
+/** đỡ một đòn mất thể lực bằng sát thương nhân số này */
+export const GUARD_COST = 3;
+export const DASH_FRAMES = 13;
+export const APPROACH_FRAMES = 20;
+export const APPROACH_SPEED = 1700;
+export const APPROACH_GAP = 3800;
+export const RISE_VX = 520;
+export const RISE_VY = 640;
+export const DIVE_VY = -1900;
+export const DIVE_FRAMES = 60;
+/** bị đánh trên không thì nảy lên chừng này, để đòn sau còn với tới */
+export const JUGGLE_VY = 420;
+/** một combo dài tối đa chừng này đòn rồi phải ngã */
+export const COMBO_MAX = 15;
 export const BUFFER_FRAMES = 4;
 export const LENIENCY_FRAMES = 2;
-export const DOUBLE_TAP_FRAMES = 14;
 export const CHAIN_FRAMES = 14;
 export const PREJUMP_FRAMES = 4;
 export const KNOCKDOWN_FRAMES = 40;

@@ -1,15 +1,14 @@
-import { isActionable, knockDown } from './actions.ts';
+import { knockDown } from './actions.ts';
 import { stopDashOnContact } from './behaviors/dash.ts';
 import { absorbs, applyArmor, applyCounter, counters, isInvulnerable } from './behaviors/defense.ts';
 import { fieldContact } from './behaviors/field.ts';
 import { resolveGrabs } from './behaviors/grab.ts';
 import { projectileContact } from './behaviors/projectile.ts';
 import { hitRect, hurtRect, overlaps } from './boxes.ts';
-import { PUSH_FRAMES, PX } from './constants.ts';
+import { COMBO_MAX, DIZZY_FRAMES, GUARD_COST, JUGGLE_VY, PUSH_FRAMES, PX, STAMINA_MAX } from './constants.ts';
 import { dealDamage, gainMeter, loseHp } from './damage.ts';
 import type { Contact } from './damage.ts';
 import { emit, moveOf, otherPlayer } from './state.ts';
-import { Btn } from './types.ts';
 import type { GameState, PlayerIndex } from './types.ts';
 export type Outcome = 'hit' | 'block' | 'armor' | 'counter';
 export function outcomeOf(s: GameState, c: Contact): Outcome {
@@ -17,13 +16,8 @@ export function outcomeOf(s: GameState, c: Contact): Outcome {
   if (c.melee && counters(d)) return 'counter';
   if (absorbs(d)) return 'armor';
   if (d.y > 0 || c.move.guard === 'unblockable') return 'hit';
-  const stuck = d.action === 'blockstun';
-  if (!stuck && !isActionable(d)) return 'hit';
-  if (d.action === 'runB') return 'hit'; // chạy lùi thì không đỡ được, đó là cái giá của tốc độ
-  const away = c.fromX > d.x || (c.fromX === d.x && d.facing === 1) ? Btn.LEFT : Btn.RIGHT;
-  if (!stuck && !(d.input & away)) return 'hit';
-  const low = (d.input & Btn.DOWN) !== 0;
-  return (c.move.guard === 'low' && !low) || (c.move.guard === 'overhead' && low) ? 'hit' : 'block';
+  if (d.action !== 'blockstun' && d.action !== 'guard') return 'hit';
+  return (c.fromX - d.x) * d.facing >= 0 ? 'block' : 'hit'; // chỉ đỡ được phía trước mặt
 }
 function applyContact(s: GameState, c: Contact, outcome: Outcome): void {
   const a = s.fighters[c.attacker];
@@ -55,23 +49,38 @@ function applyContact(s: GameState, c: Contact, outcome: Outcome): void {
     d.actionFrame = 0;
     d.vx = 0;
     push(m.pushBlock);
+    d.stamina = Math.max(0, d.stamina - c.base * GUARD_COST);
     emit(s, 'block', c.attacker, c.moveId, c.base);
+    if (d.stamina === 0) {
+      d.action = 'dizzy';
+      d.stun = DIZZY_FRAMES;
+      d.stamina = Math.trunc(STAMINA_MAX / 2);
+      emit(s, 'guardBreak', otherPlayer(c.attacker));
+    }
   } else {
     if (d.action !== 'hitstun') {
       d.comboHits = 0;
       d.comboMoves = 0;
     }
     dealDamage(s, c.attacker, m, c.base, c.countsAsMove ? 'newMove' : 'sameMove');
-    if (c.knockdown || (d.y > 0 && !c.juggle)) knockDown(d, dir);
+    if (c.knockdown || (d.comboHits >= COMBO_MAX && m.kind !== 'super')) knockDown(d, dir);
     else {
       d.action = 'hitstun';
       d.stun = m.hitstun;
       d.actionFrame = 0;
       d.move = null;
       d.holdLeft = 0;
+      d.dashLeft = 0;
       d.vx = 0;
-      d.vy = Math.min(d.vy, 0);
+      d.vy = 0;
       push(m.pushHit);
+      if (m.launch) {
+        d.vy = m.launch;
+        if (d.y === 0) d.y = 1;
+      } else if (d.y > 0) {
+        d.vy = JUGGLE_VY;
+        if (a.y > 0 && c.melee) a.vy = JUGGLE_VY; // hai người nảy cùng nhau, đòn sau vẫn với tới
+      }
     }
     emit(s, 'hit', c.attacker, c.moveId, d.comboHits);
   }
@@ -91,7 +100,6 @@ export function strikeContact(s: GameState, i: PlayerIndex): Contact | null {
     melee: true,
     countsAsMove: true,
     knockdown: m.knockdown,
-    juggle: false,
     projectileId: null,
   };
 }

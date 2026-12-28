@@ -20,7 +20,6 @@ export function fieldContact(s: GameState, i: PlayerIndex): Contact | null {
     melee: false,
     countsAsMove: n === 0,
     knockdown: n === b.hits - 1,
-    juggle: true,
     projectileId: null,
   };
 }

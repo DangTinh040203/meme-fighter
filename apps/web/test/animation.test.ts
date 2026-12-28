@@ -10,17 +10,14 @@ const poses: string[] = [],
   moveIds = Object.keys(characters.doge.moves) as MoveId[];
 const actions: ActionClip[] = [
   'idle',
-  'walkF',
-  'walkB',
-  'runF',
-  'runB',
-  'crouch',
+  'run',
+  'dash',
+  'dizzy',
+  'guard',
   'prejump',
   'jump',
   'hitstun',
-  'hitstunLow',
   'blockstun',
-  'blockstunLow',
   'falling',
   'knockdown',
   'grabbed',
@@ -35,6 +32,7 @@ const art: CharacterArt = {
     ...(Object.fromEntries(actions.map((a) => [a, clip(a)])) as Record<ActionClip, Clip>),
     idle: { ...clip('idle', 'idle2'), each: 20 },
     jump: clip('up', 'down'),
+    dash: clip('flat', 'rise', 'dive'),
   },
   moves: Object.fromEntries(
     moveIds.map((m) => [m, { startup: clip('startup'), active: clip('active'), recovery: clip('recovery') }]),
@@ -99,7 +97,7 @@ test('đang giữ người: ba dáng chia đều 30 khung, nạn nhân đi theo 
     { x: 333, y: 122, angle: -90 },
   ]);
 });
-test('phản đòn trúng, nhảy, ngồi ăn đòn, intro, thắng thua', () => {
+test('phản đòn trúng, nhảy, lướt, intro, thắng thua', () => {
   expect(name(scene('gigachad', 'doge', { action: 'move', move: 'downS', actionFrame: 26, moveEnd: 38, contact: 'hit' }))).toBe(
     'slap',
   );
@@ -108,7 +106,7 @@ test('phản đòn trúng, nhảy, ngồi ăn đòn, intro, thắng thua', () =>
     'down',
     'down',
   ]);
-  expect(name(scene('doge', 'doge', { action: 'hitstun', crouching: true }))).toBe('hitstunLow');
+  expect([0, 600, -1900].map((vy) => name(scene('doge', 'doge', { action: 'dash', vy })))).toEqual(['flat', 'rise', 'dive']);
   expect([0, 25].map((phaseFrame) => name(scene('doge', 'doge', {}, {}, { phase: 'intro', phaseFrame })))).toEqual([
     'idle',
     'idle2',

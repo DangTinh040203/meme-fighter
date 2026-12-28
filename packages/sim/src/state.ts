@@ -1,5 +1,5 @@
 import { characters } from './characters/index.ts';
-import { ROUND_FRAMES, START_X } from './constants.ts';
+import { ROUND_FRAMES, STAMINA_MAX, START_X } from './constants.ts';
 import type {
   CharacterDef,
   CharacterId,
@@ -33,8 +33,12 @@ export function createFighter(char: CharacterId, i: PlayerIndex, meter: number):
     armorUsed: 0,
     holdLeft: 0,
     stun: 0,
-    crouching: false,
     airAttackUsed: false,
+    airJumpUsed: false,
+    airDashUsed: false,
+    dashLeft: 0,
+    approach: false,
+    stamina: STAMINA_MAX,
     pushVel: 0,
     pushLeft: 0,
     pushRebound: false,
@@ -44,11 +48,6 @@ export function createFighter(char: CharacterId, i: PlayerIndex, meter: number):
     bufButton: 0,
     bufDir: 0,
     bufAge: 0,
-    sinceHeavy: 99,
-    sinceSpecial: 99,
-    tapDir: 0,
-    tapAge: 99,
-    run: 0,
     chainFrom: null,
     chainLeft: 0,
   };

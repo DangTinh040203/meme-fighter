@@ -1,11 +1,11 @@
 import { expect, test } from 'vitest';
-import { Btn } from '@meme/sim';
+import { Btn, METER_MAX } from '@meme/sim';
 import type { CharacterId } from '@meme/sim';
 import { LocalMatch } from '../src/match/match.ts';
 import { AdvantageMeter } from '../src/training/advantageMeter.ts';
 import { DummySource } from '../src/training/dummy.ts';
 import type { DummyMode } from '../src/training/dummy.ts';
-const { RIGHT, DOWN, LIGHT, HEAVY, SPECIAL } = Btn;
+const { RIGHT, DOWN, ATTACK, SKILL } = Btn;
 
 /** Doge tiến sát bù nhìn, bấm `key` một lần, đợi 90 khung. */
 function drill(mode: DummyMode, key: number, me: CharacterId = 'doge') {
@@ -29,30 +29,30 @@ function drill(mode: DummyMode, key: number, me: CharacterId = 'doge') {
 }
 
 test.each([
-  ['guardAll', RIGHT | SPECIAL, 'forwardS', 'block', -10],
-  ['guardAll', DOWN | SPECIAL, 'downS', 'block', 2],
-  ['guardAll', DOWN | LIGHT, 'crouchL', 'block', 0],
-  ['stand', HEAVY, 'standH', 'hit', 2],
-  ['crouch', DOWN | SPECIAL, 'downS', 'hit', 8],
+  ['guardAll', RIGHT | SKILL, 'forwardS', 'block', -10],
+  ['guardAll', DOWN | SKILL, 'downS', 'block', 2],
+  ['guardAll', ATTACK, 'j1', 'block', 1],
+  ['stand', ATTACK, 'j1', 'hit', 6],
+  ['stand', DOWN | SKILL, 'downS', 'hit', 8],
 ] as const)('bù nhìn %s: đo đúng lời/thiệt', (mode, key, move, kind, advantage) => {
   expect(drill(mode, key).meter.last).toEqual({ move, kind, advantage });
 });
 test('guardAfterFirst: trúng đòn đầu rồi mới đỡ', () => {
-  const d = drill('guardAfterFirst', LIGHT);
+  const d = drill('guardAfterFirst', ATTACK);
   expect(d.meter.last?.kind).toBe('hit');
   d.go(30, 0);
-  d.go(1, LIGHT);
+  d.go(1, ATTACK);
   d.go(40);
   expect(d.meter.last?.kind).toBe('hit'); // quá 60 khung thì thôi đỡ
 });
 test('máu và nộ tự đầy lại, đồng hồ không chạy, không bao giờ KO', () => {
-  const d = drill('stand', HEAVY);
+  const d = drill('stand', ATTACK);
   expect(d.match.state.fighters.map((f) => [f.hp, f.meter])).toEqual([
-    [900, 1000],
-    [1100, 1000],
+    [900, METER_MAX],
+    [1100, METER_MAX],
   ]);
   for (let i = 0; i < 100; i++) {
-    d.go(1, HEAVY);
+    d.go(1, ATTACK);
     d.go(9, RIGHT);
   }
   expect([d.match.state.phase, d.match.state.timer]).toEqual(['fight', 5940]);

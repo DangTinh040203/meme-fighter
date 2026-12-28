@@ -1,3 +1,4 @@
+import { isAirMove, toNeutral } from './actions.ts';
 import { dashStep } from './behaviors/dash.ts';
 import { overlaps, pushRect } from './boxes.ts';
 import { STAGE_LEFT, STAGE_RIGHT } from './constants.ts';
@@ -13,24 +14,20 @@ export function moveFighter(s: GameState, i: PlayerIndex): void {
   f.x += f.vx;
   if (f.y > 0 || f.vy > 0) {
     f.y += f.vy;
-    f.vy -= defOf(f).gravity;
+    if (f.action !== 'dash') f.vy -= defOf(f).gravity;
     if (f.y <= 0) {
       f.y = 0;
       f.vy = 0;
       f.vx = 0;
-      if (f.action === 'falling') {
+      if (f.action === 'falling' || f.action === 'hitstun') {
         f.actionFrame = 1;
         if (f.hp <= 0) f.action = 'ko';
         else {
           f.action = 'knockdown';
           emit(s, 'knockdown', i);
         }
-      } else if (f.action === 'jump' || f.move === 'jumpL' || f.move === 'jumpH') {
-        f.action = 'idle';
-        f.actionFrame = 0;
-        f.move = null;
-        f.airAttackUsed = false;
-        f.contact = 'none';
+      } else if (f.action === 'jump' || f.action === 'dash' || isAirMove(f.move)) {
+        toNeutral(f);
         emit(s, 'land', i);
       }
     }
@@ -48,6 +45,7 @@ export function moveFighter(s: GameState, i: PlayerIndex): void {
 export function separate(s: GameState): void {
   const [a, b] = s.fighters;
   if (a.action === 'grabbed' || b.action === 'grabbed') return;
+  if (a.action === 'dash' || b.action === 'dash') return; // lướt thì xuyên qua nhau
   const ra = pushRect(a);
   const rb = pushRect(b);
   if (!overlaps(ra, rb)) return;

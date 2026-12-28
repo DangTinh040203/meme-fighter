@@ -1,4 +1,4 @@
-import { STAGE_LEFT, STAGE_RIGHT, characters, findBehavior } from '@meme/sim';
+import { DASH_FRAMES, STAGE_LEFT, STAGE_RIGHT, characters, findBehavior } from '@meme/sim';
 import type { ActionId, CharacterDef, GameState, MoveId, PlayerIndex } from '@meme/sim';
 
 export interface SeenShot {
@@ -70,6 +70,7 @@ export class Memory {
 export function predict(o: Seen, c: CharacterDef, steps: number): { x: number; y: number }[] {
   const dash = o.action === 'move' && o.move ? findBehavior(c.moves[o.move], 'dash') : undefined,
     n = dash ? dash.to - dash.from + 1 : 1;
+  const glide = o.action === 'dash' ? Math.max(0, DASH_FRAMES - o.actionFrame) : 0; // đang lướt thì chưa rơi
   let { x, y, vx, vy } = o;
   const path = [{ x, y }];
   for (let k = 1; k <= steps; k++) {
@@ -80,10 +81,11 @@ export function predict(o: Seen, c: CharacterDef, steps: number): { x: number; y
       vx = 0;
       vy = 0;
     } else {
+      if (o.action === 'dash' && k > glide && y === 0) vx = 0;
       x += vx;
       if (y > 0 || vy > 0) {
         y += vy;
-        vy -= c.gravity;
+        if (k > glide) vy -= c.gravity;
         if (y <= 0) {
           y = 0;
           vx = 0;

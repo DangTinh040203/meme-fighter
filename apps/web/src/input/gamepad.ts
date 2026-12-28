@@ -10,9 +10,12 @@ const MAP = [
   [15, Btn.RIGHT],
   [12, Btn.UP],
   [13, Btn.DOWN],
-  [2, Btn.LIGHT],
-  [0, Btn.HEAVY],
-  [1, Btn.SPECIAL],
+  [2, Btn.ATTACK],
+  [0, Btn.JUMP],
+  [1, Btn.DASH],
+  [3, Btn.SKILL],
+  [5, Btn.SUPER],
+  [7, Btn.SUPER],
 ] as const;
 export class GamepadSource implements InputSource {
   #nth: number;

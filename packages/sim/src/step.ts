@@ -2,7 +2,7 @@ import { advanceFighter, isActionable } from './actions.ts';
 import { stepCinematic, stepHolds } from './behaviors/grab.ts';
 import { stepProjectiles } from './behaviors/projectile.ts';
 import { resolveContacts } from './combat.ts';
-import { METER_MAX } from './constants.ts';
+import { METER_MAX, STAMINA_MAX } from './constants.ts';
 import { ageBuffers, readInput } from './input.ts';
 import { moveFighter, separate } from './movement.ts';
 import { checkRoundOver, stepIntro, stepRoundEnd } from './rounds.ts';
@@ -54,6 +54,7 @@ export function step(s: GameState, p1: InputFrame, p2: InputFrame): void {
       if (isActionable(f)) {
         f.hp = defOf(f).maxHp;
         f.meter = METER_MAX;
+        f.stamina = STAMINA_MAX;
       }
   checkRoundOver(s);
 }

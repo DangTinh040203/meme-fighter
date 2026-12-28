@@ -24,8 +24,8 @@ export function characterSuite(id: CharacterId, src: CharacterSource): void {
     expect(Object.keys(src.poses).filter((p) => !used.has(p))).toEqual([]);
     for (const [m, c] of moves) { expect(names(c.startup).filter((p) => names(c.active).includes(p)), m).toEqual([]); expect(c.victim?.length, m).toBe(c.hold && names(c.hold).length); }
   });
-  test('đứng và ngồi cao gần bằng hurtbox, đế giày chạm sàn', () => {
-    for (const [pose, h] of [['idle1', def.stand.h], ['idle2', def.stand.h], ['crouch', def.crouch.h]] as const) { near(pose, built.bounds[pose]!.top, h, 6); expect(built.bounds[pose]!.bottom, pose).toBe(-2); }
+  test('đứng cao gần bằng hurtbox, đế giày chạm sàn', () => {
+    for (const [pose, h] of [['idle1', def.stand.h], ['idle2', def.stand.h]] as const) { near(pose, built.bounds[pose]!.top, h, 6); expect(built.bounds[pose]!.bottom, pose).toBe(-2); }
   });
   test.each(strikes.filter(([m]) => def.moves[m].hitboxes.length))('%s (%s): thấy tới đâu thì đánh tới đó', (m, pose) => {
     const { x, y, w, h } = def.moves[m].hitboxes[0]!.box, all = built.bounds[pose]!;

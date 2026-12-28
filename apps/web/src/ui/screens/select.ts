@@ -59,7 +59,7 @@ export function selectScreen(app: App, o: { mode: Mode; onDone(p1: CharacterId, 
       const act = (k: typeof a, p: 0 | 1) => {
         if (k.left.includes(code)) move(p, -1);
         else if (k.right.includes(code)) move(p, 1);
-        else if (k.light.includes(code)) pick(p, cursor[p]!);
+        else if (k.attack.includes(code)) pick(p, cursor[p]!);
       };
       act(a, o.mode === 'versus' ? 0 : turn());
       if (o.mode === 'versus') act(b, 1);

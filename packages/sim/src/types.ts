@@ -1,11 +1,11 @@
 export type CharacterId = 'doge' | 'gigachad';
 export type PlayerIndex = 0 | 1;
 export type InputFrame = number;
-export const Btn = { LEFT: 1, RIGHT: 2, UP: 4, DOWN: 8, LIGHT: 16, HEAVY: 32, SPECIAL: 64 } as const;
-export type NormalId = 'standL' | 'standL2' | 'standL3' | 'standH' | 'standH2' | 'crouchL' | 'crouchH' | 'jumpL' | 'jumpH';
+export const Btn = { LEFT: 1, RIGHT: 2, UP: 4, DOWN: 8, ATTACK: 16, JUMP: 32, SKILL: 64, DASH: 128, SUPER: 256 } as const;
+export type NormalId = 'j1' | 'j2' | 'j3' | 'j4' | 'launch' | 'sweep' | 'dashJ' | 'airJ' | 'airJ2';
 export type SpecialId = 'neutralS' | 'forwardS' | 'upS' | 'downS';
 export type MoveId = NormalId | SpecialId | 'super';
-export type Guard = 'mid' | 'low' | 'overhead' | 'unblockable';
+export type Guard = 'mid' | 'unblockable';
 export interface Box {
   x: number;
   y: number;
@@ -40,6 +40,8 @@ export interface MoveDef {
   pushBlock: number;
   hitstop: number;
   knockdown: boolean;
+  /** hất đối thủ lên trời với vận tốc này; 0 = không */
+  launch: number;
   hitboxes: readonly HitWindow[];
   behaviors: readonly Behavior[];
 }
@@ -48,31 +50,27 @@ export interface CharacterDef {
   name: string;
   tagline: string;
   maxHp: number;
-  walkF: number;
-  walkB: number;
-  runF: number;
-  runB: number;
+  run: number;
+  dash: number;
   jumpVy: number;
   jumpVx: number;
   gravity: number;
   stand: Box;
-  crouch: Box;
   air: Box;
   push: Box;
   moves: Record<MoveId, MoveDef>;
 }
 export type ActionId =
   | 'idle'
-  | 'walkF'
-  | 'walkB'
-  | 'runF'
-  | 'runB'
-  | 'crouch'
+  | 'run'
+  | 'guard'
+  | 'dash'
   | 'prejump'
   | 'jump'
   | 'move'
   | 'hitstun'
   | 'blockstun'
+  | 'dizzy'
   | 'falling'
   | 'knockdown'
   | 'grabbed'
@@ -95,8 +93,13 @@ export interface FighterState {
   armorUsed: number;
   holdLeft: number;
   stun: number;
-  crouching: boolean;
   airAttackUsed: boolean;
+  airJumpUsed: boolean;
+  airDashUsed: boolean;
+  dashLeft: number;
+  /** đang lướt áp sát (S + L) */
+  approach: boolean;
+  stamina: number;
   pushVel: number;
   pushLeft: number;
   pushRebound: boolean;
@@ -106,14 +109,7 @@ export interface FighterState {
   bufButton: number;
   bufDir: number;
   bufAge: number;
-  sinceHeavy: number;
-  sinceSpecial: number;
-  /** hướng vừa bấm gần nhất (Btn.LEFT/RIGHT) và đã bao nhiêu khung, để nhận ra bấm đúp */
-  tapDir: number;
-  tapAge: number;
-  /** hướng đang chạy nhanh, 0 = không */
-  run: number;
-  /** đòn vừa ra trong chuỗi J J J hoặc K K, còn bao nhiêu khung để bấm tiếp */
+  /** đòn vừa ra trong chuỗi J J J, còn bao nhiêu khung để bấm tiếp */
   chainFrom: MoveId | null;
   chainLeft: number;
 }
@@ -130,6 +126,9 @@ export type GameEventType =
   | 'roundStart'
   | 'fight'
   | 'moveStart'
+  | 'dash'
+  | 'airJump'
+  | 'guardBreak'
   | 'hit'
   | 'block'
   | 'armor'

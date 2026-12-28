@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { Btn } from '@meme/sim';
+import { Btn, characters } from '@meme/sim';
 import { LocalMatch } from '../src/match/match.ts';
 import { toScreen } from '../src/render/coords.ts';
 
@@ -8,7 +8,7 @@ const hold = (input: number) => ({ read: () => input, dispose: vi.fn<() => void>
 test('LocalMatch đưa input của hai người vào đúng bên', () => {
   const m = new LocalMatch({ characters: ['doge', 'gigachad'], sources: [hold(Btn.RIGHT), hold(0)] });
   for (let i = 0; i < 160; i++) m.tick();
-  expect(m.state.fighters.map((f) => f.x)).toEqual([25000, 42000]);
+  expect(m.state.fighters.map((f) => f.x)).toEqual([22000 + 10 * characters.doge.run, 42000]);
   expect(m.status).toBe('running');
 });
 test('drainEvents trả mỗi sự kiện đúng một lần', () => {

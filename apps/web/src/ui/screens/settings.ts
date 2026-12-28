@@ -5,11 +5,13 @@ import type { App, Screen } from '../app.ts';
 const ROWS: readonly [Action, string][] = [
   ['left', 'Trái'],
   ['right', 'Phải'],
-  ['up', 'Nhảy'],
-  ['down', 'Ngồi'],
-  ['light', 'Nhẹ'],
-  ['heavy', 'Mạnh'],
-  ['special', 'Chiêu'],
+  ['up', 'Lên'],
+  ['down', 'Đỡ'],
+  ['attack', 'Đánh'],
+  ['jump', 'Nhảy'],
+  ['dash', 'Lướt'],
+  ['skill', 'Chiêu'],
+  ['super', 'Tuyệt chiêu'],
 ];
 export function settingsScreen(app: App, o: { back(): void }): Screen {
   const el = document.createElement('div');

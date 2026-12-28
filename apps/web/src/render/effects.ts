@@ -13,7 +13,7 @@ export function effectsFor(e: GameEvent, pair: readonly [Skin, Skin]): EffectSpe
   const at = { x: e.x, y: e.y };
   switch (e.type) {
     case 'hit': {
-      const heavy = e.move !== 'standL' && e.move !== 'standL2' && e.move !== 'crouchL' && e.move !== 'jumpL';
+      const heavy = e.move !== 'j1' && e.move !== 'j2' && e.move !== 'j3' && e.move !== 'airJ';
       const w = pair[e.fighter].hitWords,
         own = e.move ? pair[e.fighter].moveWords?.[e.move] : undefined;
       return [
@@ -30,6 +30,13 @@ export function effectsFor(e: GameEvent, pair: readonly [Skin, Skin]): EffectSpe
         { kind: 'flash', ...at, frames: 6, shake: 6 },
         { kind: 'word', ...at, frames: 50, text: 'SIGMA' },
       ];
+    case 'guardBreak':
+      return [
+        { kind: 'flash', ...at, frames: 6, shake: 6 },
+        { kind: 'word', ...at, frames: 50, text: 'VỠ THỦ!' },
+      ];
+    case 'dash':
+    case 'airJump':
     case 'land':
     case 'knockdown':
       return [{ kind: 'dust', ...at, frames: 12, shake: e.type === 'knockdown' ? 3 : 0 }];

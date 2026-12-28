@@ -10,7 +10,6 @@ export interface Contact {
   melee: boolean;
   countsAsMove: boolean;
   knockdown: boolean;
-  juggle: boolean;
   projectileId: number | null;
 }
 export const loseHp = (s: GameState, f: FighterState, n: number): void => {
