@@ -58,7 +58,7 @@ test('Phonk Flex: S đỡ được, tan sau 200 px', () => {
   expect(s.fighters[1].hp).toBe(900);
 });
 
-test('Much Zoom: đi đúng 160 px; trúng +2, bị đỡ -10', () => {
+test('Much Zoom: đi đúng 160 px; trúng đủ 3 nhịp thì lời, bị đỡ thì hớ', () => {
   const s = fight('doge', 'gigachad', { gap: 400 });
   const x = s.fighters[0].x;
   run(s, 1, RIGHT | SKILL);
@@ -68,9 +68,10 @@ test('Much Zoom: đi đúng 160 px; trúng +2, bị đỡ -10', () => {
     ['hit', 0, 2],
     ['block', DOWN, -10],
   ] as const) {
-    const g = fight('doge', 'gigachad', { gap: 120 });
+    const g = fight('doge', 'gigachad', { gap: 40 });
     run(g, 1, RIGHT | SKILL, held);
-    runUntil(g, touched(type), 0, held);
+    let left = 3;
+    runUntil(g, (q) => touched(type)(q) && --left === 0, 0, held);
     expect(advantage(g, 0, held)).toBe(expected);
   }
 });
@@ -86,7 +87,7 @@ test('To The Moon: bay cao 90 px, trúng thì đối thủ ngã', () => {
   expect(top).toBe(9000);
   const g = fight('doge', 'gigachad', { gap: 40 });
   run(g, 1, UP | SKILL);
-  run(g, 15);
+  runUntil(g, (q) => q.fighters[1].action === 'falling');
   expect([g.fighters[1].hp, g.fighters[1].action]).toEqual([990, 'falling']);
 });
 

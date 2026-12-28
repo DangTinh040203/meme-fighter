@@ -1,8 +1,28 @@
-import { expect, test } from 'vitest';
-import { Btn, METER_MAX } from '../src/index.ts';
-import { fight, run, runUntil } from './helpers.ts';
-const { RIGHT, DOWN, ATTACK, JUMP, SKILL } = Btn;
+import { afterAll, beforeAll, expect, test } from 'vitest';
+import { Btn, METER_MAX, characters } from '../src/index.ts';
+import type { MoveDef } from '../src/index.ts';
+import { fight, run } from './helpers.ts';
+const { DOWN, JUMP, SKILL } = Btn;
 const SUPER = Btn.DOWN | Btn.SUPER; // đại chiêu 3 vạch
+// Không nhân vật nào còn dùng multiHitField, nên test luật này bằng một chiêu mượn tạm.
+const moves = characters.doge.moves as { super: MoveDef };
+const real = moves.super;
+beforeAll(() => {
+  moves.super = {
+    ...real,
+    startup: 5,
+    active: 90,
+    recovery: 20,
+    guard: 'mid',
+    hitstun: 12,
+    blockstun: 12,
+    hitstop: 2,
+    behaviors: [{ type: 'multiHitField', from: 6, duration: 90, hits: 12, interval: 7, damage: 25 }],
+  };
+});
+afterAll(() => {
+  moves.super = real;
+});
 const hits = (events: { type: string }[]) => events.filter((e) => e.type === 'hit').length;
 
 test('đánh trần đúng 12 đòn, 300 máu, đòn cuối làm ngã', () => {
@@ -43,24 +63,4 @@ test('Doge bị sóng Phonk đánh trúng thì mưa tắt', () => {
   expect(hitBy.at(-1)).toBe(1); // sau khi Doge trúng đòn thì không còn đồng xu nào rơi trúng nữa
   expect(hitBy.length).toBeLessThan(12);
   expect(s.fighters[0].hp).toBe(830);
-});
-
-test('combo J, J, J, Much Zoom, Dogecoin Rain: 16 đòn, 358 máu', () => {
-  const s = fight('doge', 'gigachad', { gap: 40, meter: [METER_MAX, 0] });
-  const hit = () => runUntil(s, (q) => q.events.some((e) => e.type === 'hit'));
-  run(s, 1, ATTACK);
-  hit();
-  run(s, 1);
-  run(s, 1, ATTACK);
-  hit();
-  run(s, 1);
-  run(s, 1, ATTACK);
-  hit();
-  run(s, 1, RIGHT | SKILL);
-  hit();
-  run(s, 1, SUPER);
-  const last = run(s, 260)
-    .filter((e) => e.type === 'hit')
-    .at(-1);
-  expect([last?.value, 1100 - s.fighters[1].hp]).toEqual([16, 358]);
 });

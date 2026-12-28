@@ -256,6 +256,34 @@ const cheemsBody: Art = {
     line('M12.2 11C12.2 7.4 16.4 7.4 16.8 10.8M14.6 9.3V10.8', 1.0, INK),
 };
 
+// ---- dạng GỒNG: "Cún Cơ Bắp", băng đô đỏ, áo ba lỗ xanh căng hết cỡ, chân vẫn bé tí
+const GYM = '#2f7fd0', GYM_D = '#1f5a9c', BAND = '#e0393e';
+const buffTorso: Art = {
+  shape: fill('M-12 4C-14 -8 -18 -16 -28 -26C-40 -34 -45 -46 -40 -57C-32 -69 -14 -71 1 -71C16 -71 34 -69 42 -57C47 -46 42 -34 30 -26C20 -16 16 -8 14 4C8 7 -6 7 -12 4Z', TAN),
+  detail:
+    cover('M-12 4C-14 -8 -18 -16 -27 -25C-25 -40 -22 -56 -19 -69L-10 -70C-9 -58 -5 -52 1 -52C7 -52 11 -58 12 -70L21 -69C24 -56 27 -40 29 -25C20 -16 16 -8 14 4C8 7 -6 7 -12 4Z', GYM) +
+    line('M-23 -37C-15 -29 -5 -30 1 -36C7 -30 17 -29 25 -37', 2, GYM_D) + line('M-10 -19H12M-9 -10H11M1 -28V-3', 1.5, GYM_D) +
+    // cục xương in trên ngực áo
+    `<g transform="translate(1 -43) rotate(-12)"><rect x="-6" y="-1.6" width="12" height="3.2" fill="#fff"/><circle cx="-6.4" cy="-1.9" r="2.3" fill="#fff"/><circle cx="-6.4" cy="1.9" r="2.3" fill="#fff"/><circle cx="6.4" cy="-1.9" r="2.3" fill="#fff"/><circle cx="6.4" cy="1.9" r="2.3" fill="#fff"/></g>` +
+    // áo bung chỉ
+    line('M-25 -30L-20 -27M29 -31L23 -27M-17 -14L-12 -14', 1.4, '#fff'),
+};
+const bigUpper = (c: string, sh: string): Bone => (l) => ({
+  shape: fill(`M-5 -13C${l * 0.2} -20 ${l * 0.75} -18 ${l + 2} -9V9C${l * 0.75} 14 ${l * 0.25} 15 -5 12A13 13 0 0 1 -5 -13Z`, c),
+  detail: line(`M${l * 0.25} -13C${l * 0.55} -10 ${l * 0.6} -4 ${l * 0.35} 2M${l * 0.7} -11Q${l * 0.86} -8 ${l * 0.84} -4`, 1.7, sh),
+});
+const bigFore = (c: string, sh: string): Bone => (l) => ({
+  shape: `<circle r="9" fill="${c}"/>` + fill(`M0 -9C${l * 0.3} -15 ${l * 0.7} -12 ${l} -7V7C${l * 0.7} 11 ${l * 0.3} 13 0 9Z`, c),
+  detail: line(`M${l * 0.25} -6Q${l * 0.55} -7 ${l * 0.8} -3`, 1.5, sh),
+});
+const bigFist = (c: string): Art => ({
+  shape: fill('M-5 -10C2 -14 13 -12 15 -5C17 1 15 9 9 11C3 13 -3 12 -5 9Z', c),
+  detail: fill('M7 -11C13 -10 15.4 -5 15 1C14.6 6 12 10 7 11C9 4 9 -5 7 -11Z', CREAM) + line('M9 -5H15M9.4 0H15.4M9 5H14', 1.4),
+});
+
+/** dấu chân chó trên đồng xu */
+const PAW = '<path d="M-3 -37.6C-3 -40 -1.4 -41 0 -41C1.4 -41 3 -40 3 -37.6C3 -35.8 -3 -35.8 -3 -37.6Z" fill="#241811"/><circle cx="-3.4" cy="-41.6" r="1.1" fill="#241811"/><circle cx="0" cy="-43.2" r="1.2" fill="#241811"/><circle cx="3.4" cy="-41.6" r="1.1" fill="#241811"/>';
+
 export const rig = {
   ink: INK,
   line: 2,
@@ -267,6 +295,7 @@ export const rig = {
         stand: swoleTorso,
         run: runTorso,
         loaf: cheemsBody,
+        buff: buffTorso,
       },
     },
     // cơ cầu vai dốc hình thang nối đầu nhỏ vào đôi vai khổng lồ (đặc trưng nhất của Swole Doge)
@@ -314,6 +343,33 @@ export const rig = {
         dead: cheemsFace('dead', true, true),
       },
     },
+    band: {
+      in: 'head', at: [0, 0], z: 31, hidden: true,
+      art: { red: { shape: fill('M-10.4 -9.6C-4 -12.4 5 -12.4 10.8 -9.4L10.6 -5.8C5 -8.4 -4 -8.4 -10.4 -6Z', BAND) + fill('M-10 -8.6L-19 -12L-16.6 -7.8L-20.6 -4.6L-10 -6.4Z', BAND), detail: '' } },
+    },
+    helmet: {
+      in: 'head', at: [0.5, -5], z: 32, hidden: true,
+      art: { glass: { shape: '', detail: `<circle r="16.4" fill="#bfeaff" fill-opacity=".14" stroke="#f4f8ff" stroke-width="2.6"/><path d="M-10.4 -4C-9.4 -9 -5 -12 -1 -12" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/><rect x="-10" y="13" width="20" height="5" rx="2" fill="#e8edf5" stroke="${INK}" stroke-width="1.4"/>` } },
+    },
+    tongue: {
+      in: 'head', at: [4, 2], z: 33, hidden: true,
+      art: { lick: { shape: fill('M-3 -1C6 -3 14 -7 20 -13C25 -14 26 -8 22 -5C15 2 6 5 -2 4Z', PINK), detail: line('M2 1.4C9 0 15 -4 20 -9', 1.2, '#c4465a') } },
+    },
+    bone: {
+      at: [0, 0], z: 26, hidden: true,
+      art: { big: { shape: '<rect x="-4" y="-4.6" width="50" height="9.2" fill="#fbf6e6"/><circle cx="-6" cy="-5" r="6" fill="#fbf6e6"/><circle cx="-6" cy="5" r="6" fill="#fbf6e6"/><circle cx="48" cy="-5.6" r="7" fill="#fbf6e6"/><circle cx="48" cy="5.6" r="7" fill="#fbf6e6"/>', detail: line('M2 2.4H38M50 -8Q52 -6 52 -4', 1.5, '#d9cba6') } },
+    },
+    bowl: {
+      at: [0, 0], z: 32, hidden: true,
+      art: { food: { shape: fill('M-13 -4H13L10 7H-10Z', '#e0393e') + '<ellipse cx="0" cy="-4.4" rx="12" ry="4" fill="#8a5a2c"/>', detail: `<circle cx="-5" cy="-6" r="2.4" fill="#a8703a"/><circle cx="1" cy="-7" r="2.4" fill="#a8703a"/><circle cx="6" cy="-5.6" r="2.4" fill="#a8703a"/>` + fill('M-3.6 0H3.6V3.4H-3.6Z', '#fff') } },
+    },
+    fists: {
+      at: [0, 0], z: 27, hidden: true,
+      art: {
+        a: { shape: '', detail: [[62, -86, 9], [72, -38, 8], [50, -28, 7], [78, -92, 6]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${CREAM}" stroke="${INK}" stroke-width="1.8" opacity=".85"/><path d="M${x! - 34} ${y}H${x! - r! - 3}" stroke="#fff" stroke-width="3.4" stroke-linecap="round" opacity=".85"/>`).join('') },
+        b: { shape: '', detail: [[74, -76, 9], [58, -46, 8], [80, -58, 7], [54, -92, 7]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${CREAM}" stroke="${INK}" stroke-width="1.8" opacity=".85"/><path d="M${x! - 34} ${y}H${x! - r! - 3}" stroke="#fff" stroke-width="3.4" stroke-linecap="round" opacity=".85"/>`).join('') },
+      },
+    },
     bat: {
       at: [0, 0],
       z: 25,
@@ -334,6 +390,8 @@ export const rig = {
           shape: '',
           detail: fill('M-6 -78C26 -80 52 -62 59 -30L46 -24C42 -48 22 -66 -6 -78Z', '#fffffff0'),
         },
+        ring: { shape: '', detail: fill('M-58 -40C-50 -62 48 -64 60 -40C62 -30 40 -24 12 -22C40 -28 52 -34 48 -40C40 -54 -40 -54 -58 -40Z', '#fffffff0') },
+        mega: { shape: '', detail: fill('M-20 -102C36 -106 82 -76 91 -30L74 -24C68 -62 36 -90 -20 -102Z', '#fffffff0') },
       },
     },
     rocket: {
@@ -349,7 +407,7 @@ export const rig = {
           detail:
             fill('M0 -74C5 -68 7.6 -61 8.6 -54H-8.6C-7.6 -61 -5 -68 0 -74Z', '#d8343f') +
             `<circle cy="-40" r="6.4" fill="#f5c431" stroke="${INK}" stroke-width="1.4"/>` +
-            line('M-1.6 -43.4H0C4.4 -43.4 4.4 -36.6 0 -36.6H-1.6ZM-3.4 -40H.6', 1.3) +
+            PAW +
             fill('M-3 -4C-4 4 -1 10 0 13C1 10 4 4 3 -4Z', '#ffe066'),
         },
         b: {
@@ -360,7 +418,7 @@ export const rig = {
           detail:
             fill('M0 -74C5 -68 7.6 -61 8.6 -54H-8.6C-7.6 -61 -5 -68 0 -74Z', '#d8343f') +
             `<circle cy="-40" r="6.4" fill="#f5c431" stroke="${INK}" stroke-width="1.4"/>` +
-            line('M-1.6 -43.4H0C4.4 -43.4 4.4 -36.6 0 -36.6H-1.6ZM-3.4 -40H.6', 1.3) +
+            PAW +
             fill('M-4 -4C-5 6 0 8 1 16C2 9 5 4 4 -4Z', '#ffe066'),
         },
       },
@@ -372,6 +430,8 @@ export const rig = {
       art: {
         a: { shape: '', detail: line('M-62 -40H-40M-72 -28H-46M-64 -14H-44', 2.4, '#fff') },
         b: { shape: '', detail: line('M-70 -44H-44M-60 -32H-46M-74 -20H-48M-60 -8H-42', 2.4, '#fff') },
+        // dây dắt chó: lần này chó dắt người
+        rope: { shape: '', detail: line('M38 -40C50 -30 58 -52 68 -42', 4.4) + line('M38 -40C50 -30 58 -52 68 -42', 2, BAND) + `<ellipse cx="75" cy="-42" rx="7.4" ry="10" fill="none" stroke="${INK}" stroke-width="5"/><ellipse cx="75" cy="-42" rx="7.4" ry="10" fill="none" stroke="${BAND}" stroke-width="2.4"/>` },
         dust: {
           shape: '',
           detail: '<circle cx="26" cy="-4" r="5" fill="#fff"/><circle cx="33" cy="-7" r="4" fill="#fff"/><circle cx="-24" cy="-3" r="4" fill="#fff"/>',
@@ -409,6 +469,8 @@ export const rig = {
       bones: [upperArm(DARK, TOAST), foreArm(DARK, TOAST)],
       end: { paw: paw(DARK) },
     },
+    bigB: { in: 'body', at: [34, -56], z: 8, len: [27, 25], bend: -1, bones: [bigUpper(DARK, TOAST), bigFore(DARK, TOAST)], end: { fist: bigFist(DARK) } },
+    bigF: { in: 'body', at: [-33, -56], z: 20, len: [27, 25], bend: 1, bones: [bigUpper(TAN, SHADE), bigFore(TAN, SHADE)], end: { fist: bigFist(TAN) } },
     armF: {
       in: 'body',
       at: [-17, -26],
@@ -432,8 +494,30 @@ const stand: Pose = {
   legB: { to: [7, -2.4] },
   armF: { to: [-24, -15] },
   armB: { to: [25, -16] },
+  bigF: { to: [0, 0], hide: true },
+  bigB: { to: [0, 0], hide: true },
   tail: { hide: true },
 };
+/** dáng nằm giữa hai dáng (t = 0..1), để chuyển động bớt giật; hình và lớp vẽ lấy theo `b` */
+const between = (a: Pose, b: Pose, t: number): Pose => {
+  const num = (x: number, y: number) => x + (y - x) * t, vec = (x: Vec, y: Vec): Vec => [num(x[0], y[0]), num(x[1], y[1])];
+  const two = (v: number | Vec | undefined): Vec => (v === undefined ? [1, 1] : typeof v === 'number' ? [v, v] : v);
+  return Object.fromEntries(Object.entries(b).map(([k, q]) => {
+    const p = a[k] ?? q;
+    return [k, { ...q, move: vec(p.move ?? [0, 0], q.move ?? [0, 0]), rot: num(p.rot ?? 0, q.rot ?? 0), scale: vec(two(p.scale), two(q.scale)), size: num(p.size ?? 1, q.size ?? 1), ...(q.to && { to: vec(p.to ?? q.to, q.to) }) }];
+  }));
+};
+/** Cún Cơ Bắp; mọi toạ độ tay tính từ chân như thường */
+const buff = (change: P): Pose =>
+  on(stand, {
+    armF: { hide: true }, armB: { hide: true }, neck: { hide: true }, band: {},
+    legF: { to: [-7, -2.4] }, legB: { to: [9, -2.4] },
+    ...change,
+    bigF: { hide: false, to: [-50, -34], ...change.bigF },
+    bigB: { hide: false, to: [54, -34], ...change.bigB },
+    body: { art: 'buff', ...change.body },
+    head: { move: [0, -32], scale: 1.12, ...change.head },
+  });
 /** đứng, thân nghiêng `deg` (dương = về phía trước) nhưng đầu vẫn thẳng */
 const lean = (deg: number, change: P): Pose =>
   on(stand, { ...change, body: { rot: deg, ...change.body }, head: { rot: -deg, ...change.head } });
@@ -489,6 +573,7 @@ export const poses = {
     armF: { to: [-25, -16] },
     armB: { to: [26, -17] },
   }),
+  idleM: between(stand, on(stand, { body: { scale: [1.04, 0.97] }, head: { move: [0, 0.8] }, armF: { to: [-25, -16] }, armB: { to: [26, -17] } }), 0.5),
   crouch: loaf({}),
   jumpUp: on(stand, {
     body: { scale: [0.95, 1.05] },
@@ -559,14 +644,8 @@ export const poses = {
   jab0: lean(-8, { armB: { to: [12, -36] }, armF: { to: [-20, -24] } }),
   jab1: lean(8, { armB: { to: [36, -42], size: 1.15 }, armF: { to: [-22, -22] }, legF: { to: [-8, -2.4] } }),
   grab: lean(6, { armB: { to: [25, -40] }, armF: { to: [18, -34], z: 31 }, legF: { to: [-8, -2.4] } }),
+  jab2: lean(3, { armB: { to: [27, -30] }, armF: { to: [-23, -19] }, head: { art: 'smug' } }),
   kick0: lean(-10, { legB: { to: [16, -20], rot: -40 }, armF: { to: [-26, -30] }, armB: { to: [16, -34] } }),
-  kick1: lean(-30, {
-    body: { move: [-4, -8] },
-    legB: { to: [54.5, -41], rot: -84, z: 13, size: 1.15 },
-    legF: { to: [-4, -2.4] },
-    armF: { to: [-34, -26] },
-    armB: { to: [2, -34] },
-  }),
   // J2: tát bằng tay trước cơ bắp; J3: quay lưng húc mông; J4: song phi hai chân
   slap0: lean(-14, { armF: { to: [-28, -46], z: 31 }, armB: { to: [14, -26] } }),
   slap1: lean(14, {
@@ -576,6 +655,7 @@ export const poses = {
     legB: { to: [9, -2.4] },
     head: { art: 'shout' },
   }),
+  slap2: lean(20, { armF: { to: [26, -20], z: 31 }, armB: { to: [-14, -20] }, legF: { to: [-10, -2.4] }, legB: { to: [9, -2.4] }, head: { art: 'smug', rot: -10 } }),
   butt0: lean(16, { armF: { to: [12, -20] }, armB: { to: [24, -28] }, head: { art: 'smug' } }),
   butt1: on(stand, {
     root: { scale: [-1, 1] },
@@ -588,6 +668,23 @@ export const poses = {
     armF: { to: [-6, -14] },
     armB: { to: [4, -18] },
   }),
+  // lắc thêm một cái cho bõ ghét
+  butt2: on(stand, {
+    root: { scale: [-1, 1] },
+    body: { move: [-26, 1], rot: 30 },
+    neck: { hide: true },
+    tail: { hide: false, scale: 1.6, rot: 40 },
+    head: { rot: -34, move: [0, 8], art: 'zoom', scale: 1.1 },
+    legF: { to: [-22, -2.4] },
+    legB: { to: [-8, -2.4] },
+    armF: { to: [-4, -16] },
+    armB: { to: [10, -20] },
+  }),
+  // J4: khúc xương khổng lồ quay hai vòng, quay xong tự chóng mặt
+  bone0: lean(-14, { bone: { move: [-14, -40], rot: -158, z: 7 }, armF: { to: [-16, -40] }, armB: { to: [-8, -42], z: 21 }, head: { art: 'smug' }, legB: { to: [11, -2.4] } }),
+  bone1: lean(16, { bone: { move: [14, -38], rot: -4, scale: 0.8 }, swoosh: { art: 'ring', z: 7 }, armF: { to: [12, -37], z: 31 }, armB: { to: [18, -39] }, legF: { to: [-12, -2.4] }, legB: { to: [11, -2.4] }, head: { art: 'shout' } }),
+  boneT: on(stand, { root: { scale: [-1, 1] }, body: { rot: 10 }, head: { art: 'zoom', rot: -10 }, bone: { move: [14, -38], rot: -4, scale: 0.8 }, swoosh: { art: 'ring', z: 24, move: [0, -76], scale: [1.04, -0.9] }, armF: { to: [12, -37], z: 31 }, armB: { to: [18, -39] } }),
+  bone2: lean(24, { bone: { move: [16, -22], rot: 34, scale: 0.8 }, armF: { to: [14, -22], z: 31 }, armB: { to: [20, -24] }, legF: { to: [-14, -2.4] }, legB: { to: [12, -2.4] }, head: { art: 'dizzy', scale: 1.15, move: [0, 2] } }),
   drop0: loaf({ body: { move: [-6, 1] }, head: { move: [2, 15], art: 'smug', scale: 1.15 } }),
   drop1: lean(-58, {
     body: { move: [-12, -22] },
@@ -597,15 +694,19 @@ export const poses = {
     armB: { to: [-28, -58] },
     head: { art: 'shout' },
   }),
-  launch0: loaf({ armF: { hide: false, to: [18, -6] }, head: { art: 'smug', scale: 1.15 } }),
+  drop2: four([-14, -10], 0, { root: { move: [0, 0] }, legF: { to: [-38, -4], rot: 60 }, legB: { to: [-32, -6], rot: 60 }, armF: { to: [28, -4] }, armB: { to: [34, -6] }, head: { art: 'zoom', move: [0, 4] } }),
+  launch0: loaf({ bowl: { move: [24, -10] }, armF: { hide: false, to: [18, -6] }, head: { art: 'smug', scale: 1.15 } }),
   launch1: on(stand, {
     body: { move: [2, -6], scale: [0.95, 1.05] },
-    armF: { to: [33.5, -86], z: 31, size: 1.2 },
+    bowl: { move: [31, -86], rot: 38 },
+    armF: { to: [24, -78], z: 31, size: 1.1 },
     armB: { to: [-12, -26] },
     legF: { to: [-10, -2.4] },
     legB: { to: [8, -8], rot: -30 },
     head: { art: 'shout', rot: -14 },
   }),
+  // bát úp luôn lên đầu mình
+  launch2: on(stand, { bowl: { move: [3, -72], rot: 184, z: 33 }, armF: { to: [-26, -30] }, armB: { to: [28, -30] }, head: { art: 'side', move: [0, 1.5] } }),
   dash1: four([-20, -24], 4, {
     legF: { to: [-40, -6], rot: 40 },
     legB: { to: [-34, -10], rot: 40 },
@@ -624,6 +725,8 @@ export const poses = {
   dizzy1: lean(-8, { armF: { to: [-22, -16] }, armB: { to: [20, -18] }, head: { art: 'dizzy', move: [-1, 2], rot: -10, scale: 1.2 } }),
   dizzy2: lean(8, { armF: { to: [-12, -16] }, armB: { to: [30, -18] }, head: { art: 'dizzy', move: [-1, 2], rot: 10, scale: 1.2 } }),
   hug: lean(8, { armF: { to: [27, -36], z: 31 }, armB: { to: [24, -46] }, head: { art: 'smug' } }),
+  lick: lean(12, { armF: { to: [28, -34], z: 31 }, armB: { to: [25, -46] }, head: { art: 'smug', move: [3, 0], rot: -4 }, tongue: {} }),
+  lick2: lean(4, { armF: { to: [27, -32], z: 31 }, armB: { to: [24, -44] }, head: { art: 'smug', move: [2, -1], rot: -26 }, tongue: { rot: -18 } }),
   toss: lean(-14, { armF: { to: [-8, -80], z: 31 }, armB: { to: [6, -82] }, head: { art: 'shout' } }),
   run1: four([-16, -24], 14, {
     legF: { to: [-32, -4], rot: 40 },
@@ -639,6 +742,8 @@ export const poses = {
     armB: { to: [10, -5] },
     head: { art: 'smug', move: [0, 8] },
   }),
+  runA: four([-16, -28], 12, { legF: { to: [-20, -9], rot: 20 }, legB: { to: [-12, -11], rot: 10 }, armF: { to: [14, -11] }, armB: { to: [20, -14] }, head: { art: 'smug', move: [0, 11] } }),
+  runB: four([-14, -24], 16, { legF: { to: [-18, -3], rot: 10 }, legB: { to: [-10, -5], rot: 10 }, armF: { to: [12, -5] }, armB: { to: [18, -7] }, head: { art: 'smug', move: [0, 9] } }),
   sweep0: four([-14, -22], 20, {
     legF: { to: [-20, -3] },
     legB: { to: [-10, -3] },
@@ -653,6 +758,8 @@ export const poses = {
     armB: { to: [47, -9] },
     head: { art: 'smug', move: [0, 12] },
   }),
+  sweep2: four([-20, -26], -8, { legF: { to: [-30, -3] }, legB: { to: [-18, -3] }, armF: { to: [30, -5] }, armB: { to: [22, -12] }, head: { art: 'zoom', move: [0, 10] } }),
+  airR: on(stand, { body: { rot: 10 }, legB: { to: [2, -4], rot: 20 }, legF: { to: [25, -15], rot: -40, z: 13 }, armF: { to: [24, -46], z: 31 }, armB: { to: [-6, -46] }, head: { art: 'zoom', rot: -10 } }),
   airL: on(stand, {
     legB: { to: [25, -17], rot: -40 },
     legF: { to: [-8, -6], rot: 20 },
@@ -660,14 +767,8 @@ export const poses = {
     armB: { to: [24, -42] },
   }),
   airH0: loaf({ body: { move: [4, -4] }, head: { move: [2, 15], art: 'smug', scale: 1.15 } }),
-  airH1: lean(-24, {
-    body: { move: [0, 7] },
-    head: { art: 'smug' },
-    legF: { to: [28, -1], rot: -70 },
-    legB: { to: [32, -9], rot: -70 },
-    armF: { to: [-30, -38] },
-    armB: { to: [18, -46] },
-  }),
+  airH1: loaf({ root: { scale: [1.75, 1.35], move: [0, 5] }, head: { move: [2, 16], art: 'smug', scale: 1.05 } }),
+  airH2: loaf({ root: { scale: [1.25, 0.8] }, head: { move: [2, 17], art: 'zoom', scale: 1.15 } }),
 
   wow0: on(stand, {
     body: { scale: [1.1, 1] },
@@ -681,6 +782,9 @@ export const poses = {
     armB: { to: [28, -22] },
   }),
   wow2: on(stand, { head: { art: 'smug' } }),
+  // O: giũ lông như vừa tắm xong
+  shake1: four([-14, -26], 16, { body: { art: 'run', move: [-14, -15], rot: 74, scale: [1.16, 1] }, legF: { to: [-22, -3] }, legB: { to: [-12, -3] }, armF: { to: [6, -5] }, armB: { to: [16, -5] }, head: { art: 'zoom', rot: -96, move: [0, 10], scale: 1.2 } }),
+  shake2: four([-14, -26], 16, { body: { art: 'run', move: [-12, -16], rot: 74, scale: [0.9, 1.05] }, legF: { to: [-20, -3] }, legB: { to: [-10, -3] }, armF: { to: [8, -5] }, armB: { to: [18, -5] }, head: { art: 'inhale', rot: -46, move: [0, 10], scale: 1.2 } }),
   zoom0: four([-16, -26], -12, {
     legF: { to: [-22, -3] },
     legB: { to: [-10, -3] },
@@ -726,6 +830,11 @@ export const poses = {
     armB: { to: [30, -54] },
     head: { art: 'shock' },
   }),
+  // lắc mông ngắm trước khi bổ
+  bonkA: lean(8, { bat: { move: [-2, -78], rot: -138 }, armF: { to: [-6, -75] }, armB: { to: [4, -78] }, head: { art: 'zoom' }, legF: { to: [-9, -2.4] }, legB: { to: [6, -4], rot: -10 }, body: { move: [4, 0] } }),
+  bonkS: on(stand, { bat: { move: [6, -40], rot: -128, z: 31 }, armF: { to: [6, -38], z: 32 }, armB: { to: [27, -20] }, head: { art: 'cool' } }),
+  tuck: loaf({ root: { rot: 130, move: [-26, -26] }, head: { move: [-2, 18], art: 'smug', scale: 1.1 } }),
+  bonkAir: lean(24, { bat: { move: [24, -34], rot: 14 }, swoosh: {}, armF: { to: [21, -33], z: 31 }, armB: { to: [26, -36] }, legF: { to: [-20, -12], rot: 50 }, legB: { to: [-10, -16], rot: 50 }, head: { art: 'shout' } }),
   bonk0: lean(-6, {
     bat: { move: [-10, -36], rot: -122, z: 19 },
     armF: { to: [-10, -35] },
@@ -753,25 +862,28 @@ export const poses = {
     armB: { to: [22, -28] },
     head: { art: 'smug' },
   }),
-  rain0: on(stand, {
-    head: { art: 'cool' },
-    armF: { to: [-24, -20] },
-    armB: { to: [28, -64], bend: -1 },
-    legF: { to: [-9, -2.4] },
-    legB: { to: [10, -2.4] },
-  }),
-  rain1: on(stand, {
-    head: { art: 'cool', rot: -6 },
-    armF: { to: [-28, -52], bend: 1 },
-    armB: { to: [29, -56], bend: -1 },
-    body: { move: [0, -2] },
-  }),
-  rain2: on(stand, {
-    head: { art: 'cool', rot: 6 },
-    armF: { to: [-30, -38], bend: 1 },
-    armB: { to: [31, -42], bend: -1 },
-    body: { scale: [1.05, 0.96] },
-  }),
+  // GỒNG: hít hơi, phồng từng khúc, đấm loạn, chỉ gậy, BONK, rồi xì hơi
+  gong0: on(stand, { body: { scale: [1.2, 1.04] }, head: { scale: 1.2, art: 'inhale' }, armF: { to: [-30, -20], size: 1.3 }, armB: { to: [32, -20], size: 1.3 }, band: {} }),
+  gong1: on(buff({ bigF: { to: [-26, -30] }, bigB: { to: [28, -30] }, head: { art: 'shock' } }), { root: { scale: [0.62, 0.78] } }),
+  gong2: buff({ body: { scale: [1.06, 1.02] }, bigF: { to: [-46, -98], bend: 1 }, bigB: { to: [50, -98], bend: -1 }, head: { art: 'shout' } }),
+  punch1: buff({ body: { rot: 5, move: [4, 0] }, bigB: { to: [74, -72], z: 28, size: 1.15 }, bigF: { to: [-38, -52] }, fists: { art: 'a' }, head: { art: 'shout' }, legF: { to: [-14, -2.4] }, legB: { to: [14, -2.4] } }),
+  punch2: buff({ body: { rot: 9, move: [10, 0] }, bigF: { to: [75, -56], z: 28, size: 1.15 }, bigB: { to: [38, -40] }, fists: { art: 'b' }, head: { art: 'shout', rot: -8 }, legF: { to: [-14, -2.4] }, legB: { to: [16, -2.4] } }),
+  punch3: buff({ body: { rot: 2, move: [6, 0] }, bigB: { to: [74, -42], z: 28, size: 1.15 }, bigF: { to: [-28, -74] }, fists: { art: 'b', move: [0, -4] }, head: { art: 'zoom', rot: 6 }, legF: { to: [-12, -2.4] }, legB: { to: [14, -2.4] } }),
+  callShot: buff({ body: { rot: -5 }, bat: { move: [55, -66], rot: -8, scale: 1.02, z: 19 }, bigB: { to: [50, -64], z: 28 }, bigF: { to: [-34, -30] }, head: { art: 'cool', rot: 4 } }),
+  megaBonk: buff({ body: { rot: 12, move: [4, 0] }, bat: { move: [45, -40], rot: 16, scale: 1.28, z: 19 }, swoosh: { art: 'mega' }, bigF: { to: [38, -38], z: 28 }, bigB: { to: [46, -42] }, head: { art: 'shout' }, legF: { to: [-14, -2.4] }, legB: { to: [14, -2.4] } }),
+  megaRest: buff({ body: { rot: 6 }, bat: { move: [44, -30], rot: 52, scale: 1.2, z: 19 }, bigF: { to: [36, -32], z: 28 }, bigB: { to: [46, -34] }, head: { art: 'smug' } }),
+  deflate1: on(buff({ bigF: { to: [-44, -14] }, bigB: { to: [46, -12] }, head: { art: 'inhale', move: [0, -30] } }), { root: { scale: [0.8, 0.62], rot: -6 } }),
+  deflate2: loaf({ band: {}, root: { scale: [1.1, 0.72] }, head: { art: 'dizzy', move: [2, 15], scale: 1.2 } }),
+  // S + I: chìa tay mời lên tàu; các dáng sau chỉ hiện trong cảnh cung trăng
+  leash0: lean(-12, { armF: { to: [-26, -48] }, armB: { to: [20, -26] }, head: { art: 'cool' }, helmet: {} }),
+  leash1: lean(16, { speed: { art: 'rope', z: 26 }, armB: { to: [36, -40] }, armF: { to: [-24, -26] }, head: { art: 'cool' }, helmet: {}, legF: { to: [-10, -2.4] } }),
+  astroRide: on(stand, { head: { art: 'smug' }, helmet: {}, legF: { to: [-12, -6], rot: 20 }, legB: { to: [14, -6], rot: -20 }, armF: { to: [14, -20], z: 31 }, armB: { to: [27, -62], bend: -1 } }),
+  astroRide2: on(stand, { head: { art: 'zoom', rot: -8 }, helmet: {}, legF: { to: [-14, -4], rot: 30 }, legB: { to: [16, -5], rot: -30 }, armF: { to: [14, -22], z: 31 }, armB: { to: [34, -54], bend: -1 } }),
+  astroUp: on(stand, { head: { art: 'shout' }, helmet: {}, legF: { to: [-9, 0], rot: 30 }, legB: { to: [8, -4], rot: 30 }, armF: { to: [12, -76], z: 31 }, armB: { to: [18, -80] } }),
+  astroPlant: lean(14, { head: { art: 'shout' }, helmet: {}, armF: { to: [28, -30], z: 31 }, armB: { to: [30, -40] }, legF: { to: [-12, -2.4] }, legB: { to: [12, -2.4] } }),
+  astroCool: on(stand, { head: { art: 'cool' }, helmet: {}, armB: { to: [27, -60], bend: -1 }, armF: { to: [-20, -26], bend: 1 } }),
+  panic1: on(stand, { head: { art: 'shock', scale: 1.2 }, helmet: {}, armF: { to: [-34, -70], bend: 1 }, armB: { to: [30, -60], bend: -1 }, legF: { to: [-12, -8], rot: 30 }, legB: { to: [14, -4], rot: -30 } }),
+  panic2: on(stand, { head: { art: 'inhale', scale: 1.24, rot: 8 }, helmet: {}, armF: { to: [-28, -58], bend: 1 }, armB: { to: [36, -72], bend: -1 }, legF: { to: [-14, -3], rot: 30 }, legB: { to: [12, -9], rot: -30 } }),
 } satisfies Record<string, Pose>;
 
 export const source: CharacterSource = {
@@ -790,8 +902,8 @@ export const source: CharacterSource = {
     view: [-34, -77, 66],
   },
   actions: {
-    idle: { poses: ['idle1', 'idle2'], each: 22 },
-    run: { poses: ['run1', 'run2'], each: 5 },
+    idle: { poses: ['idle1', 'idleM', 'idle2', 'idleM'], each: 11 },
+    run: { poses: ['run1', 'runA', 'run2', 'runB'], each: 3 },
     dash: ['dash1', 'jumpUp', 'dive'],
     dizzy: { poses: ['dizzy1', 'dizzy2'], each: 12 },
     guard: ['guard'],
@@ -806,23 +918,31 @@ export const source: CharacterSource = {
     win: { poses: ['win1', 'win2'], each: 9 },
   },
   moves: {
-    j2: { startup: ['slap0'], active: ['slap1'], recovery: ['slap1', 'idle1'] },
-    j3: { startup: ['butt0'], active: ['butt1'], recovery: ['butt1', 'butt1', 'idle1'] },
-    j4: { startup: ['drop0'], active: ['drop1'], recovery: ['drop1', 'getUp', 'getUp', 'idle1'] },
-    j1: { startup: ['jab0'], active: ['jab1'], recovery: ['jab1', 'jab0'] },
-    dashJ: { startup: ['kick0'], active: ['kick1'], recovery: ['kick1', 'kick0', 'idle1'] },
-    launch: { startup: ['launch0'], active: ['launch1'], recovery: ['launch1', 'launch1', 'idle1'] },
-    sweep: { startup: ['sweep0'], active: ['sweep1'], recovery: ['sweep1', 'sweep0', 'crouch'] },
-    airJ: { startup: ['jumpUp'], active: ['airL'], recovery: ['airL', 'jumpDown'] },
-    airJ2: { startup: ['airH0'], active: ['airH1'], recovery: ['airH1', 'jumpDown'] },
-    neutralS: { startup: ['wow0'], active: ['wow1'], recovery: ['wow1', 'wow2'] },
-    forwardS: { startup: ['zoom0'], active: { poses: ['zoom1', 'zoom2'], each: 3 }, recovery: ['zoom3', 'zoom3', 'idle1'] },
-    upS: { startup: ['moon0'], active: { poses: ['moon1', 'moon2'], each: 2 }, recovery: ['moon3', 'moon3', 'getUp'] },
-    downS: { startup: ['bonk0', 'bonk1', 'bonk1'], active: ['bonk2'], recovery: ['bonk2', 'bonk3', 'bonk3'] },
-    throwJ: { startup: ['jab0'], active: ['grab'], recovery: ['grab', 'jab0'], hold: ['hug', 'toss'], victim: [{ x: 30, y: 38, angle: 0 }, { x: 2, y: 112, angle: 70 }], hit: ['toss'] },
-    burst: { startup: ['wow0'], active: ['wow1'], recovery: ['wow1', 'wow2'] },
-    airS: { startup: ['bonk1'], active: ['bonk2'], recovery: ['bonk3', 'jumpDown'] },
-    ult: { startup: ['wow0'], active: ['wow1'], recovery: ['wow1', 'wow1', 'wow2'] },
-    super: { startup: ['rain0'], active: { poses: ['rain1', 'rain2'], each: 6 }, recovery: ['win1', 'win2'] },
+    j1: { startup: ['jab0'], active: ['jab1'], recovery: ['jab1', 'jab2', 'jab0', 'idle1'] },
+    j2: { startup: ['slap0'], active: ['slap1'], recovery: ['slap1', 'slap2', 'slap2', 'idle1'] },
+    j3: { startup: ['butt0'], active: ['butt1'], recovery: ['butt1', 'butt2', 'butt1', 'butt2', 'idle1'] },
+    j4: { startup: ['drop0', 'bone0', 'bone0'], active: ['bone1', 'bone1', 'boneT', 'boneT', 'bone1', 'bone1'], recovery: ['bone2', 'bone2', 'dizzy1', 'dizzy2', 'idle1'] },
+    dashJ: { startup: ['kick0', 'drop0'], active: ['drop1'], recovery: ['drop1', 'drop2', 'drop2', 'getUp'] },
+    launch: { startup: ['launch0'], active: ['launch1'], recovery: ['launch1', 'launch2', 'launch2', 'launch2', 'idle1'] },
+    sweep: { startup: ['sweep0', 'run2'], active: ['sweep1'], recovery: ['sweep2', 'sweep0', 'sweep2', 'sweep0', 'crouch'] },
+    airJ: { startup: ['jumpUp'], active: ['airL', 'airR'], recovery: ['airL', 'jumpDown'] },
+    airJ2: { startup: ['airH0', 'tuck'], active: ['airH1'], recovery: ['airH1', 'airH2', 'jumpDown'] },
+    neutralS: { startup: ['wow2', 'wow0', 'wow0', 'wow0'], active: ['wow1'], recovery: ['wow1', 'wow1', 'wow2', 'idle1'] },
+    forwardS: { startup: ['zoom0', 'sweep0', 'zoom0'], active: { poses: ['zoom1', 'zoom2'], each: 2 }, recovery: ['zoom3', 'zoom3', 'dizzy1', 'idle1'] },
+    upS: { startup: ['moon0'], active: { poses: ['moon1', 'moon2'], each: 2 }, recovery: ['moon3', 'jumpDown', 'moon3', 'getUp'] },
+    downS: { startup: ['bonk0', 'bonk1', 'bonkA', 'bonk1', 'bonkA', 'bonk1'], active: ['bonk2'], recovery: ['bonk2', 'bonk3', 'bonk3', 'bonkS', 'bonkS'] },
+    throwJ: {
+      startup: ['jab0'], active: ['grab'], recovery: ['grab', 'jab2', 'jab0'], hold: ['hug', 'lick', 'lick2', 'lick', 'lick2', 'toss'],
+      victim: [{ x: 30, y: 38, angle: 0 }, { x: 34, y: 38, angle: 8 }, { x: 33, y: 41, angle: 14 }, { x: 34, y: 38, angle: 8 }, { x: 33, y: 41, angle: 14 }, { x: 2, y: 112, angle: 70 }], hit: ['toss', 'win1'],
+    },
+    burst: { startup: ['sweep0'], active: ['shake2', 'shake1'], recovery: ['shake2', 'shake1', 'shake2', 'shake1', 'wow2'] },
+    airS: { startup: ['tuck', 'bonk1'], active: ['bonkAir'], recovery: ['bonk3', 'bonkS', 'jumpDown'] },
+    // 13 ô x 4 khung: tám cú đấm, ba ô chỉ gậy, hai ô BONK
+    ult: { startup: ['gong0', 'gong0', 'gong1', 'gong2'], active: ['punch1', 'punch2', 'punch3', 'punch2', 'punch1', 'punch2', 'punch3', 'punch2', 'callShot', 'callShot', 'callShot', 'megaBonk', 'megaBonk'], recovery: ['megaBonk', 'megaRest', 'megaRest', 'gong2', 'deflate1', 'gong1', 'deflate1', 'deflate2'] },
+    super: {
+      startup: ['leash0'], active: ['leash1'], recovery: ['leash1', 'leash0', 'zoom3', 'idle1'], hit: ['win1', 'win2'],
+      // cảnh cung trăng tự vẽ, ở đây chỉ kê ra để các dáng có trong ảnh
+      hold: ['astroRide', 'astroRide2', 'astroUp', 'astroPlant', 'astroCool', 'panic1', 'panic2'], victim: Array.from({ length: 7 }, () => ({ x: 40, y: 38, angle: 0 })),
+    },
   },
 };

@@ -11,8 +11,9 @@ describe.each(['doge', 'gigachad'] as const)('%s', (who) => {
     const s = fight(who, 'gigachad', { gap: 120, meter: [METER_BAR, 0] });
     run(s, 1, SUPER);
     expect([s.fighters[0].move, s.fighters[0].meter]).toEqual(['ult', 0]);
-    runUntil(s, landed('ult'));
-    expect([1100 - s.fighters[1].hp >= 150, s.fighters[1].action]).toEqual([true, 'falling']);
+    // GỒNG đấm nhiều nhịp rồi mới hất bay, nên chờ tới lúc nằm sàn
+    runUntil(s, (q) => q.fighters[1].action === 'falling' || q.fighters[1].action === 'knockdown');
+    expect(1100 - s.fighters[1].hp).toBeGreaterThanOrEqual(150);
   });
   test('vật: giữ hướng + J khi đứng sát, phá được thế đỡ rồi đánh tiếp được', () => {
     const s = fight(who, 'gigachad', { gap: 36 });
@@ -52,9 +53,9 @@ describe.each(['doge', 'gigachad'] as const)('%s', (who) => {
   });
 });
 test('O không thoát được đại chiêu, và đứng yên bấm thì không tốn gì', () => {
-  const s = fight('doge', 'gigachad', { gap: 300, meter: [1200, METER_BAR] });
+  const s = fight('doge', 'gigachad', { gap: 80, meter: [1200, METER_BAR] });
   run(s, 1, DOWN | SUPER);
-  runUntil(s, landed('super'));
+  runUntil(s, (q) => q.cinematic !== null);
   for (let i = 0; i < 10; i++) run(s, 1, 0, i % 2 ? BURST : 0);
   expect(s.fighters[1].move).toBeNull();
   const idle = fight('doge', 'gigachad', { meter: [METER_BAR, 0] });
@@ -72,11 +73,13 @@ test('L khi nằm sàn: dậy nhanh hơn hẳn', () => {
   expect(wait(0)).toBeGreaterThanOrEqual(KNOCKDOWN_FRAMES - 3);
   expect(wait(DASH)).toBeLessThanOrEqual(8);
 });
-test('đạn tuyệt chiêu xuyên qua đạn thường', () => {
-  const s = fight('doge', 'doge', { gap: 300, meter: [METER_BAR, 0] });
-  run(s, 1, SUPER, SKILL);
-  const events = run(s, 90);
-  expect(types(events)).toContain('projectileClash');
+test('GỒNG xuyên qua được chữ WOW rồi đấm tới', () => {
+  const s = fight('doge', 'doge', { gap: 130, meter: [METER_BAR, 0] });
+  run(s, 1, 0, SKILL);
+  run(s, 6);
+  run(s, 1, SUPER);
+  const events = run(s, 160);
+  expect(types(events)).toContain('armor');
   expect(events.some((e) => e.type === 'hit' && e.move === 'ult')).toBe(true);
 });
 test('Giga Húc chịu được đòn nhỏ khi đang lao tới', () => {
