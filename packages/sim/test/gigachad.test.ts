@@ -15,15 +15,15 @@ test('Phonk Drop đứng gần: sóng rồi hai nấc cột nhạc, đứng xa t
   run(far, 1, SKILL);
   expect(hits(run(far, 80))).toHaveLength(1);
 });
-test('Jawline Slash: đứng sát ăn đủ bốn nhát 190 máu, càng xa càng ít nhát, đỡ được hết', () => {
+test('Jawline Slash: đứng sát ăn đủ bốn nhát 180 máu, càng xa càng ít nhát, đỡ được hết', () => {
   const slash = (gap: number, guard = 0) => {
     const s = fight('gigachad', 'gigachad', { gap, meter: [METER_BAR, 0] });
     run(s, 1, SUPER, guard);
     return { n: hits(run(s, 160, 0, guard)).length, lost: 1100 - s.fighters[1].hp };
   };
-  expect(slash(60)).toEqual({ n: 4, lost: 190 });
-  expect(slash(140)).toEqual({ n: 3, lost: 160 });
-  expect(slash(270).n).toBe(1);
+  expect(slash(60)).toEqual({ n: 4, lost: 180 });
+  expect(slash(140)).toEqual({ n: 3, lost: 150 });
+  expect(slash(235).n).toBe(1);
   expect(slash(60, DOWN).n).toBe(0);
   expect(slash(60, DOWN).lost).toBeLessThan(30);
 });
