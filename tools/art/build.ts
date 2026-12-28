@@ -6,15 +6,17 @@ import { characterIds, characters } from '@meme/sim';
 import type { Box, CharacterId, MoveId } from '@meme/sim';
 import { drawPose } from './rig.ts';
 import type { Rig } from './rig.ts';
+import { unpacked } from './png.ts';
 import { buildCharacter, buildSheet, measure, render } from './sheet.ts';
 import type { CharacterSource, Poses } from './sheet.ts';
 
+const isPng = (b: Buffer) => b.length > 8 && b.readUInt32BE(0) === 0x89504e47;
 export type Files = Readonly<Record<string, Buffer | string>>;
 /** Ghi những file khác với bản trên đĩa. `check`: chỉ so, không ghi. Trả về tên các file khác nhau. */
 export function sync(files: Files, out: string, check: boolean): string[] {
   return Object.entries(files).filter(([name, data]) => {
     const path = join(out, name), next = Buffer.from(data);
-    if (existsSync(path) && readFileSync(path).equals(next)) return false;
+    if (existsSync(path)) { const old = readFileSync(path); if (old.equals(next) || (name.endsWith('.png') && isPng(old) && isPng(next) && unpacked(old).equals(unpacked(next)))) return false; }
     if (!check) { mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, next); }
     return true;
   }).map(([name]) => name);
@@ -25,7 +27,8 @@ const json = (v: unknown) => JSON.stringify(v) + '\n';
 const targets: Record<string, () => Promise<Files>> = {
   ...Object.fromEntries(characterIds.map((id) => [id, async () => {
     const { source } = await load[id](); if (!source) return {};
-    const b = buildCharacter(source);
+    const b = buildCharacter(source, characters[id]);
+    console.log(`${id}: ${b.info.poses.length} hình (${Object.keys(source.poses).length} dáng chính), ${b.png.readUInt32BE(16)}x${b.png.readUInt32BE(20)}, ${Math.round(b.png.length / 1024)} KB, mỗi ${b.px} px một hình`);
     return { [`${id}/sprites.png`]: b.png, [`${id}/sprites-p2.png`]: b.p2, [`${id}/portrait.png`]: b.portrait, [`${id}/portrait-p2.png`]: b.portraitP2, [`${id}/animations.json`]: json(b.art) };
   }])),
   fx: async () => { const m = await import('./fx.ts'), s = buildSheet(m.rig, m.poses); return { 'fx/sprites.png': s.png, 'fx/sheet.json': json(s.info) }; },

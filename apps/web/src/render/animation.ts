@@ -5,6 +5,8 @@ import type { ActionId, Behavior, CharacterId, FighterState, GameState, MoveId, 
 export interface Clip {
   poses: readonly number[];
   each?: number;
+  /** choáng và đỡ: các khung cuối cùng, chọn theo số khung choáng còn lại */
+  out?: readonly number[];
 }
 /** Tâm người bị túm so với chân người túm (px, y lên trên), quay `angle` độ. Mỗi pose của `hold` một mục. */
 export interface Victim {
@@ -24,7 +26,8 @@ export type ActionClip = Exclude<ActionId, 'move'> | 'win';
 /** Kích thước tính bằng px của ảnh (2 px ảnh = 1 px logic). (x, y) = điểm giữa hai bàn chân trong ô. */
 export interface SheetInfo {
   cell: { w: number; h: number; x: number; y: number };
-  columns: number;
+  /** từng hình đã cắt sát: [x, y, rộng, cao] trong ảnh, [x, y] trong ô */
+  frames: readonly (readonly number[])[];
   poses: readonly string[];
 }
 export interface CharacterArt extends SheetInfo {
@@ -40,6 +43,8 @@ export interface SpriteState {
   flash: boolean;
 }
 
+/** trong khoảng vận tốc này quanh đỉnh thì chuyển từ dáng bay lên sang dáng rơi */
+const APEX_VY = 350;
 /** Khung thứ k (từ 0) của một đoạn dài n khung. */
 export function pick(c: Clip, k: number, n: number): number {
   const i = c.each
@@ -78,8 +83,14 @@ export function poseAt(art: CharacterArt, s: Readonly<GameState>, i: PlayerIndex
   }
   if ((s.phase === 'roundEnd' || s.phase === 'matchEnd') && s.roundWinner === i && isActionable(f))
     return pick(a.win, s.phaseFrame, 1);
-  if (f.action === 'jump') return pick(a.jump, f.vy > 0 ? 0 : 1, 2);
-  if (f.action === 'dash') return pick(a.dash, f.vy > 0 ? 1 : f.vy < 0 ? 2 : 0, 3); // lướt ngang, lên, xuống
+  // quanh đỉnh nhảy, dáng đổi dần theo vận tốc
+  if (f.action === 'jump') return pick(a.jump, Math.trunc(((APEX_VY - f.vy) * 50) / APEX_VY), 100);
+  if (f.action === 'dash') {
+    const n = Math.max(1, Math.trunc(a.dash.poses.length / 3)); // ba nhóm: lướt ngang, lên, xuống
+    return a.dash.poses[Math.min(a.dash.poses.length - 1, (f.vy > 0 ? 1 : f.vy < 0 ? 2 : 0) * n + Math.min(n, Math.max(1, f.actionFrame)) - 1)]!;
+  }
+  const out = f.action === 'hitstun' || f.action === 'blockstun' ? a[f.action].out : undefined;
+  if (out?.length && f.y === 0 && f.actionFrame > 0 && f.stun < out.length) return out[out.length - 1 - f.stun]!;
   return pick(
     a[f.action as ActionClip],
     f.action === 'idle' && s.phase === 'intro' ? s.phaseFrame : f.actionFrame - 1,

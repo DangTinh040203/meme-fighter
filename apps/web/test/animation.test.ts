@@ -26,7 +26,7 @@ const actions: ActionClip[] = [
 ];
 const art: CharacterArt = {
   cell: { w: 9, h: 9, x: 4, y: 8 },
-  columns: 8,
+  frames: [],
   poses,
   actions: {
     ...(Object.fromEntries(actions.map((a) => [a, clip(a)])) as Record<ActionClip, Clip>),

@@ -9,8 +9,14 @@ import type { SheetInfo } from './animation.ts';
 import { VIEW } from './coords.ts';
 
 const arts = { doge: skins.doge.art, gigachad: skins.gigachad.art };
-const sheet = (scene: Phaser.Scene, key: string, url: string, i: SheetInfo) => {
-  if (!scene.textures.exists(key)) scene.load.spritesheet(key, url, { frameWidth: i.cell.w, frameHeight: i.cell.h });
+/** Ảnh đã xếp sát nhau: khai lại từng hình kèm lề đã cắt, để mọi hình vẫn chung một gốc toạ độ là chân nhân vật. */
+const sheet = (scene: Phaser.Scene, key: string, url: string, { cell, frames }: SheetInfo) => {
+  if (scene.textures.exists(key)) return;
+  scene.load.image(key, url);
+  scene.load.once(`filecomplete-image-${key}`, () => {
+    const texture = scene.textures.get(key);
+    frames.forEach(([x, y, w, h, dx, dy], i) => texture.add(i, 0, x!, y!, w!, h!)?.setTrim(cell.w, cell.h, dx!, dy!, w!, h!));
+  });
 };
 const image = (scene: Phaser.Scene, key: string, url: string) => {
   if (!scene.textures.exists(key)) scene.load.image(key, url);

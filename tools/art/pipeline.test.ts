@@ -6,8 +6,10 @@ import { expect, test } from 'vitest';
 import { sync } from './build.ts';
 import { cropped } from './characterSuite.ts';
 import { drawPose } from './rig.ts';
-import type { Art, Pose, Rig } from './rig.ts';
-import { buildSheet, measure } from './sheet.ts';
+import type { Art, Pose, Rig, Vec } from './rig.ts';
+import { encodePair, unpacked } from './png.ts';
+import { buildSheet, decode, measure } from './sheet.ts';
+import { between } from './tween.ts';
 
 const box = (x: number, y: number, w: number, h: number): Art => ({ shape: `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#ff0000"/>` }), bone = (n: number) => box(0, -1, n, 2);
 const rig: Rig = { ink: '#000000', line: 2, parts: { body: { at: [0, -20], z: 10, art: { thin: box(-10, -10, 20, 20) } } },
@@ -21,7 +23,25 @@ test('bàn tay tới đúng đích dù gần hay xa; sai tên hoặc vượt khu
 });
 test('ô ảnh không cắt dáng nào; hàm `cropped` nhận ra được dáng bị cắt', () => {
   const { png, info } = buildSheet(rig, { near: reach(20), far: reach(90) });
-  expect(cropped(png, info)).toEqual([]); expect(cropped(png, { ...info, cell: { ...info.cell, w: info.cell.w - 60 } })).not.toEqual([]);
+  expect(cropped(png, info)).toEqual([]); expect(cropped(png, { ...info, frames: info.frames.map(([x, y, w, ...r]) => [x!, y!, w! - 9, ...r]) })).toEqual(['near', 'far']);
+});
+test('hình trùng nhau dùng chung một ô; quá nhiều hình cho một ảnh thì báo lỗi', () => {
+  const { info } = buildSheet(rig, { a: reach(20), b: reach(20), c: reach(90) }); expect(info.frames[0]).toEqual(info.frames[1]); expect(info.frames[2]).not.toEqual(info.frames[1]);
+});
+test('PNG 256 màu: màu phẳng và độ trong giữ nguyên, hai bản màu dùng chung một hình', () => {
+  const fill = (c: number[]) => ({ width: 4, height: 2, pixels: Uint8Array.from(Array.from({ length: 8 }, (_, i) => (i % 3 ? c : [0, 0, 0, 0])).flat()) });
+  const [a, b] = encodePair(fill([200, 30, 40, 255]), fill([10, 200, 90, 255]));
+  expect([...decode(a).pixels]).toEqual([...fill([200, 30, 40, 255]).pixels]); expect([...decode(b).pixels]).toEqual([...fill([10, 200, 90, 255]).pixels]);
+  expect(unpacked(a).equals(unpacked(b))).toBe(false);
+});
+test('dáng xen giữa: số nội suy đều, hình và lớp đổi ở giữa đường, đồ cầm tay phình ra, vệt gió chỉ có ở dáng chính', () => {
+  const r: Rig = { ...rig, parts: { ...rig.parts, bat: { at: [0, 0], z: 5, hidden: true, art: { bat: box(0, 0, 9, 3) } }, wind: { at: [0, 0], z: 1, hidden: true, art: { a: box(0, 0, 9, 1) } } } };
+  const a = { ...reach(20), body: { rot: 10 } } as Pose, b = { arm: { to: [40, -10], z: 7, size: 2 }, body: { rot: 30, art: 'thin' }, bat: { move: [4, 4] }, wind: {} } as Pose;
+  expect(between(r, a, b, 0.25)).toMatchObject({ arm: { to: [25, -17.5], size: 1.25 }, body: { rot: 15 }, bat: { hide: true }, wind: { hide: true } });
+  expect(between(r, a, b, 0.25).arm!.z).toBeUndefined(); expect(between(r, a, b, 0.75)).toMatchObject({ arm: { z: 7 }, body: { art: 'thin' }, wind: { hide: true } });
+  const s = between(r, a, b, 0.75).bat!; expect(s.hide).toBeUndefined(); expect((s.scale as Vec)[0]).toBeGreaterThan(0.4);
+  expect(between(r, a, b, 1.1).arm!.to![0]).toBeCloseTo(42);
+  const turn = { ...a, root: { scale: [-1, 1] } } as Pose; expect((between(r, a, turn, 0.5).root!.scale as Vec)[0]).toBeCloseTo(-0.35);
 });
 test('--check báo tên file lệch mà không ghi', () => {
   const dir = mkdtempSync(join(tmpdir(), 'art-')), v1 = { 'doge/sprites.png': Buffer.from([1]), 'doge/animations.json': '{}' }, all = Object.keys(v1);
