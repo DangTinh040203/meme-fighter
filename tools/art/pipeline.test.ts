@@ -3,13 +3,15 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
+import { characters } from '@meme/sim';
 import { sync } from './build.ts';
 import { cropped } from './characterSuite.ts';
+import { source } from './gigachad.ts';
 import { drawPose } from './rig.ts';
 import type { Art, Pose, Rig, Vec } from './rig.ts';
 import { encodePair, unpacked } from './png.ts';
 import { buildSheet, decode, measure } from './sheet.ts';
-import { between } from './tween.ts';
+import { between, tween } from './tween.ts';
 
 const box = (x: number, y: number, w: number, h: number): Art => ({ shape: `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#ff0000"/>` }), bone = (n: number) => box(0, -1, n, 2);
 const rig: Rig = { ink: '#000000', line: 2, parts: { body: { at: [0, -20], z: 10, art: { thin: box(-10, -10, 20, 20) } } },
@@ -42,6 +44,10 @@ test('dáng xen giữa: số nội suy đều, hình và lớp đổi ở giữa
   const s = between(r, a, b, 0.75).bat!; expect(s.hide).toBeUndefined(); expect((s.scale as Vec)[0]).toBeGreaterThan(0.4);
   expect(between(r, a, b, 1.1).arm!.to![0]).toBeCloseTo(42);
   const turn = { ...a, root: { scale: [-1, 1] } } as Pose; expect((between(r, a, turn, 0.5).root!.scale as Vec)[0]).toBeCloseTo(-0.35);
+});
+test('tween cho ra đúng một kết quả mỗi lần chạy, thưa hơn thì ít hình hơn', () => {
+  const names = (px: number) => Object.keys(tween(source, characters.gigachad, px).poses);
+  expect(names(4)).toEqual(names(4)); expect(names(15).length).toBeLessThan(names(4).length); expect(names(15)).toEqual(expect.arrayContaining(Object.keys(source.poses)));
 });
 test('--check báo tên file lệch mà không ghi', () => {
   const dir = mkdtempSync(join(tmpdir(), 'art-')), v1 = { 'doge/sprites.png': Buffer.from([1]), 'doge/animations.json': '{}' }, all = Object.keys(v1);

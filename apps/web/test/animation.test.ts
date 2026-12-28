@@ -126,3 +126,15 @@ test('loé trắng theo độ nặng của đòn, toạ độ tròn 0,5 px, đ�
     ['gigachad', 'doge'],
   ]);
 });
+test('hết choáng thì êm dần về dáng đứng; vừa trúng đòn hoặc đang bay thì chưa', () => {
+  const back = { ...art, actions: { ...art.actions, hitstun: { poses: [0], out: [7, 8, 9] } } };
+  const at = (stun: number, more: Partial<FighterState> = {}) =>
+    poseAt(back, scene('doge', 'doge', { action: 'hitstun', actionFrame: 12, stun, ...more }), 0);
+  expect([4, 3, 2, 1, 0].map((n) => at(n))).toEqual([0, 0, 7, 8, 9]);
+  expect([at(1, { actionFrame: 0 }), at(1, { y: 3000 })]).toEqual([0, 0]);
+});
+test('lướt: hai khung đầu còn đang vào dáng, sau đó giữ dáng chính của đúng hướng', () => {
+  const dash = { ...art, actions: { ...art.actions, dash: { poses: [0, 1, 2, 3, 4, 5, 6, 7, 8] } } };
+  const at = (actionFrame: number, vy: number) => poseAt(dash, scene('doge', 'doge', { action: 'dash', actionFrame, vy }), 0);
+  expect([at(1, 0), at(2, 0), at(9, 0), at(1, 600), at(9, 600), at(9, -900)]).toEqual([0, 1, 2, 3, 5, 8]);
+});
