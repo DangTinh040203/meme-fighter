@@ -1,8 +1,16 @@
 import Phaser from 'phaser';
+import fxSheet from '../../art/fx/sheet.json' with { type: 'json' };
 import { skins } from '../../characters/skins.ts';
 import { lookOf } from '../animation.ts';
-import { fxFrame, fxImage } from '../fighterView.ts';
 import type { MakeCinematic } from './types.ts';
+
+// Không import fighterView.ts: file đó đọc `skins` ngay lúc nạp, mà `skins` lại đang chờ file này.
+const fxFrame = (name: string) => fxSheet.poses.indexOf(name);
+const fxImage = (scene: Phaser.Scene) =>
+  scene.add
+    .image(0, 0, 'fx', 0)
+    .setOrigin(fxSheet.cell.x / fxSheet.cell.w, fxSheet.cell.y / fxSheet.cell.h)
+    .setScale(0.5);
 
 // "BAY LÊN TRĂNG". Các mốc khớp với `hits` của super trong packages/sim/src/characters/doge.ts.
 const LIFT = 28;
@@ -158,12 +166,12 @@ export const dogeCinematic: MakeCinematic = (scene, s, attacker) => {
     }
   };
   const moon = (cx: number, cy: number, r: number) => {
-    back.fillStyle(0xfff6d8, 0.12).fillCircle(cx, cy, r * 1.12);
+    back.fillStyle(0xfff6d8, 0.12).fillCircle(cx, cy, r * 1.04);
     back.fillStyle(0xf1ead6, 1).fillCircle(cx, cy, r);
     for (let i = 0; i < 16; i++) {
-      const a = noise(i + 60) * Math.PI * 2;
-      const d = Math.sqrt(noise(i + 80)) * r * 0.86;
-      const q = r * (0.03 + noise(i + 90) * 0.07);
+      const a = -Math.PI * (0.22 + 0.56 * noise(i + 60)); // chỉ chỏm trên của mặt trăng lọt vào màn hình
+      const d = r * (0.84 + noise(i + 80) * 0.12);
+      const q = r * (0.012 + noise(i + 90) * 0.022);
       back.fillStyle(0xcfc5ab, 1).fillEllipse(cx + Math.cos(a) * d, cy + Math.sin(a) * d, q * 2.4, q * 1.5);
       back.fillStyle(0xddd4bd, 1).fillEllipse(cx + Math.cos(a) * d + q * 0.2, cy + Math.sin(a) * d + q * 0.2, q * 1.9, q * 1.05);
     }
@@ -278,11 +286,11 @@ export const dogeCinematic: MakeCinematic = (scene, s, attacker) => {
       }
     });
     const gain = Math.round(lerp(1, 999, inCubic(t)));
-    shout(`+${gain}%`, f, 45, 88, 150, 92, '#4dff9a', 1 + 0.35 * t);
+    shout(`+${gain}%`, f, 45, 88, 500, 268, '#4dff9a', 1 + 0.35 * t);
     words(
       [
-        ['very profit', 50, 74, 480, 300],
-        ['much altitude', 62, 86, 160, 160],
+        ['very profit', 50, 74, 110, 140],
+        ['much altitude', 62, 86, 150, 190],
         ['wow', 70, 86, 560, 110],
       ],
       f,
@@ -357,7 +365,7 @@ export const dogeCinematic: MakeCinematic = (scene, s, attacker) => {
       shout('RẦM!', f, LAND, LAND + 14, 470, 130, '#fff04a', 1.1);
       words(
         [
-          ['one small boop', PLANT + 2, CRASH, 170, 110],
+          ['one small boop', PLANT + 2, CRASH, 170, 150],
           ['such crater', 108, 124, 520, 200],
           ['wow', PLANT, CRASH, 460, 170],
         ],

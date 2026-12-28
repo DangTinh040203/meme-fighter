@@ -46,7 +46,7 @@ const toss = (sprite: string, at: number, x: number, y: number, vx: number, vy: 
   spin: 14,
   fade: true,
 });
-const PUNCH_WORDS = ['dogeWow', 'dogeFight', 'dogeSkill', 'dogeOuch'] as const;
+const PUNCH_WORDS = ['dogeFight', 'dogeSkill'] as const;
 
 /** Hiệu ứng riêng của từng chiêu của doge. Mốc khung khớp với packages/sim/src/characters/doge.ts. */
 export const dogeFx: MoveFxTable = {
@@ -149,7 +149,7 @@ export const dogeFx: MoveFxTable = {
   ],
   downS: [
     { at: 12, frames: 9, sprites: ['dogeHit1'], x: -28, y: 100, spin: 12, scale: 0.3, scaleTo: 0.9, follow: true },
-    { at: 21, frames: 16, sprites: ['dogeBonk'], x: 60, y: 88, vy: 0.5, scale: 0.75, scaleTo: 1.05, shake: 9 },
+    { at: 21, frames: 16, sprites: ['dogeBonk'], x: 60, y: 134, vy: 0.5, scale: 0.75, scaleTo: 1.05, shake: 9 },
     { at: 21, frames: 17, sprites: ['dogeCrack'], x: 54, y: 0, scale: 0.6, scaleTo: 1.2, fade: true },
     puff(21, 44, -1.6),
     puff(21, 62, 1.8),
@@ -218,9 +218,9 @@ export const dogeFx: MoveFxTable = {
     },
     { at: 10, frames: 8, sprites: ['dogeRing'], x: 0, y: 50, scale: 1, scaleTo: 4, fade: true, shake: 8 },
     ...Array.from({ length: 8 }, (_, k) => pow(14 + 4 * k, 88 + (k % 2) * 8, [74, 54, 40, 62][k % 4]!, 0.9)),
-    ...PUNCH_WORDS.map((w, k) => say(w, 15 + 8 * k, 70 + (k % 2) * 26, 100 - (k % 3) * 8, 1.2, 1.3, 24)),
+    ...PUNCH_WORDS.map((w, k) => say(w, 20 + 14 * k, 96 - k * 40, 134 + k * 6, 1.2, 0.8, 24)),
     { at: 46, frames: 11, sprites: ['dogeHit1'], x: 90, y: 68, spin: 16, scale: 0.2, scaleTo: 1, follow: true },
-    { at: 58, frames: 24, sprites: ['dogeBonk'], x: 92, y: 104, vy: 0.5, scale: 1.1, scaleTo: 1.7, shake: 22 },
+    { at: 58, frames: 24, sprites: ['dogeBonk'], x: 104, y: 158, vy: 0.5, scale: 1.1, scaleTo: 1.7, shake: 22 },
     { at: 58, frames: 26, sprites: ['dogeCrack'], x: 84, y: 0, scale: 1, scaleTo: 1.9, fade: true },
     { at: 58, frames: 14, sprites: ['dogeRing'], x: 90, y: 50, vx: 5, scale: 1.4, scaleTo: 3.4, fade: true },
     puff(58, 64, -2, 6, 1.1),
