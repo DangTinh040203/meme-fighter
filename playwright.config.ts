@@ -1,5 +1,5 @@
 import { defineConfig } from '@playwright/test';
-const PORT = 4573;
+const PORT = Number(process.env['E2E_PORT'] ?? 4573);
 export default defineConfig({
   testDir: './e2e',
   workers: 1,
