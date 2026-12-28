@@ -1,0 +1,65 @@
+import Phaser from 'phaser';
+import { characters } from '@meme/sim';
+import { skins } from '../characters/skins.ts';
+import { lookOf } from './animation.ts';
+import type { GameState } from '@meme/sim';
+import type { HudView } from './hudModel.ts';
+const font = 'Arial, sans-serif';
+export class HudDraw {
+  #g: Phaser.GameObjects.Graphics;
+  #names: Phaser.GameObjects.Text[];
+  #clock: Phaser.GameObjects.Text;
+  #banner: Phaser.GameObjects.Text;
+  #combo: Phaser.GameObjects.Text[];
+  constructor(sc: Phaser.Scene) {
+    const t = (x: number, y: number, size: number, o: number, c = '#fff') =>
+      sc.add
+        .text(x, y, '', {
+          fontFamily: font,
+          fontSize: size,
+          fontStyle: 'bold',
+          color: c,
+          stroke: '#241712',
+          strokeThickness: 3,
+          resolution: 2,
+        })
+        .setOrigin(o, 0.5)
+        .setDepth(50);
+    this.#g = sc.add.graphics().setDepth(49);
+    this.#names = [t(20, 33, 10, 0), t(620, 33, 10, 1)];
+    this.#clock = t(320, 20, 22, 0.5, '#ffe27a');
+    this.#banner = t(320, 130, 44, 0.5, '#ffe27a');
+    this.#combo = [t(24, 90, 20, 0, '#ff8a1f'), t(616, 90, 20, 1, '#ff8a1f')];
+  }
+  draw(v: HudView, s: Readonly<GameState>): void {
+    const g = this.#g.clear();
+    for (const i of [0, 1] as const) {
+      const bar = (y: number, w: number, h: number, k: number, c: number, anchor: number) =>
+        g.fillStyle(c, 1).fillRect(i === 0 ? anchor - w * k : 640 - anchor, y, w * k, h);
+      g.fillStyle(0x241712, 1)
+        .fillRect(i === 0 ? 18 : 348, 12, 274, 16)
+        .fillRect(i === 0 ? 18 : 460, 340, 162, 10);
+      bar(14, 270, 12, v.trail[i], 0xd8343f, 290);
+      bar(14, 270, 12, v.hp[i], 0xffd23f, 290);
+      g.fillStyle(v.meter[i] >= 1 && s.frame % 16 < 8 ? 0xffffff : 0x37a8ff, 1).fillRect(
+        i === 0 ? 20 : 620 - 158 * v.meter[i],
+        342,
+        158 * v.meter[i],
+        6,
+      );
+      for (let k = 0; k < 2; k++) {
+        const x = i === 0 ? 284 - k * 12 : 356 + k * 12;
+        g.fillStyle(0x241712, 1)
+          .fillCircle(x, 35, 5)
+          .fillStyle(k < v.pips[i] ? 0xffe27a : 0x6b5b56, 1)
+          .fillCircle(x, 35, 3.4);
+      }
+      const look = skins[s.fighters[i].char].looks[lookOf(s, i).endsWith('-p2') ? 1 : 0];
+      const name = this.#names[i]!;
+      name.setText(characters[s.fighters[i].char].name.toUpperCase()).setColor(`#${look.color.toString(16).padStart(6, '0')}`);
+      this.#combo[i]!.setText(v.combo?.side === i ? `${v.combo.hits} HIT COMBO` : '');
+    }
+    this.#clock.setText(v.clock);
+    this.#banner.setText(v.banner ?? '');
+  }
+}

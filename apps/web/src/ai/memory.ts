@@ -1,0 +1,98 @@
+import { STAGE_LEFT, STAGE_RIGHT, characters, findBehavior } from '@meme/sim';
+import type { ActionId, CharacterDef, GameState, MoveId, PlayerIndex } from '@meme/sim';
+
+export interface SeenShot {
+  id: number;
+  move: MoveId;
+  x: number;
+  dir: 1 | -1;
+  left: number;
+} // left: còn bay được bao xa
+export interface Seen {
+  clock: number;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  facing: 1 | -1;
+  action: ActionId;
+  actionFrame: number;
+  move: MoveId | null;
+  moveEnd: number;
+  stun: number;
+  shots: readonly SeenShot[];
+}
+/** Trí nhớ về đối thủ: mỗi khung ghi một bản rút gọn, chỉ đưa ra bản cũ `delay` khung. */
+export class Memory {
+  #foe: PlayerIndex;
+  #delay: number;
+  #past: Seen[] = [];
+  #clock = 0;
+  #moving = false;
+  constructor(me: PlayerIndex, delay: number) {
+    this.#foe = me === 0 ? 1 : 0;
+    this.#delay = delay;
+  }
+  /** Gọi đúng một lần mỗi khung. `dt` = số khung trận đã chạy từ bản ghi đó tới bây giờ. */
+  look(s: Readonly<GameState>): { seen: Seen; dt: number } {
+    if (this.#moving) this.#clock++; // không đếm lúc hai bên đứng hình
+    this.#moving = s.phase === 'fight' && s.hitstop === 0 && s.freeze === 0 && s.cinematic === null;
+    const f = s.fighters[this.#foe],
+      moves = characters[f.char].moves;
+    this.#past.push({
+      clock: this.#clock,
+      x: f.x,
+      y: f.y,
+      vx: f.vx,
+      vy: f.vy,
+      facing: f.facing,
+      action: f.action,
+      actionFrame: f.actionFrame,
+      move: f.move,
+      moveEnd: f.moveEnd,
+      stun: f.stun,
+      shots: s.projectiles
+        .filter((q) => q.owner === this.#foe)
+        .map((q) => ({
+          id: q.id,
+          move: q.move,
+          x: q.x,
+          dir: q.dir,
+          left: (findBehavior(moves[q.move], 'projectile')?.range ?? Infinity) - q.traveled,
+        })),
+    });
+    if (this.#past.length > this.#delay + 1) this.#past.shift();
+    const seen = this.#past[0]!;
+    return { seen, dt: this.#clock - seen.clock };
+  }
+}
+/** Đối thủ sẽ ở đâu sau 0, 1, 2... khung nếu không bấm gì mới: đi tiếp, rơi theo quỹ đạo, lướt theo dữ liệu chiêu. */
+export function predict(o: Seen, c: CharacterDef, steps: number): { x: number; y: number }[] {
+  const dash = o.action === 'move' && o.move ? findBehavior(c.moves[o.move], 'dash') : undefined,
+    n = dash ? dash.to - dash.from + 1 : 1;
+  let { x, y, vx, vy } = o;
+  const path = [{ x, y }];
+  for (let k = 1; k <= steps; k++) {
+    const f = o.actionFrame + k;
+    if (dash && f >= dash.from && f <= dash.to) {
+      x += (dash.dx / n) * o.facing;
+      y += dash.dy / n;
+      vx = 0;
+      vy = 0;
+    } else {
+      x += vx;
+      if (y > 0 || vy > 0) {
+        y += vy;
+        vy -= c.gravity;
+        if (y <= 0) {
+          y = 0;
+          vx = 0;
+          vy = 0;
+        }
+      }
+    }
+    x = Math.max(STAGE_LEFT, Math.min(STAGE_RIGHT, x));
+    path.push({ x, y });
+  }
+  return path;
+}

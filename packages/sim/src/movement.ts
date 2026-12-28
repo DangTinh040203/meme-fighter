@@ -1,0 +1,64 @@
+import { dashStep } from './behaviors/dash.ts';
+import { overlaps, pushRect } from './boxes.ts';
+import { STAGE_LEFT, STAGE_RIGHT } from './constants.ts';
+import { defOf, emit, otherPlayer } from './state.ts';
+import type { GameState, PlayerIndex } from './types.ts';
+export const clampX = (x: number): number => Math.max(STAGE_LEFT, Math.min(STAGE_RIGHT, x));
+export function moveFighter(s: GameState, i: PlayerIndex): void {
+  const f = s.fighters[i];
+  if (dashStep(f)) {
+    f.x = clampX(f.x);
+    return;
+  }
+  f.x += f.vx;
+  if (f.y > 0 || f.vy > 0) {
+    f.y += f.vy;
+    f.vy -= defOf(f).gravity;
+    if (f.y <= 0) {
+      f.y = 0;
+      f.vy = 0;
+      f.vx = 0;
+      if (f.action === 'falling') {
+        f.actionFrame = 1;
+        if (f.hp <= 0) f.action = 'ko';
+        else {
+          f.action = 'knockdown';
+          emit(s, 'knockdown', i);
+        }
+      } else if (f.action === 'jump' || f.move === 'jumpL' || f.move === 'jumpH') {
+        f.action = 'idle';
+        f.actionFrame = 0;
+        f.move = null;
+        f.airAttackUsed = false;
+        f.contact = 'none';
+        emit(s, 'land', i);
+      }
+    }
+  }
+  if (f.pushLeft > 0) {
+    f.pushLeft--;
+    const want = f.x + f.pushVel;
+    f.x = clampX(want);
+    const rest = want - f.x;
+    const o = s.fighters[otherPlayer(i)];
+    if (rest !== 0 && f.pushRebound && o.y === 0) o.x = clampX(o.x - rest);
+  }
+  f.x = clampX(f.x);
+}
+export function separate(s: GameState): void {
+  const [a, b] = s.fighters;
+  if (a.action === 'grabbed' || b.action === 'grabbed') return;
+  const ra = pushRect(a);
+  const rb = pushRect(b);
+  if (!overlaps(ra, rb)) return;
+  const aLeft = a.x !== b.x ? a.x < b.x : a.facing === 1;
+  const depth = aLeft ? ra.right - rb.left : rb.right - ra.left;
+  const half = Math.trunc((depth + 1) / 2);
+  const da = aLeft ? -half : half;
+  const ax = clampX(a.x + da);
+  const bx = clampX(b.x - da);
+  const lackA = a.x + da - ax;
+  const lackB = b.x - da - bx;
+  a.x = clampX(ax - lackB);
+  b.x = clampX(bx - lackA);
+}

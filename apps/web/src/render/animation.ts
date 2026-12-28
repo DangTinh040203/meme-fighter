@@ -1,0 +1,122 @@
+import { KNOCKDOWN_FRAMES, characters, isActionable } from '@meme/sim';
+import type { ActionId, Behavior, CharacterId, FighterState, GameState, MoveId, PlayerIndex } from '@meme/sim';
+
+/** poses = chỉ số ô trong sheet. Có `each` thì lặp vòng, mỗi pose `each` khung; không có thì chia đều cho cả đoạn. */
+export interface Clip {
+  poses: readonly number[];
+  each?: number;
+}
+/** Tâm người bị túm so với chân người túm (px, y lên trên), quay `angle` độ. Mỗi pose của `hold` một mục. */
+export interface Victim {
+  x: number;
+  y: number;
+  angle: number;
+}
+export interface MoveClip {
+  startup: Clip;
+  active: Clip;
+  recovery: Clip;
+  hold?: Clip;
+  victim?: readonly Victim[];
+  hit?: Clip;
+}
+export type ActionClip = Exclude<ActionId, 'move'> | 'hitstunLow' | 'blockstunLow' | 'win';
+/** Kích thước tính bằng px của ảnh (2 px ảnh = 1 px logic). (x, y) = điểm giữa hai bàn chân trong ô. */
+export interface SheetInfo {
+  cell: { w: number; h: number; x: number; y: number };
+  columns: number;
+  poses: readonly string[];
+}
+export interface CharacterArt extends SheetInfo {
+  actions: Record<ActionClip, Clip>;
+  moves: Record<MoveId, MoveClip>;
+}
+export interface SpriteState {
+  frame: number;
+  x: number;
+  y: number;
+  flip: 1 | -1;
+  angle: number;
+  flash: boolean;
+}
+
+/** Khung thứ k (từ 0) của một đoạn dài n khung. */
+export function pick(c: Clip, k: number, n: number): number {
+  const i = c.each
+    ? Math.trunc(Math.max(0, k) / c.each) % c.poses.length
+    : Math.min(c.poses.length - 1, Math.trunc((Math.max(0, k) * c.poses.length) / n));
+  return c.poses[i]!;
+}
+const find = <T extends Behavior['type']>(f: FighterState, type: T): Extract<Behavior, { type: T }> | undefined =>
+  f.move
+    ? characters[f.char].moves[f.move].behaviors.find((b): b is Extract<Behavior, { type: T }> => b.type === type)
+    : undefined;
+
+/** Người túm đang ở đâu trong cảnh giữ: khung thứ k trên n; null = không giữ ai. */
+function holding(s: Readonly<GameState>, i: PlayerIndex): { k: number; n: number } | null {
+  const f = s.fighters[i];
+  if (s.cinematic) return s.cinematic.attacker === i ? { k: s.cinematic.frame, n: find(f, 'cinematic')!.duration } : null;
+  const lock = find(f, 'commandGrab')?.lock ?? 0;
+  return f.holdLeft > 0 ? { k: lock - f.holdLeft, n: lock } : null;
+}
+export function poseAt(art: CharacterArt, s: Readonly<GameState>, i: PlayerIndex): number {
+  const f = s.fighters[i],
+    a = art.actions;
+  if (f.action === 'move' && f.move) {
+    const m = art.moves[f.move],
+      d = characters[f.char].moves[f.move],
+      h = holding(s, i);
+    if (h && m.hold) return pick(m.hold, h.k, h.n);
+    if (m.hit && f.contact === 'hit') {
+      const r = (find(f, 'counter') ?? find(f, 'commandGrab'))!.recovery;
+      return pick(m.hit, r - (f.moveEnd - f.actionFrame), r + 1);
+    }
+    const k = f.actionFrame - 1;
+    if (k < d.startup) return pick(m.startup, k, d.startup);
+    if (k < d.startup + d.active) return pick(m.active, k - d.startup, d.active);
+    return pick(m.recovery, k - d.startup - d.active, d.recovery);
+  }
+  if ((s.phase === 'roundEnd' || s.phase === 'matchEnd') && s.roundWinner === i && isActionable(f))
+    return pick(a.win, s.phaseFrame, 1);
+  if (f.action === 'jump') return pick(a.jump, f.vy > 0 ? 0 : 1, 2);
+  if (f.action === 'hitstun') return pick(f.crouching ? a.hitstunLow : a.hitstun, f.actionFrame, 1);
+  if (f.action === 'blockstun') return pick(f.crouching ? a.blockstunLow : a.blockstun, f.actionFrame, 1);
+  return pick(
+    a[f.action as ActionClip],
+    f.action === 'idle' && s.phase === 'intro' ? s.phaseFrame : f.actionFrame - 1,
+    KNOCKDOWN_FRAMES,
+  );
+}
+/** Đấu gương thì người 2 dùng bộ ảnh màu khác. Cũng là tên texture trong Phaser. */
+export function lookOf(s: Readonly<GameState>, i: PlayerIndex): `${CharacterId}${'' | '-p2'}` {
+  const c = s.fighters[i].char;
+  return i === 1 && s.fighters[0].char === c ? `${c}-p2` : c;
+}
+export function spriteAt(art: Readonly<Record<CharacterId, CharacterArt>>, s: Readonly<GameState>, i: PlayerIndex): SpriteState {
+  const f = s.fighters[i],
+    o = i === 0 ? 1 : 0,
+    by = s.fighters[o],
+    frame = poseAt(art[f.char], s, i);
+  const flash = s.hitstop >= 5 && f.actionFrame === 0 && (f.action === 'hitstun' || f.action === 'falling');
+  const half = (v: number) => Math.round(v / 50) / 2; // bội của 0,5 px logic = đúng một px thật
+  const h = f.action === 'grabbed' && by.move ? holding(s, o) : null,
+    m = h && by.move ? art[by.char].moves[by.move] : null;
+  if (h && m?.hold && m.victim) {
+    const v =
+      m.victim[
+        m.hold.poses.length === m.victim.length ? Math.min(m.victim.length - 1, Math.trunc((h.k * m.victim.length) / h.n)) : 0
+      ]!;
+    const angle = v.angle * by.facing,
+      r = (angle * Math.PI) / 180,
+      c = (characters[f.char].stand.h * 100) / 2; // lùi từ tâm về bàn chân
+    return {
+      frame,
+      x: half(by.x + v.x * 100 * by.facing - Math.sin(r) * c),
+      y: half(by.y + v.y * 100 - Math.cos(r) * c),
+      flip: f.facing,
+      angle,
+      flash,
+    };
+  }
+  return { frame, x: half(f.x), y: half(f.y), flip: f.facing, angle: 0, flash };
+}

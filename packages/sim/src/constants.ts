@@ -1,0 +1,17 @@
+export const PX = 100;
+export const STAGE_LEFT = 2000;
+export const STAGE_RIGHT = 62000;
+export const START_X: readonly [number, number] = [22000, 42000];
+export const ROUND_FRAMES = 5940;
+export const INTRO_FRAMES = 150;
+export const ROUND_END_FRAMES = 120;
+export const METER_MAX = 1000;
+export const BUFFER_FRAMES = 4;
+export const LENIENCY_FRAMES = 2;
+export const PREJUMP_FRAMES = 4;
+export const KNOCKDOWN_FRAMES = 40;
+export const SUPER_FREEZE_FRAMES = 30;
+export const PUSH_FRAMES = 10;
+export const FALL_VY = 300;
+export const FALL_VX = 250;
+export const WINS_NEEDED = 2;
