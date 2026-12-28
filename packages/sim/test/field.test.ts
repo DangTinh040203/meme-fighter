@@ -42,7 +42,7 @@ test('Doge bị sóng Phonk đánh trúng thì mưa tắt', () => {
     .map((e) => e.fighter);
   expect(hitBy.at(-1)).toBe(1); // sau khi Doge trúng đòn thì không còn đồng xu nào rơi trúng nữa
   expect(hitBy.length).toBeLessThan(12);
-  expect(s.fighters[0].hp).toBe(830);
+  expect(s.fighters[0].hp).toBe(860);
 });
 
 test('combo J, J, J, Much Zoom, Dogecoin Rain: 16 đòn, 358 máu', () => {

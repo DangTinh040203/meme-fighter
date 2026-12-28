@@ -1,3 +1,132 @@
-import type { MoveFxTable } from '../render/moveFx.ts';
-/** Hiệu ứng riêng của từng chiêu của gigachad. */
-export const gigachadFx: MoveFxTable = {};
+import type { MoveFx, MoveFxTable } from '../render/moveFx.ts';
+const ring = (at: number, x: number, scale: number, shake = 0): MoveFx => ({
+  at,
+  frames: 14,
+  sprites: ['gigachadRing1', 'gigachadRing2'],
+  x,
+  y: 3,
+  scale: scale * 0.6,
+  scaleTo: scale * 1.6,
+  fade: true,
+  shake,
+});
+const crack = (at: number, x: number, scale: number): MoveFx => ({
+  at,
+  frames: 26,
+  sprites: ['gigachadCrack1', 'gigachadCrack2', 'gigachadCrack2', 'gigachadCrack2'],
+  x,
+  y: -2,
+  scale,
+  behind: true,
+});
+const puff = (at: number, x: number, scale = 1.4): MoveFx => ({
+  at,
+  frames: 14,
+  sprites: ['dust1', 'dust2'],
+  x,
+  y: 0,
+  scale,
+  fade: true,
+});
+const gleam = (at: number, x: number, y: number, scale = 1, follow = true): MoveFx => ({
+  at,
+  frames: 12,
+  sprites: ['gigachadStar2', 'gigachadStar1', 'gigachadStar2'],
+  x,
+  y,
+  scale,
+  spin: 6,
+  follow,
+});
+/** cột nhạc mọc lên ở chỗ `x` rồi tụt xuống */
+const bar = (at: number, x: number, scale: number): MoveFx => ({
+  at,
+  frames: 18,
+  sprites: ['gigachadBar1', 'gigachadBar2', 'gigachadBar3', 'gigachadBar4', 'gigachadBar3', 'gigachadBar2', 'gigachadBar1'],
+  x,
+  y: 0,
+  scale,
+  behind: true,
+});
+const slash = (at: number, x: number, y: number, far: number, scale: number, angle: number, shake: number): MoveFx => ({
+  at,
+  frames: 13,
+  sprites: ['gigachadSlash1', 'gigachadSlash1', 'gigachadSlash2'],
+  x,
+  y,
+  vx: far / 13,
+  scale: scale * 0.6,
+  scaleTo: scale,
+  angle,
+  fade: true,
+  shake,
+});
+/** Hiệu ứng riêng của từng chiêu của gigachad. Đòn túm (forwardS, throwJ) không có ở đây: lúc giữ người actionFrame đứng yên, nên hiệu ứng vẽ thẳng vào dáng. */
+export const gigachadFx: MoveFxTable = {
+  j1: [{ at: 1, frames: 16, sprites: ['gigachadZzz1', 'gigachadZzz2'], x: -20, y: 96, vy: 0.6, fade: true }],
+  j2: [{ at: 8, frames: 9, sprites: ['gigachadPing'], x: 42, y: 66, scale: 0.8, scaleTo: 1.4, fade: true }],
+  j3: [
+    { at: 9, frames: 10, sprites: ['gigachadPing'], x: 56, y: 38, scale: 0.8, scaleTo: 1.8, angle: 90, fade: true, shake: 2 },
+    puff(9, -14),
+  ],
+  j4: [ring(12, 60, 0.8, 3), ring(20, 58, 1.7, 9), crack(20, 58, 1), puff(20, 40, 1.8), puff(20, 78, 1.8)],
+  launch: [
+    { at: 10, frames: 12, sprites: ['gigachadPing'], x: 36, y: 92, scale: 1, scaleTo: 1.8, fade: true, shake: 3 },
+    puff(10, 10),
+    gleam(18, 30, 74, 0.7),
+  ],
+  sweep: [ring(10, 50, 1.6, 6), crack(10, 52, 1), puff(10, 14, 1.4), puff(10, 84, 1.4)],
+  dashJ: [
+    { at: 3, frames: 11, sprites: ['gigachadSpeed'], x: -26, y: 44, follow: true, behind: true, fade: true },
+    gleam(14, 14, 92, 0.7),
+    puff(8, -16),
+  ],
+  airJ: [{ at: 3, frames: 14, sprites: ['gigachadZzz1', 'gigachadZzz2'], x: -34, y: 92, vy: 0.5, fade: true }],
+  airJ2: [{ at: 9, frames: 9, sprites: ['gigachadSpeed'], x: 22, y: 44, angle: 90, follow: true, fade: true }],
+  neutralS: [
+    { at: 2, frames: 15, sprites: ['gigachadNote'], x: -30, y: 70, vy: 1.4, angle: -14, fade: true },
+    { at: 8, frames: 14, sprites: ['gigachadNote'], x: 34, y: 78, vy: 1.4, angle: 12, fade: true },
+    ring(17, 0, 1.4, 5),
+    bar(18, 56, 0.8),
+    ring(24, 0, 1.8, 5),
+    bar(23, 82, 1.1),
+    ring(32, 0, 2.6, 8),
+    bar(31, 34, 1.7),
+    bar(32, 86, 1.9),
+    bar(31, -46, 1.7),
+  ],
+  upS: [puff(6, 0), gleam(11, 40, 128, 1.4), ring(11, 0, 1.3, 4), gleam(28, 18, 62, 0.7)],
+  downS: [gleam(3, 14, 72, 0.6), gleam(16, 14, 72, 0.6)],
+  burst: [ring(3, 0, 2.6, 8), crack(3, 0, 1.2), puff(3, -40, 1.8), puff(3, 40, 1.8)],
+  airS: [
+    {
+      at: 9,
+      frames: 24,
+      sprites: ['gigachadChart1', 'gigachadChart2', 'gigachadChart3', 'gigachadChart3'],
+      x: -36,
+      y: 84,
+      follow: true,
+      scale: 1.1,
+    },
+    ring(33, 8, 1.7, 9),
+    crack(33, 8, 1.1),
+    puff(33, -22, 1.8),
+    puff(33, 38, 1.8),
+  ],
+  ult: [
+    gleam(4, -14, 62, 1.3),
+    slash(15, 34, 56, 40, 1.1, 14, 4),
+    gleam(19, -12, 62, 0.8),
+    slash(23, 44, 54, 75, 1.6, -16, 5),
+    gleam(27, -12, 62, 0.8),
+    slash(31, 54, 56, 110, 1.9, 14, 6),
+    gleam(36, -18, 64, 2.4),
+    ring(47, 0, 2.4, 12),
+    slash(47, 54, 58, 160, 2.5, 28, 0),
+    slash(47, 54, 58, 160, 2.5, -28, 0),
+    slash(50, 40, 58, 170, 1.7, 0, 0),
+    crack(47, 40, 1.4),
+    gleam(66, 18, 60, 0.9),
+  ],
+  super: [ring(6, 0, 1.6, 4), { at: 5, frames: 10, sprites: ['gigachadSpeed'], x: 0, y: 44, fade: true, behind: true }],
+};

@@ -47,11 +47,12 @@ export function contactFrame(
     }
   return 0;
 }
-/** actionFrame cuối cùng mà đòn còn gây được gì (đạn: lúc ra đạn; phản đòn: hết thế; mưa: đòn cuối). */
+/** actionFrame cuối cùng mà đòn còn gây được gì (đạn: lúc ra đạn, hoặc nhịp đánh gần cuối cùng; phản đòn: hết thế; mưa: đòn cuối). */
 export function lastActive(m: MoveDef): number {
-  const field = findBehavior(m, 'multiHitField');
+  const field = findBehavior(m, 'multiHitField'),
+    shot = findBehavior(m, 'projectile');
   return (
-    findBehavior(m, 'projectile')?.frame ??
+    (shot && Math.max(shot.frame, m.hitboxes.at(-1)?.to ?? 0)) ??
     findBehavior(m, 'counter')?.to ??
     (field ? field.from + field.interval * (field.hits - 1) : m.startup + m.active)
   );

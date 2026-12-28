@@ -15,7 +15,8 @@ test.each([
   const s = fight(who, 'gigachad', { gap: 40 });
   run(s, 1, key);
   runUntil(s, (q) => q.events.some((e) => e.type === 'hit'));
-  if (onHit === null) expect(s.fighters[1].action).toBe('falling');
+  if (onHit === null)
+    runUntil(s, (q) => q.fighters[1].action === 'falling'); // đòn nhiều nhịp: nhịp cuối mới ngã
   else expect(advantage(s, 0)).toBe(onHit);
   const b = fight(who, 'gigachad', { gap: 40 });
   run(b, 1, key, DOWN);
