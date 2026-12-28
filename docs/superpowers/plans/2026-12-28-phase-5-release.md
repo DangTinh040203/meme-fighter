@@ -10,7 +10,7 @@
 
 **Spec:** [docs/superpowers/specs/2026-12-28-meme-fighter-design.md](../specs/2026-12-28-meme-fighter-design.md), mục 6.3, 10.3, 11, 13, 16.
 
-> **Đang viết:** các task vẽ hình (A) sẽ được thêm vào file này. Các task S (âm thanh) và R bên dưới đã xong và đã chạy thử trên bản nháp.
+> Mọi task A, S, R đã được chạy thử trên bản nháp, trừ những chỗ ghi rõ là chưa kiểm chứng.
 
 ## Global Constraints
 
@@ -31,11 +31,453 @@
 
 | Sóng | Task | Ghi chú |
 |---|---|---|
-| 1 | R1, R2; S1 rồi S2 và S3 | chạy song song được với giai đoạn 3 và 4 |
-| 1b | S4 rồi S5 | cần R1; S5 sửa `FightScene.ts` và `gameHost.ts` nên không chạy cùng lúc với task vẽ hình; cuối S5 chủ dự án nghe thử |
-| 2 | R3 | cần lobby của giai đoạn 4 và lựa chọn TURN của chủ dự án |
-| 3 | R4 | cần chủ dự án đã cài và đăng nhập gcloud, firebase |
-| 4 | R5 | chơi thật với bạn bè |
+| 1 | A1, R1, R2, S1 | chạy song song được với giai đoạn 3 và 4 |
+| 2 | A2, A6, S2, S3 | A2 dừng chờ chủ dự án đồng ý hai dáng đứng |
+| 3 | A3, A4, A5, S4 | S4 cần R1 |
+| 4 | A7, rồi S5 | làm lần lượt vì cùng sửa `FightScene.ts`; chủ dự án xem hình và nghe tiếng |
+| 5 | R3 | cần lobby của giai đoạn 4 và lựa chọn TURN của chủ dự án |
+| 6 | R4 | cần chủ dự án đã cài và đăng nhập gcloud, firebase |
+| 7 | R5 | chơi thật với bạn bè |
+
+`package.json` và `skins.ts` có nhiều task cùng sửa: mỗi task chỉ thêm phần của mình, người điều phối gộp.
+
+---
+
+## Phần hình (Task A1 đến A7)
+
+![Hai nhân vật trong trận](phase-5-art/lineup.png)
+
+Nhân vật là **con rối SVG**: các mảnh có khớp, cộng một bảng dáng (góc, đích tay chân, đổi mặt). Script Node dựng mọi dáng thành một ảnh. Không phần mềm vẽ, AI tạo ảnh, ảnh chụp hay file tải về.
+
+**Bản nháp** ở `docs/superpowers/plans/phase-5-art/` có chín file (đuôi `.ts.txt` để lint không đụng tới; chép sang thì bỏ `.txt`) đã chạy từ SVG tới Phaser và qua mọi test dưới đây: `rig`, `sheet`, `build`, `doge`, `gigachad`, `fx`, `stage` (cho `tools/art/`), `animation`, `fighterView` (cho `apps/web/src/render/`). Test không biết hình nào đẹp hay buồn cười, nên **chép file nháp rồi sửa**, đừng vẽ lại từ đầu.
+
+| Sóng | Task |
+|---|---|
+| 1 | A1 máy dựng ảnh |
+| 2 | A2 hai dáng đứng, **chờ chủ dự án đồng ý**; A6 chọn hình từ state (không phụ thuộc hình nên chạy song song) |
+| 3 | A3 Doge, A4 Gigachad, A5 hiệu ứng và sàn đấu: song song, mỗi task một bộ file riêng |
+| 4 | A7 đưa vào trận, e2e, chơi thử |
+
+**Phong cách:** màu phẳng, viền mực 2 px logic, ít dáng, giật cục. Doge: Shiba liếc mắt, ngồi là ổ bánh mì. Gigachad: cằm vuông vô lý, râu, cổ và vai khổng lồ, áo ba lỗ, toàn màu xám; là **hình biếm hoạ, không được giống người thật nào**. Nền dùng màu dịu, tránh vàng cam và xám để không lẫn với nhân vật.
+
+---
+
+### Task A1: Máy dựng ảnh
+
+**Files:**
+- Create: `tools/art/{rig,sheet,build,characterSuite}.ts`, `apps/web/src/render/animation.ts` (mới có phần kiểu)
+- Modify: `package.json` (devDependency `@resvg/resvg-js` 2.6.2; script `"art": "node tools/art/build.ts"`)
+- Test: `tools/art/pipeline.test.ts`
+
+**Interfaces:** Produces:
+
+```ts
+// rig.ts: px logic, (0,0) = giữa hai bàn chân, x hướng về đối thủ, y hướng XUỐNG như SVG
+export interface Art { shape: string; detail?: string }            // shape có viền mực; detail vẽ đè lên, không viền
+export interface Rig { ink: string; line: number; parts: Readonly<Record<string, Part>>; limbs: Readonly<Record<string, Limb>> }
+export type Pose = Readonly<Record<string, PartPose & LimbPose>>;  // mảnh: move rot scale art z hide; tay chân: to bend rot art size z hide; tên `root` = cả hình
+export function mix(...poses: readonly Pose[]): Pose;              // chồng dáng, gộp theo từng field
+export function drawPose(rig: Rig, pose: Pose): string;            // sai tên hoặc thiếu đích tay chân thì throw
+// sheet.ts. Bounds = { left, right, bottom, top } của phần có màu, px logic, y hướng LÊN như sim
+export type ClipSource = readonly string[] | { poses: readonly string[]; each: number };
+export interface MoveSource { startup: ClipSource; active: ClipSource; recovery: ClipSource; hold?: ClipSource; victim?: readonly Victim[]; hit?: ClipSource }
+export interface CharacterSource { rig: Rig; poses: Readonly<Record<string, Pose>>; p2: Readonly<Record<string, string>>; // p2: màu gốc -> màu người 2
+  portrait: { pose: Pose; view: readonly [number, number, number] }; actions: Readonly<Record<ActionClip, ClipSource>>; moves: Readonly<Record<MoveId, MoveSource>> }
+export function measure(rig: Rig, pose: Pose, from?: number, to?: number): Bounds;   // chỉ xét độ cao từ from tới to
+export function buildSheet(rig: Rig, poses: CharacterSource['poses'], p2?: CharacterSource['p2']): { info: SheetInfo; png: Buffer; p2: Buffer; bounds: Readonly<Record<string, Bounds>> };
+export function buildCharacter(src: CharacterSource): ReturnType<typeof buildSheet> & { art: CharacterArt; portrait: Buffer; portraitP2: Buffer };
+export function decode(png: Buffer): { width: number; height: number; pixels: Buffer };
+// build.ts
+export function sync(files: Readonly<Record<string, Buffer | string>>, out: string, check: boolean): string[]; // tên các file khác bản trên đĩa
+// animation.ts, cũng là nội dung animations.json
+export interface Clip { poses: readonly number[]; each?: number }
+export interface Victim { x: number; y: number; angle: number }    // tâm người bị túm so với chân người túm, y hướng lên
+export interface MoveClip { startup: Clip; active: Clip; recovery: Clip; hold?: Clip; victim?: readonly Victim[]; hit?: Clip }
+export type ActionClip = Exclude<ActionId, 'move'> | 'hitstunLow' | 'blockstunLow' | 'win';
+export interface SheetInfo { cell: { w: number; h: number; x: number; y: number }; columns: number; poses: readonly string[] } // px ảnh; (x, y) = chân trong ô
+export interface CharacterArt extends SheetInfo { actions: Record<ActionClip, Clip>; moves: Record<MoveId, MoveClip> }
+```
+
+**Luật chốt:**
+- 1 px logic = 2 px ảnh. Các mảnh **cùng `z` liền thành một khối, khác `z` có viền mực ngăn**: với mỗi `z`, vẽ viền của tất cả trước rồi mới tô màu.
+- Tay chân nhận **điểm đích** theo toạ độ cả hình: thân nghiêng thì bàn tay vẫn đứng yên. Hai xương tự gập, đích quá xa thì xương dài ra. Xương là hàm của độ dài, vì kéo giãn bằng `scale` làm viền méo thành gai.
+- resvg chạy với `loadSystemFonts: false`: thẻ `<text>` **mất hẳn mà không báo lỗi**, nên chữ trong tranh phải vẽ bằng nét.
+- Ô ảnh vừa dáng rộng nhất cộng viền 4 px, 8 cột. `p2` thay mã màu ngay trong chuỗi SVG, nên hai bộ ảnh dùng chung một `animations.json`.
+- `npm run art [-- tên] [--check] [--preview]` ghi vào `apps/web/src/art/`: `<id>/{sprites,sprites-p2,portrait,portrait-p2}.png`, `<id>/animations.json`, `fx/{sprites.png,sheet.json}`, `stage.png`. **Các file này được commit**; build web và người chơi không cần resvg. `--preview` ghi `test-results/art/<id>.png` có mọi dáng, hurtbox xanh, hitbox đỏ.
+- `--check` dựng lại rồi so từng byte, lệch thì in tên file và thoát mã 1. Nó chỉ đáng tin trên máy đã dựng ảnh (PC Windows của dự án). Máy khác hệ điều hành hoặc CPU có thể làm tròn khác và **báo lệch dù nguồn không đổi**; khi đó đừng sửa nguồn, hãy dựng và commit ảnh trên máy của dự án. Game không bị ảnh hưởng vì chỉ dùng file đã commit.
+
+- [ ] **Step 1: Viết test, và bộ test chung mà A3, A4 sẽ dùng**
+
+```ts
+// tools/art/pipeline.test.ts
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { expect, test } from 'vitest';
+import { sync } from './build.ts';
+import { cropped } from './characterSuite.ts';
+import { drawPose } from './rig.ts';
+import type { Art, Pose, Rig } from './rig.ts';
+import { buildSheet, measure } from './sheet.ts';
+
+const box = (x: number, y: number, w: number, h: number): Art => ({ shape: `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#ff0000"/>` }), bone = (n: number) => box(0, -1, n, 2);
+const rig: Rig = { ink: '#000000', line: 2, parts: { body: { at: [0, -20], z: 10, art: { thin: box(-10, -10, 20, 20) } } },
+  limbs: { arm: { in: 'body', at: [10, 0], z: 30, len: [12, 12], bend: 1, bones: [bone, bone], end: { fist: box(0, -2, 4, 4) }, flat: true } } };
+const reach = (x: number): Pose => ({ arm: { to: [x, -20] } });
+
+test('bàn tay tới đúng đích dù gần hay xa; sai tên hoặc vượt khung đo thì báo lỗi ngay', () => {
+  for (const x of [14, 20, 60]) expect(measure(rig, reach(x)).right).toBe(x + 6); // bàn tay 4 px + viền 2 px
+  for (const bad of [{ leg: {} }, { body: { art: 'fat' } }, { arm: {} }] as Pose[]) expect(() => drawPose(rig, { ...reach(20), ...bad })).toThrow();
+  expect(() => measure(rig, reach(900))).toThrow();
+});
+test('ô ảnh không cắt dáng nào; hàm `cropped` nhận ra được dáng bị cắt', () => {
+  const { png, info } = buildSheet(rig, { near: reach(20), far: reach(90) });
+  expect(cropped(png, info)).toEqual([]); expect(cropped(png, { ...info, cell: { ...info.cell, w: info.cell.w - 60 } })).not.toEqual([]);
+});
+test('--check báo tên file lệch mà không ghi', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'art-')), v1 = { 'doge/sprites.png': Buffer.from([1]), 'doge/animations.json': '{}' }, all = Object.keys(v1);
+  try {
+    expect([sync(v1, dir, true), sync(v1, dir, false), sync(v1, dir, true)]).toEqual([all, all, []]);
+    expect(sync({ ...v1, 'doge/sprites.png': Buffer.from([2]) }, dir, true)).toEqual(['doge/sprites.png']); expect([...readFileSync(join(dir, 'doge/sprites.png'))]).toEqual([1]);
+  } finally { rmSync(dir, { recursive: true }); }
+});
+```
+
+```ts
+// tools/art/characterSuite.ts
+import { expect, test } from 'vitest';
+import { characters } from '@meme/sim';
+import type { CharacterId, MoveId } from '@meme/sim';
+import type { SheetInfo } from '../../apps/web/src/render/animation.ts';
+import { buildCharacter, decode, measure } from './sheet.ts';
+import type { CharacterSource, ClipSource, MoveSource } from './sheet.ts';
+
+/** Tên các dáng chạm viền ô, tức là bị cắt. */
+export function cropped(png: Buffer, { cell: { w, h }, columns, poses }: SheetInfo): string[] {
+  const { width, pixels } = decode(png), solid = (i: number, x: number, y: number) => pixels[((Math.trunc(i / columns) * h + y) * width + (i % columns) * w + x) * 4 + 3]! > 0;
+  const border = [...Array.from({ length: w }, (_, x) => [[x, 0], [x, h - 1]] as const), ...Array.from({ length: h }, (_, y) => [[0, y], [w - 1, y]] as const)].flat();
+  return poses.filter((_, i) => border.some(([x, y]) => solid(i, x, y)));
+}
+const names = (c: ClipSource = []) => ('poses' in c ? c.poses : c);
+const near = (what: string, drawn: number, want: number, slack: number) => expect(Math.abs(drawn - want), `${what}: vẽ tới ${drawn}, cần ${want}`).toBeLessThanOrEqual(slack);
+
+export function characterSuite(id: CharacterId, src: CharacterSource): void {
+  const def = characters[id], built = buildCharacter(src), moves = Object.entries(src.moves) as [MoveId, MoveSource][];
+  const strikes = moves.flatMap(([m, clip]) => names(clip.active).map((pose) => [m, pose] as const));
+
+  test('dáng nào cũng được dùng; dáng ra đòn không lộ ra lúc lấy đà', () => {
+    const used = new Set([...Object.values(src.actions), ...moves.flatMap(([, m]) => [m.startup, m.active, m.recovery, m.hold, m.hit])].flatMap(names));
+    expect(Object.keys(src.poses).filter((p) => !used.has(p))).toEqual([]);
+    for (const [m, c] of moves) { expect(names(c.startup).filter((p) => names(c.active).includes(p)), m).toEqual([]); expect(c.victim?.length, m).toBe(c.hold && names(c.hold).length); }
+  });
+  test('đứng và ngồi cao gần bằng hurtbox, đế giày chạm sàn', () => {
+    for (const [pose, h] of [['idle1', def.stand.h], ['idle2', def.stand.h], ['crouch', def.crouch.h]] as const) { near(pose, built.bounds[pose]!.top, h, 6); expect(built.bounds[pose]!.bottom, pose).toBe(-2); }
+  });
+  test.each(strikes.filter(([m]) => def.moves[m].hitboxes.length))('%s (%s): thấy tới đâu thì đánh tới đó', (m, pose) => {
+    const { x, y, w, h } = def.moves[m].hitboxes[0]!.box, all = built.bounds[pose]!;
+    near('mép trước', measure(src.rig, src.poses[pose]!, y, y + h).right, x + w, 4);
+    if (y + h > def.stand.h) near('mép trên', all.top, y + h, 4);
+    if (y < 0) near('mép dưới', all.bottom, y, 4);
+  });
+  test('đòn túm: tay với tới người ở cuối tầm nhưng không dài hơn tầm', () => {
+    for (const [m, pose] of strikes) for (const b of def.moves[m].behaviors) if (b.type === 'commandGrab') near(m, built.bounds[pose]!.right, b.range / 100 - 9, 9);
+  });
+  test('ảnh vừa 4096 px, không dáng nào bị cắt, người 2 cùng hình nhưng khác màu rõ', () => {
+    const one = decode(built.png), two = decode(built.p2); let solid = 0, far = 0, shape = 0;
+    expect(Math.max(one.width, one.height)).toBeLessThanOrEqual(4096); expect(cropped(built.png, built.info)).toEqual([]);
+    for (let i = 0; i < one.pixels.length; i += 4) {
+      const d = (k: number) => one.pixels[i + k]! - two.pixels[i + k]!; if (d(3)) shape++;
+      if (one.pixels[i + 3] === 255) { solid++; if (Math.hypot(d(0), d(1), d(2)) > 60) far++; }
+    }
+    expect(shape).toBe(0); expect(far / solid).toBeGreaterThan(0.2);
+  });
+}
+```
+
+- [ ] **Step 2: Chạy, phải trượt.** Run: `npx vitest run tools/art`. Expected: FAIL, không có module `./build.ts`.
+- [ ] **Step 3: Chép `rig.ts`, `sheet.ts`, `build.ts` và phần kiểu của `animation.ts` từ bản nháp.** `build.ts` nạp các file vẽ của A2 đến A5, nên tạo trước bốn file đó với phần xuất rỗng. Run lại Step 2. Expected: PASS, 3 test.
+- [ ] **Step 4: Commit:** `feat(art): SVG puppet renderer and sprite sheet builder`
+
+---
+
+### Task A2: Hai dáng đứng, chờ chủ dự án đồng ý
+
+**Files:** Modify: `tools/art/{doge,gigachad}.ts` (mới xuất `rig` và `poses` có `idle1`)
+
+- [ ] **Step 1: Chép `rig` và `idle1` từ bản nháp.** Run: `npm run art -- doge gigachad --preview`. Expected: hai ảnh trong `test-results/art/`.
+- [ ] **Step 2: Tự xem ở cỡ thật và phóng to 4 lần.** Người lạ phải nhận ra ngay hai meme; ở cỡ thật vẫn đọc được mắt liếc của Doge và cằm của Gigachad.
+- [ ] **Step 3: Gửi hai ảnh cho chủ dự án**, hỏi: có nhận ra ngay không, có buồn cười không, muốn sửa gì (mặt, tỉ lệ, màu). Ghi câu trả lời vào `docs/playtest.md`. **Dừng ở đây tới khi chủ dự án nói đồng ý.** Chưa đồng ý thì sửa mảnh ghép trong `rig` rồi gửi lại; dáng nằm riêng nên không mất công vẽ dáng.
+- [ ] **Step 4: Commit:** `feat(art): Doge and Gigachad standing poses`
+
+---
+
+### Task A3: Doge đủ 47 dáng, và Task A4: Gigachad đủ 48 dáng (song song)
+
+**Files:** mỗi task một nhân vật. Modify: `tools/art/<id>.ts` (thêm mọi dáng và `source: CharacterSource`). Create: `apps/web/src/art/<id>/`. Test: `tools/art/<id>.test.ts`
+
+Cả hai cùng có 19 dáng: `idle1-2`, `walk1-2`, `crouch`, `jumpUp`, `jumpDown`, `hurt`, `hurtLow`, `guard`, `guardLow`, `fall1-2`, `lie`, `getUp`, `ko`, `held`, `win1-2`. Số khung mỗi dáng khi đứng / tiến / lùi: Doge 22 / 5 / 6, Gigachad 26 / 7 / 8; ngã 6, thắng 9. Nằm sàn: `lie lie getUp`.
+
+| Đòn | Doge: đà → ra đòn → thu | Gigachad: đà → ra đòn → thu |
+|---|---|---|
+| `standL` | jab0 → jab1 → jab1 jab0 | như Doge |
+| `standH` | kick0 → kick1 → kick1 kick0 idle1 | punch0 → punch1 → punch1 punch0 idle1 |
+| `crouchL`, `crouchH` | crouch → poke1 → poke1 crouch; sweep0 → sweep1 → sweep1 sweep0 crouch | như Doge |
+| `jumpL`, `jumpH` | jumpUp → airL; airH0 → airH1 | như Doge |
+| `neutralS` | wow0 (hít hơi) → wow1 (há mồm) → wow1 wow2 | flex0 → flex1 (gồng, hào quang) → flex1 flex1 idle1 |
+| `forwardS` | zoom0 → zoom1 zoom2 (mỗi 3; thè lưỡi, tai cụp) → zoom3 zoom3 idle1 | grab0 → grab1 → grab1 grabMiss×3; giữ: hug lift slam; trúng: slam |
+| `upS` | moon0 → moon1 moon2 (mỗi 2; ôm tên lửa) → moon3 moon3 getUp | jaw0 → jaw1 (cổ hươu cao cổ, cằm hất lên trời) → jaw1 jaw2×3 |
+| `downS` | bonk0 bonk1 bonk1 → bonk2 → bonk2 bonk3 bonk3 | idle2 → sigma1 sigma2 (mỗi 8; khoanh tay nhắm mắt) → sigma3; trúng: sigmaHit |
+| `super` | rain0 → rain1 rain2 (mỗi 6; kính râm) → win1 win2 | mode0 → mode1 → mode1 grabMiss×4; giữ: curl0 curl1 curl0 curl1 (tập tạ bằng đối thủ); trúng: slam |
+
+- Người bị túm (`x, y, góc`). Suplex: `30,38,0`, `3,122,90`, `42,34,180`. Gigachad Mode: `44,26,90` và `44,60,90` xen kẽ.
+- Màu người 2. Doge thành Shiba đen: lông `#57505e`, lông tối `#403a47`, kem `#f3dcc0`. Gigachad thành tượng vàng: da `#f2c65c`, bóng `#c9953a`, râu `#7a4d1c`, tóc `#4a2e12`, áo `#8c2f39`, quần `#a8662b` và `#84501f`.
+
+- [ ] **Step 1: Viết test**
+
+```ts
+// tools/art/doge.test.ts
+import { characterSuite } from './characterSuite.ts';
+import { source } from './doge.ts';
+characterSuite('doge', source);
+```
+
+`gigachad.test.ts` y hệt, đổi `doge` thành `gigachad`.
+
+- [ ] **Step 2: Chạy, phải trượt.** Run: `npx vitest run tools/art/<id>.test.ts`. Expected: FAIL, chưa có `source`.
+- [ ] **Step 3: Chép các dáng còn lại từ bản nháp, giữ mọi thay đổi đã chốt ở A2.** Run: `npm run art -- <id> --preview`, rồi lại Step 2. Expected: PASS, Doge 15 test, Gigachad 11 test. Bản nháp đo được: cao 77 và 94 px (hurtbox 72 và 92), tầm đòn lệch nhiều nhất 3,5 px, ảnh 2280×1488 và 2216×1932.
+- [ ] **Step 4: Mở ảnh xem thử, soi từng dáng:** tay chân không gãy, mặt không bị che hết, dáng ra đòn khác hẳn dáng lấy đà. Sửa số trong `poses`, dựng lại.
+- [ ] **Step 5: Commit** (người điều phối): `feat(art): full Doge animation set`, `feat(art): full Gigachad animation set`
+
+---
+
+### Task A5: Hiệu ứng và sàn đấu
+
+**Files:** Modify: `tools/art/{fx,stage}.ts`. Create: `apps/web/src/art/{fx/,stage.png}`. Test: `tools/art/fx.test.ts`
+
+**Interfaces:** Produces: `fx.ts` xuất `rig: Rig` và `poses`; `stage.ts` xuất `stage(): string` (SVG 640×360).
+
+**Luật chốt:** Chữ `WOW` là nét tròn kiểu Comic Sans, ba màu `#ff4fd8`, `#37e0ff`, `#fff04a`. Sóng Phonk là cột nhạc nhảy sát đất. Xu có chữ Ð, xoay bốn dáng. Tên lửa nằm trong `rig` của Doge. Sàn đấu là vỉa hè quán trà đá lúc chiều: dây điện rối, cửa cuốn `TRÀ ĐÁ 3K`, `KHOAN CẮT BÊ TÔNG` (không ghi số điện thoại), ghế nhựa, con mèo ngồi xem; sàn ở y = 300.
+
+- [ ] **Step 1: Viết test**
+
+```ts
+// tools/art/fx.test.ts
+import { expect, test } from 'vitest';
+import { characters } from '@meme/sim';
+import { poses, rig } from './fx.ts';
+import { decode, measure, render } from './sheet.ts';
+import { stage } from './stage.ts';
+
+test.each([['doge', 'wow'], ['gigachad', 'wave']] as const)('đạn của %s vẽ khớp hitbox', (who, name) => {
+  const { x, y, w, h } = characters[who].moves.neutralS.behaviors.find((b) => b.type === 'projectile')!.box;
+  for (const n of [1, 2, 3]) { const b = measure(rig, poses[`${name}${n}`]!); expect(Math.max(...[b.left - x, b.right - x - w, b.bottom - y, b.top - y - h].map(Math.abs)), `${name}${n}`).toBeLessThanOrEqual(3); }
+});
+test('đủ hình cho effects.ts và FightScene; sàn đấu phủ kín canvas', () => {
+  expect(Object.keys(poses)).toEqual(expect.arrayContaining(['coin1', 'coin2', 'coin3', 'coin4', 'spark1', 'spark2', 'shield1', 'dust1', 'dust2']));
+  const { width, height, pixels } = decode(render(stage(), 1280, 720, '0 0 640 360').asPng());
+  expect([width, height, pixels.every((v, i) => i % 4 !== 3 || v === 255)]).toEqual([1280, 720, true]);
+});
+```
+
+- [ ] **Step 2: Chạy, phải trượt; chép từ bản nháp; chạy lại.** Run: `npx vitest run tools/art/fx.test.ts`. Expected: PASS, 3 test.
+- [ ] **Step 3: Dựng, xem ảnh, commit** (người điều phối). Run: `npm run art -- fx stage`. Commit: `feat(art): effects sheet and tea-stall stage`
+
+---
+
+### Task A6: Chọn hình từ state
+
+**Files:** Modify: `apps/web/src/render/animation.ts` (thêm hàm). Test: `apps/web/test/animation.test.ts`
+
+**Interfaces:** Consumes: các kiểu của A1. Produces:
+
+```ts
+export interface SpriteState { frame: number; x: number; y: number; flip: 1 | -1; angle: number; flash: boolean } // px logic, y hướng lên
+export function pick(clip: Clip, k: number, n: number): number;    // khung thứ k (từ 0) của một đoạn dài n khung
+export function poseAt(art: CharacterArt, s: Readonly<GameState>, i: PlayerIndex): number;
+export function spriteAt(arts: Readonly<Record<CharacterId, CharacterArt>>, s: Readonly<GameState>, i: PlayerIndex): SpriteState;
+export function lookOf(s: Readonly<GameState>, i: PlayerIndex): CharacterId | `${CharacterId}-p2`; // đấu gương thì người 2 là '-p2'
+```
+
+**Luật chốt:**
+- Mọi hàm là **hàm thuần của state**, không đồng hồ, không biến nhớ, để rollback không bao giờ hiện sai hình.
+- **Chia dáng:** đoạn `n` khung có `m` dáng thì khung `k` lấy dáng `trunc(k × m / n)`; muốn dáng nào đứng lâu hơn thì viết tên nó nhiều lần. Có `each` thì lặp vòng. Độ dài ba đoạn lấy từ dữ liệu sim, nên đổi `startup` hay `recovery` không phải dựng lại ảnh.
+- **Thứ tự chọn:** đang giữ người (`holdLeft` hoặc `cinematic`) → `hold`; đã trúng mà đòn có `hit` → `hit`; rồi mới tới đà, ra đòn, thu. Hết hiệp mà thắng và đang rảnh → `win`. Nhảy: `vy > 0` là dáng đầu, còn lại dáng sau. Đang `crouching` thì `hitstun`, `blockstun` dùng bản `Low`.
+- Trong `intro`, `actionFrame` của `idle` đứng yên nên phải dùng `phaseFrame`.
+- Người bị túm lấy vị trí và góc từ bảng `victim`, xoay quanh tâm hurtbox đứng. Toạ độ làm tròn tới 0,5 px logic (đúng 1 px ảnh) để hình không nhoè.
+- `flash` (tô trắng) khi vừa ăn đòn và `hitstop` còn từ 5: đòn càng nặng loé càng lâu.
+
+- [ ] **Step 1: Viết test**
+
+```ts
+// apps/web/test/animation.test.ts
+import { expect, test } from 'vitest';
+import { characterIds, characters, createMatch, hitRect } from '@meme/sim';
+import type { CharacterId, FighterState, GameState, MoveId } from '@meme/sim';
+import { lookOf, pick, poseAt, spriteAt } from '../src/render/animation.ts';
+import type { ActionClip, CharacterArt, Clip } from '../src/render/animation.ts';
+
+const poses: string[] = [], clip = (...names: string[]): Clip => ({ poses: names.map((n) => poses.push(n) - 1) }), moveIds = Object.keys(characters.doge.moves) as MoveId[];
+const actions: ActionClip[] = ['idle', 'walkF', 'walkB', 'crouch', 'prejump', 'jump', 'hitstun', 'hitstunLow', 'blockstun', 'blockstunLow', 'falling', 'knockdown', 'grabbed', 'ko', 'win'];
+const art: CharacterArt = { cell: { w: 9, h: 9, x: 4, y: 8 }, columns: 8, poses,
+  actions: { ...Object.fromEntries(actions.map((a) => [a, clip(a)])) as Record<ActionClip, Clip>, idle: { ...clip('idle', 'idle2'), each: 20 }, jump: clip('up', 'down') },
+  moves: Object.fromEntries(moveIds.map((m) => [m, { startup: clip('startup'), active: clip('active'), recovery: clip('recovery') }])) as CharacterArt['moves'] };
+Object.assign(art.moves.forwardS, { hold: clip('hug', 'lift', 'slam'), victim: [{ x: 30, y: 38, angle: 0 }, { x: 3, y: 122, angle: 90 }, { x: 42, y: 34, angle: 180 }] }); Object.assign(art.moves.downS, { hit: clip('slap') });
+const arts = { doge: art, gigachad: art }, name = (s: GameState, i: 0 | 1 = 0) => poses[poseAt(art, s, i)]!;
+const scene = (a: CharacterId, b: CharacterId, one: Partial<FighterState>, two: Partial<FighterState> = {}, more: Partial<GameState> = {}) => {
+  const s = Object.assign(createMatch(a, b), { phase: 'fight' }, more); Object.assign(s.fighters[0], one); Object.assign(s.fighters[1], two); return s;
+};
+
+test('chia đều các dáng cho cả đoạn; có each thì lặp vòng', () => {
+  expect([0, 1, 2, 3, 4, 5, 6, 7].map((k) => pick({ poses: [5, 6, 7] }, k, 8))).toEqual([5, 5, 5, 6, 6, 6, 7, 7]);
+  expect([0, 2, 3, 5, 6].map((k) => pick({ poses: [5, 6], each: 3 }, k, 99))).toEqual([5, 5, 6, 6, 5]);
+});
+test.each(characterIds.flatMap((c) => moveIds.map((m) => [c, m] as const)))('%s %s: đà, ra đòn, thu dài đúng theo sim', (c, m) => {
+  const d = characters[c].moves[m], end = d.startup + d.active + d.recovery, count: Record<string, number> = { startup: 0, active: 0, recovery: 0 };
+  for (let k = 1; k <= end; k++) {
+    const s = scene(c, 'doge', { action: 'move', move: m, actionFrame: k, moveEnd: end }), now = name(s);
+    count[now]!++; if (hitRect(s.fighters[0])) expect(now, `khung ${k}`).toBe('active');
+  }
+  expect(count).toEqual({ startup: d.startup, active: d.active, recovery: d.recovery });
+});
+test('đang giữ người: ba dáng chia đều 30 khung, nạn nhân đi theo bảng, quay mặt trái thì lật lại', () => {
+  const at = (holdLeft: number, facing: 1 | -1 = 1) => scene('gigachad', 'doge', { action: 'move', move: 'forwardS', actionFrame: 7, contact: 'hit', holdLeft, facing, x: 30000 }, { action: 'grabbed', x: 34000 });
+  expect([30, 21, 20, 11, 10, 1].map((h) => name(at(h)))).toEqual(['hug', 'hug', 'lift', 'lift', 'slam', 'slam']);
+  expect([at(30), at(20), at(10), at(20, -1)].map((s) => spriteAt(arts, s, 1))).toMatchObject([{ x: 330, y: 2, angle: 0 }, { x: 267, y: 122, angle: 90 }, { x: 342, y: 70, angle: 180 }, { x: 333, y: 122, angle: -90 }]);
+});
+test('phản đòn trúng, nhảy, ngồi ăn đòn, intro, thắng thua', () => {
+  expect(name(scene('gigachad', 'doge', { action: 'move', move: 'downS', actionFrame: 26, moveEnd: 38, contact: 'hit' }))).toBe('slap');
+  expect([300, 0, -300].map((vy) => name(scene('doge', 'doge', { action: 'jump', vy, y: 5000 })))).toEqual(['up', 'down', 'down']);
+  expect(name(scene('doge', 'doge', { action: 'hitstun', crouching: true }))).toBe('hitstunLow');
+  expect([0, 25].map((phaseFrame) => name(scene('doge', 'doge', {}, {}, { phase: 'intro', phaseFrame })))).toEqual(['idle', 'idle2']);
+  const end = scene('doge', 'gigachad', {}, { action: 'ko' }, { phase: 'roundEnd', roundWinner: 0 }); expect([name(end), name(end, 1)]).toEqual(['win', 'ko']);
+});
+test('loé trắng theo độ nặng của đòn, toạ độ tròn 0,5 px, đấu gương thì người 2 đổi bộ ảnh', () => {
+  const hit = (hitstop: number, actionFrame: number) => spriteAt(arts, scene('doge', 'doge', {}, { action: 'hitstun', actionFrame, x: 40026, facing: -1 }, { hitstop }), 1);
+  expect([hit(8, 0), hit(4, 0), hit(8, 1)].map((v) => v.flash)).toEqual([true, false, false]); expect(hit(8, 0)).toMatchObject({ x: 400.5, y: 0, flip: -1 });
+  const looks = (a: CharacterId, b: CharacterId) => ([0, 1] as const).map((i) => lookOf(createMatch(a, b), i));
+  expect([looks('doge', 'doge'), looks('gigachad', 'gigachad'), looks('gigachad', 'doge')]).toEqual([['doge', 'doge-p2'], ['gigachad', 'gigachad-p2'], ['gigachad', 'doge']]);
+});
+```
+
+- [ ] **Step 2: Chạy, phải trượt; chép các hàm từ bản nháp; chạy lại.** Run: `npx vitest run apps/web/test/animation.test.ts`. Expected: PASS, 26 test.
+- [ ] **Step 3: Commit** (người điều phối): `feat(web): pick sprite frames from the sim state`
+
+---
+
+### Task A7: Đưa hình vào trận
+
+**Files:**
+- Create: `apps/web/src/render/fighterView.ts`
+- Modify: `apps/web/src/render/{FightScene,hudView,effects}.ts`, `apps/web/src/characters/skins.ts`, `apps/web/src/ui/screens/{select,result}.ts`, `package.json` (`check` thêm `npm run art -- --check` sau `lint`), `README.md` (sửa hình: sửa `tools/art/`, chạy `npm run art`, commit cả ảnh)
+- Test: `apps/web/test/art.test.ts`, `e2e/art.spec.ts`
+
+**Interfaces:** Consumes: A1 đến A6. Produces:
+
+```ts
+export interface Look { color: number; sprites: string; portrait: string } // URL ảnh do Vite cấp
+export interface Skin { hitWords: readonly string[]; moveWords?: Partial<Record<MoveId, string>>; winQuote: string; art: CharacterArt; looks: readonly [normal: Look, mirror: Look] } // bỏ `color` cũ; giữ `cues` nếu S1 đã thêm
+export function preloadArt(scene: Phaser.Scene, s: Readonly<GameState>): void; // tên texture = lookOf(s, i); chân dung thêm '-portrait'
+export function fxFrame(name: string): number;                     // sai tên thì throw
+export class FighterView { constructor(scene: Phaser.Scene, i: PlayerIndex); update(s: Readonly<GameState>): void }
+```
+
+**Luật chốt:**
+- **Đấu gương (Doge gặp Doge):** người 2 dùng `sprites-p2.png` và `portrait-p2.png` ở trận đấu, màn chọn, màn kết quả. Tên trên HUD tô `look.color` để biết thanh máu của ai khi hai bên đã đổi chỗ: Doge `0xffc46b` / `0xb7aac9`, Gigachad `0xdcdee2` / `0xf2c65c`. **Không đổi màu bằng `setTint`**: Phaser chỉ tô được khi có WebGL, máy phải chạy Canvas sẽ thấy hai con y hệt nhau.
+- Sprite `setScale(flip * 0.5, 0.5)`, gốc `(cell.x / cell.w, cell.y / cell.h)`, đặt ở `(x, 300 - y)`; với camera zoom 2 thì 1 px ảnh = 1 px canvas. **Không bật `pixelArt`**: màn 1080p sẽ thấy viền răng cưa. JSON nhập bằng `with { type: 'json' }`.
+- Loé trắng: `setTintMode(Phaser.TintModes.FILL)` với tint trắng, hết loé thì `MULTIPLY`. Máy chạy Canvas không có loé, chấp nhận.
+- Lớp: nền 0, bóng dưới chân 5, lớp tối 6, chân dung 8, nhân vật 10 (đang ra đòn 11), đạn 20, xu 21, tia lửa và chữ 30, HUD từ 49.
+- Chân dung neo mép dưới vào đáy màn hình để không lộ vết cắt. Dừng hình tuyệt chiêu: trượt vào từ phía người ra đòn, cỡ 0,6. Gigachad Mode: ở giữa, sau lưng hai người, mỗi 30 khung to thêm (0,4 / 0,5 / 0,62 / 0,78).
+- Xu thứ `i` (0 đến 23) ở khung `k = actionFrame - 1`: `t = k - 3i`, `x = (263i + 40) % 640`, `y = 9t - 20`, hiện khi `t > 0` và `y < 300`, dáng `coin` số `trunc((t + i) / 3) % 4 + 1`. Đạn đổi dáng mỗi 18 px bay. Xu đang ẩn thì đừng gọi `setFrame`: sai tên khung Phaser chỉ **cảnh báo** chứ không báo lỗi, nên e2e bắt cả cảnh báo.
+- Bonk trúng luôn bay chữ `BONK!` (`moveWords`).
+
+- [ ] **Step 1: Viết test**
+
+```ts
+// apps/web/test/art.test.ts
+import { expect, test } from 'vitest';
+import { createMatch, step } from '@meme/sim';
+import type { CharacterId } from '@meme/sim';
+import { skins } from '../src/characters/skins.ts';
+import { spriteAt } from '../src/render/animation.ts';
+import type { SpriteState } from '../src/render/animation.ts';
+
+const arts = { doge: skins.doge.art, gigachad: skins.gigachad.art };
+/** Bấm loạn 9.000 khung, chỉ hỏi hình mỗi `every` khung. */
+function play(a: CharacterId, b: CharacterId, every: number): Map<number, [SpriteState, SpriteState]> {
+  const s = createMatch(a, b, { infiniteTime: true, autoRefill: true }), out = new Map<number, [SpriteState, SpriteState]>(); let x = 7, p = 0, q = 0;
+  const next = () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x; };
+  for (let i = 1; i <= 9000; i++) {
+    if (next() % 6 === 0) p = next() & 127; if (next() % 6 === 0) q = next() & 127;
+    step(s, p, q); if (i % every === 0) out.set(i, [spriteAt(arts, s, 0), spriteAt(arts, s, 1)]);
+  }
+  return out;
+}
+test.each([['doge', 'gigachad'], ['doge', 'doge'], ['gigachad', 'gigachad']] as const)('%s gặp %s: khung nào cũng có ô ảnh, không phụ thuộc các khung đã vẽ trước', (a, b) => {
+  const all = play(a, b, 1), ok = (v: SpriteState, who: CharacterId) => arts[who].poses[v.frame] !== undefined && Number.isInteger(v.x * 2) && Number.isInteger(v.y * 2);
+  expect([...all].filter(([, [one, two]]) => !ok(one, a) || !ok(two, b)).slice(0, 3)).toEqual([]);
+  for (const [i, v] of play(a, b, 7)) expect(v, `khung ${i}`).toEqual(all.get(i));
+});
+```
+
+```ts
+// e2e/art.spec.ts
+import { readFileSync } from 'node:fs';
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import type { CharacterArt } from '../apps/web/src/render/animation.ts';
+import { decode } from '../tools/art/sheet.ts';
+
+const meme = 'window.__meme', state = `${meme}.match.state`, problems: string[] = [];
+const photo = (page: Page, name: string) => page.locator('canvas').screenshot({ path: `test-results/art-${name}.png` });
+async function open(page: Page, p2Key: 'ArrowLeft' | 'ArrowRight') { // trái = Doge, phải = Gigachad
+  problems.length = 0; page.on('pageerror', (e) => problems.push(String(e)));
+  page.on('console', (m) => { if (m.type() === 'error' || /texture|frame/i.test(m.text())) problems.push(m.text()); });
+  await page.goto('/?debug=1'); await page.getByRole('button', { name: '2 người 1 máy' }).click();
+  for (const key of ['KeyJ', p2Key, 'Comma']) await page.keyboard.press(key);
+  await page.waitForFunction(`${meme}?.match && ${state}.frame > 5`); await page.evaluate(`${meme}.skip(250)`);
+}
+/** Dừng hình, so mọi điểm ảnh đặc của dáng đứng với canvas. Trả về độ lệch trung bình (0 đến 255) của dáng khớp nhất. */
+async function compare(page: Page, name: string) {
+  await page.evaluate(`${meme}.match.tick = () => {}`); await page.waitForTimeout(100);
+  const shot = decode(await photo(page, name)), feet = await page.evaluate<number[]>(`${state}.fighters.map((f) => f.x / 50)`);
+  expect([shot.width, shot.height]).toEqual([1280, 720]);
+  return (i: 0 | 1, file: string) => {
+    const img = decode(readFileSync(`apps/web/src/art/${file}`)), { cell, actions } = JSON.parse(readFileSync(`apps/web/src/art/${file.split('/')[0]}/animations.json`, 'utf8')) as CharacterArt;
+    return Math.min(...actions.idle.poses.map((pose) => { // hai dáng đứng nằm ở hàng đầu của ảnh
+      let sum = 0, n = 0;
+      for (let y = 0; y < cell.h; y++) for (let x = 0; x < cell.w; x++) {
+        const a = (y * img.width + pose * cell.w + x) * 4, b = ((600 - cell.y + y) * 1280 + (i === 0 ? feet[0]! - cell.x + x : feet[1]! + cell.x - x - 1)) * 4;
+        if (img.pixels[a + 3] === 255) for (let k = 0; k < 3; k++, n++) sum += Math.abs(img.pixels[a + k]! - shot.pixels[b + k]!);
+      }
+      return sum / n;
+    }));
+  };
+}
+test('chân đứng trên sàn, quay mặt vào nhau, nét như ảnh gốc', async ({ page }) => {
+  await open(page, 'ArrowRight'); const off = await compare(page, 'lineup');
+  expect([off(0, 'doge/sprites.png') < 1, off(1, 'gigachad/sprites.png') < 1, problems]).toEqual([true, true, []]);
+});
+test('Doge gặp Doge: người 2 khác màu rõ', async ({ page }) => {
+  await open(page, 'ArrowLeft'); const off = await compare(page, 'mirror');
+  expect([off(0, 'doge/sprites.png') < 1, off(1, 'doge/sprites-p2.png') < 1, off(1, 'doge/sprites.png') > 15, problems]).toEqual([true, true, true, []]);
+});
+test('hai tuyệt chiêu chạy hết mà không thiếu ảnh nào', async ({ page }) => {
+  await open(page, 'ArrowRight');
+  for (const [i, keys, wait, name] of [[0, ['KeyK', 'KeyL'], 'freeze > 0', 'freeze'], [1, ['Period', 'Slash'], 'cinematic?.frame > 60', 'mode']] as const) {
+    await page.evaluate(`${state}.fighters[${i}].meter = 1000; ${state}.fighters[0].x = 29000; ${state}.fighters[1].x = 35000`);
+    for (const k of keys) await page.keyboard.down(k); await page.waitForFunction(`${state}.${wait}`); for (const k of keys) await page.keyboard.up(k);
+    await photo(page, name); await page.waitForFunction(`!${state}.cinematic && ${state}.fighters.every((f) => f.action === 'idle')`, null, { timeout: 15_000 });
+  }
+  expect(problems).toEqual([]);
+});
+```
+
+- [ ] **Step 2: Chạy, phải trượt.** Run: `npx vitest run apps/web/test/art.test.ts`. Expected: FAIL, `skins.doge.art` chưa có.
+- [ ] **Step 3: Viết theo luật chốt, bỏ phần vẽ hình chữ nhật.** `F1` vẫn hiện khung va chạm đè lên hình. Run: `npm run check && npm run e2e`. Expected: PASS, có thêm 3 test vitest và 3 test e2e; `hud.test.ts` không phải sửa.
+- [ ] **Step 4: Thử `--check`.** Đổi một số bất kỳ trong `poses` của `doge.ts`. Run: `npm run art -- --check`. Expected: thoát mã 1, in tên `doge/sprites.png`. Hoàn lại, chạy lại phải sạch.
+- [ ] **Step 5: Xem ảnh** `test-results/art-{lineup,mirror,freeze,mode}.png`, rồi tự chơi một trận có bật `F1`: đòn nào nhìn như trúng thì phải trúng.
+- [ ] **Step 6: Commit** (người điều phối): `feat(web): meme sprites, stage and super cut-ins replace the placeholder boxes`
+- [ ] **Step 7: Mời chủ dự án chơi thử.** Hỏi: dáng nào chưa buồn cười; đòn nào nhìn không ra đang làm gì; đấu gương có bị lẫn không; loé trắng có chói không. Ghi vào `docs/playtest.md`.
 
 ---
 
