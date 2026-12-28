@@ -1,4 +1,4 @@
-import Phaser from 'phaser';
+import type Phaser from 'phaser';
 import fxSheet from '../../art/fx/sheet.json' with { type: 'json' };
 import { skins } from '../../characters/skins.ts';
 import { lookOf } from '../animation.ts';
@@ -28,7 +28,8 @@ const clamp = (v: number) => Math.max(0, Math.min(1, v));
 /** 0..1 khi khung đi từ a tới b */
 const span = (f: number, a: number, b: number) => clamp((f - a) / (b - a));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-const vec = (x: number, y: number) => new Phaser.Math.Vector2(x, y);
+/** Graphics chỉ đọc x, y; nạp Phaser thật ở đây thì test chạy ngoài trình duyệt sẽ hỏng */
+const vec = (x: number, y: number) => ({ x, y }) as Phaser.Math.Vector2;
 const inCubic = (t: number) => t * t * t;
 const outCubic = (t: number) => 1 - (1 - t) ** 3;
 const inOut = (t: number) => t * t * (3 - 2 * t);
