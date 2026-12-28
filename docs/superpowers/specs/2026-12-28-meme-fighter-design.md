@@ -100,7 +100,7 @@ Phím mặc định:
 
 ### 6.5 Luật đánh chung
 - Mỗi đòn có: startup / active / recovery (khung hình), hitbox theo từng khung hình (hình chữ nhật tương đối với nhân vật, tự lật theo hướng mặt), sát thương, hitstun, blockstun, đẩy lùi, chiều cao đòn (`mid | low | overhead | unblockable`), có làm ngã không, nộ nhận được, có thể huỷ sang chiêu nào
-- Hurtbox: mỗi trạng thái có hurtbox riêng (đứng, ngồi, nhảy); đòn có thể khai báo hurtbox riêng
+- Hurtbox: mỗi trạng thái có hurtbox riêng (đứng, ngồi, nhảy)
 - **Huỷ đòn (cancel):** đòn thường trúng hoặc bị đỡ → được huỷ sang chiêu đặc biệt. Nhẹ huỷ được sang Mạnh (chain). Chiêu đặc biệt trúng → huỷ được sang tuyệt chiêu
 - **Combo:** đòn tiếp theo trúng khi đối thủ còn hitstun thì tính là combo. Giảm sát thương: từ đòn thứ 3, mỗi đòn giảm thêm 10%, tối thiểu còn 30%
 - Trúng đối thủ đang ở trên không → đối thủ bay ra sau rồi ngã (không có juggle ở bản đầu, trừ khi chiêu ghi rõ)
@@ -114,7 +114,7 @@ Phím mặc định:
 ### 6.6 Hiệp và trận
 - Mỗi hiệp 99 giây (5940 khung hình). Thắng 2 hiệp là thắng trận
 - KO khi máu về 0. Hết giờ thì ai còn nhiều % máu hơn thắng; bằng nhau thì cả hai được tính thắng hiệp. Nếu cả hai cùng đạt 2 hiệp thì đánh thêm hiệp quyết định (vẫn hoà thì hoà trận)
-- Đầu hiệp đếm "3-2-1-FIGHT" (sim có trạng thái `intro`, input bị bỏ qua), cuối hiệp có `ko` slow-mo do render làm, sim chỉ cần trạng thái `roundEnd` dài 120 khung hình
+- Đầu hiệp đếm "3-2-1-ĐÁNH!" (sim có trạng thái `intro`, input bị bỏ qua), cuối hiệp render loé sáng và rung màn hình (không làm chậm), sim chỉ cần trạng thái `roundEnd` dài 120 khung hình
 
 ### 6.7 Dữ liệu nhân vật
 Mỗi nhân vật là một module dữ liệu trong `packages/sim/src/characters/<id>.ts`: chỉ số chung + bảng đòn. Logic đặc biệt (ví dụ thế phản đòn, cinematic túm) được khai báo bằng các "hành vi" có sẵn trong lõi (`projectile`, `dash`, `counter`, `commandGrab`, `armor`, `invuln`, `cinematic`, `multiHitField`), không viết `if (character === 'doge')` trong lõi. Thêm nhân vật = thêm file dữ liệu + sprite, chỉ thêm hành vi mới khi thật sự cần.
@@ -171,8 +171,8 @@ Mã phòng: 5 ký tự in hoa, bỏ các ký tự dễ nhầm (0/O, 1/I).
 ### 8.2 Máy chủ sảnh (apps/lobby)
 - Node.js + `ws`, trạng thái giữ trong RAM (danh sách người, phòng). Chạy đúng **1 instance** (Cloud Run `max-instances=1`), nên không cần database
 - Nhiệm vụ: quản lý phòng, chuyển tiếp tín hiệu WebRTC (SDP offer/answer, ICE candidate) giữa 2 người trong phòng, cấp thông tin TURN tạm thời
-- Phòng đóng khi chủ phòng rời đi hoặc chờ quá 30 phút. Client gửi ping 20 giây/lần để giữ kết nối
-- Ai mở sảnh mà không làm gì 15 phút (ngoài trận) thì bị ngắt: Cloud Run tính tiền chừng nào còn kết nối mở
+- Phòng đóng khi chủ phòng rời đi hoặc 30 phút không ai bấm gì. Rớt mạng thì giữ chỗ 30 giây để nối lại. Client gửi ping 20 giây/lần để giữ kết nối
+- Ai mở sảnh mà không làm gì 15 phút (ngoài phòng) thì bị ngắt: Cloud Run tính tiền chừng nào còn kết nối mở
 - Hai người phải chạy cùng một bản game, khác bản thì không cho vào phòng và nhắc bấm F5. Khác bản nghĩa là luật đánh có thể khác, trận sẽ lệch nhau
 - Tin nhắn là JSON có trường `type`, kiểu dữ liệu chung khai báo trong `packages/protocol`, kiểm tra dữ liệu đầu vào ở server (zod)
 - Sau khi P2P đã thông, kết nối WebSocket vẫn giữ để biết trạng thái phòng và để đánh lại
@@ -190,10 +190,10 @@ Mã phòng: 5 ký tự in hoa, bỏ các ký tự dễ nhầm (0/O, 1/I).
 - **Gói input:** mỗi gói chứa số khung + **mọi** input chưa được đối thủ xác nhận, cũ nhất trước, tối đa 32 + khung tiếp theo mình đang chờ. Mã hoá nhị phân gọn (không JSON)
 - **Đồng bộ thời gian:** mỗi bên ước lượng mình đi trước bao nhiêu khung. Đi trước quá 1 khung (trung bình 30 lần đo) thì bỏ một bước cho đến khi cân
 - **Phát hiện desync:** mỗi 60 khung, gửi hash state của khung đã xác nhận đủ input hai bên. Lệch → hiện "Lỗi đồng bộ", kết thúc trận, ghi log
-- **Mất kết nối:** không nhận gói 5 giây → báo đối thủ rời trận, người còn lại thắng. Đóng tab thì báo ngay
+- **Mất kết nối:** không nhận gói 5 giây → báo đối thủ rời trận, người còn lại thắng. Đóng tab thì báo ngay. Không đếm 5 giây khi tab của mình đang ẩn
 - **Tab bị ẩn:** trình duyệt ngừng vẽ, nên trận chạy tiếp theo nhịp gói tin nhận được, để người kia không bị đứng hình
 - **Hết trận** chỉ được tính khi khung đó đã có đủ input thật của hai bên; KO do dự đoán có thể bị rollback xoá
-- Bắt đầu trận: chủ phòng gửi `start { p1Char, p2Char, startAt }` qua kênh tin cậy, hai bên khởi tạo state giống hệt rồi chạy sau đếm ngược
+- Bắt đầu trận: chủ phòng gửi `start { matchId, characters }` qua kênh tin cậy, hai bên khởi tạo state giống hệt rồi chạy sau đếm ngược
 
 ### 8.5 Thứ tự người chơi
 Chủ phòng luôn là P1 (bên trái), khách là P2. Sim không có khái niệm "của mình"; client tự biết mình là P1 hay P2.
@@ -211,6 +211,7 @@ Sim sinh `events` (trúng đòn, đỡ, ra chiêu, KO…) kèm số khung. Rende
   - Đối thủ ra đòn trong tầm → đỡ đúng kiểu (xác suất: Dễ 20%, Vừa 50%, Khó 85%)
   - Đối thủ hồi chiêu hớ → phạt bằng combo có sẵn (Khó luôn phạt, Dễ hiếm khi)
   - Đủ nộ và đối thủ trong tầm → tuyệt chiêu
+- Không đứng yên quá khoảng 90 khung, không mở màn quá 3 lần liền bằng một đòn
 - Ngẫu nhiên dùng PRNG có seed (để test lặp lại được)
 
 ## 10. Client (apps/web)
@@ -236,8 +237,8 @@ HUD trong trận: hai thanh máu ở trên (máu mất hiện vệt đỏ rút d
 ### 10.3 Hình ảnh và âm thanh
 - Giai đoạn 1–4: nhân vật là hình chữ nhật có màu (Doge vàng cam, Gigachad xám), có mũi tên chỉ hướng mặt, đổi màu theo trạng thái. Đủ để chơi thử và chỉnh thông số
 - Giai đoạn 5: sprite sheet hoạt hình ít khung hình (giật giật, cố tình "rẻ tiền" cho hợp meme). Mỗi nhân vật có `sprites.png` + `animations.json` ánh xạ `(trạng thái/đòn, khung thứ mấy) → khung ảnh`. Sim không biết gì về hình
-- Âm thanh meme: vine boom khi trúng mạnh, "bonk", "wow", nhạc phonk cho Gigachad Mode, nhạc nền sàn đấu. Bật/tắt và chỉnh âm lượng ở Cài đặt
-- Cách tạo hình và âm thanh (tự vẽ, AI tạo, lấy nguồn miễn phí) chốt ở giai đoạn 5
+- Âm thanh meme tự làm: tiếng "boom" khi trúng mạnh, "bonk", "wow", nhạc phonk cho Gigachad Mode, nhạc nền sàn đấu. Bật/tắt và chỉnh âm lượng ở Cài đặt
+- Hình vẽ bằng code (con rối SVG dựng thành `sprites.png`), âm thanh tổng hợp bằng code trong trình duyệt. Không dùng ảnh chụp, AI tạo ảnh hay file tải về, nên không vướng bản quyền
 
 ## 11. Hạ tầng (GCP, asia-southeast1)
 
@@ -267,7 +268,7 @@ HUD trong trận: hai thanh máu ở trên (máu mất hiện vệt đỏ rút d
 1. **Khung game:** monorepo, sim cơ bản (đi, nhảy, ngồi, đỡ, 6 đòn thường, hitbox, máu, hiệp đấu), client Phaser vẽ hình chữ nhật, 2 người 1 bàn phím, F1 hiện hitbox. *Xong khi:* đánh nhau được trên 1 máy, các test tất định chạy qua
 2. **Hai nhân vật đầy đủ:** chiêu đặc biệt, tuyệt chiêu, nộ, combo, HUD, màn chọn nhân vật, chế độ luyện tập. *Xong khi:* mọi chiêu ở mục 7 ra được và test frame data chạy qua
 3. **Máy đánh:** AI 3 mức. *Xong khi:* Dễ thì người mới thắng được, Khó đỡ và phạt được
-4. **Online:** lobby, tạo/tìm/vào phòng, WebRTC, rollback, đánh lại, chạy local bằng 2 tab. *Xong khi:* test netcode với mạng giả chạy qua và 2 tab đánh mượt với trễ giả lập 100 ms
+4. **Online:** lobby, tạo/tìm/vào phòng, WebRTC, rollback, đánh lại, chạy local bằng 2 cửa sổ. *Xong khi:* test netcode với mạng giả chạy qua và 2 cửa sổ đánh mượt với trễ giả lập 100 ms
 5. **Hình, tiếng, phát hành:** sprite, âm thanh, Cài đặt (đổi phím, âm lượng, input delay), tay cầm, deploy GCP. *Xong khi:* gửi link cho bạn bè chơi được qua internet
 
 ## 14. Để lại cho người làm
@@ -316,5 +317,11 @@ Trước khi viết kế hoạch, mọi con số và luật được chạy th�
 - Chưa có hurtbox riêng cho từng đòn (6.5); thêm khi thật sự cần.
 - KO không làm chậm hình (6.6) mà loé sáng và rung, vì làm chậm khi chơi online sẽ lệch nhịp hai máy.
 - Menu là HTML, canvas vẽ ở 1280×720. Phiên bản ghim: Phaser 4.3.0, TypeScript 6.0.3.
+
+**Thêm khi viết kế hoạch giai đoạn 3, 4, 5:**
+- Rớt kết nối tới sảnh thì phòng giữ chỗ 30 giây, vì Cloud Run tự cắt kết nối sau tối đa 60 phút.
+- Máy đánh mức Khó đỡ khoảng 78% số đòn khi đo thật, không phải đúng 85%: 85% là xác suất định đỡ, có đòn không kịp đỡ.
+- Còn một lỗ hổng chưa sửa: bấm liên tục Jawline Uppercut thật nhanh bằng Gigachad thắng máy mức Khó khoảng một nửa số trận. Hướng sửa ghi trong kế hoạch giai đoạn 3.
+- Đấu gương thì người 2 dùng bộ ảnh riêng: Shiba đen, Gigachad vàng.
 
 **Tiền (mục 11):** TURN tự dựng tốn khoảng 11 đến 12$ mỗi tháng, không phải 7 đến 9$. Vì vậy có thêm phương án B miễn phí để chọn.
