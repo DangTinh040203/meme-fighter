@@ -1,21 +1,24 @@
 import Phaser from 'phaser';
-import { SUPER_FREEZE_FRAMES, characters, hitRect, hurtRect, projectileRect } from '@meme/sim';
+import { characters, hitRect, hurtRect, projectileRect } from '@meme/sim';
 import { skins } from '../characters/skins.ts';
 import { FixedTicker } from '../loop/fixedTicker.ts';
 import type { Match } from '../match/match.ts';
 import { lookOf } from './animation.ts';
 import type { CinematicView } from './cinematics/types.ts';
 import { VIEW } from './coords.ts';
-import { effectsFor } from './effects.ts';
+import { SPRITES, effectsFor, impactOf } from './effects.ts';
+import type { EffectSpec } from './effects.ts';
 import { FighterView, fxFrame, fxImage, preloadArt } from './fighterView.ts';
 import { HudModel } from './hudModel.ts';
 import { HudDraw } from './hudView.ts';
+import { activation, easeOut, runDust, shotAt, speedLines } from './motion.ts';
+import type { Blow } from './motion.ts';
 
 interface Live {
   obj: Phaser.GameObjects.Image | Phaser.GameObjects.Text;
   born: number;
   frames: number;
-  kind: string;
+  spec: EffectSpec;
 }
 export class FightScene extends Phaser.Scene {
   #match!: Match;
@@ -32,6 +35,12 @@ export class FightScene extends Phaser.Scene {
   #scene: CinematicView | null = null;
   #fx: [Phaser.GameObjects.Image[], Phaser.GameObjects.Image[]] = [[], []];
   #boxes!: Phaser.GameObjects.Graphics;
+  #dust: Phaser.GameObjects.Image[] = [];
+  #rays!: Phaser.GameObjects.Graphics;
+  #title!: Phaser.GameObjects.Text;
+  /** khung chạm đất gần nhất của mỗi người, và cú đánh nặng gần nhất: chỉ dùng để vẽ */
+  #landed: [number, number] = [-99, -99];
+  #blow: Blow | null = null;
   showBoxes = false;
   paused = false;
   constructor() {
@@ -46,6 +55,8 @@ export class FightScene extends Phaser.Scene {
     this.#grey = null;
     this.#scene = null;
     this.#fx = [[], []];
+    this.#landed = [-99, -99];
+    this.#blow = null;
     this.paused = false;
   }
   preload(): void {
@@ -59,6 +70,21 @@ export class FightScene extends Phaser.Scene {
     this.#views = [new FighterView(this, 0), new FighterView(this, 1)];
     this.#shots = [fxImage(this).setDepth(20), fxImage(this).setDepth(20)];
     this.#coins = Array.from({ length: 24 }, () => fxImage(this).setDepth(21));
+    this.#dust = [fxImage(this).setDepth(12), fxImage(this).setDepth(12)];
+    this.#rays = this.add.graphics().setDepth(7);
+    this.#title = this.add
+      .text(0, 0, '', {
+        fontFamily: '"Comic Sans MS", cursive',
+        fontSize: 30,
+        fontStyle: 'bold italic',
+        color: '#ffffff',
+        stroke: '#241712',
+        strokeThickness: 7,
+        resolution: 2,
+      })
+      .setOrigin(0.5)
+      .setDepth(31)
+      .setVisible(false);
     this.#draw = new HudDraw(this);
     this.#boxes = this.add.graphics().setDepth(60);
     if (this.renderer.type === Phaser.WEBGL) {
@@ -87,14 +113,31 @@ export class FightScene extends Phaser.Scene {
       // sim ghi chỗ đứng của người ra đòn; tia lửa và chữ phải nổ trên người ăn đòn
       const onVictim = e.type === 'hit' || e.type === 'block' || e.type === 'cinematicHit';
       const at = onVictim ? s.fighters[e.fighter === 0 ? 1 : 0] : e;
-      for (const x of effectsFor(e, pair)) {
-        const crowded = x.kind === 'word' && this.#live.some((l) => l.kind === 'word' && s.frame - l.born < 24);
-        if (!crowded) this.#spawn(x.kind, at.x / 100, at.y / 100, x.frames, s.frame, x.text);
+      if (e.type === 'land') this.#landed[e.fighter] = e.frame;
+      const impact = onVictim ? impactOf(s, e) : { strength: 1 as const, dir: s.fighters[e.fighter].facing, up: 45, angle: 0 };
+      for (const x of effectsFor(e, pair, impact)) {
+        if (s.frame - e.frame >= x.frames) continue; // vừa nhảy cóc nhiều khung: chuyện đã qua thì thôi
+        const gap = x.kind === 'word' ? 24 : x.kind === 'ring' ? 8 : 0; // đòn nhiều nhịp thì đừng chồng chữ và vòng sóng
+        const crowded = gap > 0 && this.#live.some((l) => l.spec.kind === x.kind && e.frame - l.born < gap && l.born < e.frame);
+        if (!crowded) this.#spawn(x, at.x / 100, at.y / 100, e.frame);
         if (x.shake) this.cameras.main.shake(x.frames * 12, x.shake / 4000, true);
         if (x.kind === 'flash') this.cameras.main.flash(x.frames * 16, 255, 255, 255, true);
+        if (x.punch) this.#blow = { at: e.frame, x: at.x / 100, y: VIEW.floorY - at.y / 100 - 45, power: x.punch };
       }
     }
-    for (const v of this.#views) v.update(s);
+    const shot = shotAt(s.frame, s.cinematic ? null : this.#blow);
+    this.cameras.main.setZoom(VIEW.zoom * shot.zoom).centerOn(shot.x, shot.y);
+    this.#views.forEach((v, i) => v.update(s, s.frame - this.#landed[i as 0 | 1]));
+    this.#dust.forEach((img, i) => {
+      const p = runDust(s, i as 0 | 1);
+      img.setVisible(!!p);
+      if (p)
+        img
+          .setFrame(fxFrame(p.sprite), false, false)
+          .setPosition(p.x, VIEW.floorY - p.y)
+          .setScale(p.dir * 0.5 * p.scale, 0.5 * p.scale)
+          .setAlpha(p.alpha);
+    });
     this.#shots.forEach((img, i) => {
       const p = s.projectiles[i];
       img.setVisible(!!p);
@@ -127,12 +170,27 @@ export class FightScene extends Phaser.Scene {
         l.obj.destroy();
         return false;
       }
-      if (l.kind === 'word') l.obj.setY(l.obj.getData('y') - t * 0.7);
-      else if (l.kind !== 'shield')
-        (l.obj as Phaser.GameObjects.Image).setFrame(fxFrame(`${l.kind}${k < 0.5 ? 1 : 2}`), false, false);
+      const x = l.spec;
+      if (x.kind === 'word') {
+        const pop = 1 + 0.7 * (1 - easeOut(t / 7)); // chữ đập vào rồi thu lại
+        l.obj
+          .setY(l.obj.getData('y') - t * 0.7)
+          .setScale(pop)
+          .setAlpha(Math.min(1, (1 - k) * 4));
+        return true;
+      }
+      if (x.kind === 'flash') return true;
+      const list = SPRITES[x.kind],
+        z = 0.5 * ((x.scale ?? 1) + ((x.grow ?? x.scale ?? 1) - (x.scale ?? 1)) * easeOut(k)),
+        dir = x.dir ?? 1;
+      (l.obj as Phaser.GameObjects.Image)
+        .setFrame(fxFrame(list[Math.min(list.length - 1, Math.trunc(k * list.length))]!), false, false)
+        .setScale(dir * z, z * (x.flat ?? 1))
+        .setAngle(dir * (x.angle ?? 0))
+        .setAlpha(k < 0.6 ? 1 : (1 - k) / 0.4);
       return true;
     });
-    this.#draw.draw(this.#hud.update(s), s);
+    this.#draw.draw(this.#hud.update(s), s, shot);
     const g = this.#boxes.clear();
     if (this.showBoxes) {
       const r = (b: { left: number; right: number; bottom: number; top: number }, c: number) =>
@@ -192,26 +250,55 @@ export class FightScene extends Phaser.Scene {
       });
     });
   }
+  /** Tung tuyệt chiêu: vạch tốc độ toả ra từ người ra đòn, chân dung trượt vào, tên chiêu đập xuống. */
   #cutIn(): void {
     const s = this.#match.state,
-      big = (k: 0 | 1) =>
-        s.fighters[k].action === 'move' && s.fighters[k].actionFrame === 1 && ['super', 'ult'].includes(s.fighters[k].move ?? ''),
-      i = !s.cinematic && s.freeze > 0 ? (big(0) ? 0 : 1) : null;
-    this.#cut.setVisible(i !== null);
-    if (i === null) return;
-    const side = i === 0 ? 1 : -1,
-      k = Math.min(2, Math.trunc((SUPER_FREEZE_FRAMES - s.freeze) / 3));
+      on = activation(s),
+      g = this.#rays.clear();
+    this.#cut.setVisible(!!on);
+    this.#title.setVisible(!!on);
+    if (!on) return;
+    const f = s.fighters[on.who],
+      look = skins[f.char].looks[lookOf(s, on.who).endsWith('-p2') ? 1 : 0],
+      side = on.who === 0 ? 1 : -1,
+      out = Math.max(0, 1 - (on.n - on.t) / 4), // 4 khung cuối trượt ra
+      slide = easeOut(on.t / 7);
+    speedLines(f.x / 100, VIEW.floorY - f.y / 100 - 42, on.t).forEach((p, k) =>
+      g.fillStyle(k % 3 ? 0xffffff : look.color, k % 3 ? 0.5 : 0.85).fillTriangle(...p),
+    );
+    // dải màu chéo sau lưng chân dung
+    const w = 230 * slide * (1 - out),
+      x = on.who === 0 ? 0 : 640;
+    g.fillStyle(0x241712, 0.9).fillPoints(this.#band(x, side, w + 12), true);
+    g.fillStyle(look.color, 1).fillPoints(this.#band(x, side, w), true);
     this.#cut
-      .setTexture(`${lookOf(s, i)}-portrait`)
-      .setPosition(320 - side * [270, 200, 180][k]!, 362)
+      .setTexture(`${lookOf(s, on.who)}-portrait`)
+      .setPosition(320 - side * (480 - 280 * slide - on.t * 0.8 + 260 * out), 362)
       .setScale(side * 0.6, 0.6);
+    const pop = easeOut(on.t / 6);
+    this.#title
+      .setText(characters[f.char].moves[f.move!].name.toUpperCase())
+      .setPosition(320 + side * 80, 92)
+      .setScale(1.8 - 0.8 * pop)
+      .setAngle(-side * 4)
+      .setAlpha(pop * (1 - out));
   }
-  #spawn(kind: string, x: number, y: number, frames: number, born: number, text?: string): void {
-    if (kind === 'flash') return;
+  #band(x: number, side: number, w: number): Phaser.Math.Vector2[] {
+    return (
+      [
+        [x - side * 40, -10],
+        [x + side * w, -10],
+        [x + side * (w - 70), 370],
+        [x - side * 40, 370],
+      ] as const
+    ).map(([a, b]) => new Phaser.Math.Vector2(a, b));
+  }
+  #spawn(spec: EffectSpec, x: number, y: number, born: number): void {
+    if (spec.kind === 'flash') return;
     const obj =
-      kind === 'word'
+      spec.kind === 'word'
         ? this.add
-            .text(x, 210 - y, text ?? '', {
+            .text(Math.max(70, Math.min(570, x)), 210 - y, spec.text ?? '', {
               fontFamily: '"Comic Sans MS", cursive',
               fontSize: 20,
               fontStyle: 'bold',
@@ -222,9 +309,9 @@ export class FightScene extends Phaser.Scene {
             })
             .setOrigin(0.5)
         : fxImage(this)
-            .setFrame(fxFrame(`${kind}1`), false, false)
-            .setPosition(x, kind === 'dust' ? 300 : 250 - y);
-    obj.setDepth(30).setData('y', 210 - y);
-    this.#live.push({ obj, born, frames, kind });
+            .setFrame(fxFrame(SPRITES[spec.kind][0]!), false, false)
+            .setPosition(x + (spec.side ?? 0), VIEW.floorY - y - (spec.up ?? 0));
+    obj.setDepth(spec.kind === 'streak' ? 29 : 30).setData('y', 210 - y);
+    this.#live.push({ obj, born, frames: spec.frames, spec });
   }
 }

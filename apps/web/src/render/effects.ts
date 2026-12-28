@@ -1,58 +1,147 @@
-import type { GameEvent } from '@meme/sim';
-import type { Skin } from '../characters/skins.ts';
+import { characters } from '@meme/sim';
+import type { GameEvent, GameState, MoveId } from '@meme/sim';
+/** Phần của `Skin` mà hiệu ứng cần: chữ bay khi trúng đòn. */
+interface Words {
+  hitWords: readonly string[];
+  moveWords?: Partial<Record<MoveId, string>>;
+}
+const seq = (name: string, n: number) => Array.from({ length: n }, (_, i) => `${name}${i + 1}`);
+/** Các hình lần lượt của mỗi loại hiệu ứng, chia đều cho cả đoạn. */
+export const SPRITES = {
+  jab: seq('jab', 3),
+  blow: seq('blow', 4),
+  smash: seq('smash', 4),
+  streak: seq('streak', 3),
+  chip: seq('chip', 3),
+  ring: seq('ring', 3),
+  shield: seq('shield', 1),
+  dust: seq('dust', 2),
+  kick: seq('kick', 3),
+} as const;
 export interface EffectSpec {
-  kind: 'spark' | 'shield' | 'word' | 'dust' | 'flash';
+  kind: keyof typeof SPRITES | 'word' | 'flash';
   x: number;
   y: number;
   frames: number;
   text?: string;
   shake?: number;
+  /** px so với chân, y lên trên */
+  up?: number;
+  side?: number;
+  /** hình vẽ hướng +x; -1 thì lật lại */
+  dir?: 1 | -1;
+  /** độ, dương = chúc xuống, tính theo hướng `dir` */
+  angle?: number;
+  scale?: number;
+  /** to dần tới cỡ này; bề dọc nhân thêm `flat` */
+  grow?: number;
+  flat?: number;
+  /** máy quay chồm tới, xem shotAt */
+  punch?: number;
 }
+/** Cú đánh vừa trúng nặng cỡ nào (1 nhẹ, 2 vừa, 3 nặng), từ phía nào, cao bao nhiêu. */
+export interface Impact {
+  strength: 1 | 2 | 3;
+  dir: 1 | -1;
+  up: number;
+  angle: number;
+}
+export function impactOf(s: Readonly<GameState>, e: GameEvent): Impact {
+  const a = s.fighters[e.fighter],
+    d = s.fighters[e.fighter === 0 ? 1 : 0],
+    m = e.move ? characters[a.char].moves[e.move] : null,
+    w = m && (m.hitboxes.find((h) => a.actionFrame >= h.from && a.actionFrame <= h.to) ?? m.hitboxes[0]),
+    field = m?.behaviors.find((b) => b.type === 'multiHitField'),
+    damage = field?.damage ?? w?.damage ?? m?.damage ?? 50,
+    dir = d.x === a.x ? a.facing : d.x > a.x ? 1 : -1;
+  const strength =
+    damage >= 75 || (m?.knockdown && damage >= 50) ? 3 : (m?.kind === 'light' && damage < 45) || damage < 20 ? 1 : 2;
+  const middle = w ? w.box.y + w.box.h / 2 + (a.y - d.y) / 100 : 42; // tia lửa ở độ cao của đòn, không ra ngoài người ăn đòn
+  return {
+    strength,
+    dir,
+    up: Math.max(12, Math.min(characters[d.char].stand.h - 14, middle)),
+    angle: m?.launch ? -60 : e.move === 'airJ2' || e.move === 'airS' ? 40 : 0,
+  };
+}
+const PLAIN: Impact = { strength: 3, dir: 1, up: 45, angle: 0 };
 export const effectKey = (e: GameEvent): string => `${e.frame}:${e.type}:${e.fighter}:${e.move ?? '-'}`;
-export function effectsFor(e: GameEvent, pair: readonly [Skin, Skin]): EffectSpec[] {
-  const at = { x: e.x, y: e.y };
+export function effectsFor(e: GameEvent, pair: readonly [Words, Words], hit: Impact = PLAIN): EffectSpec[] {
+  const at = { x: e.x, y: e.y },
+    blow = { ...at, up: hit.up, side: -hit.dir * 8, dir: hit.dir, angle: hit.angle };
+  const both = (x: Omit<EffectSpec, 'x' | 'y'>): EffectSpec[] =>
+    ([1, -1] as const).map((dir) => ({ ...at, ...x, dir, side: -dir * 8 }));
   switch (e.type) {
     case 'hit': {
       const heavy = e.move !== 'j1' && e.move !== 'j2' && e.move !== 'j3' && e.move !== 'airJ';
       const w = pair[e.fighter].hitWords,
         own = e.move ? pair[e.fighter].moveWords?.[e.move] : undefined;
+      const n = hit.strength;
       return [
-        { kind: 'spark', ...at, frames: heavy ? 14 : 8, shake: heavy ? 4 : 0 },
+        // mỗi cú một góc khác nhau cho đỡ lặp, nhưng luôn tính từ số khung nên tua lại vẫn y hệt
+        {
+          kind: n === 3 ? 'smash' : n === 2 ? 'blow' : 'jab',
+          ...blow,
+          angle: (e.frame * 47) % 360,
+          frames: 7 + n * 3,
+          shake: heavy ? 4 : 0,
+          scale: 0.7 + 0.1 * n,
+          punch: n === 3 ? 1 : 0,
+        },
+        { kind: 'streak', ...blow, frames: 6 + n * 2, scale: 0.7 + 0.35 * n, grow: 0.8 + 0.5 * n },
+        ...(n > 1 ? [{ kind: 'chip' as const, ...blow, frames: 10 + n * 2, scale: 0.8 + 0.2 * n }] : []),
+        ...(n > 2 ? [{ kind: 'ring' as const, ...blow, angle: 0, frames: 12, scale: 0.35, grow: 1.15 }] : []),
         ...(heavy ? [{ kind: 'word' as const, ...at, frames: 40, text: own ?? w[e.frame % w.length]! }] : []),
       ];
     }
     case 'block':
-      return [{ kind: 'shield', ...at, frames: 10 }];
+      return [
+        { kind: 'shield', ...blow, frames: 10, dir: hit.dir === 1 ? -1 : 1, angle: 0, scale: 1.1, grow: 0.9 },
+        { kind: 'chip', ...blow, frames: 9, dir: hit.dir === 1 ? -1 : 1, scale: 0.7 },
+      ];
     case 'armor':
-      return [{ kind: 'shield', ...at, frames: 14, shake: 2 }];
+      return [
+        { kind: 'shield', ...at, frames: 14, shake: 2, up: 45, scale: 1.3 },
+        { kind: 'ring', ...at, frames: 10, up: 45, scale: 0.4, grow: 0.9 },
+      ];
     case 'counter':
       return [
-        { kind: 'flash', ...at, frames: 6, shake: 6 },
+        { kind: 'flash', ...at, frames: 6, shake: 6, punch: 1.3 },
         { kind: 'word', ...at, frames: 50, text: 'SIGMA' },
       ];
     case 'moveStart':
       return e.move === 'burst'
         ? [
             { kind: 'flash', ...at, frames: 6, shake: 6 },
+            { kind: 'ring', ...at, frames: 14, up: 45, scale: 0.4, grow: 2.2 },
             { kind: 'word', ...at, frames: 40, text: 'THOÁT!' },
           ]
         : [];
     case 'guardBreak':
       return [
-        { kind: 'flash', ...at, frames: 6, shake: 6 },
+        { kind: 'flash', ...at, frames: 6, shake: 6, punch: 1 },
         { kind: 'word', ...at, frames: 50, text: 'VỠ THỦ!' },
       ];
     case 'dash':
+      return [{ kind: 'kick', ...at, frames: 14, scale: 1.4, dir: hit.dir }];
     case 'airJump':
+      return [{ kind: 'ring', ...at, frames: 10, scale: 0.25, grow: 0.7, flat: 0.35 }];
     case 'land':
+      return both({ kind: 'kick', frames: 12, scale: 0.9 });
     case 'knockdown':
-      return [{ kind: 'dust', ...at, frames: 12, shake: e.type === 'knockdown' ? 3 : 0 }];
+      return [
+        ...both({ kind: 'kick', frames: 16, scale: 1.5 }),
+        { kind: 'ring', ...at, frames: 12, scale: 0.4, grow: 1.3, flat: 0.25, shake: 3 },
+      ];
     case 'superFreeze':
-      return [{ kind: 'flash', ...at, frames: 8 }];
+      return [
+        { kind: 'flash', ...at, frames: 8 },
+        { kind: 'ring', ...at, frames: 14, up: 42, scale: 0.4, grow: 3.4 },
+      ];
     case 'cinematicHit':
-      return [{ kind: 'spark', ...at, frames: 14, shake: 8 }];
+      return [{ kind: 'smash', ...at, frames: 14, shake: 8, up: 45, scale: 1.1 }];
     case 'ko':
-      return [{ kind: 'flash', ...at, frames: 10, shake: 8 }];
+      return [{ kind: 'flash', ...at, frames: 10, shake: 8, punch: 2 }];
     default:
       return [];
   }

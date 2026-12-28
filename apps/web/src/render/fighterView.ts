@@ -7,6 +7,7 @@ import { skins } from '../characters/skins.ts';
 import { lookOf, spriteAt } from './animation.ts';
 import type { SheetInfo } from './animation.ts';
 import { VIEW } from './coords.ts';
+import { ghostsAt, warpAt } from './motion.ts';
 
 const arts = { doge: skins.doge.art, gigachad: skins.gigachad.art };
 /** Ảnh đã xếp sát nhau: khai lại từng hình kèm lề đã cắt, để mọi hình vẫn chung một gốc toạ độ là chân nhân vật. */
@@ -43,39 +44,58 @@ export const fxImage = (scene: Phaser.Scene): Phaser.GameObjects.Image =>
     .setOrigin(fxSheet.cell.x / fxSheet.cell.w, fxSheet.cell.y / fxSheet.cell.h)
     .setScale(0.5);
 
+const GHOSTS = 4;
 export class FighterView {
   #img: Phaser.GameObjects.Image;
   #shadow: Phaser.GameObjects.Ellipse;
+  #ghosts: Phaser.GameObjects.Image[];
   #i: PlayerIndex;
   #key = '';
   set visible(on: boolean) {
     this.#img.setVisible(on);
     this.#shadow.setVisible(on);
+    if (!on) for (const g of this.#ghosts) g.setVisible(false);
   }
   constructor(scene: Phaser.Scene, i: PlayerIndex) {
     this.#i = i;
     this.#shadow = scene.add.ellipse(0, VIEW.floorY, 46, 7, 0x000000, 0.28);
+    this.#ghosts = Array.from({ length: GHOSTS }, () => scene.add.image(0, 0, 'fx', 0).setDepth(9.5).setVisible(false));
     this.#img = scene.add.image(0, 0, 'fx', 0);
   }
-  update(s: Readonly<GameState>): void {
+  /** `landed`: số khung từ lúc chạm đất gần nhất, để bẹp người xuống rồi nảy lại. */
+  update(s: Readonly<GameState>, landed: number): void {
     const f = s.fighters[this.#i],
       c = arts[f.char].cell,
       v = spriteAt(arts, s, this.#i),
+      w = warpAt(s, this.#i, landed),
       key = lookOf(s, this.#i);
     if (this.#key !== key) {
       this.#key = key;
-      this.#img.setTexture(key).setOrigin(c.x / c.w, c.y / c.h);
+      for (const img of [this.#img, ...this.#ghosts]) img.setTexture(key).setOrigin(c.x / c.w, c.y / c.h);
+      const { color } = skins[f.char].looks[key.endsWith('-p2') ? 1 : 0];
+      for (const g of this.#ghosts) g.setTintMode(Phaser.TintModes.FILL).setTint(color);
     }
     this.#img
       .setFrame(v.frame, false, false)
-      .setPosition(v.x, VIEW.floorY - v.y)
-      .setScale(v.flip * 0.5, 0.5)
+      .setPosition(v.x + w.dx, VIEW.floorY - v.y)
+      .setScale(v.flip * 0.5 * w.sx, 0.5 * w.sy)
       .setAngle(v.angle);
     this.#img.setTintMode(v.flash ? Phaser.TintModes.FILL : Phaser.TintModes.MULTIPLY).setTint(0xffffff);
     this.#img.setDepth(f.action === 'move' ? 11 : 10);
+    const ghosts = ghostsAt(s, this.#i);
+    this.#ghosts.forEach((img, k) => {
+      const g = ghosts[k];
+      img.setVisible(!!g);
+      if (!g) return;
+      img
+        .setFrame(v.frame, false, false)
+        .setPosition(v.x + g.x, VIEW.floorY - v.y - g.y)
+        .setScale(v.flip * 0.5 * g.scale, 0.5 * g.scale)
+        .setAlpha(g.alpha);
+    });
     this.#shadow
       .setPosition(v.x, VIEW.floorY)
-      .setScale(Math.max(0.4, 1 - v.y / 200), 1)
+      .setScale(Math.max(0.4, 1 - v.y / 200) * w.sx, 1)
       .setDepth(5);
   }
 }

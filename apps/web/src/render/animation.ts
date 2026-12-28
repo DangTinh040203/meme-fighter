@@ -87,7 +87,9 @@ export function poseAt(art: CharacterArt, s: Readonly<GameState>, i: PlayerIndex
   if (f.action === 'jump') return pick(a.jump, Math.trunc(((APEX_VY - f.vy) * 50) / APEX_VY), 100);
   if (f.action === 'dash') {
     const n = Math.max(1, Math.trunc(a.dash.poses.length / 3)); // ba nhóm: lướt ngang, lên, xuống
-    return a.dash.poses[Math.min(a.dash.poses.length - 1, (f.vy > 0 ? 1 : f.vy < 0 ? 2 : 0) * n + Math.min(n, Math.max(1, f.actionFrame)) - 1)]!;
+    return a.dash.poses[
+      Math.min(a.dash.poses.length - 1, (f.vy > 0 ? 1 : f.vy < 0 ? 2 : 0) * n + Math.min(n, Math.max(1, f.actionFrame)) - 1)
+    ]!;
   }
   const out = f.action === 'hitstun' || f.action === 'blockstun' ? a[f.action].out : undefined;
   if (out?.length && f.y === 0 && f.actionFrame > 0 && f.stun < out.length) return out[out.length - 1 - f.stun]!;

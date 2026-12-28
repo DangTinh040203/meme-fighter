@@ -1,0 +1,94 @@
+import { expect, test } from 'vitest';
+import { SUPER_FREEZE_FRAMES, characters, createMatch } from '@meme/sim';
+import type { FighterState, GameEvent, GameState } from '@meme/sim';
+import { skins } from '../src/characters/skins.ts';
+import { effectsFor, impactOf } from '../src/render/effects.ts';
+import { HudModel } from '../src/render/hudModel.ts';
+import { activation, ghostsAt, runDust, shotAt, speedLines, warpAt } from '../src/render/motion.ts';
+
+const scene = (one: Partial<FighterState>, two: Partial<FighterState> = {}, more: Partial<GameState> = {}) => {
+  const s = Object.assign(createMatch('doge', 'gigachad'), { phase: 'fight' }, more);
+  Object.assign(s.fighters[0], one);
+  Object.assign(s.fighters[1], two);
+  return s;
+};
+const hit = (move: GameEvent['move'], frame = 7): GameEvent => ({ frame, type: 'hit', fighter: 0, move, x: 0, y: 0, value: 1 });
+
+test('chạm đất thì bẹp rồi nảy lại, đứng yên thì đúng cỡ thật; nhảy thì dài người', () => {
+  const idle = scene({});
+  expect(warpAt(idle, 0, 0).sy).toBeLessThan(0.9);
+  expect(warpAt(idle, 0, 0).sx).toBeGreaterThan(1.05);
+  expect(warpAt(idle, 0, 5).sy).toBeGreaterThan(1);
+  expect(warpAt(idle, 0, 99)).toEqual({ dx: 0, sx: 1, sy: 1 });
+  expect(warpAt(scene({ action: 'jump', vy: 1000, y: 100 }), 0, 99).sy).toBeCloseTo(1.1);
+});
+test('khựng hình: chỉ người ăn đòn rung, rung đổi bên, hết khựng thì thôi, không quá 3 px', () => {
+  const at = (hitstop: number) => warpAt(scene({}, { action: 'hitstun', actionFrame: 0 }, { hitstop }), 1, 99).dx;
+  const all = [12, 11, 10, 9, 8, 7].map(at);
+  expect(all.some((x) => x > 0) && all.some((x) => x < 0)).toBe(true);
+  expect(Math.max(...all.map(Math.abs))).toBeLessThanOrEqual(3);
+  expect(at(0)).toBe(0);
+  expect(warpAt(scene({ action: 'move', move: 'j1', actionFrame: 5 }, {}, { hitstop: 8 }), 0, 99).dx).toBe(0);
+});
+test('bóng mờ nằm phía sau hướng lướt, không dài hơn quãng đã đi, không ra ngoài sàn', () => {
+  const dash = (actionFrame: number, x = 30000) => ghostsAt(scene({ action: 'dash', actionFrame, vx: 720, x }), 0);
+  expect(dash(1)).toEqual([]);
+  expect(dash(8)).toHaveLength(4);
+  for (const g of dash(8)) expect(g.x).toBeLessThan(0);
+  expect(dash(8, 2000)).toEqual([]);
+  expect(ghostsAt(scene({}), 0)).toEqual([]);
+  expect(ghostsAt(scene({ action: 'move', move: 'ult', actionFrame: 1 }), 0).length).toBeGreaterThan(0);
+});
+test('bụi chạy nằm yên tại chỗ bàn chân vừa đạp', () => {
+  const at = (k: number) => runDust(scene({ action: 'run', actionFrame: 1 + k, vx: 430, x: 30000 + 430 * k }), 0)!;
+  expect(at(9).x).toBeCloseTo(at(0).x);
+  expect([at(0).sprite, at(11).sprite]).toEqual(['kick1', 'kick3']);
+  expect(runDust(scene({}), 0)).toBeNull();
+});
+test('máy quay chồm nhẹ tới chỗ trúng đòn, không lộ mép sàn, xong thì về đúng chỗ', () => {
+  const rest = { zoom: 1, x: 320, y: 180 },
+    blow = { at: 100, x: 20, y: 290, power: 2 };
+  expect([shotAt(100, null), shotAt(99, blow), shotAt(130, blow)]).toEqual([rest, rest, rest]);
+  for (let f = 100; f < 122; f++) {
+    const v = shotAt(f, blow);
+    expect(v.zoom).toBeLessThanOrEqual(1.09);
+    expect(v.x - 320 / v.zoom).toBeGreaterThanOrEqual(-1e-9);
+    expect(v.y + 180 / v.zoom).toBeLessThanOrEqual(360 + 1e-9);
+  }
+});
+test('đứng hình tung chiêu: đúng người, đúng độ dài của từng loại; vạch tốc độ luôn giống nhau ở cùng một khung', () => {
+  const at = (move: 'ult' | 'super', freeze: number) =>
+    activation(scene({}, { action: 'move', move, actionFrame: 1 }, { freeze }));
+  expect(at('super', SUPER_FREEZE_FRAMES)).toMatchObject({ who: 1, t: 0 });
+  expect(at('ult', 16)).toMatchObject({ who: 1, t: 0, n: 16 });
+  expect(at('ult', 1)).toMatchObject({ t: 15 });
+  expect(at('ult', 0)).toBeNull();
+  expect(speedLines(100, 200, 5)).toEqual(speedLines(100, 200, 5));
+});
+test('đòn nặng nổ to hơn đòn nhẹ, tia lửa bay theo hướng đòn, bị đánh từ bên phải thì lật lại', () => {
+  const pair = [skins.doge, skins.gigachad] as const,
+    s = scene({ x: 30000, action: 'move', move: 'j1', actionFrame: characters.doge.moves.j1.startup + 1 }, { x: 34000 });
+  const light = impactOf(s, hit('j1')),
+    heavy = impactOf(s, hit('j4'));
+  expect([light.strength, heavy.strength, light.dir]).toEqual([1, 3, 1]);
+  expect(impactOf(s, hit('launch')).angle).toBeLessThan(0);
+  s.fighters[1].x = 20000;
+  expect(impactOf(s, hit('j1')).dir).toBe(-1);
+  const kinds = (i: typeof light) => effectsFor(hit('j1'), pair, i).map((x) => x.kind);
+  expect(kinds(light)).toContain('jab');
+  expect(kinds(heavy)).toEqual(expect.arrayContaining(['smash', 'streak', 'chip', 'ring']));
+  // chủ dự án từng chê rung quá mạnh: không cú nào được vượt mức cũ
+  for (const m of Object.keys(characters.doge.moves) as (keyof typeof characters.doge.moves)[])
+    expect(Math.max(...effectsFor(hit(m), pair, heavy).map((x) => x.shake ?? 0))).toBeLessThanOrEqual(4);
+});
+test('bảng điểm nhớ lúc combo tăng, lúc mất máu', () => {
+  const s = scene({}, {}, { frame: 10, phaseFrame: 99 }),
+    hud = new HudModel();
+  hud.update(s);
+  Object.assign(s, { frame: 20 });
+  s.fighters[1].comboHits = 2;
+  s.fighters[1].hp -= 50;
+  expect(hud.update(s)).toMatchObject({ comboAge: 0, hurtAge: [119, 0] });
+  Object.assign(s, { frame: 26 });
+  expect(hud.update(s)).toMatchObject({ comboAge: 6, hurtAge: [125, 6] });
+});

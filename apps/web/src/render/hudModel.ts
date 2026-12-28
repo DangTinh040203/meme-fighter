@@ -9,6 +9,10 @@ export interface HudView {
   pips: readonly [number, number];
   combo: { side: 0 | 1; hits: number } | null;
   banner: string | null;
+  /** số khung từ lúc combo tăng, từ lúc chữ giữa màn hình đổi, và từ lúc mỗi người mất máu */
+  comboAge: number;
+  bannerAge: number;
+  hurtAge: readonly [number, number];
 }
 export class HudModel {
   #trail: [number, number] = [1, 1];
@@ -16,24 +20,37 @@ export class HudModel {
   #wait: [number, number] = [0, 0];
   #combo: { side: 0 | 1; hits: number; left: number } | null = null;
   #frame = 0;
+  #comboAt = -99;
+  #banner: string | null = null;
+  #bannerAt = -99;
+  #hurtAt: [number, number] = [-99, -99];
   update(s: Readonly<GameState>): HudView {
     const dt = Math.max(0, s.frame - this.#frame);
     this.#frame = s.frame;
     for (const i of [0, 1] as const) {
       const f = s.fighters[i];
       const hp = f.hp / characters[f.char].maxHp;
-      if (hp < this.#hp[i]) this.#wait[i] = 30 + dt;
+      if (hp < this.#hp[i]) {
+        this.#wait[i] = 30 + dt;
+        this.#hurtAt[i] = s.frame;
+      }
       if (hp > this.#hp[i]) this.#trail[i] = hp;
       this.#hp[i] = hp;
       const over = Math.max(0, dt - this.#wait[i]);
       this.#wait[i] = Math.max(0, this.#wait[i] - dt);
       this.#trail[i] = Math.max(hp, this.#trail[i] - 0.01 * over);
       const n = f.comboHits;
+      if (n >= 2 && this.#combo?.hits !== n) this.#comboAt = s.frame;
       if (n >= 2) this.#combo = { side: i === 0 ? 1 : 0, hits: n, left: 45 };
     }
     if (this.#combo && s.fighters[this.#combo.side === 0 ? 1 : 0].comboHits < 2) {
       this.#combo.left -= dt;
       if (this.#combo.left <= 0) this.#combo = null;
+    }
+    const banner = bannerFor(s);
+    if (banner !== this.#banner) {
+      this.#banner = banner;
+      this.#bannerAt = s.frame;
     }
     return {
       hp: [...this.#hp],
@@ -43,7 +60,10 @@ export class HudModel {
       clock: s.rules.infiniteTime ? '∞' : String(Math.ceil(s.timer / 60)),
       pips: [Math.min(2, s.wins[0]), Math.min(2, s.wins[1])],
       combo: this.#combo ? { side: this.#combo.side, hits: this.#combo.hits } : null,
-      banner: bannerFor(s),
+      banner,
+      comboAge: s.frame - this.#comboAt,
+      bannerAge: s.frame - this.#bannerAt,
+      hurtAge: [s.frame - this.#hurtAt[0], s.frame - this.#hurtAt[1]],
     };
   }
 }
