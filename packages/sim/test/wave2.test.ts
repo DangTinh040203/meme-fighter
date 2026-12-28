@@ -11,7 +11,7 @@ describe.each(['doge', 'gigachad'] as const)('%s', (who) => {
     const s = fight(who, 'gigachad', { gap: 120, meter: [METER_BAR, 0] });
     run(s, 1, SUPER);
     expect([s.fighters[0].move, s.fighters[0].meter]).toEqual(['ult', 0]);
-    runUntil(s, landed('ult'));
+    runUntil(s, (q) => q.fighters[1].action === 'falling'); // ult nhiều nhịp thì nhịp cuối mới ngã
     expect([1100 - s.fighters[1].hp >= 150, s.fighters[1].action]).toEqual([true, 'falling']);
   });
   test('vật: giữ hướng + J khi đứng sát, phá được thế đỡ rồi đánh tiếp được', () => {
@@ -79,7 +79,7 @@ test('đạn tuyệt chiêu xuyên qua đạn thường', () => {
   expect(types(events)).toContain('projectileClash');
   expect(events.some((e) => e.type === 'hit' && e.move === 'ult')).toBe(true);
 });
-test('Giga Húc chịu được đòn nhỏ khi đang lao tới', () => {
+test('Jawline Slash chịu được đòn nhỏ khi đang chém', () => {
   const s = fight('gigachad', 'doge', { gap: 110, meter: [METER_BAR, 0] });
   run(s, 1, SUPER);
   runUntil(s, (q) => q.freeze === 0);

@@ -10,18 +10,18 @@ const SUPLEX = RIGHT | SKILL;
 test.each([
   [60, 750],
   [61, 900],
-])('Suplex ở khoảng cách %i px: Doge còn %i máu', (gap, hp) => {
+])('Tạ Người ở khoảng cách %i px: Doge còn %i máu', (gap, hp) => {
   const s = fight('gigachad', 'doge', { gap });
   run(s, 1, SUPLEX, DOWN);
-  run(s, 60, 0, DOWN); // đỡ cũng không cản được túm
+  run(s, 80, 0, DOWN); // đỡ cũng không cản được túm
   expect(s.fighters[1].hp).toBe(hp);
 });
 
-test('giữ 30 khung rồi mới quật, đối thủ ngã', () => {
+test('giữ 52 khung (ba lần nâng) rồi mới quật, đối thủ ngã', () => {
   const s = fight('gigachad', 'doge', { gap: 50 });
   run(s, 1, SUPLEX);
   runUntil(s, (q) => q.events.some((e) => e.type === 'grab'));
-  run(s, 29);
+  run(s, 51);
   expect([s.fighters[1].action, s.fighters[1].hp]).toEqual(['grabbed', 900]);
   run(s, 1);
   expect([s.fighters[1].action, s.fighters[1].hp]).toEqual(['falling', 750]);
@@ -45,7 +45,7 @@ test('không túm được người đang khựng vì đỡ', () => {
 test('túm phá được Sigma Stance', () => {
   const s = fight('gigachad', 'gigachad', { gap: 50 });
   run(s, 1, SUPLEX, DOWN | SKILL);
-  expect(types(run(s, 60))).toContain('grab');
+  expect(types(run(s, 80))).toContain('grab');
   expect(s.fighters[1].hp).toBe(950);
 });
 
@@ -68,12 +68,12 @@ const mode = (hp = 900, foeInput = 0): GameState => {
   run(s, 35, 0, foeInput); // khung 36: vừa túm được
   return s;
 };
-test('Gigachad Mode: đúng 400 máu trong 120 khung, đồng hồ đứng yên', () => {
+test('Gigachad Mode: đúng 400 máu trong 204 khung, đồng hồ đứng yên', () => {
   const s = mode();
   expect(s.cinematic).not.toBeNull();
   const timer = s.timer;
-  const events = run(s, 120);
-  expect(events.filter((e) => e.type === 'cinematicHit')).toHaveLength(4);
+  const events = run(s, 204);
+  expect(events.filter((e) => e.type === 'cinematicHit')).toHaveLength(5);
   expect([s.cinematic, s.timer, s.fighters[1].hp, s.fighters[1].action]).toEqual([null, timer, 500, 'falling']);
 });
 test('nhảy trong lúc dừng hình thì thoát Gigachad Mode', () => {
@@ -83,7 +83,7 @@ test('nhảy trong lúc dừng hình thì thoát Gigachad Mode', () => {
 });
 test('hết máu giữa cảnh: chạy hết rồi mới KO', () => {
   const s = mode(150);
-  run(s, 118);
+  run(s, 202);
   expect([s.phase, s.fighters[1].hp]).toEqual(['fight', 0]);
   expect(types(run(s, 3))).toContain('ko');
 });

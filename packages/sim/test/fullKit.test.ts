@@ -70,7 +70,7 @@ test.each(scenes)('%s: tua lại 8 khung ở mọi thời điểm đều ra như
   const s = fight(p1, p2, start);
   const past: { copy: GameState; input: readonly [number, number] }[] = [],
     seen = new Set<string>();
-  for (const [frames, a, b] of [...script, [220, 0, 0]] as Script)
+  for (const [frames, a, b] of [...script, [270, 0, 0]] as Script)
     for (let i = 0; i < frames; i++) {
       past.push({ copy: cloneState(s), input: [a, b] });
       if (past.length > 8) past.shift();

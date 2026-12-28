@@ -21,7 +21,7 @@ const CAPTIONS: readonly (readonly [fan: string, enjoyer: string])[] = [
   ['đi tập 6 buổi / tuần', 'tạ tự tới nhà xin nâng'],
   ['gồng để chụp hình', 'máy ảnh tự gồng'],
   ['bấm nát bàn phím', 'đứng yên cũng trúng'],
-  ['tìm cách thoát combo', 'YES.'],
+  ['tìm cách thoát combo', 'không biết thoát là gì'],
 ];
 type Ctx = CanvasRenderingContext2D;
 
@@ -59,8 +59,8 @@ const SHOW: readonly Pose[] = [
   }),
   pose(chest(1.24, 1.04), noArms, {
     hips: { move: [0, 3] },
-    gunF: { art: 'pump', rot: 34, scale: 1.12, move: [-2, 5], z: 34 },
-    gunB: { art: 'pump', rot: -34, scale: 1.12, move: [2, 5], z: 33 },
+    gunF: { art: 'pump', rot: 8, scale: [1.12, -1.12], move: [-1, 2], z: 34 },
+    gunB: { art: 'pump', rot: -8, scale: [1.12, -1.12], move: [1, 2], z: 33 },
     head: { art: 'glow', move: [0, 3] },
   }),
 ];
@@ -68,20 +68,20 @@ const coil = (p: Pose): Pose =>
   mix(tween(p, P['crouch']!, 0.45), { neck: { hide: false }, head: { art: 'closed' }, hips: { move: [0, 6] } });
 const BACK = mix(base, { head: { art: 'back' }, armF: { to: [-31, -20] }, armB: { to: [32, -21] } });
 const RELAX = mix(base, { head: { art: 'smirk' }, armF: { to: [-31, -20] }, armB: { to: [32, -21] } });
-const AIM = pose({ armB: { to: [58, -76], art: 'fist', z: 40 }, torso: { rot: 4 }, head: { rot: -4, art: 'smirk' } });
+const AIM = pose({ armB: { to: [54, -64], art: 'fist', z: 40 }, torso: { rot: 4 }, head: { rot: -4, art: 'smirk' } });
 const FLICKED = pose({
-  armB: { to: [66, -78], art: 'point', rot: -6, z: 40, size: 1.15 },
+  armB: { to: [62, -68], art: 'point', rot: 14, z: 40, size: 1.15 },
   torso: { rot: 9 },
   head: { rot: -9, art: 'closed' },
 });
-const COOL = P['shade2']!;
+const COOL = P['shade1']!;
 
 /** dáng ở khung f của đoạn gồng: co người trước nhịp, bung quá đà đúng nhịp, rồi nhún theo nhạc */
 function showPose(f: number): Pose {
   const i = Math.max(0, Math.min(3, Math.trunc((f - BEATS[0]) / BEAT))),
     t = f - BEATS[i]!,
     now = SHOW[i]!;
-  if (t > BEAT - 7 && i < 3) return tween(now, coil(SHOW[i + 1]!), smooth(span(t, BEAT - 7, BEAT - 1)));
+  if (t > BEAT - 7 && i < 3) return tween(now, coil(i === 2 ? now : SHOW[i + 1]!), smooth(span(t, BEAT - 7, BEAT - 1)));
   const settled = tween(coil(now), now, 0.55 + 0.45 * back(span(t, 0, 7))),
     pump = 1 + 0.025 * Math.sin((t / BEAT) * Math.PI * 4);
   return mix(settled, { root: { scale: [1 / pump, pump] } });
@@ -247,9 +247,9 @@ export const gigachadCinematic: MakeCinematic = (scene, start, attacker) => {
     c.save();
     camera(
       c,
-      lerp(1.5 + f * 0.004, 5.4, push),
+      lerp(1.5 + f * 0.004, 4.2, push),
       lerp(320, 332, push),
-      lerp(FLOOR - 74, FLOOR - 176, push),
+      lerp(FLOOR - 74, FLOOR - 150, push),
       W / 2,
       lerp(200, 190, push),
     );
@@ -351,10 +351,10 @@ export const gigachadCinematic: MakeCinematic = (scene, start, attacker) => {
     const [fan, enjoyer] = CAPTIONS[i]!,
       drop = back(span(t, 0, 8)),
       rise = back(span(t, 5, 13));
-    text(c, 'FAN', lerp(-80, 44, drop), 54, 13, '#b9bcc6');
-    text(c, fan, lerp(-240, 70, drop), 54, 17, '#e4e6ea', '#000000', 'left');
-    text(c, 'ENJOYER', lerp(W + 90, W - 62, rise), H - 54, 13, '#ffffff');
-    text(c, enjoyer, lerp(W + 330, W - 112, rise), H - 54, i === 3 ? 30 : 21, '#ffffff', '#000000', 'right');
+    text(c, 'FAN', lerp(-80, 48, drop), 58, 15, '#b9bcc6');
+    text(c, fan, lerp(-240, 78, drop), 58, 19, '#e4e6ea', '#000000', 'left');
+    text(c, 'ENJOYER', lerp(W + 90, 76, rise), H - 56, 15, '#ffffff');
+    text(c, enjoyer, lerp(W + 130, 132, rise), H - 56, 25, '#ffffff', '#000000', 'left');
   }
 
   /** 144–174: tắt nhạc. Một chữ. Rồi giơ một ngón tay. */
@@ -384,7 +384,7 @@ export const gigachadCinematic: MakeCinematic = (scene, start, attacker) => {
     c.save();
     camera(c, 1 + load * 0.16, at(400), 170, at(400), 170);
     drawPuppet(c, them, tween(dizzy, dizzy2, 0.5 + 0.5 * Math.sin(f / 2)), {
-      x: at(452) + Math.sin(f * 3.1) * 2 * load,
+      x: at(424) + Math.sin(f * 3.1) * 2 * load,
       y: FLOOR,
       scale: 1.9,
       flip: side === 1 ? -1 : 1,
@@ -401,7 +401,7 @@ export const gigachadCinematic: MakeCinematic = (scene, start, attacker) => {
         flip: side,
       },
     );
-    gleam(c, at(236 + 2.3 * 56), FLOOR - 2.3 * 80, 34 * load, f * 0.2);
+    gleam(c, at(236 + 2.3 * 62), FLOOR - 2.3 * 66, 34 * load, f * 0.2);
     c.restore();
   }
 
@@ -436,13 +436,13 @@ export const gigachadCinematic: MakeCinematic = (scene, start, attacker) => {
     const near = fly * fly,
       slide = stuck > 5 ? 150 * span(stuck, 5, 19) ** 2 : 0,
       size = stuck < 0 ? lerp(1.9, 5, near) : 5 + 0.5 * decay(stuck, 2);
-    if (stuck >= 0) glass(c, at(372), 178, out(span(stuck, 0, 5)));
+    if (stuck >= 0) glass(c, at(414), 178, out(span(stuck, 0, 5)));
     drawPuppet(
       c,
       them,
       stuck < 0 ? flying : mix(hurt, { root: { scale: [1 + 0.18 * decay(stuck, 4), 1 - 0.14 * decay(stuck, 4)] } }),
       {
-        x: at(lerp(452, 372, near)),
+        x: at(lerp(424, 414, near)),
         y: lerp(FLOOR, 180 + 45 * 5, near) + slide,
         scale: size,
         flip: side === 1 ? -1 : 1,
@@ -451,9 +451,9 @@ export const gigachadCinematic: MakeCinematic = (scene, start, attacker) => {
     );
     if (stuck >= 0) {
       c.globalAlpha = 0.4;
-      glass(c, at(372), 178, out(span(stuck, 0, 5)));
+      glass(c, at(414), 178, out(span(stuck, 0, 5)));
       c.globalAlpha = 1;
-      text(c, 'BÚNG NHẸ THÔI MÀ', W / 2, lerp(-30, 60, back(span(stuck, 1, 8))), 30, '#ffffff');
+      text(c, 'BÚNG NHẸ THÔI MÀ', W / 2, lerp(H + 40, 300, back(span(stuck, 1, 8))), 30, '#ffffff');
     }
     c.restore();
     if (t < 3 || (stuck >= 0 && stuck < 2)) {

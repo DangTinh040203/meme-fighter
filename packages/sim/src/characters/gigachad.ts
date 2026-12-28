@@ -98,7 +98,7 @@ export const gigachad: CharacterDef = {
       kind: 'special',
       startup: 5,
       active: 10,
-      recovery: 32,
+      recovery: 36,
       damage: 80,
       guard: 'mid',
       hitstun: 20,
@@ -193,7 +193,7 @@ export const gigachad: CharacterDef = {
       startup: 14,
       active: 44,
       recovery: 26,
-      damage: 80,
+      damage: 85,
       guard: 'mid',
       hitstun: 26,
       blockstun: 18,
@@ -205,8 +205,8 @@ export const gigachad: CharacterDef = {
       // quay mặt bên nào thì cạnh hàm chém bên đó, nhát sau xa hơn nhát trước
       hitboxes: [
         { from: 15, to: 18, box: { x: 0, y: 26, w: 66, h: 60 }, damage: 30 },
-        { from: 23, to: 26, box: { x: 0, y: 10, w: 150, h: 90 }, damage: 30 },
-        { from: 31, to: 34, box: { x: 0, y: 6, w: 210, h: 100 }, damage: 35 },
+        { from: 23, to: 26, box: { x: 0, y: 10, w: 150, h: 90 }, damage: 35 },
+        { from: 31, to: 34, box: { x: 0, y: 6, w: 210, h: 100 }, damage: 40 },
         { from: 47, to: 52, box: { x: 0, y: 0, w: 270, h: 120 } },
       ],
       behaviors: [{ type: 'armor', from: 1, to: 40, hits: 3 }],
