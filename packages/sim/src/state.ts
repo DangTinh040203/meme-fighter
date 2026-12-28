@@ -46,6 +46,11 @@ export function createFighter(char: CharacterId, i: PlayerIndex, meter: number):
     bufAge: 0,
     sinceHeavy: 99,
     sinceSpecial: 99,
+    tapDir: 0,
+    tapAge: 99,
+    run: 0,
+    chainFrom: null,
+    chainLeft: 0,
   };
 }
 export function createMatch(p1: CharacterId, p2: CharacterId, rules: Partial<Rules> = {}): GameState {

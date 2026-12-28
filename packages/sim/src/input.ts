@@ -1,4 +1,4 @@
-import { BUFFER_FRAMES, LENIENCY_FRAMES, METER_MAX } from './constants.ts';
+import { BUFFER_FRAMES, DOUBLE_TAP_FRAMES, LENIENCY_FRAMES, METER_MAX } from './constants.ts';
 import { defOf } from './state.ts';
 import { Btn } from './types.ts';
 import type { FighterState, GameState, InputFrame, MoveId, PlayerIndex } from './types.ts';
@@ -22,8 +22,17 @@ export function readInput(s: GameState, i: PlayerIndex, raw: InputFrame): void {
   f.input = inp;
   f.sinceHeavy = pressed & Btn.HEAVY ? 0 : Math.min(99, f.sinceHeavy + 1);
   f.sinceSpecial = pressed & Btn.SPECIAL ? 0 : Math.min(99, f.sinceSpecial + 1);
+  const side = pressed & (Btn.LEFT | Btn.RIGHT);
+  if (side) {
+    f.run = side === f.tapDir && f.tapAge < DOUBLE_TAP_FRAMES ? side : 0;
+    f.tapDir = side;
+    f.tapAge = 0;
+  } else f.tapAge = Math.min(99, f.tapAge + 1);
+  if (!(inp & f.run)) f.run = 0;
   if (s.phase !== 'fight') {
     f.bufButton = 0;
+    f.tapDir = 0;
+    f.run = 0;
     return;
   }
   const set = (b: number) => {
@@ -55,9 +64,20 @@ export function canStart(s: GameState, i: PlayerIndex, id: MoveId): boolean {
     defOf(s.fighters[i]).moves[id].behaviors.some((b) => b.type === 'projectile') && s.projectiles.some((p) => p.owner === i)
   );
 }
+const chains: Partial<Record<MoveId, { button: number; next: MoveId }>> = {
+  standL: { button: Btn.LIGHT, next: 'standL2' },
+  standL2: { button: Btn.LIGHT, next: 'standL3' },
+  standH: { button: Btn.HEAVY, next: 'standH2' },
+};
+/** Đòn kế tiếp nếu vừa bấm lại đúng nút của chuỗi, đang đứng và còn kịp. */
+export function chainedMove(f: FighterState): MoveId | null {
+  const c = f.chainFrom ? chains[f.chainFrom] : undefined;
+  return c && f.chainLeft > 0 && f.bufButton === c.button && !(f.input & Btn.DOWN) ? c.next : null;
+}
 export function bufferedMove(s: GameState, i: PlayerIndex): MoveId | null {
   const f = s.fighters[i];
-  let id: MoveId | null = null;
+  let id: MoveId | null = chainedMove(f);
+  if (id) return id;
   const down = (f.input & Btn.DOWN) !== 0;
   if (f.bufButton === SUPER_BUTTON) id = 'super';
   else if (f.bufButton === Btn.SPECIAL) id = specialByDir[f.bufDir] ?? null;

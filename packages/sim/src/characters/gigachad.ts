@@ -7,6 +7,8 @@ export const gigachad: CharacterDef = {
   maxHp: 1100,
   walkF: 200,
   walkB: 160,
+  runF: 370,
+  runB: 280,
   jumpVy: 924,
   jumpVx: 240,
   gravity: 50,

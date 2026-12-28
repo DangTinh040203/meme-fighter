@@ -45,7 +45,9 @@ export const CHARS: Readonly<Record<CharacterId, CharParams>> = {
     ],
     punish: ['standH', 'standL', 'upS', 'forwardS', 'neutralS'],
     follow: {
-      standL: ['standH'],
+      standL: ['standL2'],
+      standL2: ['standL3'],
+      standL3: ['super', 'upS', 'forwardS'],
       crouchL: ['standH'],
       standH: ['super', 'upS', 'forwardS'],
       forwardS: ['super'],
@@ -67,6 +69,12 @@ export const CHARS: Readonly<Record<CharacterId, CharParams>> = {
       ['downS', 0, 80, 1],
     ],
     punish: ['super', 'standH', 'standL', 'forwardS', 'upS', 'neutralS'],
-    follow: { standL: ['standH'], crouchL: ['standH'], standH: ['super', 'upS', 'neutralS'] },
+    follow: {
+      standL: ['standL2'],
+      standL2: ['standL3'],
+      standL3: ['super', 'neutralS'],
+      crouchL: ['standH'],
+      standH: ['super', 'upS', 'neutralS'],
+    },
   },
 };

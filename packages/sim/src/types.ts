@@ -2,7 +2,7 @@ export type CharacterId = 'doge' | 'gigachad';
 export type PlayerIndex = 0 | 1;
 export type InputFrame = number;
 export const Btn = { LEFT: 1, RIGHT: 2, UP: 4, DOWN: 8, LIGHT: 16, HEAVY: 32, SPECIAL: 64 } as const;
-export type NormalId = 'standL' | 'standH' | 'crouchL' | 'crouchH' | 'jumpL' | 'jumpH';
+export type NormalId = 'standL' | 'standL2' | 'standL3' | 'standH' | 'standH2' | 'crouchL' | 'crouchH' | 'jumpL' | 'jumpH';
 export type SpecialId = 'neutralS' | 'forwardS' | 'upS' | 'downS';
 export type MoveId = NormalId | SpecialId | 'super';
 export type Guard = 'mid' | 'low' | 'overhead' | 'unblockable';
@@ -50,6 +50,8 @@ export interface CharacterDef {
   maxHp: number;
   walkF: number;
   walkB: number;
+  runF: number;
+  runB: number;
   jumpVy: number;
   jumpVx: number;
   gravity: number;
@@ -63,6 +65,8 @@ export type ActionId =
   | 'idle'
   | 'walkF'
   | 'walkB'
+  | 'runF'
+  | 'runB'
   | 'crouch'
   | 'prejump'
   | 'jump'
@@ -104,6 +108,14 @@ export interface FighterState {
   bufAge: number;
   sinceHeavy: number;
   sinceSpecial: number;
+  /** hướng vừa bấm gần nhất (Btn.LEFT/RIGHT) và đã bao nhiêu khung, để nhận ra bấm đúp */
+  tapDir: number;
+  tapAge: number;
+  /** hướng đang chạy nhanh, 0 = không */
+  run: number;
+  /** đòn vừa ra trong chuỗi J J J hoặc K K, còn bao nhiêu khung để bấm tiếp */
+  chainFrom: MoveId | null;
+  chainLeft: number;
 }
 export interface Projectile {
   id: number;

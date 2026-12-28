@@ -13,7 +13,7 @@ export function effectsFor(e: GameEvent, pair: readonly [Skin, Skin]): EffectSpe
   const at = { x: e.x, y: e.y };
   switch (e.type) {
     case 'hit': {
-      const heavy = e.move !== 'standL' && e.move !== 'crouchL' && e.move !== 'jumpL';
+      const heavy = e.move !== 'standL' && e.move !== 'standL2' && e.move !== 'crouchL' && e.move !== 'jumpL';
       const w = pair[e.fighter].hitWords,
         own = e.move ? pair[e.fighter].moveWords?.[e.move] : undefined;
       return [

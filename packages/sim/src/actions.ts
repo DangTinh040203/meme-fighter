@@ -1,4 +1,5 @@
 import {
+  CHAIN_FRAMES,
   FALL_VX,
   FALL_VY,
   KNOCKDOWN_FRAMES,
@@ -7,12 +8,17 @@ import {
   PREJUMP_FRAMES,
   SUPER_FREEZE_FRAMES,
 } from './constants.ts';
-import { SUPER_BUTTON, bufferedMove, lateDirection } from './input.ts';
+import { SUPER_BUTTON, bufferedMove, chainedMove, lateDirection } from './input.ts';
 import { defOf, emit, moveOf, otherPlayer } from './state.ts';
 import { Btn } from './types.ts';
 import type { ActionId, FighterState, GameState, MoveId, PlayerIndex } from './types.ts';
 export const isActionable = (f: FighterState): boolean =>
-  f.action === 'idle' || f.action === 'walkF' || f.action === 'walkB' || f.action === 'crouch';
+  f.action === 'idle' ||
+  f.action === 'walkF' ||
+  f.action === 'walkB' ||
+  f.action === 'runF' ||
+  f.action === 'runB' ||
+  f.action === 'crouch';
 const isAirAttack = (id: MoveId | null) => id === 'jumpL' || id === 'jumpH';
 export function toNeutral(f: FighterState): void {
   f.action = 'idle';
@@ -52,6 +58,9 @@ export function startMove(s: GameState, i: PlayerIndex, id: MoveId): void {
   f.armorUsed = 0;
   f.holdLeft = 0;
   f.bufButton = 0;
+  f.run = 0;
+  f.chainFrom = id;
+  f.chainLeft = f.moveEnd + CHAIN_FRAMES;
   f.crouching = id === 'crouchL' || id === 'crouchH';
   if (f.y === 0) {
     f.vx = 0;
@@ -91,17 +100,21 @@ function decide(s: GameState, i: PlayerIndex): void {
     setAction(f, 'crouch');
     f.crouching = true;
   } else if (f.input & fwd) {
-    setAction(f, 'walkF');
-    f.vx = d.walkF * f.facing;
+    const run = (f.run & fwd) !== 0;
+    setAction(f, run ? 'runF' : 'walkF');
+    f.vx = (run ? d.runF : d.walkF) * f.facing;
   } else if (f.input & back) {
-    setAction(f, 'walkB');
-    f.vx = d.walkB * (f.facing === 1 ? -1 : 1);
+    const run = (f.run & back) !== 0;
+    setAction(f, run ? 'runB' : 'walkB');
+    f.vx = (run ? d.runB : d.walkB) * (f.facing === 1 ? -1 : 1);
   } else setAction(f, 'idle');
 }
 function cancelInto(s: GameState, i: PlayerIndex): MoveId | null {
   const f = s.fighters[i];
   const m = moveOf(f);
   if (!m || f.y > 0 || isAirAttack(f.move)) return null;
+  const chained = chainedMove(f);
+  if (chained && (f.contact !== 'none' || f.actionFrame > m.startup + m.active)) return chained; // đánh hụt vẫn nối được
   if (f.contact === 'none') {
     if (f.actionFrame > LENIENCY_FRAMES || m.kind === 'super') return null;
     return f.bufButton === SUPER_BUTTON && f.meter >= METER_MAX ? 'super' : lateDirection(s, i);
@@ -116,6 +129,8 @@ function cancelInto(s: GameState, i: PlayerIndex): MoveId | null {
 export function advanceFighter(s: GameState, i: PlayerIndex): void {
   const f = s.fighters[i];
   const d = defOf(f);
+  if (f.chainLeft > 0) f.chainLeft--;
+  if (f.action !== 'move' && !isActionable(f)) f.chainFrom = null;
   if (isActionable(f)) {
     decide(s, i);
     return;

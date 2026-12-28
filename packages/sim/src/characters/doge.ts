@@ -7,6 +7,8 @@ export const doge: CharacterDef = {
   maxHp: 900,
   walkF: 300,
   walkB: 250,
+  runF: 540,
+  runB: 430,
   jumpVy: 1024,
   jumpVx: 340,
   gravity: 50,

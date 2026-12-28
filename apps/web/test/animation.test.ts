@@ -12,6 +12,8 @@ const actions: ActionClip[] = [
   'idle',
   'walkF',
   'walkB',
+  'runF',
+  'runB',
   'crouch',
   'prejump',
   'jump',

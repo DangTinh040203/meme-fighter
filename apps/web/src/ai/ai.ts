@@ -22,7 +22,10 @@ export type { AiLevel } from './params.ts';
 
 const KEYS: Record<MoveId, InputFrame> = {
   standL: Btn.LIGHT,
+  standL2: Btn.LIGHT,
+  standL3: Btn.LIGHT,
   standH: Btn.HEAVY,
+  standH2: Btn.HEAVY,
   crouchL: Btn.DOWN | Btn.LIGHT,
   crouchH: Btn.DOWN | Btn.HEAVY,
   jumpL: Btn.LIGHT,

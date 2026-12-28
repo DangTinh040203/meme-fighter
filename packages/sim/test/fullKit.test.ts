@@ -57,7 +57,7 @@ test.each(scenes)('%s: tua lại 8 khung ở mọi thời điểm đều ra như
   expect([...seen]).toContain(must);
 });
 
-test('hai bên bấm đối xứng thì trận đối xứng, với đủ 22 đòn', () => {
+test('hai bên bấm đối xứng thì trận đối xứng, với đủ 28 đòn', () => {
   const KEYS = [
     0,
     RIGHT,
@@ -83,11 +83,12 @@ test('hai bên bấm đối xứng thì trận đối xứng, với đủ 22 đ�
         r = rng(seed * 977);
       for (let i = 0, a = 0; i < 4000; i++) {
         if (r() % 8 === 0) a = KEYS[r() % 16]!;
+        if (i % 500 < 60) a = i % 8 < 3 ? LIGHT : 0; // đoạn bấm J liên tục, để ra đủ chuỗi J J J
         step(s, a, flip(a));
         for (const e of s.events) if (e.type === 'moveStart') started.add(`${c} ${e.move}`);
         const [p, q] = s.fighters.map((f, k) => [k === 0 ? f.x : 64000 - f.x, f.y, f.hp, f.meter, f.action]);
         expect(p, `${c}, seed ${seed}, khung ${i}`).toEqual(q);
       }
     }
-  expect(started.size).toBe(22);
+  expect(started.size).toBe(28);
 });

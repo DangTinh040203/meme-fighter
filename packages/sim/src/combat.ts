@@ -19,6 +19,7 @@ export function outcomeOf(s: GameState, c: Contact): Outcome {
   if (d.y > 0 || c.move.guard === 'unblockable') return 'hit';
   const stuck = d.action === 'blockstun';
   if (!stuck && !isActionable(d)) return 'hit';
+  if (d.action === 'runB') return 'hit'; // chạy lùi thì không đỡ được, đó là cái giá của tốc độ
   const away = c.fromX > d.x || (c.fromX === d.x && d.facing === 1) ? Btn.LEFT : Btn.RIGHT;
   if (!stuck && !(d.input & away)) return 'hit';
   const low = (d.input & Btn.DOWN) !== 0;
