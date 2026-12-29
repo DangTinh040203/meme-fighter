@@ -13,5 +13,6 @@ export const look: Look = {
     if (red) return [90 + 60 * (r / 255), 150 + 90 * (r / 255), 255];
     const k = Math.min(1, 0.33 + l * 1.1); return [Math.min(255, 120 + 180 * k), Math.min(255, 30 + 180 * k), Math.min(255, 50 + 170 * k)];
   },
+  portrait: { sheet: 'real/cat-power', piece: 7, size: 0.44, x: 0.62, y: 0 },
   poses,
 };
