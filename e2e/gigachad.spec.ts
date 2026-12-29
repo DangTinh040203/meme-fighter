@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 const state = 'window.__meme.match.state';
 
 test('Gigachad: mọi chiêu và cả cảnh đại chiêu chạy trọn, đủ hình, không lỗi; quay lại có màu ở ngôi đền', async ({ page }) => {
+  test.slow(); // đi bộ tát rồi cả cảnh đại chiêu: lâu hơn 30 giây
   const problems: string[] = [];
   page.on('pageerror', (e) => problems.push(String(e)));
   page.on('console', (m) => {

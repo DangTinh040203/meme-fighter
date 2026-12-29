@@ -11,6 +11,8 @@ export interface PaintAt {
   facing: 1 | -1;
   /** người chơi muốn ít chuyển động */
   calm: boolean;
+  /** số khung đã gồng của đòn gồng được */
+  charge?: number;
 }
 /** `back` nằm sau hai nhân vật, `front` nằm trước */
 export type MovePaint = (back: Pen, front: Pen, at: PaintAt) => void;

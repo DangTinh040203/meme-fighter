@@ -5,7 +5,9 @@ const BIG = 7.9, SMALL = 3.95;
 const at = (sheet: string, piece: number, px: number, take?: Take): Row => (take ? [`real/chad-${sheet}`, piece, px, take] : [`real/chad-${sheet}`, piece, px]);
 /** `tên_0`, `tên_1`... lấy lần lượt từ các mảnh của một tấm */
 const row = (name: string, sheet: string, px: number, pieces: readonly number[], take?: Take): Record<string, Row> => Object.fromEntries(pieces.map((p, i) => [`${name}_${i}`, at(sheet, p, px, take)]));
-const MID: Take = { x: 0.5 }, BACK: Take = { x: 0.5, flip: true };
+const MID: Take = { x: 0.5 }, BACK: Take = { x: 0.5, flip: true }, UP: Take = { x: 0.5, air: true };
+/** tấm vẽ thêm cho bộ đô vật (`ck-`): cùng cỡ các tấm nhỏ */
+const ck = (sheet: string, piece: number, px: number, take?: Take): Row => (take ? [`real/ck-${sheet}`, piece, px, take] : [`real/ck-${sheet}`, piece, px]);
 export const look: Look = {
   edge: 'grey',
   p1: (r) => { const v = Math.round(255 * (1 - (1 - r / 255) ** 1.6)); return [v, v, v]; }, // ảnh gốc hơi tối, sáng lên cho nổi trên nền đêm
@@ -29,14 +31,18 @@ export const look: Look = {
     up_0: at('up', 0, SMALL, BACK), up_1: at('up', 1, SMALL, BACK), up_2: at('up', 2, SMALL, MID), up_3: at('up', 3, SMALL), up_4: at('up', 4, SMALL), held: at('misc', 3, SMALL, MID),
     // đòn thường
     ...row('finger', 'poke', BIG, [0, 1, 2, 3]), ...row('punch', 'poke', BIG, [4, 5, 6, 7]), ...row('chest', 'chest', SMALL, [0, 1, 2, 3, 4]), ...row('hammer', 'hammer', SMALL, [0, 1, 2, 3, 4, 5, 6, 7]),
-    ...row('comb', 'charge', SMALL, [0, 1, 2, 3, 4]), ...row('curl', 'curl', BIG, [0, 1, 2, 3, 4, 5, 6, 7]), ...row('push', 'push', 5, [0, 1, 2, 4, 3], { x: 0.42 }), push_5: at('push', 5, 4.7), push_6: at('push', 6, 4.7),
+    ...row('comb', 'charge', SMALL, [0, 1, 2, 3, 4]), ...row('curl', 'curl', BIG, [0, 1, 2, 3, 4, 5, 6, 7]),
     ...row('air', 'air', 6.9, [0, 1, 2, 3, 4, 5, 6, 7], MID),
     // chiêu
+    ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7].map((i) => [`load_${i}`, ck('punch2', i, 3.9)])),
+    ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7].map((i) => [`carry_${i}`, ck('carry', i, 3.9)])),
+    ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7].map((i) => [`catch_${i}`, ck('catch', i, 3.8, i >= 1 && i <= 3 ? UP : undefined)])),
+    ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7].map((i) => [`slap_${i}`, ck('slap', i, 3.9)])),
     ...row('stomp', 'stomp', BIG, [0, 1, 2, 3, 4, 5, 6, 7]), ...row('grab', 'grab', SMALL, [0, 1, 2]), grab_3: at('grab', 3, 3.4), grab_4: at('grab', 4, 3.4), grab_5: at('grab', 5, SMALL), grab_6: at('grab', 6, SMALL), grab_7: at('grab', 7, SMALL),
     ...row('pull', 'pull', SMALL, [0, 1, 2, 3, 4, 5, 6, 7]), ...row('chin', 'chin', SMALL, [0, 1]), ...Object.fromEntries([2, 3, 4, 5].map((i) => [`chin_${i}`, at('chin', i, SMALL, MID)])), chin_6: at('chin', 6, SMALL), chin_7: at('chin', 7, SMALL),
     ...row('sigma', 'sigma', SMALL, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]), burst_0: at('misc', 0, SMALL), burst_1: at('misc', 1, SMALL), ...row('pose', 'pose', SMALL, [0, 1, 2, 3, 4]), pose_5: at('pose', 5, 3.45), pose_6: at('pose', 6, SMALL), pose_7: at('pose', 7, SMALL),
-    ...row('chair', 'dive', BIG, [0, 1], MID), chair_2: at('dive', 2, BIG), chair_3: at('dive', 3, BIG), ...row('dive', 'dive', BIG, [4, 5, 6], MID), dive_3: at('dive', 7, BIG),
-    ...row('cut', 'slash', SMALL, [0, 1, 2, 4, 5, 7]),
+    ...row('dive', 'dive', BIG, [4, 5, 6], MID), dive_3: at('dive', 7, BIG),
+    cut_1: at('slash', 1, SMALL), // cảnh đại chiêu gọi
     ...row('ascend', 'ascend', SMALL, [0, 1, 3, 4, 5, 6, 7, 8]), ...row('grind', 'grind', SMALL, [0, 1, 2, 3, 4, 5]), grind_6: at('grind', 6, 4.6), grind_7: at('grind', 7, SMALL),
   },
 };

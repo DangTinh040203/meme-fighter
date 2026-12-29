@@ -19,6 +19,8 @@ export interface MoveClip {
   active: Clip;
   recovery: Clip;
   hold?: Clip;
+  /** đang gồng (giữ nút) thì lặp đoạn này */
+  charging?: Clip;
   victim?: readonly Victim[];
   hit?: Clip;
 }
@@ -91,6 +93,7 @@ export function poseAt(art: CharacterArt, s: Readonly<GameState>, i: PlayerIndex
       d = defOf(f).moves[f.move],
       h = holding(s, i);
     if (h && m.hold) return pick(m.hold, h.k, h.n);
+    if (m.charging && f.charge > 0 && f.actionFrame === find(f, 'charge')?.at) return pick(m.charging, f.charge, 1);
     const after = find(f, 'counter') ?? find(f, 'commandGrab');
     if (m.hit && after && f.contact === 'hit') {
       const r = after.recovery;

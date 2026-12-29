@@ -59,7 +59,7 @@ export function distance(a: Pose, b: Pose): number {
 
 /** Clip với tên dáng thay cho chỉ số ô ảnh. */
 export interface NamedClip { poses: readonly string[]; each?: number; out?: readonly string[] }
-export interface NamedMove { startup: NamedClip; active: NamedClip; recovery: NamedClip; hold?: NamedClip; victim?: readonly Victim[]; hit?: NamedClip }
+export interface NamedMove { startup: NamedClip; active: NamedClip; recovery: NamedClip; hold?: NamedClip; charging?: NamedClip; victim?: readonly Victim[]; hit?: NamedClip }
 export interface Tweened { poses: Poses; actions: Record<ActionClip, NamedClip>; moves: Record<MoveId, NamedMove> }
 
 const slowIn = (t: number) => t * t, slowOut = (t: number) => 1 - (1 - t) ** 3, smooth = (t: number) => t * t * (3 - 2 * t), wave = (t: number) => (1 - Math.cos(Math.PI * t)) / 2;
@@ -167,6 +167,7 @@ export function tween(src: Omit<CharacterSource, 'p2' | 'portrait'>, def: Charac
         });
       }
     }
+    if (m.charging) out.charging = 'each' in m.charging ? loop(m.charging.poses, m.charging.each) : { poses: list(m.charging) };
     if (m.hit) {
       const H = list(m.hit), n = (counter?.recovery ?? grab?.recovery ?? d.recovery) + 1;
       out.hit = 'each' in m.hit ? loop(m.hit.poses, m.hit.each) : { poses: leave(run(H, n, H[0]!, 8, smooth), rest) };
@@ -175,6 +176,6 @@ export function tween(src: Omit<CharacterSource, 'p2' | 'portrait'>, def: Charac
   };
   const moves = Object.fromEntries((Object.entries(src.moves) as [MoveId, MoveSource][]).map(([id, m]) => [id, move(id, m, def.moves[id])])) as Record<MoveId, NamedMove>;
   // bỏ các hình không khung nào dùng tới
-  const used = new Set([...Object.keys(src.poses), ...Object.values(actions).flatMap((c) => [...c.poses, ...(c.out ?? [])]), ...Object.values(moves).flatMap((m) => [m.startup, m.active, m.recovery, m.hold, m.hit].flatMap((c) => c?.poses ?? []))]);
+  const used = new Set([...Object.keys(src.poses), ...Object.values(actions).flatMap((c) => [...c.poses, ...(c.out ?? [])]), ...Object.values(moves).flatMap((m) => [m.startup, m.active, m.recovery, m.hold, m.charging, m.hit].flatMap((c) => c?.poses ?? []))]);
   return { poses: Object.fromEntries(Object.entries(poses).filter(([k]) => used.has(k))), actions, moves };
 }

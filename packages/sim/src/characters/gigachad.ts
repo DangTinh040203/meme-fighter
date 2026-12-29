@@ -118,7 +118,7 @@ export const gigachad: CharacterDef = {
       hitboxes: [],
       behaviors: [
         { type: 'invuln', from: 1, to: 6 },
-        { type: 'commandGrab', range: 8000, lock: 24, recovery: 12, grabsHitstun: true, air: true },
+        { type: 'commandGrab', range: 7900, lock: 24, recovery: 12, grabsHitstun: true, air: true },
         { type: 'followUp', from: 10, onHit: false },
       ],
     },

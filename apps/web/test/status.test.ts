@@ -50,6 +50,10 @@ describe('biểu tượng đếm giờ', () => {
     expect(statusIcons(fight('doge', { haste: 75 }).fighters[0])[0]!.left).toBeCloseTo(0.25);
     expect(statusIcons(fight('doge').fighters[0])).toEqual([]);
   });
+  test('vật trúng thì hiện quả tạ kèm con số; bị khoá U thì hiện ổ khoá', () => {
+    expect(statusIcons(fight('gigachad', { gains: 3 }).fighters[0])).toMatchObject([{ id: 'gains', count: 3, left: 0.6 }]);
+    expect(statusIcons(fight('gigachad', { sealed: 30 }).fighters[0]).map((x) => x.id)).toEqual(['sealed']);
+  });
   test('đang biến hình thì ngôi sao đứng đầu; hết giờ mà còn dở đòn thì không còn biểu tượng', () => {
     const f = fight('gigachad', { form: 1, formLeft: 360, power: 100 }).fighters[0];
     expect(statusIcons(f).map((x) => x.id)).toEqual(['form', 'power']);
@@ -61,7 +65,7 @@ describe('biểu tượng đếm giờ', () => {
     expect([blinks(200), blinks(100)]).toEqual([false, true]);
     expect(iconPulse(icon(300), 0).scale).toBeGreaterThan(1.5);
     expect(iconPulse(icon(200), 0).scale).toBe(1);
-    expect(Object.keys(GLYPHS).sort()).toEqual([...BUFFS, 'form'].sort());
+    expect(Object.keys(GLYPHS).sort()).toEqual([...BUFFS, 'form', 'gains', 'sealed'].sort());
   });
 });
 

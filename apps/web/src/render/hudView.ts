@@ -43,6 +43,7 @@ export class HudDraw {
   #combo: Phaser.GameObjects.Text[];
   #damage: Phaser.GameObjects.Text[];
   #ready: Phaser.GameObjects.Text[];
+  #count: Phaser.GameObjects.Text[];
   constructor(sc: Phaser.Scene) {
     const t = (x: number, y: number, size: number, o: number, c: number, stroke = 3) =>
       sc.add
@@ -67,6 +68,7 @@ export class HudDraw {
     this.#combo = [t(12, 84, 27, 0, MANGO, 6), t(628, 84, 27, 1, MANGO, 6)];
     this.#damage = [t(13, 108, 12, 0, CREAM, 4), t(627, 108, 12, 1, CREAM, 4)];
     this.#ready = [t(12, 327, 11, 0, SUPER), t(628, 327, 11, 1, SUPER)];
+    this.#count = [t(0, 50, 10, 0.5, CREAM), t(0, 50, 10, 0.5, CREAM)];
     // đổ bóng cứng cho chữ to, giống chữ ở menu
     this.#banner.setShadow(3, 4, '#ff4f8b', 0, true, false);
     this.#all = sc.add
@@ -79,6 +81,7 @@ export class HudDraw {
         ...this.#ready,
         ...this.#combo,
         ...this.#damage,
+        ...this.#count,
         this.#band,
         this.#over,
         this.#banner,
@@ -183,9 +186,12 @@ export class HudDraw {
       const tone = css(mix(f.form ? aura : look.color, 0xffffff, 0.35));
       if (name.getData('look') !== tone) name.setColor(tone).setData('look', tone);
       // tác dụng đang có: xếp ngay sau tên, dưới thanh máu
+      const count = this.#count[i]!.setVisible(false);
       statusIcons(f).forEach((icon, k) => {
-        const along = HP.x + name.width + 8 + k * 21;
-        drawIcon(top, icon, i === 0 ? along : VIEW.width - along, 46, 8, aura, s.frame);
+        const along = HP.x + name.width + 8 + k * 21,
+          x = i === 0 ? along : VIEW.width - along;
+        drawIcon(top, icon, x, 46, 8, aura, s.frame);
+        if (icon.count) count.setText(`${icon.count}`).setPosition(x + 6, 51).setVisible(true);
       });
       // hiệp đã thắng
       for (let k = 0; k < 2; k++) {

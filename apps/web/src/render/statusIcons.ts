@@ -47,6 +47,44 @@ export const GLYPHS: Readonly<Record<StatusId, readonly (readonly Point[])[]>> =
       [-0.5, 0.5],
     ],
   ],
+  // quả tạ
+  gains: [
+    [
+      [-1, -0.7],
+      [-0.55, -0.7],
+      [-0.55, -0.18],
+      [0.55, -0.18],
+      [0.55, -0.7],
+      [1, -0.7],
+      [1, 0.7],
+      [0.55, 0.7],
+      [0.55, 0.18],
+      [-0.55, 0.18],
+      [-0.55, 0.7],
+      [-1, 0.7],
+    ],
+  ],
+  // ổ khoá: thân rồi tới quai
+  sealed: [
+    [
+      [-0.75, -0.1],
+      [0.75, -0.1],
+      [0.75, 0.95],
+      [-0.75, 0.95],
+    ],
+    [
+      [-0.55, -0.1],
+      [-0.55, -0.65],
+      [-0.25, -1],
+      [0.25, -1],
+      [0.55, -0.65],
+      [0.55, -0.1],
+      [0.25, -0.1],
+      [0.25, -0.6],
+      [-0.25, -0.6],
+      [-0.25, -0.1],
+    ],
+  ],
   // ngôi sao
   form: [
     Array.from({ length: 10 }, (_, k): Point => {
@@ -64,7 +102,7 @@ export function iconPulse(v: StatusIcon, frame: number): { scale: number; bright
   };
 }
 export function drawIcon(g: Pen, v: StatusIcon, x: number, y: number, r: number, aura: number, frame: number): void {
-  const color = v.id === 'form' ? aura : STATUS_COLOR[v.id],
+  const color = v.id === 'form' ? aura : v.id === 'gains' ? 0xffb930 : v.id === 'sealed' ? 0xc5cbe0 : STATUS_COLOR[v.id],
     { scale, bright } = iconPulse(v, frame),
     z = r * scale,
     from = -Math.PI / 2;

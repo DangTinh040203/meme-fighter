@@ -59,6 +59,7 @@ const KEYS: Record<MoveId, InputFrame> = {
 const BUTTONS = Btn.ATTACK | Btn.JUMP | Btn.SKILL | Btn.DASH | Btn.SUPER | Btn.BURST;
 const GROUND: readonly MoveId[] = ['j1', 'launch', 'sweep', 'neutralS', 'forwardS', 'upS', 'downS'];
 const LOOK = 70; // đoán trước tối đa 70 khung
+const CLOSE = 70 * PX; // đang gồng mà đối thủ gần chừng này thì tung luôn
 const HOLD = 10; // giữ một hướng ít nhất 10 khung, không thì rung ở mép tầm đòn
 const CORNER = 80 * PX; // không tự lùi vào 80 px sát tường
 const PATIENCE = 90; // đứng hoặc ngồi yên tối đa 90 khung
@@ -121,6 +122,7 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
     blinkNow = false,
     blowNow = false,
     inBlast = false;
+  let holding = false; // đòn gồng được thì giữ nút, không thì bấm nhả
   let running: MoveId | null = null,
     length = 0,
     sure = false,
@@ -219,6 +221,7 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
       return fresh(keys);
     };
     const start = (id: MoveId, certain: boolean): InputFrame => {
+      holding = !certain && findBehavior(mine.moves[id], 'charge') !== undefined && chance(p.tricks);
       if (id !== last) {
         last = id;
         repeats = 0;
@@ -352,6 +355,9 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
     }
     if (self.action === 'dash') return gap < 62 * PX && !seen.hidden ? press('dashJ') : 0;
     if (!ready(self)) {
+      // đang gồng: giữ nút tới khi đối thủ vào tầm thì thả
+      const gather = self.action === 'move' && self.move ? findBehavior(mine.moves[self.move], 'charge') : undefined;
+      if (holding && gather && self.actionFrame <= gather.at && gap > CLOSE) return KEYS[self.move!];
       if (self.action !== 'move' || self.y > 0) return guardNext || (attacking && guardNow) ? guard : 0;
       if (self.move !== running) {
         running = self.move;

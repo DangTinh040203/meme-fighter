@@ -116,7 +116,7 @@ describe.each([0, 1] as const)('người chơi %i', (me) => {
     expect([far.g.action, far.g.gains]).toEqual(['move', 0]);
   });
 
-  test('Catch Of The Day: người đứng đất thì bắt gió; người đang bay trong 80 px thì dính, nảy lên đủ cao để đánh tiếp', () => {
+  test('Catch Of The Day: người đứng đất thì bắt gió; người đang bay trước mặt thì dính, nảy lên đủ cao để đánh tiếp', () => {
     const miss = setup(me, 50);
     miss.go(1, UP | SKILL);
     expect(of(miss.go(60), 'grab', me)).toEqual([]);
