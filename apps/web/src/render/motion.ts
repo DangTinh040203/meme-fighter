@@ -117,6 +117,8 @@ export function ghostsAt(s: Readonly<GameState>, i: PlayerIndex): Ghost[] {
 }
 
 export interface Puff {
+  /** bước chân nặng: rung màn hình nhẹ */
+  heavy?: boolean;
   sprite: string;
   x: number;
   y: number;
@@ -129,15 +131,18 @@ const STEP = 15,
 /** Bụi dưới chân khi chạy: cứ `STEP` khung một cụm, nằm lại đúng chỗ bàn chân vừa đạp. */
 export function runDust(s: Readonly<GameState>, i: PlayerIndex): Puff | null {
   const f = s.fighters[i],
-    t = (f.actionFrame - 1) % STEP;
+    t = (f.actionFrame - 1) % STEP,
+    heavy = f.char === 'doge' && f.form > 0;
   if (f.action !== 'run' || f.y > 0 || t < 0 || t >= PUFF) return null;
   return {
     sprite: `dust${1 + Math.trunc((t * 6) / PUFF)}`,
     x: (f.x - f.vx * t) / 100 - f.facing * 12,
     y: 0,
     dir: f.facing,
-    scale: 0.4,
+    // Swole Doge: bước nào cũng nện sàn
+    scale: heavy ? 0.95 : 0.4,
     alpha: 1 - t / (PUFF + 4),
+    ...(heavy && { heavy }),
   };
 }
 

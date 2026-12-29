@@ -90,7 +90,9 @@ export const beginner: Player = (seed, me) => {
     if (wait-- > 0) return 0;
     wait = self.action === 'move' && r(100) < 60 ? 6 : 12 + r(25);
     release = 2;
-    return r(100) < 70 ? ATTACK : SKILL | toward;
+    // hướng + U của ai chỉ là tăng tốc (không đánh ai) thì người mới bấm U trơn
+    const rush = characters[s.fighters[me].char].moves.forwardS;
+    return r(100) < 70 ? ATTACK : SKILL | (rush.behaviors.some((b) => b.type === 'buff') ? 0 : toward);
   };
 };
 const KEYS: Partial<Record<MoveId, InputFrame>> = {

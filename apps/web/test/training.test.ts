@@ -29,7 +29,7 @@ function drill(mode: DummyMode, key: number, me: CharacterId = 'doge') {
 }
 
 test.each([
-  ['guardAll', SKILL, 'neutralS', 'block', -9],
+  ['guardAll', SKILL, 'neutralS', 'hit', 11], // đỡ lượt đi, xương bay về đập sau lưng
   ['guardAll', DOWN | SKILL, 'downS', 'block', 1], // Doge giả nổ lúc Doge đã nhảy lùi
   ['guardAll', ATTACK, 'j1', 'block', 1],
   ['stand', ATTACK, 'j1', 'hit', 6],

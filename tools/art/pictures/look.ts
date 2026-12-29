@@ -22,7 +22,7 @@ export interface Look {
   edge?: 'fur' | 'plain' | 'grey';
 }
 /** Tấm tên `real/...` hoặc `swole-...` trong art-input là lưới 4 x 2: mảnh 0-3 hàng trên, 4-7 hàng dưới, đồ rời tính vào người gần nhất. */
-export const GRID = { name: /^(real\/|swole-)/, cols: 4, rows: 2 } as const;
+export const GRID = { name: /^(real\/|swole-|dk-)/, cols: 4, rows: 2 } as const;
 /** Như `seq` nhưng đánh số lại từ 0. `x` dùng chung cho cả chuỗi. */
 export const six = (name: string, sheet: string, px: number, pieces: readonly number[], x?: number): Record<string, Row> => Object.fromEntries(pieces.map((p, i) => [`${name}_${i}`, x === undefined ? [sheet, p, px] : [sheet, p, px, { x }]]));
 /** Chuỗi khung liên tiếp cắt từ một tấm: tên_số mảnh. */

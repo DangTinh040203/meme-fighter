@@ -55,7 +55,7 @@ test('cùng khung: đòn đánh thắng túm, hai cú túm thì cùng trượt',
   run(s, 1, 0);
   run(s, 1, 0, ATTACK);
   run(s, 30);
-  expect(s.fighters.map((f) => f.hp)).toEqual([1072, 940]);
+  expect(s.fighters.map((f) => f.hp)).toEqual([1076, 940]);
   const both = fight('gigachad', 'gigachad', { gap: 50 });
   run(both, 1, SUPLEX, LEFT | SKILL);
   expect(types(run(both, 60))).not.toContain('grab');

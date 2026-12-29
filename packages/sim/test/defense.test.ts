@@ -1,8 +1,26 @@
-import { expect, test } from 'vitest';
-import { Btn } from '../src/index.ts';
+import { afterAll, beforeAll, expect, test } from 'vitest';
+import { Btn, characters } from '../src/index.ts';
+import type { MoveDef } from '../src/index.ts';
 import { isInvulnerable } from '../src/behaviors/defense.ts';
 import { fight, run } from './helpers.ts';
 const { LEFT, UP, DOWN, ATTACK, JUMP, SKILL } = Btn;
+
+// đạn mẫu bay thẳng (chữ WOW cũ của Doge), để thử phần đạn của engine
+const sample = characters.doge.moves as Record<'neutralS', MoveDef>;
+const boomerbone = sample.neutralS;
+beforeAll(() => {
+  sample.neutralS = {
+    ...boomerbone,
+    damage: 60,
+    pushHit: 20,
+    pushBlock: 20,
+    hitstop: 10,
+    behaviors: [{ type: 'projectile', frame: 13, box: { x: 8, y: 22, w: 44, h: 24 }, speed: 600, range: null }],
+  };
+});
+afterAll(() => {
+  sample.neutralS = boomerbone;
+});
 const types = (events: { type: string }[]) => events.map((e) => e.type);
 
 test.each([

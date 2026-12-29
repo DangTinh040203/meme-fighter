@@ -52,6 +52,10 @@ export const dogeArt: Readonly<Record<string, Art>> = {
   dogeSmoke: { shape: '', detail: dot(-7, 2, 8, '#efe9df') + dot(6, 3, 9, '#efe9df') + dot(0, -7, 9, '#fff') },
   dogeAura1: aura(0), dogeAura2: aura(1),
   dogeCrack: { shape: '', detail: line('M0 0L-14 4L-24 1L-40 6M0 0L12 5L26 2L42 6M-4 2L-10 9M8 3L16 10', 2.6, INK) },
+  dogeBone: {
+    shape: `<g fill="#fdf8ec" stroke="${INK}" stroke-width="3"><circle cx="-13" cy="-4.6" r="5.6"/><circle cx="-13" cy="4.6" r="5.6"/><circle cx="13" cy="-4.6" r="5.6"/><circle cx="13" cy="4.6" r="5.6"/></g>`,
+    detail: fill('M-13 -4H13V4H-13Z', '#fdf8ec') + line('M-12 -4H12M-12 4H12', 3, INK) + line('M-9 -1.4H5', 1.8, '#d9cbb0'),
+  },
   dogeRocket1: rocket(0), dogeRocket2: rocket(1),
   dogeCoin1: coin(10), dogeCoin2: coin(6.4), dogeCoin3: coin(1.8), dogeCoin4: coin(6.4),
 };
