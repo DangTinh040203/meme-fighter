@@ -54,12 +54,12 @@ Cách bấm theo kiểu Bleach vs Naruto.
 
 | Sân | Luật |
 |---|---|
-| Iced Tea Alley | xe giao hàng chạy ngang, có báo trước: đỡ hoặc nhảy qua |
-| Okayest Gym | sàn là băng chuyền, chạy một lúc, nghỉ, rồi đổi chiều |
-| To The Moon | trọng lực thấp, nhảy bổng |
-| Brain Freeze Mart | sàn băng trơn, còn đà trượt |
-| Soggy Street | lội nước, chạy và lướt chậm |
-| Totally Fine | phòng cháy: máu rỉ dần (không xuống dưới 60), cột lửa phụt hai bên |
+| Honk Honk Alley | hẻm Sài Gòn xế chiều: ngỗng chở hàng chạy ngang, có báo trước: đỡ hoặc nhảy qua |
+| Sack Race Mill | nhà máy xay lúa miền Tây giữa trưa: sàn là băng chuyền, chạy một lúc, nghỉ, rồi đổi chiều |
+| Banyan Moon | cây đa chú Cuội trên cung trăng: trọng lực thấp, nhảy bổng |
+| Frozen Paddy | ruộng bậc thang Sa Pa sáng sương giá: sàn băng trơn, còn đà trượt |
+| Soggy Old Town | phố cổ Hội An đêm mùa nước lên: lội nước, chạy và lướt chậm |
+| Totally Fine Grill | quán bún chả Hà Nội quá lửa lúc chạng vạng: máu rỉ dần (không xuống dưới 60), cột lửa phụt hai bên |
 
 Gigachad là đô vật: không có đạn, chuỗi J chỉ ba nhát, S + J dậm sàn hai bên, I đi bộ tới tát (đòn đánh không cản được). Mỗi lần vật trúng đau thêm 5%, tối đa 5 lần.
 

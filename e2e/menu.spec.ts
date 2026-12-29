@@ -42,7 +42,7 @@ test('chỉ dùng chuột: chọn nhân vật, sân, mức rồi FIGHT!, thẻ V
   await page.getByRole('button', { name: 'VS CPU' }).click();
   await page.getByRole('button', { name: 'Gigachad', exact: true }).click();
   await page.getByRole('button', { name: 'Doge', exact: true }).click();
-  await page.getByRole('button', { name: 'Iced Tea Alley' }).click();
+  await page.getByRole('button', { name: 'Honk Honk Alley' }).click();
   await page.getByRole('button', { name: 'Normal' }).click();
   await page.getByRole('button', { name: 'FIGHT!' }).click();
   await page.getByText('Press anything to skip').click();
