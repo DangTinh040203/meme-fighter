@@ -32,7 +32,7 @@ export interface Cue {
   rate: number;
 }
 /** Giọng hô và nhạc riêng của từng nhân vật khi ra tuyệt chiêu. */
-const SHOUT: Record<CharacterId, { ult: Voice; super: Voice; track: Track }> = {
+const SHOUT: Partial<Record<CharacterId, { ult: Voice; super: Voice; track: Track }>> = {
   doge: { ult: 'gong', super: 'moon', track: 'moon' },
   gigachad: { ult: 'slash', super: 'mode', track: 'mode' },
 };
@@ -74,7 +74,7 @@ export function cuesFor(e: GameEvent, strength: 1 | 2 | 3): Cue[] {
   }
 }
 export function shoutFor(e: GameEvent, char: CharacterId): Voice | null {
-  if (e.type === 'superFreeze' && (e.move === 'ult' || e.move === 'super')) return SHOUT[char][e.move];
+  if (e.type === 'superFreeze' && (e.move === 'ult' || e.move === 'super')) return SHOUT[char]?.[e.move] ?? null;
   return e.type === 'hit' && char === 'doge' && (e.move === 'downS' || e.move === 'airS') ? 'bonk' : null;
 }
 /** Câu của bình luận viên ứng với chữ lớn đang hiện; đổi câu thì mới đọc. */
@@ -84,8 +84,12 @@ export function linesFor(s: Readonly<GameState>): readonly Voice[] {
     return over === 'FINAL ROUND' ? ['final'] : over === 'ROUND 1' ? ['round1'] : over === 'ROUND 2' ? ['round2'] : [];
   }
   if (s.phase === 'fight') return s.phaseFrame < 45 ? ['fight'] : [];
-  if (s.phase === 'matchEnd')
-    return s.winner === 'draw' ? ['draw'] : s.winner === null ? [] : [s.fighters[s.winner].char, 'wins'];
+  if (s.phase === 'matchEnd') {
+    if (s.winner === 'draw') return ['draw'];
+    if (s.winner === null) return [];
+    const who = s.fighters[s.winner].char;
+    return (VOICES as readonly string[]).includes(who) ? [who as Voice, 'wins'] : ['wins'];
+  }
   const text = bannerFor(s);
   if (text === 'TIME UP') return ['time'];
   if (text === 'K.O.') return ['ko'];
@@ -93,7 +97,7 @@ export function linesFor(s: Readonly<GameState>): readonly Voice[] {
   return (w === 0 || w === 1) && s.fighters[w].hp === characters[s.fighters[w].char].maxHp ? ['perfect'] : [];
 }
 export const trackFor = (s: Readonly<GameState>, stage: Track): Track =>
-  s.cinematic ? SHOUT[s.fighters[s.cinematic.attacker].char].track : stage;
+  (s.cinematic && SHOUT[s.fighters[s.cinematic.attacker].char]?.track) || stage;
 /** 0..1 cho mỗi loa; thanh trượt bình phương để tai nghe thấy đều tay */
 export const levels = (v: { volume: { master: number; music: number; sfx: number }; muted: boolean }) => {
   const k = (n: number) => (n / 100) ** 2;

@@ -122,6 +122,10 @@ test.each([
   ['gigachad', 'forwardS', RIGHT, 48],
   ['gigachad', 'upS', UP, 59],
   ['gigachad', 'downS', DOWN, 45],
+  ['locksmith', 'neutralS', 0, 38],
+  ['locksmith', 'forwardS', RIGHT, 42],
+  ['locksmith', 'upS', UP, 45],
+  ['locksmith', 'downS', DOWN, 31],
 ] as const)('%s %s đánh trượt dài đúng tổng số khung', (who, id, direction, total) => {
   const s = fight(who, 'doge', { gap: 500 });
   run(s, 1, direction | SKILL);
@@ -129,7 +133,7 @@ test.each([
   expect(runUntil(s, (q) => isActionable(q.fighters[0]))).toBe(total);
 });
 
-test('hai nhân vật đủ 18 đòn, hitbox nằm đúng trong khung active', () => {
+test('nhân vật nào cũng đủ 18 đòn, hitbox nằm đúng trong khung active', () => {
   for (const c of Object.values(characters)) {
     expect(Object.keys(c.moves)).toHaveLength(18);
     for (const id of Object.keys(c.moves) as MoveId[])

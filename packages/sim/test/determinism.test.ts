@@ -19,6 +19,8 @@ test.each([
   ['doge', 'gigachad'],
   ['doge', 'doge'],
   ['gigachad', 'gigachad'],
+  ['locksmith', 'doge'],
+  ['locksmith', 'locksmith'],
 ] as const)('%s gặp %s: chạy 2 lần 10.000 khung cho cùng hash', (p1, p2) => {
   const m1 = mash(7),
     m2 = mash(7);
@@ -67,7 +69,7 @@ test('state chỉ chứa số nguyên, không có -0', () => {
 test('input đối xứng cho trận đấu đối xứng, không thiên vị P1', () => {
   const flip = (i: number) => (i & ~3) | ((i & 1) << 1) | ((i & 2) >> 1);
   const view = (s: GameState) => s.fighters.map((f, i) => [i === 0 ? f.x : 64000 - f.x, f.y, f.hp, f.action]);
-  for (const c of ['doge', 'gigachad'] as const)
+  for (const c of ['doge', 'gigachad', 'locksmith'] as const)
     for (let seed = 1; seed <= 6; seed++) {
       const s = createMatch(c, c),
         r = rng(seed * 977);

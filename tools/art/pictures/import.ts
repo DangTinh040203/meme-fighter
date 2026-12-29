@@ -48,6 +48,11 @@ await Promise.all((Object.keys(looks) as CharacterId[]).filter((id) => !only.len
       const [d, q] = canvas(c.width, c.height); q.drawImage(c, 0, 0); const im = q.getImageData(0, 0, c.width, c.height), a = im.data;
       for (let i = 0; i < a.length; i += 4) {
         if (!a[i + 3]) continue; const r = a[i]!, g = a[i + 1]!, b = a[i + 2]!, max = Math.max(r, g, b), min = Math.min(r, g, b), sat = max ? (max - min) / max : 0;
+        if (id === 'locksmith') { // áo xám than và mũ thành đỏ rượu, đồ đỏ thành xanh, da giữ nguyên
+          if (sat > 0.6 && r > g * 2 && r > b * 1.8) { a[i] = b; a[i + 1] = r * 0.45; a[i + 2] = r; }
+          else if (b >= r && sat > 0.08 && max > 38 && max < 120) { a[i] = Math.min(255, max * 1.55); a[i + 1] = min * 0.55; a[i + 2] = max * 0.62; }
+          continue;
+        }
         if (id === 'gigachad') { // áo xanh và giày đỏ đổi màu cho nhau, quần bò thành đen, da và tóc giữ nguyên
           if (b > r * 1.15 && b >= g) { const k = Math.min(1, Math.max(0, (sat - 0.5) / 0.2)), l = (0.3 * r + 0.59 * g + 0.11 * b) * 0.55; a[i] = l + (b - l) * k; a[i + 1] = l + (r * 0.9 - l) * k; a[i + 2] = l * 1.1 + (r - l * 1.1) * k; }
           else if (sat > 0.72 && r > g * 2.6 && r > b * 2 && r > 110) { a[i] = b; a[i + 1] = r * 0.42; a[i + 2] = r; }

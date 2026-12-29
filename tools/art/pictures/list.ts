@@ -3,6 +3,8 @@ import type { CharacterId } from '@meme/sim';
 export interface Take { flip?: true; /** chỗ hai bàn chân, tính theo bề ngang mảnh; không có thì tự tìm */ x?: number }
 export type Row = readonly [sheet: string, piece: number, px: number, take?: Take];
 export interface Look { poses: Readonly<Record<string, Row>>; portrait: { sheet: string; size: number; x: number; y: number } }
+/** Như `seq` nhưng đánh số lại từ 0: tấm vẽ dư hình thì chọn đúng sáu mảnh. */
+const six = (name: string, sheet: string, px: number, pieces: readonly number[], x?: number): Record<string, Row> => Object.fromEntries(pieces.map((p, i) => [`${name}_${i}`, x === undefined ? [sheet, p, px] : [sheet, p, px, { x }]]));
 /** Chuỗi khung liên tiếp cắt từ một tấm: tên_số mảnh. */
 const seq = (name: string, sheet: string, px: number, pieces: readonly number[], take: Readonly<Record<number, Take>> = {}): Record<string, Row> => Object.fromEntries(pieces.map((i) => [`${name}_${i}`, [sheet, i, px, take[i] ?? {}] as const]));
 export const looks: Readonly<Record<CharacterId, Look>> = {
@@ -38,6 +40,20 @@ export const looks: Readonly<Record<CharacterId, Look>> = {
       ...seq('curl', 'cseq-curl', 7.45, [0, 1, 2, 3, 4, 5]), ...seq('chin', 'cseq-chin', 6.7, [0, 1, 2, 3, 4, 5]), ...seq('slash', 'cseq-slash', 7.6, [4, 5]),
       ...seq('run', 'cseq-run', 7.2, [0, 1, 2, 4, 5, 6], { 0: { x: 0.5 }, 1: { x: 0.5 }, 2: { x: 0.45 }, 4: { x: 0.5 }, 5: { x: 0.45 }, 6: { x: 0.5 } }), ...seq('finger', 'cseq-finger', 7.4, [0, 1, 2, 3, 4, 5]), ...seq('push', 'cseq-push', 7.8, [0, 1, 2, 3, 4, 5], { 1: { x: 0.45 }, 2: { x: 0.45 }, 3: { x: 0.4 } }), ...seq('up', 'cseq-up', 9, [0, 1, 2, 3, 4, 5], { 0: { x: 0.5 }, 1: { x: 0.5 }, 2: { x: 0.5 } }),
       ...seq('jump', 'cseq-jump', 6.9, [0, 1, 2, 3, 4, 5], { 2: { x: 0.5 }, 3: { x: 0.5 }, 4: { x: 0.5 } }), ...seq('hurt', 'cseq-hurt', 7.4, [1, 2, 3]), ...seq('guard', 'cseq-guard', 7.4, [1, 2, 3, 4]), ...seq('win', 'cseq-win', 7.45, [0, 1, 4, 5, 7]), ...seq('fly', 'cseq-fly', 7.6, [1, 2, 3, 4, 5], { 1: { x: 0.5 }, 2: { x: 0.5 }, 3: { x: 0.5 }, 4: { x: 0.5 }, 5: { x: 0.5 } }),
+    },
+  },
+  locksmith: {
+    portrait: { sheet: 'lock-0', size: 0.6, x: 0.5, y: 0 },
+    poses: {
+      stance: ['lock-a', 0, 8.6], charge: ['lock-a', 1, 8.6, { x: 0.4 }], airkick: ['lock-a', 2, 8.6, { x: 0.45 }], airpunch: ['lock-a', 3, 8.6, { x: 0.45 }], grab: ['lock-a', 4, 8.6, { x: 0.33 }], panic: ['lock-a', 5, 8.7],
+      held: ['lock-b', 0, 10, { x: 0.5 }], dizzy: ['lock-b', 1, 8.6], ko: ['lock-b', 2, 9.4, { x: 0.5 }], alarm: ['lock-b', 3, 8.7], rise: ['lock-b', 4, 8.6, { x: 0.45 }], power: ['lock-b', 5, 8.4],
+      listen: ['lock-c', 0, 8, { x: 0.27 }], turn: ['lock-c', 1, 8, { x: 0.27 }], open: ['lock-c', 2, 8, { x: 0.2 }], triumph: ['lock-c', 3, 8.4], hoist: ['lock-c', 4, 8.6], cool: ['lock-c', 6, 8.6],
+      ...six('run', 'lock-run', 8.4, [0, 1, 2, 4, 5, 7], 0.5), ...six('jump', 'lock-jump', 8.4, [0, 1, 2, 3, 5, 6], 0.5), ...six('hurt', 'lock-hurt', 8.7, [0, 1, 2, 3, 5, 6]), ...six('guard', 'lock-guard', 8.8, [0, 1, 2, 3, 4, 5]),
+      ...six('fly', 'lock-fly', 8.7, [0, 1, 2, 3, 4, 5], 0.5), ...six('up', 'lock-up', 9.4, [0, 1, 2, 3, 4, 5]), up_0: ['lock-up', 0, 9.4, { x: 0.5, flip: true }], ...six('win', 'lock-win', 8.7, [0, 1, 2, 4, 5, 7]),
+      ...six('punch', 'lock-punch', 8.6, [0, 1, 4, 7, 5, 8]), ...six('pry', 'lock-pry', 8.6, [0, 1, 2, 4, 6, 7]), ...six('lift', 'lock-lift', 8.4, [0, 1, 2, 3, 6, 7]), ...six('sweep', 'lock-sweep', 10.8, [0, 1, 2, 3, 4, 5]),
+      ...six('throw', 'lock-throw', 8.5, [1, 2, 3, 4, 5, 7]), ...six('push', 'lock-push', 8.1, [0, 1, 2, 3, 4, 5], 0.22), ...six('dial', 'lock-dial', 8.9, [0, 1, 2, 3, 6, 7]), ...six('safe', 'lock-safe', 8.2, [0, 1, 2, 4, 5, 7], 0.45), ...six('air', 'lock-air', 8.6, [0, 1, 2, 3, 7, 9], 0.45),
+      // tên mà cảnh đại chiêu của Doge và Gigachad gọi khi người bị đánh là Safecracker
+      hurt: ['lock-hurt', 2, 8.7], fall: ['lock-a', 5, 8.7], fly: ['lock-fly', 1, 8.7, { x: 0.5 }], lie: ['lock-up', 0, 9.4, { x: 0.5 }], getUp: ['lock-up', 2, 9.4],
     },
   },
 };

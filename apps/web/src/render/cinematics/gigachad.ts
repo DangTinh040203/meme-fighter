@@ -45,7 +45,7 @@ const bars = (from: number): Layer => ({
 });
 export const gigachadScene = ({ foe, calm }: Cast): Scene => {
   const k = foe === 'doge' ? 1.12 : 0.92,
-    panic = foe === 'doge' ? 'panic' : 'fall',
+    panic = foe === 'gigachad' ? 'fall' : 'panic',
     stand = (z: number) => (foe === 'doge' ? 39 : 48) * z;
 
   // 1. Quay lưng trong phòng gym tối; đèn chớp tắt, đã quay mặt lại

@@ -78,24 +78,32 @@ const replay = (who: CharacterId, foe: CharacterId, c: Combo, at: readonly numbe
 /** Tên đòn, coi dashJ và j1 là một: áp sát xong bấm J thì ra đòn nào tuỳ khoảng cách. */
 const same = (list: readonly string[]) => list.filter((x) => x !== 'jump' && x !== 'rush').map((x) => (x === 'dashJ' ? 'j1' : x));
 
-// số nhịp trúng, rồi % máu khi đánh Doge và khi đánh Gigachad
-const EXPECTED: Record<string, [hits: number, doge: number, gigachad: number]> = {
-  'Bad Dog': [6, 19, 16.3],
-  'Air Bud': [6, 22.1, 18.9],
-  'Dig Site': [7, 29.9, 25.5],
-  'Gym Membership': [17, 36.8, 31.5],
-  'Moon Mission': [10, 42.4, 36.3],
-  'Fetch!': [10, 27.2, 23.3],
-  'Lick, Yeet, Rocket': [6, 21.1, 18],
-  'Bounce House': [10, 24.4, 20.8],
-  'Leg Day': [7, 26.3, 22.5],
-  'Three Sets': [3, 21.7, 18.5],
-  'Alley-Oop': [5, 25, 21.4],
-  'Jawline Tax': [10, 32.9, 28.1],
-  'Final Form': [8, 45.4, 38.8],
-  'Drop and Give Me One': [7, 29.7, 25.4],
-  'Free Spotter': [5, 24, 20.5],
-  'Wall Sit': [9, 28.4, 24.3],
+// số nhịp trúng, rồi % máu khi đánh Doge, Gigachad và Safecracker
+const EXPECTED: Record<string, [hits: number, doge: number, gigachad: number, locksmith: number]> = {
+  'Bad Dog': [6, 19, 16.3, 17.9],
+  'Air Bud': [6, 22.1, 18.9, 20.8],
+  'Dig Site': [7, 29.9, 25.5, 28.1],
+  'Gym Membership': [17, 36.8, 31.5, 34.6],
+  'Moon Mission': [10, 42.4, 36.3, 39.9],
+  'Fetch!': [10, 27.2, 23.3, 25.6],
+  'Lick, Yeet, Rocket': [6, 21.1, 18, 19.8],
+  'Bounce House': [10, 24.4, 20.8, 22.9],
+  'Leg Day': [7, 26.3, 22.5, 24.7],
+  'Three Sets': [3, 21.7, 18.5, 20.4],
+  'Alley-Oop': [5, 25, 21.4, 23.5],
+  'Jawline Tax': [10, 32.9, 28.1, 30.9],
+  'Final Form': [8, 45.4, 38.8, 42.7],
+  'Drop and Give Me One': [7, 29.7, 25.4, 27.9],
+  'Free Spotter': [5, 24, 20.5, 22.6],
+  'Wall Sit': [9, 28.4, 24.3, 26.7],
+  'Wrong Password': [6, 20.4, 17.5, 19.2],
+  'Upstairs Neighbor': [6, 23.7, 20.3, 22.3],
+  'Lost and Found': [6, 29.4, 25.1, 27.6],
+  'Breaking and Entering': [13, 34.4, 29.4, 32.3],
+  'Jackpot': [9, 44, 37.6, 41.4],
+  'Express Shipping': [9, 27.9, 23.8, 26.2],
+  'No Refunds': [5, 21.1, 18, 19.8],
+  'Locked In': [9, 25.2, 21.5, 23.7],
 };
 const ALL = characterIds.flatMap((who) =>
   COMBOS[who].flatMap((combo) => characterIds.map((foe) => ({ who, foe, combo, name: combo.name }))),
@@ -109,7 +117,7 @@ describe.each(ALL)('$who đánh $foe: $name', ({ who, foe, combo }) => {
       moves: best.moves,
       missed: 0,
       escaped: false,
-      percent: EXPECTED[combo.name]![foe === 'doge' ? 1 : 2],
+      percent: EXPECTED[combo.name]![foe === 'doge' ? 1 : foe === 'gigachad' ? 2 : 3],
     });
     expect(same(best.moves)).toEqual(same(combo.steps));
   });

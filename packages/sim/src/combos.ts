@@ -36,6 +36,16 @@ export const COMBOS: Readonly<Record<CharacterId, readonly Combo[]>> = {
     { name: 'Free Spotter', bars: 0, steps: ['throwJ', 'j1', 'j2', 'upS'] },
     { name: 'Wall Sit', bars: 0, corner: true, steps: ['j1', 'j2', 'j3', 'j4', 'j1', 'j2', 'upS'] },
   ],
+  locksmith: [
+    { name: 'Wrong Password', bars: 0, guide: true, steps: ['j1', 'j2', 'j3', 'j4', 'neutralS'] },
+    { name: 'Upstairs Neighbor', bars: 0, guide: true, steps: ['j1', 'j2', 'launch', 'jump', 'airJ', 'airJ2', 'airS'] },
+    { name: 'Lost and Found', bars: 0, guide: true, steps: ['sweep', 'downS', 'rush', 'dashJ', 'j2', 'upS'] },
+    { name: 'Breaking and Entering', bars: 1, guide: true, steps: ['j1', 'j2', 'forwardS', 'rush', 'dashJ', 'j2', 'ult'] },
+    { name: 'Jackpot', bars: 3, guide: true, steps: ['j1', 'j2', 'j3', 'downS', 'super'] },
+    { name: 'Express Shipping', bars: 0, steps: ['j1', 'j2', 'forwardS', 'rush', 'dashJ', 'j2', 'upS'] },
+    { name: 'No Refunds', bars: 0, steps: ['throwJ', 'j1', 'j2', 'upS'] },
+    { name: 'Locked In', bars: 0, corner: true, steps: ['j1', 'j2', 'j3', 'j4', 'j1', 'j2', 'upS'] },
+  ],
 };
 const KEYS: Readonly<Record<ComboStep, InputFrame>> = {
   j1: Btn.ATTACK,

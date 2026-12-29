@@ -1,11 +1,11 @@
 import { expect, test } from 'vitest';
 import { Btn, METER_MAX, STAMINA_MAX, STAGE_LEFT, STAGE_RIGHT, characters, step } from '../src/index.ts';
-import type { GameState } from '../src/index.ts';
+import type { CharacterId, GameState } from '../src/index.ts';
 import { advantage, fight, rng, runUntil, run } from './helpers.ts';
 const { LEFT, RIGHT, UP, DOWN, ATTACK, JUMP, SKILL, DASH, SUPER } = Btn;
 
 /** nhịp cuối của đòn đã chạm (đòn nhiều nhịp thì chờ đủ nhịp) */
-const lastTouch = (type: 'hit' | 'block', who: 'doge' | 'gigachad', key: number) => {
+const lastTouch = (type: 'hit' | 'block', who: CharacterId, key: number) => {
   const id = key & UP ? 'upS' : key & DOWN ? 'downS' : key & RIGHT ? 'forwardS' : 'neutralS';
   let left = Math.max(1, characters[who].moves[id].hitboxes.length);
   return (s: GameState) => s.events.some((e) => e.type === type) && --left === 0;
@@ -18,6 +18,10 @@ test.each([
   ['doge', DOWN | SKILL, 8, -2],
   ['gigachad', SKILL, 0, -6],
   ['gigachad', UP | SKILL, null, -32],
+  ['locksmith', SKILL, -2, -8],
+  ['locksmith', RIGHT | SKILL, 2, -11],
+  ['locksmith', UP | SKILL, null, -21],
+  ['locksmith', DOWN | SKILL, 6, -4],
 ] as const)('%s, phím %i: đúng lời/thiệt', (who, key, onHit, onBlock) => {
   const s = fight(who, 'gigachad', { gap: 40 });
   run(s, 1, key);
@@ -50,7 +54,7 @@ test('bấm loạn 14 phút vẫn không có combo vô hạn', { timeout: 30_000
     DASH,
   ];
   let longest = 0;
-  for (const who of ['doge', 'gigachad'] as const)
+  for (const who of ['doge', 'gigachad', 'locksmith'] as const)
     for (const at of [320, 590])
       for (let seed = 1; seed <= 2; seed++) {
         const r = rng(seed * 31 + at),

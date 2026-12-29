@@ -42,6 +42,11 @@ const COMBO_NOTES: Record<string, string> = {
   'Alley-Oop': 'Curl, jump, dunk, sit.',
   'Jawline Tax': 'Drop the beat, pay the chin.',
   'Final Form': 'Talk less. Flex more.',
+  'Wrong Password': 'Tried everything. Even the crowbar.',
+  'Upstairs Neighbor': 'Sorry about the noise. And the safe.',
+  'Lost and Found': 'Found your ankles instead.',
+  'Breaking and Entering': 'Door was open. Still used the crowbar.',
+  'Jackpot': 'It was 1234 all along.',
 };
 const BUTTON_OF: readonly [number, Action][] = [
   [Btn.UP, 'up'],

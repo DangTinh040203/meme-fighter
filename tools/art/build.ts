@@ -19,7 +19,7 @@ export function sync(files: Files, out: string, check: boolean): string[] {
     return true;
   }).map(([name]) => name);
 }
-const load: Record<CharacterId, () => Promise<{ source: PictureSource; cuts: Cuts }>> = { doge: () => import('./pictures/doge.ts'), gigachad: () => import('./pictures/gigachad.ts') };
+const load: Record<CharacterId, () => Promise<{ source: PictureSource; cuts: Cuts }>> = { doge: () => import('./pictures/doge.ts'), gigachad: () => import('./pictures/gigachad.ts'), locksmith: () => import('./pictures/locksmith.ts') };
 const json = (v: unknown) => JSON.stringify(v) + '\n';
 const targets: Record<string, () => Promise<Files>> = {
   // ảnh của nhân vật do tools/art/pictures/import.ts làm ra; ở đây chỉ dựng chuyển động

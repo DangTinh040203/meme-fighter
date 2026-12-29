@@ -18,8 +18,8 @@ const KEYS: [MoveId, number][] = [
 
 test('contactFrame khớp với luật đánh thật ở mọi khoảng cách', () => {
   const wrong: string[] = [];
-  for (const a of ['doge', 'gigachad'] as const)
-    for (const d of ['doge', 'gigachad'] as const)
+  for (const a of ['doge', 'gigachad', 'locksmith'] as const)
+    for (const d of ['doge', 'gigachad', 'locksmith'] as const)
       for (const [id, key] of KEYS)
         for (let gap = 36; gap <= 300; gap += 4) {
           const s = fight(a, d, { gap });
@@ -38,6 +38,9 @@ test.each([
   ['doge', RIGHT | SKILL, 1],
   ['doge', UP | SKILL, 1],
   ['gigachad', UP | SKILL, 1],
+  ['locksmith', JUMP | RIGHT, 5],
+  ['locksmith', RIGHT | SKILL, 1],
+  ['locksmith', UP | SKILL, 1],
 ] as const)('predict: %s, phím %i, đoán đúng đường bay', (who, key, hold) => {
   const s = fight(who, 'doge', { gap: 500 });
   for (let i = 0; i < hold; i++) step(s, key, 0);

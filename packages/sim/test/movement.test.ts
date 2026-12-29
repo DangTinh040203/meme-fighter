@@ -14,7 +14,7 @@ import {
 import { fight, run, runUntil } from './helpers.ts';
 const { LEFT, RIGHT, UP, DOWN, ATTACK, JUMP, DASH } = Btn;
 
-test.each(['doge', 'gigachad'] as const)('%s chạy hai phía nhanh như nhau và quay mặt theo hướng chạy', (c) => {
+test.each(['doge', 'gigachad', 'locksmith'] as const)('%s chạy hai phía nhanh như nhau và quay mặt theo hướng chạy', (c) => {
   const s = fight(c, 'doge'),
     v = characters[c].run;
   run(s, 10, RIGHT);

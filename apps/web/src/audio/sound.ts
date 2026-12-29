@@ -153,7 +153,8 @@ class Sound {
     if (!this.#ctx) return;
     for (const v of ['round1', 'fight', 'ko', 'bonk', 'moon', 'mode', 'gong', 'slash'] satisfies Voice[])
       void this.#load(`voice-${v}`);
-    for (const f of s.fighters) void this.#load(f.char === 'doge' ? 'music-moon' : 'music-mode');
+    for (const f of s.fighters)
+      if (f.char === 'doge' || f.char === 'gigachad') void this.#load(f.char === 'doge' ? 'music-moon' : 'music-mode');
   }
   hear(e: GameEvent, s: Readonly<GameState>, strength: 1 | 2 | 3): void {
     if (s.frame - e.frame > 6) return; // vừa tua nhanh: chuyện cũ thì thôi

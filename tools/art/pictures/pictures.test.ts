@@ -8,11 +8,12 @@ import type { ClipSource, MoveSource } from '../sheet.ts';
 import { boundsOf, buildPictures } from './art.ts';
 import * as doge from './doge.ts';
 import * as gigachad from './gigachad.ts';
+import * as locksmith from './locksmith.ts';
 import { looks } from './list.ts';
 
 const names = (c: ClipSource = []) => ('poses' in c ? c.poses : c);
 describe.each(characterIds)('%s', (id) => {
-  const { source: src, cuts } = { doge, gigachad }[id], def = characters[id], art = buildPictures(src, def, cuts), moves = Object.entries(src.moves) as [MoveId, MoveSource][];
+  const { source: src, cuts } = { doge, gigachad, locksmith }[id], def = characters[id], art = buildPictures(src, def, cuts), moves = Object.entries(src.moves) as [MoveId, MoveSource][];
   const edge = (pose: string) => boundsOf(cuts, src.poses[pose]!);
   test('ảnh đã cắt khớp danh sách; dáng nào cũng được dùng; dáng ra đòn không lộ ra lúc lấy đà', () => {
     expect(Object.keys(cuts)).toEqual(Object.keys(looks[id].poses));

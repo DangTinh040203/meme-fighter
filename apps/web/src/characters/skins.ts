@@ -9,6 +9,11 @@ import chadPortraitP2 from '../art/gigachad/portrait-p2.webp';
 import chadPortrait from '../art/gigachad/portrait.webp';
 import chadSpritesP2 from '../art/gigachad/sprites-p2.webp';
 import chadSprites from '../art/gigachad/sprites.webp';
+import lockArt from '../art/locksmith/animations.json' with { type: 'json' };
+import lockPortraitP2 from '../art/locksmith/portrait-p2.webp';
+import lockPortrait from '../art/locksmith/portrait.webp';
+import lockSpritesP2 from '../art/locksmith/sprites-p2.webp';
+import lockSprites from '../art/locksmith/sprites.webp';
 import crater from '../art/scenes/crater.webp';
 import gym from '../art/scenes/gym.webp';
 import moon from '../art/scenes/moon.webp';
@@ -20,10 +25,12 @@ import type { CharacterArt } from '../render/animation.ts';
 import { dogeScene } from '../render/cinematics/doge.ts';
 import { gigachadScene } from '../render/cinematics/gigachad.ts';
 import { play } from '../render/cinematics/player.ts';
+import { locksmithScene } from '../render/cinematics/locksmith.ts';
 import type { MakeCinematic } from '../render/cinematics/types.ts';
 import type { MoveFxTable } from '../render/moveFx.ts';
 import { dogeFx } from './dogeFx.ts';
 import { gigachadFx } from './gigachadFx.ts';
+import { locksmithFx } from './locksmithFx.ts';
 export interface Look {
   color: number;
   sprites: string;
@@ -80,6 +87,32 @@ export const skins: Record<CharacterId, Skin> = {
     looks: [
       { color: 0x3f86e0, sprites: chadSprites, portrait: chadPortrait },
       { color: 0xe0483f, sprites: chadSpritesP2, portrait: chadPortraitP2 },
+    ],
+  },
+  locksmith: {
+    color: 0xd13a40,
+    hitWords: ['CLICK!', 'CLANK!', 'CRACKED!', 'JACKPOT!', 'UNLOCKED!'],
+    moveWords: {
+      j4: 'PRY HARDER!',
+      launch: 'POPPED!',
+      sweep: 'LOST MY KEY!',
+      airJ2: 'KNOCK KNOCK!',
+      neutralS: 'LOCKED!',
+      forwardS: 'SPECIAL DELIVERY!',
+      upS: 'BREAK OUT!',
+      downS: 'CLICK!',
+      throwJ: 'IN YOU GO!',
+      airS: '200 KG!',
+      ult: 'CRACKED IT!',
+    },
+    winQuote: 'Forgot your password? Call me.',
+    art: lockArt,
+    fx: locksmithFx,
+    cinematic: play(locksmithScene),
+    scenery: {},
+    looks: [
+      { color: 0xd13a40, sprites: lockSprites, portrait: lockPortrait },
+      { color: 0x2563eb, sprites: lockSpritesP2, portrait: lockPortraitP2 },
     ],
   },
 };
