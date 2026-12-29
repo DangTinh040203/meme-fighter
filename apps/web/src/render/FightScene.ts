@@ -12,7 +12,7 @@ import { VIEW } from './coords.ts';
 import { SPRITES, effectsFor, impactOf } from './effects.ts';
 import type { EffectSpec } from './effects.ts';
 import { FighterView, fxFrame, FX, fxImage } from './fighterView.ts';
-import { fxOf } from './forms.ts';
+import { fxOf, wordsOf } from './forms.ts';
 import { fxAt, hasFx } from './fxSheets.ts';
 import { HudModel } from './hudModel.ts';
 import { HudDraw } from './hudView.ts';
@@ -167,7 +167,7 @@ export class FightScene extends Phaser.Scene {
   }
   render(): void {
     const s = this.#match.state,
-      pair = [skins[s.fighters[0].char], skins[s.fighters[1].char]] as const;
+      pair = [wordsOf(s.fighters[0]), wordsOf(s.fighters[1])] as const;
     const still = calm();
     for (const e of this.#match.drainEvents()) {
       // sim ghi chỗ đứng của người ra đòn; tia lửa và chữ phải nổ trên người ăn đòn
@@ -432,7 +432,7 @@ export class FightScene extends Phaser.Scene {
             .setPosition(x + (spec.side ?? 0), VIEW.floorY - y - (spec.up ?? 0));
     // chữ dài cỡ nào cũng nằm trọn trong màn hình
     if (spec.kind === 'word') obj.setX(Math.max(obj.width / 2 + 6, Math.min(634 - obj.width / 2, x)));
-    obj.setDepth(spec.kind === 'streak' ? 29 : 30).setData('y', wordY);
+    obj.setDepth(spec.behind ? 9 : spec.kind === 'streak' ? 29 : 30).setData('y', wordY);
     this.#live.push({ obj, born, frames: spec.frames, spec });
   }
 }

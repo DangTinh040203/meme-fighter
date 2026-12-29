@@ -438,7 +438,19 @@ export const dogeFx: MoveFxTable = {
 export const swoleFx: MoveFxTable = {
   ...dogeFx,
   transform: [
-    { at: 13, frames: 14, sprites: RING, x: 0, y: 48, scale: 0.6, scaleTo: 3.6, fade: true, shake: 22, sfx: 'boom' },
+    {
+      at: 13,
+      frames: 14,
+      sprites: RING,
+      x: 0,
+      y: 48,
+      scale: 0.6,
+      scaleTo: 3.6,
+      fade: true,
+      behind: true,
+      shake: 22,
+      sfx: 'boom',
+    },
     { at: 13, frames: 30, sprites: frames('rays'), x: 0, y: 52, scale: 0.55, scaleTo: 1, spin: 1, follow: true, behind: true },
     { at: 13, frames: 34, sprites: frames('nuke'), x: 0, y: -6, scale: 0.36, scaleTo: 0.6, fade: true, behind: true },
     ...quake(13, 0, 1.6, 0),

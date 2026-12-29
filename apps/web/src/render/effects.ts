@@ -53,6 +53,8 @@ export interface EffectSpec {
   color?: string;
   /** nhuộm hình bằng màu này */
   tint?: number;
+  /** vẽ sau lưng nhân vật */
+  behind?: boolean;
 }
 /** Cú đánh vừa trúng nặng cỡ nào (1 nhẹ, 2 vừa, 3 nặng), từ phía nào, cao bao nhiêu. */
 export interface Impact {
@@ -90,7 +92,10 @@ const PLAIN: Impact = { strength: 3, dir: 1, up: 45, angle: 0 };
 /** nâng chữ lên trên các chữ vẽ sẵn của chính chiêu đó (POOF, so fake...) */
 const WORD_UP = 40;
 export const effectKey = (e: GameEvent): string => `${e.frame}:${e.type}:${e.fighter}:${e.move ?? '-'}`;
-export function effectsFor(e: GameEvent, pair: readonly [Words, Words], hit: Impact = PLAIN): EffectSpec[] {
+/** Mọi hiệu ứng của một sự kiện. Chữ rỗng nghĩa là chiêu này không có chữ bay. */
+export const effectsFor = (e: GameEvent, pair: readonly [Words, Words], hit: Impact = PLAIN): EffectSpec[] =>
+  allEffects(e, pair, hit).filter((x) => x.kind !== 'word' || x.text !== '');
+function allEffects(e: GameEvent, pair: readonly [Words, Words], hit: Impact): EffectSpec[] {
   const at = { x: e.x, y: e.y },
     blow = { ...at, up: hit.up, side: -hit.dir * 8, dir: hit.dir, angle: hit.angle };
   const own = e.move ? pair[e.fighter].moveWords?.[e.move] : undefined;
@@ -216,7 +221,7 @@ export function effectsFor(e: GameEvent, pair: readonly [Words, Words], hit: Imp
         ];
       return [
         { kind: 'ring', ...at, frames: 16, up: 40, scale: 0.4, grow: 1.9, tint: color },
-        { kind: 'aura', ...at, frames: 24, scale: 1, grow: 1.25, tint: id === 'power' ? color : 0xffffff, shake: id === 'power' ? 5 : 0 },
+        { kind: 'aura', ...at, frames: 24, scale: 1, grow: 1.25, tint: id === 'power' ? color : 0xffffff, shake: id === 'power' ? 5 : 0, behind: true },
         ...both({ kind: 'kick', frames: 16, scale: 1.3 }),
         { kind: 'word', ...at, frames: 44, up: WORD_UP, text: own ?? 'POWER UP!', color: css(color) },
       ];
@@ -229,13 +234,13 @@ export function effectsFor(e: GameEvent, pair: readonly [Words, Words], hit: Imp
     case 'transform':
       return [
         { kind: 'flash', ...at, frames: 10, punch: 1.8 },
-        { kind: 'aura', ...at, frames: 34, scale: 1.3, grow: 1.9, shake: 9 },
+        { kind: 'aura', ...at, frames: 34, scale: 1.3, grow: 1.9, shake: 9, behind: true },
         { kind: 'ring', ...at, frames: 20, up: 44, scale: 0.4, grow: 3.6 },
         { kind: 'ring', ...at, frames: 26, scale: 0.4, grow: 3, flat: 0.22 },
         { kind: 'ground', ...at, frames: 28, scale: 1.4 },
         ...both({ kind: 'chip', frames: 26, up: 30, scale: 1.7 }),
-        ...both({ kind: 'kick', frames: 26, scale: 2.4 }),
-        { kind: 'word', ...at, frames: 70, text: own ?? 'POWER UP!', size: 38, color: '#ffb930' },
+        ...both({ kind: 'kick', frames: 26, scale: 2.4, behind: true }),
+        { kind: 'word', ...at, frames: 70, up: 64, text: own ?? 'POWER UP!', size: 38, color: '#ffb930' },
       ];
     case 'formEnd':
       return [

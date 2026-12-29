@@ -3,7 +3,7 @@ import { BUFFS, characterIds, characters, createMatch, findBehavior, forms, step
 import type { FighterState, GameEvent, GameState, MoveId, StageObject } from '@meme/sim';
 import { skins } from '../src/characters/skins.ts';
 import { effectsFor, impactOf } from '../src/render/effects.ts';
-import { formLength, fxOf, growth, nameOf, outfitOf } from '../src/render/forms.ts';
+import { formLength, fxOf, growth, nameOf, outfitOf, wordsOf } from '../src/render/forms.ts';
 import { hasFx } from '../src/render/fxSheets.ts';
 import { activation, warpAt } from '../src/render/motion.ts';
 import { PROP_SPRITES, propLook, shotSprites, trapped } from '../src/render/objects.ts';
@@ -236,6 +236,25 @@ describe('hiệu ứng của các sự kiện mới', () => {
     const blow = effectsFor(event({ type: 'objectBlow' }), pair).map((x) => x.kind);
     expect(blow).toEqual(expect.arrayContaining(['boom', 'kaboom']));
     expect(blow).not.toContain('word');
+  });
+  test('dạng biến hình có chữ riêng, chữ rỗng thì không bay chữ nào', () => {
+    const words = (char: 'doge' | 'locksmith', form: FighterState['form'], move: MoveId) => {
+      const own = wordsOf({ char, form });
+      return effectsFor(event({ move }), [own, own]).flatMap((x) => (x.kind === 'word' ? [x.text] : []));
+    };
+    expect([words('doge', 0, 'downS'), words('doge', 1, 'downS')]).toEqual([['such copy, wow'], []]);
+    expect([words('doge', 0, 'extra'), words('doge', 1, 'extra')]).toEqual([['much zoom'], ['very bull']]);
+    expect(words('doge', 1, 'airS')).toEqual(['BONK!']); // không ghi riêng thì dùng chữ thường
+    expect(words('locksmith', 1, 'neutralS')).toEqual(['REVISED!']);
+  });
+  test('lửa lúc tăng sức nằm sau lưng, không che động tác', () => {
+    BUFFS.forEach((id, value) => {
+      const flame = effectsFor(event({ type: 'buff', move: 'support', value }), pair).find((x) => x.kind === 'aura');
+      if (id !== 'stealth') expect(flame?.behind, id).toBe(true);
+    });
+    // lúc biến hình thì cả lửa lẫn bụi
+    const big = effectsFor(event({ type: 'transform', move: 'transform' }), pair).filter((x) => x.kind === 'aura' || x.kind === 'kick');
+    expect(big.map((x) => x.behind)).toEqual([true, true, true]);
   });
   test('hiện ra sau lưng mới có chữ, lúc biến mất thì chỉ có khói', () => {
     const words = (value: number) => effectsFor(event({ type: 'teleport', move: 'forwardS', value }), pair).filter((x) => x.kind === 'word');

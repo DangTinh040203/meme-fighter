@@ -62,6 +62,8 @@ export interface FormSkin {
   art?: CharacterArt;
   sprites?: readonly [normal: string, mirror: string];
   fx?: Partial<MoveFxTable>;
+  /** chữ bay riêng của dạng này, đè lên chữ thường; chuỗi rỗng = không có chữ */
+  moveWords?: Partial<Record<MoveId, string>>;
   scale?: number;
   /** màu hào quang quanh người */
   aura: number;
@@ -92,7 +94,7 @@ export const skins: Record<CharacterId, Skin> = {
       { color: 0xffc46b, sprites: dogeSprites, portrait: dogePortrait },
       { color: 0xb7aac9, sprites: dogeSpritesP2, portrait: dogePortraitP2 },
     ],
-    form: { ...formArt('doge'), fx: swoleFx, aura: 0xffb52e },
+    form: { ...formArt('doge'), fx: swoleFx, scale: 1.15, aura: 0xffb52e, moveWords: { downS: '', extra: 'very bull' } },
   },
   gigachad: {
     color: 0x9aa0a6,
@@ -156,6 +158,6 @@ export const skins: Record<CharacterId, Skin> = {
       { color: 0xd13a40, sprites: lockSprites, portrait: lockPortrait },
       { color: 0x2563eb, sprites: lockSpritesP2, portrait: lockPortraitP2 },
     ],
-    form: { ...formArt('locksmith'), fx: dayJobFx, aura: 0x7fd4ff },
+    form: { ...formArt('locksmith'), fx: dayJobFx, aura: 0x7fd4ff, moveWords: { neutralS: 'REVISED!' } },
   },
 };

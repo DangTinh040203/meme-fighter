@@ -2,6 +2,7 @@
 import { characters, defFor, findBehavior } from '@meme/sim';
 import type { CharacterId, FighterState, GameState, MoveId, PlayerIndex } from '@meme/sim';
 import { skins } from '../characters/skins.ts';
+import type { Skin } from '../characters/skins.ts';
 import { lookOf } from './animation.ts';
 import type { CharacterArt } from './animation.ts';
 import type { MoveFx } from './moveFx.ts';
@@ -43,6 +44,11 @@ export function outfitOf(s: Readonly<GameState>, i: PlayerIndex, has: (key: stri
 export function fxOf(f: Readonly<FighterState>, move: MoveId): readonly MoveFx[] {
   const skin = skins[f.char];
   return (f.form ? skin.form?.fx?.[move] : undefined) ?? skin.fx[move] ?? [];
+}
+/** Chữ bay của người chơi ở dạng đang dùng. */
+export function wordsOf(f: Readonly<Pick<FighterState, 'char' | 'form'>>): Pick<Skin, 'hitWords' | 'moveWords'> {
+  const skin = skins[f.char];
+  return f.form && skin.form?.moveWords ? { hitWords: skin.hitWords, moveWords: { ...skin.moveWords, ...skin.form.moveWords } } : skin;
 }
 export const nameOf = (f: Readonly<FighterState>): string =>
   f.form ? defFor(f.char, 1).moves.transform.name : characters[f.char].name;
