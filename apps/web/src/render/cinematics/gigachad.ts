@@ -624,7 +624,7 @@ export const gigachadScene = ({ foe, calm }: Cast): Scene => {
         trail: [1, 2, 4],
       },
       burst('explosion', SLASH, 30, 330, FLOOR - 74, 1, 3.6),
-      burst('ring', SLASH, 26, 330, FLOOR - 74, 0.8, 6.4),
+      burst('ring', SLASH, 26, 330, FLOOR - 74, 0.8, 6.4, { alpha: 0.6 }),
       burst('ground', SLASH, 24, 330, FLOOR + 10, 1.6, 4.6),
       {
         kind: 'actor',
@@ -664,10 +664,10 @@ export const gigachadScene = ({ foe, calm }: Cast): Scene => {
       // nhiều lưỡi chém chồng nhau: khác cỡ, khác góc, nổ lệch nhau vài khung
       ...(
         [
-          [0, 6.4, -18, 1],
-          [3, 5, 24, 0.95],
-          [6, 7.6, -44, 0.85],
-          [10, 4, 60, 0.9],
+          [0, 5.6, -18, 0.75],
+          [4, 4.2, 24, 0.55],
+          [9, 6.4, -44, 0.45],
+          [14, 3.6, 60, 0.55],
         ] as const
       ).map(([t, z, turn, alpha]) =>
         burst('slash', SLASH + t, 22, 330, 178, z * 0.45, z, {

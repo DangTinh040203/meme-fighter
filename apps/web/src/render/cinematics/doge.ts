@@ -85,7 +85,9 @@ export const dogeScene = ({ foe, calm }: Cast): Scene => {
   /** Gigachad cao hơn Doge nên vẽ nhỏ lại một chút, để người nào cũng nằm vừa bụng tên lửa. */
   const k = foe === 'doge' ? 1 : 0.82,
     panic = foe === 'doge' ? 'panic' : 'fall',
-    scared = foe === 'doge' ? 'fall' : 'dizzy';
+    scared = foe === 'doge' ? 'fall' : 'dizzy',
+    /** miệng của ảnh `panic`, tính từ giữa người */
+    mouth = foe === 'doge' ? { x: -14, y: -23, angle: -115 } : { x: 7, y: -23, angle: -75 };
   const passenger = (more: Partial<Actor> & Pick<Actor, 'pictures'>): Actor => ({
     kind: 'actor',
     id: 'foe',
@@ -749,8 +751,10 @@ export const dogeScene = ({ foe, calm }: Cast): Scene => {
       ...billow({ from: land, x: 372, y: FLOOR + 8, n: 6, gap: 1, wide: 130, size: 1.1, life: 28 }),
       burst('ground', plant, 28, 352, FLOOR + 4, 1.4, 4),
       burst('ring', plant, 24, 352, FLOOR - 30, 0.5, 3),
-      burst('scream', plant + 18, 18, 452, 140, 0.7, 1.5, { id: 'scream1' }),
-      burst('scream', plant + 28, 18, 474, 128, 0.7, 1.5, { id: 'scream2' }),
+      // bám vào đầu nạn nhân: người lộn vòng thì tiếng hét cũng quay theo miệng
+      ...[18, 28].map((t, i) =>
+        burst('scream', plant + t, 18, mouth.x, mouth.y, 0.35, 0.8, { id: `scream${i + 1}`, on: 'foe', angle: mouth.angle }),
+      ),
       say('SPLAT!', land, plant, 500, 176, 40, WOW[2], { slam: true, tilt: 7 }),
       say('one small boop for dog', plant + 3, FALL - 12, 160, 190, 19, WOW[0]),
       say('no return ticket', plant + 20, FALL - 2, 512, 226, 19, WOW[3]),

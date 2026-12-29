@@ -14,7 +14,7 @@ export const source: PictureSource = {
     idle1: pic('idle'), idle2: pic('idle', [1, 0], 1.5, [1.02, 0.965]), idleM: pic('idle', [0, 0], -1, [0.995, 1.01]),
     run0: pic('run_0', [0, -5]), run1: pic('run_1', [0, -2]), run2: pic('run_2', [0, 0]), run3: pic('run_3', [0, 0]), run4: pic('run_4', [0, -1]), run5: pic('run_5', [0, -4]), dash1: pic('zoom', [4, -5], -3, [1.1, 0.94]), dive: pic('zoom', [0, -6], 28),
     crouch: pic('jump_0', [0, 0], 0, [1.04, 0.92]), jumpUp: pic('jump_1', [0, 0], -4), jump2: pic('jump_2'), jump3: pic('jump_3'), jumpDown: pic('jump_4'),
-    guard: pic('guard_3', [-2, 0]), guard2: pic('guard_5', [-2, 0]), guardLow: pic('guard_4', [-6, 0], -6), hurt: pic('hurt', [-5, 0], -10), dizzy1: pic('dizzy', [-2, 0], -7), dizzy2: pic('dizzy', [2, 0], 7),
+    guard: pic('guard_3', [-2, 0]), guard2: pic('guard_5', [-2, 0]), guardLow: pic('guard_4', [-6, 0], -6), hurt: pic('hurt_2', [-4, 0], -2), hurt1: pic('hurt_1', [-4, 0], -3), hurt3: pic('hurt_4', [-3, 0]), dizzy1: pic('dizzy', [-2, 0], -7), dizzy2: pic('dizzy', [2, 0], 7),
     fall0: pic('fly_0', [0, -4], -8), fall1: pic('fly_1', [0, -8]), fall2: pic('fly_2', [0, -10]), fall3: pic('fly_3', [0, -8]), fall4: pic('fly_4', [0, -6]), down: pic('fly_5'), lie: pic('lie'), getUp: pic('getUp'), up3: pic('up_3'), up4: pic('up_4'), up5: pic('up_5'), up6: pic('up_6'), held: pic('panic', [0, -4], -14), ko: pic('lie', [0, 0], 0, [1.05, 0.93]),
     win1: pic('win_0'), win2: pic('win_1', [0, -5]), win3: pic('win_2', [0, -2]), win4: pic('win_3', [0, -5]), win5: pic('win_4', [0, -3]), win6: pic('win_5'),
     // đòn thường
@@ -40,7 +40,7 @@ export const source: PictureSource = {
   },
   actions: {
     idle: { poses: ['idle1', 'idleM', 'idle2', 'idleM'], each: 11 }, run: { poses: ['run0', 'run1', 'run2', 'run3', 'run4', 'run5'], each: 3 }, dash: ['dash1', 'jumpUp', 'dive'], dizzy: { poses: ['dizzy1', 'dizzy2'], each: 12 },
-    guard: { poses: ['guard', 'guard2'], each: 14 }, prejump: ['crouch'], jump: ['jumpUp', 'jump2', 'jump3', 'jumpDown'], hitstun: ['hurt'], blockstun: ['guardLow'], falling: ['fall0', 'fall1', 'fall2', 'fall3', 'fall4'], knockdown: ['down', 'down', 'lie', 'up3', 'up4', 'up5', 'up6'], grabbed: ['held'], ko: ['ko'], win: { poses: ['win1', 'win2', 'win3', 'win4', 'win5', 'win6'], each: 10 },
+    guard: { poses: ['guard', 'guard2'], each: 14 }, prejump: ['crouch'], jump: ['jumpUp', 'jump2', 'jump3', 'jumpDown'], hitstun: ['hurt', 'hurt1', 'hurt3'], blockstun: ['guardLow'], falling: ['fall0', 'fall1', 'fall2', 'fall3', 'fall4'], knockdown: ['down', 'down', 'lie', 'up3', 'up4', 'up5', 'up6'], grabbed: ['held'], ko: ['ko'], win: { poses: ['win1', 'win2', 'win3', 'win4', 'win5', 'win6'], each: 10 },
   },
   moves: {
     j1: { startup: ['jab0'], active: ['jab1'], recovery: ['jab1', 'jab2', 'idle1'] },

@@ -22,7 +22,7 @@ export const looks: Readonly<Record<CharacterId, Look>> = {
       ...seq('slap', 'dseq-slap', 8.5, [1, 2, 3, 4, 5, 6, 7]), ...seq('bone', 'dseq-bone', 8.8, [0, 1, 2, 3, 4, 5], { 5: { x: 0.35 } }), ...seq('kick', 'dseq-kick', 9.2, [0, 1, 3, 4, 5], { 3: { x: 0.45 }, 4: { x: 0.45 }, 5: { x: 0.5 } }),
       ...seq('bowl', 'dseq-bowl', 8.7, [0, 1, 2, 3, 5, 6]), ...seq('bat', 'dseq-bat', 8.5, [0, 1, 2, 3, 4, 5]), ...seq('mega', 'mseq-punch', 7.5, [2, 3, 5, 6]),
       ...seq('butt', 'dseq-butt', 8.7, [1, 2, 3, 4], { 2: { flip: true }, 3: { flip: true }, 4: { flip: true } }), ...seq('bark', 'dseq-bark', 9.3, [0, 1, 2, 3, 4, 5]), ...seq('up', 'dseq-up', 8, [3, 4, 5, 6]),
-      ...seq('jump', 'dseq-jump', 8.6, [0, 1, 2, 3, 4, 5]), ...seq('guard', 'dseq-guard', 8.5, [2, 3, 4, 5]), ...seq('win', 'dseq-win', 8.6, [0, 1, 2, 3, 4, 5]), ...seq('fly', 'dseq-fly', 9.2, [0, 1, 2, 3, 4, 5], { 0: { x: 0.5 }, 1: { x: 0.5 }, 2: { x: 0.5 }, 3: { x: 0.5 }, 4: { x: 0.5 }, 5: { x: 0.5 } }),
+      ...seq('hurt', 'dseq-hurt', 8.6, [1, 2, 4]), ...seq('jump', 'dseq-jump', 8.6, [0, 1, 2, 3, 4, 5]), ...seq('guard', 'dseq-guard', 8.5, [2, 3, 4, 5]), ...seq('win', 'dseq-win', 8.6, [0, 1, 2, 3, 4, 5]), ...seq('fly', 'dseq-fly', 9.2, [0, 1, 2, 3, 4, 5], { 0: { x: 0.5 }, 1: { x: 0.5 }, 2: { x: 0.5 }, 3: { x: 0.5 }, 4: { x: 0.5 }, 5: { x: 0.5 } }),
     },
   },
   gigachad: {
