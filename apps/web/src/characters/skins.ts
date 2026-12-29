@@ -79,6 +79,8 @@ export interface Skin {
 export interface FormSkin {
   art?: CharacterArt;
   sprites?: readonly [normal: string, mirror: string];
+  /** chân dung trượt vào khi tung tuyệt chiêu lúc biến hình; bỏ trống thì dùng chân dung thường */
+  portraits?: readonly [normal: string, mirror: string];
   fx?: Partial<MoveFxTable>;
   /** nét vẽ riêng của dạng này; có bảng này thì không dùng bảng của dạng thường */
   paint?: MovePaintTable;
