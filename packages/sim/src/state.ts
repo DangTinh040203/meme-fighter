@@ -79,6 +79,7 @@ export function createFighter(char: CharacterId, i: PlayerIndex, meter: number):
     ambush: false,
     ageJ: 99,
     ageK: 99,
+    hurt: false,
     throwable: true,
   };
 }

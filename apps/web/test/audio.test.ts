@@ -83,6 +83,8 @@ test('bình luận viên đọc đúng chữ đang hiện', () => {
   expect(linesFor(s)).toEqual(['ko']);
   Object.assign(s, { phaseFrame: 80 });
   expect(linesFor(s)).toEqual(['perfect']);
+  s.fighters[0].hurt = true; // máu đầy nhờ hồi lại thì không còn PERFECT
+  expect(linesFor(s)).toEqual([]);
   Object.assign(s, { phase: 'matchEnd', winner: 1 });
   expect(linesFor(s)).toEqual(['gigachad', 'wins']);
 });

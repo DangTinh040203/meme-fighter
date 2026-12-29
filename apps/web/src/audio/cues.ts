@@ -1,5 +1,4 @@
 /** Lúc nào thì kêu gì. Chỉ đọc trạng thái trận, không đụng tới loa, nên test được. */
-import { characters } from '@meme/sim';
 import type { CharacterId, GameEvent, GameState } from '@meme/sim';
 import { bannerFor, overFor } from '../render/hudModel.ts';
 import type { Sfx } from './synth.ts';
@@ -155,7 +154,7 @@ export function linesFor(s: Readonly<GameState>): readonly Voice[] {
   if (text === 'TIME UP') return ['time'];
   if (text === 'K.O.') return ['ko'];
   const w = s.roundWinner;
-  return (w === 0 || w === 1) && s.fighters[w].hp === characters[s.fighters[w].char].maxHp ? ['perfect'] : [];
+  return (w === 0 || w === 1) && !s.fighters[w].hurt ? ['perfect'] : [];
 }
 export const trackFor = (s: Readonly<GameState>, stage: Track): Track =>
   (s.cinematic && SHOUT[s.fighters[s.cinematic.attacker].char].track) || stage;

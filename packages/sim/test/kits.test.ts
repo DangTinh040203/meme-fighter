@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { Btn, METER_BAR, METER_MAX, STAGE_LEFT, STAGE_RIGHT, characterIds, characters, cloneState, defOf, forms, hashState, runOf, step } from '../src/index.ts';
 import type { CharacterId, GameState, InputFrame, PlayerIndex } from '../src/index.ts';
+import { healHp } from '../src/damage.ts';
+import { createFighter } from '../src/state.ts';
 import { fight, rng, run, runUntil } from './helpers.ts';
 const { LEFT, RIGHT, UP, DOWN, ATTACK, JUMP, DASH, SKILL, SUPER } = Btn;
 const px = (s: GameState) => (s.fighters[1].x - s.fighters[0].x) / 100;
@@ -340,4 +342,13 @@ test('bấm loạn với đủ chiêu mới: chép trạng thái chạy tiếp r
     }
   }
   expect([...seen]).toEqual(expect.arrayContaining(['transform', 'formEnd', 'buff', 'heal', 'teleport', 'objectSpawn', 'trapShut', 'objectBlow', 'reveal']));
+});
+test('trúng đòn rồi hồi đầy máu vẫn tính là đã mất máu trong hiệp', () => {
+  const s = fight('doge', 'gigachad', { gap: 60 });
+  run(s, 1, 0, ATTACK);
+  runUntil(s, has('hit', 1));
+  const f = s.fighters[0];
+  healHp(f, 500);
+  expect([f.hp, f.hurt, s.fighters[1].hurt]).toEqual([defOf(f).maxHp, true, false]);
+  expect(createFighter('doge', 0, 0).hurt).toBe(false); // hiệp mới dựng lại nhân vật
 });

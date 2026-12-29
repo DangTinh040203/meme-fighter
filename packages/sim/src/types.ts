@@ -194,6 +194,8 @@ export interface FighterState {
   /** số khung từ lần bấm J và K gần nhất, để nhận ra J + K */
   ageJ: number;
   ageK: number;
+  /** Đã mất máu trong hiệp này; hồi đầy lại cũng không còn là PERFECT. */
+  hurt: boolean;
   /** đầu khung này có vật được không; chốt trước khi hai bên cử động để không thiên vị P1 */
   throwable: boolean;
 }
