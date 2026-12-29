@@ -102,14 +102,42 @@ test('Doge bấm phím thật: Boomerbone + Fetch!, tên lửa + Bad Landing, Zo
   expect(g.errors).toEqual([]);
 });
 
-test('Gigachad bấm phím thật: Gravity rồi đấm tiếp, Sigma Grindset; đủ nộ vẫn không biến hình', async ({ page }) => {
+test('Gigachad bấm phím thật: gồng đấm, bế tới tường, chụp trên không rồi hút, dậm sàn, đi bộ tát', async ({ page }) => {
   const g = await enter(page, 1);
-  await g.place(220);
-  await g.chord('KeyW', 'KeyU');
-  await g.until('foe.x - me.x < 9000');
-  await page.keyboard.press('KeyU', { delay: 40 }); // chụp hình ở đây là lỡ nhịp bấm tiếp
-  await g.until(`me.move === 'extra'`);
-  await g.photo('chad-extra');
+  await g.place(110);
+  await page.keyboard.down('KeyU');
+  await g.until(`me.move === 'neutralS' && me.charge > 20`);
+  await g.photo('chad-loading');
+  await page.keyboard.up('KeyU');
+  await g.until('foe.hp < 1100');
+  await g.photo('chad-punch');
+  await g.calm();
+  await g.place(55);
+  await g.chord('KeyD', 'KeyU');
+  await g.until(`me.move === 'forwardS' && me.x > 30000 && foe.y > 0`);
+  await g.photo('chad-carry');
+  await g.until('me.gains === 1 && foe.hp < 1100');
+  await g.calm();
+  await g.place(60);
+  // đẩy Doge bay lên rồi chụp
+  await page.keyboard.down('KeyW');
+  await page.evaluate(`Object.assign(${state}.fighters[1], { y: 3000, vy: 700, action: 'jump' })`);
+  await page.keyboard.press('KeyU', { delay: 40 });
+  await page.keyboard.up('KeyW');
+  await g.until(`me.move === 'upS' && me.gains === 2`);
+  await g.photo('chad-catch');
+  await g.calm();
+  await g.place(100);
+  await g.chord('KeyS', 'KeyJ');
+  await g.until(`me.move === 'sweep' && foe.hp < 1100`);
+  await g.photo('chad-stomp');
+  await g.calm();
+  await g.place(160, 400);
+  await page.keyboard.press('KeyI', { delay: 40 });
+  await g.until(`me.move === 'ult' && me.actionFrame > 30`);
+  await g.photo('chad-walk');
+  await g.until(`foe.hp < 950`);
+  await g.photo('chad-slap');
   await g.calm();
   await g.place(300, 400);
   await g.chord('KeyW', 'KeyI');

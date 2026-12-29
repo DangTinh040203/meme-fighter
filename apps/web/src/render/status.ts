@@ -4,7 +4,8 @@ import type { BuffId, CharacterId, FighterState, GameState, PlayerIndex } from '
 import { formLength } from './forms.ts';
 import type { Ghost } from './motion.ts';
 
-export type StatusId = BuffId | 'form';
+/** `gains`: số lần Gigachad đã vật trúng; `sealed`: đang bị khoá nút U */
+export type StatusId = BuffId | 'form' | 'gains' | 'sealed';
 export interface StatusIcon {
   id: StatusId;
   /** phần thời gian còn lại, 0..1 */
@@ -12,6 +13,8 @@ export interface StatusIcon {
   /** số khung từ lúc bắt đầu, và số khung còn lại */
   age: number;
   frames: number;
+  /** con số ghi cạnh biểu tượng, chỉ `gains` có */
+  count?: number;
 }
 export const STATUS_COLOR: Readonly<Record<BuffId, number>> = { haste: 0x35d0ff, power: 0xff4a2e, stealth: 0xb79cff };
 /** Tác dụng này kéo dài bao lâu, lấy từ chính chiêu tạo ra nó. */
@@ -21,6 +24,9 @@ export function buffLength(char: CharacterId, id: BuffId): number {
       for (const b of m.behaviors) if (b.type === 'buff' && b.buff === id) return b.duration;
   return 1;
 }
+/** Khoá nút U lâu nhất bao nhiêu khung, để vòng đếm giờ cạn đúng nhịp. */
+const sealLength = (): number =>
+  Math.max(1, ...[...Object.values(characters), ...Object.values(forms)].flatMap((d) => Object.values(d?.moves ?? {}).map((m) => m.seal ?? 0)));
 const BUFF_IDS = ['haste', 'power', 'stealth'] as const;
 /** Dạng biến hình đứng đầu, rồi tới các tác dụng. */
 export function statusIcons(f: Readonly<FighterState>): StatusIcon[] {
@@ -33,6 +39,11 @@ export function statusIcons(f: Readonly<FighterState>): StatusIcon[] {
   return [
     ...(f.form && f.formLeft ? [icon('form', f.formLeft, formLength(f.char))] : []),
     ...BUFF_IDS.filter((id) => f[id] > 0).map((id) => icon(id, f[id], buffLength(f.char, id))),
+    ...(f.sealed > 0 ? [icon('sealed', f.sealed, sealLength())] : []),
+    // không đếm giờ: vòng đầy dần theo số lần đã vật trúng, không bao giờ nhấp nháy
+    ...(f.gains > 0
+      ? [{ id: 'gains' as const, left: f.gains / (characters[f.char].gains?.max ?? f.gains), age: 999, frames: 999, count: f.gains }]
+      : []),
   ];
 }
 

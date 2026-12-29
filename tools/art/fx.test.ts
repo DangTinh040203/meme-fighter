@@ -13,10 +13,6 @@ test('xương của doge to bằng hitbox', () => {
   const b = measure(rig, poses['dogeBone']!);
   expect(Math.abs(b.right - b.left - w)).toBeLessThanOrEqual(3); expect(Math.abs(b.top - b.bottom - h)).toBeLessThanOrEqual(6);
 });
-test.each([['gigachad', 'wave']] as const)('đạn của %s vẽ khớp hitbox', (who, name) => {
-  const { x, y, w, h } = characters[who].moves.neutralS.behaviors.find((b) => b.type === 'projectile')!.box;
-  for (const n of [1, 2, 3]) { const b = measure(rig, poses[`${name}${n}`]!); expect(Math.max(...[b.left - x, b.right - x - w, b.bottom - y, b.top - y - h].map(Math.abs)), `${name}${n}`).toBeLessThanOrEqual(3); }
-});
 test('ảnh hiệu ứng đã commit đủ mọi hình, nằm gọn trong 4096 px, không quá nặng', () => {
   expect(sheet.poses).toEqual([...painted.flatMap(([name]) => frames(name)), ...flat]); 
   const more = JSON.parse(readFileSync(new URL('more.json', dir), 'utf8')) as typeof sheet; expect([...sheet.poses, ...more.poses]).toEqual(expect.arrayContaining(Object.values(SPRITES).flat()));

@@ -350,6 +350,7 @@ export class FightScene extends Phaser.Scene {
           floor: VIEW.floorY,
           facing: f.facing,
           calm: calm(),
+          charge: f.charge,
         });
         paintStatus(back, front, s, f, {
           x: f.x / 100 + slip.x,

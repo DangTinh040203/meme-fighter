@@ -66,7 +66,7 @@ const scenes: [name: string, p1: CharacterId, p2: CharacterId, start: FightOptio
   ['GỒNG', 'doge', 'gigachad', { gap: 110, meter: [METER_MAX, 0] }, [[1, Btn.SUPER, 0]], 'hit'],
   ['Safecracker đoán mật khẩu', 'locksmith', 'doge', { gap: 60, meter: [METER_MAX, 0] }, [[1, SUPER, 0]], 'cinematicEnd'],
   ['Safecracker cạy liên hoàn', 'locksmith', 'gigachad', { gap: 80, meter: [METER_MAX, 0] }, [[1, Btn.SUPER, 0]], 'hit'],
-  ['đạn chạm đạn', 'doge', 'gigachad', { gap: 200 }, [[1, SKILL, SKILL]], 'projectileClash'],
+  ['đạn chạm đạn', 'doge', 'doge', { gap: 200 }, [[1, SKILL, SKILL]], 'projectileClash'],
   ['cùng ra tuyệt chiêu', 'doge', 'gigachad', { gap: 60, meter: [METER_MAX, METER_MAX] }, [[1, SUPER, SUPER]], 'superFreeze'],
 ];
 test.each(scenes)('%s: tua lại 8 khung ở mọi thời điểm đều ra như cũ', (_name, p1, p2, start, script, must) => {
@@ -112,7 +112,7 @@ test('hai bên bấm đối xứng thì trận đối xứng, với đủ mọi 
   ];
   const started = new Set<string>();
   for (const c of ['doge', 'gigachad', 'locksmith', 'oiia'] as const)
-    for (let seed = 1; seed <= 4; seed++) {
+    for (let seed = 1; seed <= (c === 'gigachad' ? 8 : 4); seed++) { // đô vật ăn đòn được, nên cần thêm trận mới tới lúc bấm O
       const s = createMatch(c, c, { infiniteTime: true, autoRefill: true }),
         r = rng(seed * 977);
       for (let i = 0, a = 0; i < 4000; i++) {
@@ -135,7 +135,7 @@ test('hai bên bấm đối xứng thì trận đối xứng, với đủ mọi 
   const reachable = (m: string) => {
     const [c, id] = m.split(' ') as [CharacterId, MoveId];
     if (id === 'transform') return !!forms[c];
-    if (id === 'j5') return characters[c].chain?.includes('j5') ?? false;
+    if (id === 'j5' || (id === 'j4' && characters[c].chain)) return characters[c].chain?.includes(id) ?? false;
     if (id !== 'extra' && id !== 'extra2') return true;
     return Object.values(characters[c].moves).some((d) => d.behaviors.some((b) => b.type === 'followUp' && !b.onHit && (b.into ?? 'extra') === id));
   };

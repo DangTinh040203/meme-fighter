@@ -55,7 +55,8 @@ describe.each(['doge', 'gigachad', 'locksmith', 'oiia'] as const)('%s', (who) =>
     if (who === 'oiia' || who === 'doge') return; // Spin Cat và Doge (Head Bonk nảy lên) không đóng ai xuống sàn
     run(s, 1, SKILL); // đóng xuống sàn
     runUntil(s, landed('airS'));
-    expect([s.fighters[1].action, s.fighters[1].vy < 0]).toEqual(['falling', true]);
+    // Gigachad dí xuống rồi để sóng chấn động kết liễu, chưa ngã ngay
+    expect([s.fighters[1].action, s.fighters[1].vy < 0]).toEqual([who === 'gigachad' ? 'hitstun' : 'falling', true]);
   });
   test('đang bay thì ăn thêm chiêu được', () => {
     const s = fight(who, 'gigachad', { gap: 42 });

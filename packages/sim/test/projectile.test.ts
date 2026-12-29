@@ -2,7 +2,8 @@ import { afterAll, beforeAll, expect, test } from 'vitest';
 import { Btn, characters, projectileRect } from '../src/index.ts';
 import type { GameState, MoveDef } from '../src/index.ts';
 import { fight, run, runUntil } from './helpers.ts';
-const { LEFT, UP, DOWN, JUMP, SKILL } = Btn;
+import { withWave } from './wave.ts';
+const { LEFT, UP, JUMP, SKILL } = Btn;
 const types = (events: { type: string }[]) => events.map((e) => e.type);
 const touched = (type: string) => (s: GameState) => s.events.some((e) => e.type === type);
 
@@ -44,12 +45,14 @@ test('còn chữ WOW trên màn hình thì không bắn thêm được', () => {
 });
 
 test('hai viên đạn chạm nhau thì cùng biến mất', () => {
-  for (const foe of ['doge', 'gigachad'] as const) {
-    const s = fight('doge', foe, { gap: 200 });
-    run(s, 1, SKILL, SKILL);
-    expect(types(run(s, 40))).toContain('projectileClash');
-    expect([s.projectiles.length, s.fighters[0].hp]).toEqual([0, 940]);
-  }
+  withWave(() => {
+    for (const foe of ['doge', 'gigachad'] as const) {
+      const s = fight('doge', foe, { gap: 200 });
+      run(s, 1, SKILL, SKILL);
+      expect(types(run(s, 40))).toContain('projectileClash');
+      expect([s.projectiles.length, s.fighters[0].hp]).toEqual([0, 940]);
+    }
+  });
 });
 
 test('nhảy qua được đạn', () => {
@@ -59,20 +62,6 @@ test('nhảy qua được đạn', () => {
   run(s, 5, 0, JUMP);
   run(s, 60);
   expect(s.fighters[1].hp).toBe(1100);
-});
-
-test('Phonk Flex: S đỡ được, tan sau 200 px', () => {
-  const guard = (held: number) => {
-    const s = fight('gigachad', 'doge', { gap: 120 });
-    run(s, 1, SKILL, held);
-    return types(run(s, 40, 0, held)).find((t) => t === 'hit' || t === 'block');
-  };
-  expect([guard(0), guard(DOWN)]).toEqual(['hit', 'block']);
-  const s = fight('gigachad', 'doge', { gap: 400 });
-  run(s, 1, SKILL);
-  runUntil(s, touched('projectileSpawn'));
-  expect(runUntil(s, (q) => q.projectiles.length === 0)).toBe(26); // 25 khung x 8 px
-  expect(s.fighters[1].hp).toBe(940);
 });
 
 test('To The Moon: bay cao 90 px, trúng thì đối thủ ngã', () => {

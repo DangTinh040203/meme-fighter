@@ -7,11 +7,10 @@ import data from './gigachad.cuts.json' with { type: 'json' };
 
 export const cuts: Cuts = data;
 const hit = (m: MoveId, art: string, move: Vec = [0, 0], rot = 0, scale: number | Vec = 1, most?: number) => strike(cuts, characters.gigachad, m, pic(art, move, rot, scale), most);
-/** Đang ôm người: mỗi mốc là một dáng của mình và chỗ của người bị nhấc (px logic từ chân mình, độ nghiêng). */
-const SETS: readonly (readonly [pose: string, x: number, y: number, angle: number])[] = [
-  ['hug', 30, 40, 0], ['hug', 26, 44, 15], ['rack', 22, 62, 40], ['rack', 14, 92, 70], ['press', 5, 124, 90], ['press', 3, 124, 90],
-  ['dip', 3, 109, 90], ['dip', 3, 107, 90], ['press', 3, 126, 90], ['press', 3, 124, 90], ['dip', 3, 109, 90], ['dip', 3, 107, 90], ['press', 3, 126, 90], ['press', 3, 124, 90],
-  ['dip', 3, 109, 90], ['dip', 3, 107, 90], ['press', 3, 127, 90], ['press', 3, 125, 90], ['heave', -14, 122, 70], ['heave', -20, 118, 58], ['throw', 38, 92, 140], ['throw', 46, 34, 180],
+const WALK = ['walk0', 'walk1', 'walk2', 'walk3'];
+/** Wall Delivery: ôm trước ngực mà chạy. */
+const CARRY: readonly (readonly [pose: string, x: number, y: number, angle: number])[] = [
+  ['carry1', 30, 46, 10], ['carry2', 28, 52, 30], ['carry3', 28, 56, 40], ['carry4', 28, 52, 30], ['carry5', 28, 56, 40], ['carry2', 28, 52, 30], ['carry3', 28, 56, 40], ['carry4', 28, 52, 30], ['carry5', 28, 56, 40], ['carry1', 34, 40, 90],
 ];
 export const source: PictureSource = {
   rig: pictureRig(cuts),
@@ -30,24 +29,26 @@ export const source: PictureSource = {
     // các đòn thường còn lại
     comb0: pic('comb_0', [-8, 0], -4), comb1: pic('comb_1'), comb2: pic('comb_2', [4, 0]), comb3: hit('dashJ', 'comb_3', [0, 0], 4, 1.04, 20), comb4: pic('comb_4', [6, 0]), stop: pic('stop', [8, 0]),
     curl0: pic('curl_0', [-2, 0]), curl1: pic('curl_1'), curl2: pic('curl_2', [2, 0]), curl3: hit('launch', 'curl_3'), curl4: pic('curl_4', [4, 0]), curl5: pic('curl_5', [2, 0]), curl6: pic('curl_6'),
-    push0: pic('push_0', [-6, 0]), push1: pic('push_1', [-2, 0]), push2: pic('push_2', [2, 0]), push3: hit('sweep', 'push_3', [0, 0], 0, 1, 24), push4: pic('push_4', [6, 0]), push5: pic('push_5'), push6: pic('push_6'),
     lounge0: pic('air_0', [0, -6]), lounge1: pic('air_1', [2, -14]), lounge2: hit('airJ', 'air_2', [0, -16]), lounge3: pic('air_3', [0, -4]), dunk0: pic('air_4', [-4, 0], -8), dunk1: pic('air_5', [-2, 0], -4), dunk2: hit('airJ2', 'air_6', [0, -6], 0, 1.05), dunk3: pic('air_7'),
-    // Phonk Drop, và lúc vỡ thế
-    beat0: pic('stomp_0'), beat1: pic('stomp_1'), beat2: pic('stomp_2', [0, 0], -3, 1.03), drop0: pic('stomp_3', [2, 0], 0, 1.05), drop1: pic('stomp_4', [2, 0], 0, 1.05), drop2: pic('stomp_5', [0, 0], 0, 1.1), nod0: pic('stomp_6'), nod1: pic('stomp_6', [0, 0], -4, [0.98, 1.02]), relax: pic('stomp_7'),
+    // Floor Is Weak: co gối rồi dậm xuống
+    beat1: pic('stomp_1'), beat2: pic('stomp_2', [0, 0], -3, 1.03), drop0: hit('sweep', 'stomp_3', [0, 0], 0, 1.05, 8), drop1: pic('stomp_4', [2, 0], 0, 1.05), nod0: pic('stomp_6'),
     burst0: pic('burst_0'), burst1: pic('burst_1', [0, 0], 0, 1.12), burst2: pic('burst_1', [0, 0], 0, [1.06, 0.92]), statue: pic('pose_7', [0, 0], 0, 1.03),
-    // tạ người
-    grab0: pic('grab_0', [-4, 0]), grab1: hit('forwardS', 'grab_1', [0, 0], 0, 1, 30), grabMiss: pic('grab_1', [14, 0], 4, [1.02, 0.97]), hug: pic('grab_2'), rack: pic('grab_5'), press: pic('grab_4'), dip: pic('grab_3', [0, 0], 0, [1.04, 0.88]), heave: pic('grab_3', [-6, 0], -13), throw: pic('grab_6', [8, 0], 4, 1.03), slam: pic('hammer_5', [14, 0]),
+    // Loading... Punch: gồng (lặp khi giữ nút) rồi một cú thẳng
+    load0: pic('load_0'), load1: pic('load_1', [-2, 0]), load2: pic('load_2', [-4, 0]), load3: pic('load_3', [-4, 0], 0, 1.03), load5: hit('neutralS', 'load_5'), load6: pic('load_6', [8, 0]), load7: pic('load_7', [3, 0]),
+    // Wall Delivery: lao vào ôm, bế chạy, quật
+    carry0: hit('forwardS', 'carry_0', [0, 0], 0, 1, 30), carry1: pic('carry_1'), carry2: pic('carry_2'), carry3: pic('carry_3'), carry4: pic('carry_4'), carry5: pic('carry_5'), slam: hit('forwardS', 'carry_6', [0, 0], 0, 1, 14), dusting: pic('carry_7'),
+    // Catch Of The Day: nhảy vọt lên chụp, quật xuống
+    catch0: pic('catch_0'), catch1: pic('catch_1'), catch2: pic('catch_2'), catch3: pic('catch_3'), catch4: pic('catch_4', [6, 0]), catch5: pic('catch_5'), catch6: pic('catch_6'),
+    // Respectfully, No: đi bộ tới rồi tát
+    walk0: pic('slap_0'), walk1: pic('slap_1'), walk2: pic('slap_2'), walk3: pic('slap_3'), windup: pic('slap_4', [-4, 0]), slapping: hit('ult', 'slap_6', [0, 0], 3, 1.04, 30), slapped: pic('slap_6', [10, 0]), lookaway: pic('slap_7', [6, 0]),
+    // ném thường và Gigachad Mode
+    grabMiss: pic('grab_1', [14, 0], 4, [1.02, 0.97]),
+    hug: pic('grab_2'),
     reach0: pic('grab_0', [-2, 0], 2), reach1: hit('throwJ', 'grab_1', [0, 0], 0, [0.9, 1], 24), scoop: pic('grab_5', [2, 0]), hoist: pic('grab_3'), toss: pic('grab_6', [6, 0], -3),
     // Gravity of the Jawline
     pull0: pic('pull_0'), pull1: pic('pull_1', [3, 0]), pull2: pic('pull_2', [2, 0], 0, 1.03), pull3: pic('pull_3', [-3, 0], -5), pull4: pic('pull_4', [-4, 0], -3), pull5: pic('pull_5'), pull6: pic('pull_6'),
-    // Jawline Uppercut: người bật khỏi đất, cằm đi trước
-    chin0: pic('chin_0', [-2, 0]), chin1: pic('chin_1'), chin2: hit('extra', 'chin_2', [0, -10], 6, 1, 24), chin3: pic('chin_3', [15, -36], 6, 1.06), chin4: pic('chin_4', [13, -32]), chin5: pic('chin_5', [6, -14]), chin6: pic('chin_6', [6, 0]), chin7: pic('chin_7', [2, 0]),
     // Sigma Stance
-    sigma0: pic('sigma_0'), sigma1: pic('sigma_1'), sigma2: pic('sigma_2', [0, 0], -1, 1.01), sigma5: pic('sigma_5'), catch1: pic('sigma_3', [4, 0], 2, 1.03), catch2: pic('sigma_6', [8, 0], 3, 1.03), glasses: pic('sigma_7'), cool: pic('sigma_8'), cool2: pic('sigma_11'),
-    // Falling Like GDP
-    chair0: pic('chair_0', [0, -4]), chair1: pic('chair_1', [0, -2]), chair2: pic('chair_2', [0, 0], 0, [1.06, 0.94]), chair3: pic('chair_2'), chair4: pic('chair_3'),
-    // Jawline Slash
-    turn0: pic('cut_0', [-4, 0], -4), cutA: hit('ult', 'cut_2', [0, 0], 4), turnA: pic('cut_3', [2, 0], -4), cutB: hit('ult', 'cut_4', [0, 0], 8, 1.06, 26), turnB: pic('cut_1', [-2, 0], -4), cutC: hit('ult', 'cut_2', [6, 0], 9, 1.08, 24), windX: pic('cut_0', [-10, 0], -11, 1.05), windY: pic('ascend_1', [-8, 0], -8, 1.05), cutX: pic('cut_2', [22, 0], 12, 1.2), smirk: pic('cut_5', [6, 0]),
+    sigma0: pic('sigma_0'), sigma1: pic('sigma_1'), sigma2: pic('sigma_2', [0, 0], -1, 1.01), sigma5: pic('sigma_5'), counter1: pic('sigma_3', [4, 0], 2, 1.03), counter2: pic('sigma_6', [8, 0], 3, 1.03), glasses: pic('sigma_7'), cool: pic('sigma_8'), cool2: pic('sigma_11'),
     // Sigma Meteor
     meteor0: pic('jump_1', [0, -2]), meteor1: pic('dive_0', [0, -4]), meteor2: pic('dive_0', [0, -8], 0, 1.05), meteor3: pic('dive_1', [0, -12]), meteor4: pic('dive_2', [-26, -46], 66), meteor5: pic('dive_2', [-26, -46], 70, 1.06), crash: pic('dive_3', [6, 0], 0, 1.08), crash2: pic('dive_3', [4, 0]), crash3: pic('dive_3', [2, 0], 0, [1, 1.03]),
     // Sigma Grindset, Ascended, Gigachad Mode
@@ -66,20 +67,23 @@ export const source: PictureSource = {
     j4: { startup: ['hammer0', 'hammer1', 'hammer3'], active: ['hammer4', 'hammer2', 'hammer2', 'hammer5', 'hammer5'], recovery: ['hammer5', 'hammer6', 'hammer7', 'idle1'] },
     dashJ: { startup: ['comb0', 'comb1', 'comb2'], active: ['comb3'], recovery: ['comb3', 'stop', 'comb4', 'idle1'] },
     launch: { startup: ['curl0', 'curl1', 'curl2'], active: ['curl3'], recovery: ['curl3', 'curl4', 'curl5', 'curl6', 'idle1'] },
-    sweep: { startup: ['push0', 'push1', 'push2'], active: ['push3'], recovery: ['push3', 'push4', 'push5', 'push6'] },
+    sweep: { startup: ['beat1', 'beat2'], active: ['drop0'], recovery: ['drop0', 'drop1', 'nod0', 'idle1'] },
     airJ: { startup: ['lounge0', 'lounge1'], active: ['lounge2'], recovery: ['lounge2', 'lounge3', 'jumpDown'] }, airJ2: { startup: ['dunk0', 'dunk1'], active: ['dunk2'], recovery: ['dunk2', 'dunk3', 'jumpDown'] },
-    neutralS: { startup: ['beat0', 'beat1', 'beat2'], active: ['drop0', 'nod0', 'drop1', 'nod1', 'drop2'], recovery: ['drop2', 'nod0', 'relax', 'idle1'] },
-    forwardS: { startup: ['grab0'], active: ['grab1'], recovery: ['grab1', 'grabMiss', 'wipe', 'dust', 'idle1'], hit: ['throw', 'slam', 'wipe', 'dust'], hold: SETS.map(([pose]) => pose), victim: SETS.map(([, x, y, angle]) => ({ x, y, angle })) },
-    upS: { startup: ['pull0', 'pull1'], active: ['pull2'], recovery: ['pull3', 'pull4', 'pull4', 'pull5', 'pull6'] },
-    extra: { startup: ['chin0', 'chin1'], active: ['chin2', 'chin3'], recovery: ['chin3', 'chin4', 'chin5', 'chin6', 'chin7', 'chin7', 'idle1'] },
+    neutralS: { startup: ['load0', 'load1', 'load2'], charging: { poses: ['load2', 'load3'], each: 7 }, active: ['load5'], recovery: ['load5', 'load6', 'load7', 'idle1'] },
+    forwardS: { startup: ['reach0'], active: ['carry0'], recovery: ['carry0', 'grabMiss', 'idle1'], hit: ['slam', 'dusting', 'idle1'], hold: CARRY.map(([pose]) => pose), victim: CARRY.map(([, x, y, angle]) => ({ x, y, angle })) },
+    upS: { startup: ['crouch', 'catch0'], active: ['carry0', 'catch1', 'catch2'], recovery: ['catch3', 'catch5', 'idle1'], hit: ['catch4', 'catch6', 'idle1'], hold: ['catch2', 'catch2', 'catch3', 'catch3', 'catch4'],
+      victim: [{ x: 8, y: 122, angle: 90 }, { x: 4, y: 128, angle: 100 }, { x: 14, y: 112, angle: 120 }, { x: 30, y: 80, angle: 140 }, { x: 46, y: 22, angle: 180 }] },
+    extra: { startup: ['pull0', 'pull1'], active: ['pull2'], recovery: ['pull3', 'pull4', 'pull4', 'pull5', 'pull6'] },
     support: { startup: ['grind0', 'grind1'], active: ['grind2'], recovery: ['grind2', 'grind3'] },
     transform: { startup: ['ascend0', 'ascend1'], active: ['ascend2'], recovery: ['ascend2', 'ascend3', 'ascend3', 'ascend4', 'ascend5', 'ascend6', 'ascend7'] },
-    downS: { startup: ['sigma0'], active: { poses: ['sigma1', 'sigma2'], each: 6 }, recovery: ['sigma5', 'idle1'], hit: ['catch1', 'catch2', 'glasses', 'cool', 'cool2'] },
+    downS: { startup: ['sigma0'], active: { poses: ['sigma1', 'sigma2'], each: 6 }, recovery: ['sigma5', 'idle1'], hit: ['counter1', 'counter2', 'glasses', 'cool', 'cool2'] },
     throwJ: { startup: ['reach0'], active: ['reach1'], recovery: ['reach1', 'grabMiss', 'idle1'], hold: ['hug', 'scoop', 'hoist', 'hoist', 'toss'], hit: ['toss'],
       victim: [{ x: 30, y: 42, angle: 0 }, { x: 30, y: 62, angle: -20 }, { x: 8, y: 116, angle: -80 }, { x: 8, y: 118, angle: -84 }, { x: 38, y: 108, angle: 40 }] },
     burst: { startup: ['burst0'], active: ['burst1'], recovery: ['burst2', 'statue', 'idle1'] },
-    airS: { startup: ['chair0'], active: ['chair1'], recovery: ['chair2', 'chair3', 'chair4'] },
-    ult: { startup: ['turn0'], active: ['cutA', 'turnA', 'cutB', 'turnB', 'cutC', 'windY', 'windX', 'windX', 'cutX', 'cutX', 'cutX'], recovery: ['cutX', 'smirk', 'glasses', 'cool', 'idle1'] },
+    // rơi ở 23 ô đầu của phần ra đòn, chạm đất thì sim nhảy tới khung 33: sang dáng đáp
+    airS: { startup: ['meteor0', 'catch2'], active: [...Array.from({ length: 24 }, () => 'catch3'), ...Array.from({ length: 5 }, () => 'catch4')], recovery: ['catch4', 'catch5', 'idle1'] },
+    // đi bộ 62 khung, giơ tay, rồi tát ở khung 69
+    ult: { startup: [...WALK, ...WALK, 'windup', 'windup'], active: ['slapping'], recovery: ['slapped', 'slapped', 'lookaway', 'lookaway', 'idle1'] },
     // lao ở 26 khung đầu của phần ra đòn (13 ô), chạm đất là sang ô thứ 14
     airUlt: { startup: ['meteor0', 'meteor1', 'meteor2', 'meteor3'], active: [...Array.from({ length: 13 }, (_, i) => (i < 4 ? 'meteor4' : 'meteor5')), 'crash', 'crash', 'crash'], recovery: ['crash2', 'crash3', 'up4', 'wipe', 'dust', 'idle1'] },
     super: { startup: ['mode0'], active: ['mode1'], recovery: ['mode1', 'grabMiss', 'stop', 'idle1'], hit: ['toss', 'dust'] },

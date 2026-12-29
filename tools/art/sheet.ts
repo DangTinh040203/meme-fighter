@@ -10,7 +10,7 @@ export const SCALE = 2;                       // px ảnh cho 1 px logic
 export type Poses = Readonly<Record<string, Pose>>;
 /** Tên pose; viết lại một tên hai lần thì pose đó chiếm gấp đôi thời gian. */
 export type ClipSource = readonly string[] | { poses: readonly string[]; each: number };
-export interface MoveSource { startup: ClipSource; active: ClipSource; recovery: ClipSource; hold?: ClipSource; victim?: readonly Victim[]; hit?: ClipSource }
+export interface MoveSource { startup: ClipSource; active: ClipSource; recovery: ClipSource; hold?: ClipSource; charging?: ClipSource; victim?: readonly Victim[]; hit?: ClipSource }
 /** p2: màu gốc -> màu của người chơi 2 khi đấu gương (chữ thường, đủ 6 số).
  * portrait: pose riêng và khung ảnh vuông [x, y, cạnh] px logic, y hướng xuống. Chỉ mép DƯỚI được phép cắt ngang hình. */
 export interface CharacterSource { rig: Rig; poses: Poses; p2: Readonly<Record<string, string>>; portrait: { pose: Pose; view: readonly [number, number, number] }; actions: Readonly<Record<ActionClip, ClipSource>>; moves: Readonly<Record<Exclude<MoveId, 'j5' | 'extra2'>, MoveSource> & Partial<Record<'j5' | 'extra2', MoveSource>>> }

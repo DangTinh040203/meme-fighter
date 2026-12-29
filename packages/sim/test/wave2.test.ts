@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { Btn, BURST_COST, characters, KNOCKDOWN_FRAMES, METER_BAR, STAMINA_MAX } from '../src/index.ts';
 import type { GameState } from '../src/index.ts';
 import { fight, run, runUntil } from './helpers.ts';
-const { RIGHT, DOWN, UP, ATTACK, JUMP, SKILL, DASH, SUPER, BURST } = Btn;
+const { RIGHT, DOWN, ATTACK, JUMP, SKILL, DASH, SUPER, BURST } = Btn;
 const types = (events: { type: string }[]) => events.map((e) => e.type);
 const landed = (move: string) => (s: GameState) => s.events.some((e) => e.type === 'hit' && e.move === move);
 
@@ -81,14 +81,6 @@ test('GỒNG xuyên qua được chữ WOW rồi đấm tới', () => {
   const events = run(s, 160);
   expect(types(events)).toContain('armor');
   expect(events.some((e) => e.type === 'hit' && e.move === 'ult')).toBe(true);
-});
-test('Jawline Slash chịu được đòn nhỏ khi đang chém', () => {
-  const s = fight('gigachad', 'doge', { gap: 110, meter: [METER_BAR, 0] });
-  run(s, 1, SUPER);
-  runUntil(s, (q) => q.freeze === 0);
-  run(s, 1, 0, UP | ATTACK);
-  expect(types(run(s, 52))).toEqual(expect.arrayContaining(['hit']));
-  expect(s.fighters[1].hp).toBeLessThan(900);
 });
 test('đòn nhiều nhịp: mỗi cửa sổ trúng một lần, chỉ nhịp cuối làm ngã', () => {
   const m = characters.doge.moves.dashJ,

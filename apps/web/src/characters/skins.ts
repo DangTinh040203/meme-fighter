@@ -34,6 +34,7 @@ import temple from '../art/scenes/temple.webp';
 import launchpad from '../art/stages/launchpad.webp';
 import { boneRain } from '../render/airUlts/boneRain.ts';
 import { makeItRain } from '../render/airUlts/makeItRain.ts';
+import { loadingPunch } from '../render/airUlts/loadingPunch.ts';
 import { sigmaMeteor } from '../render/airUlts/sigmaMeteor.ts';
 import type { CharacterArt } from '../render/animation.ts';
 import { dogeScene } from '../render/cinematics/doge.ts';
@@ -144,26 +145,24 @@ export const skins: Record<CharacterId, Skin> = {
     color: 0x9aa0a6,
     hitWords: ['YES.', 'GIGA', 'SIGMA', 'CHIN', 'BUILT DIFFERENT'],
     moveWords: {
-      j4: 'HAMMER!',
       launch: 'CURLED!',
-      sweep: 'PUSH-UP!',
+      sweep: 'FLOOR IS WEAK!',
       dashJ: 'NICE HAIR!',
       airJ2: 'SLAM DUNK!',
-      neutralS: 'BASS DROP!',
-      forwardS: '3 SETS DONE',
-      upS: 'COME HERE.',
-      extra: 'CHIN!!!',
+      neutralS: 'PUNCH LOADED!',
+      forwardS: 'DELIVERED!',
+      upS: 'CAUGHT ONE!',
+      extra: 'COME HERE.',
       support: 'ON MY GRIND',
-      transform: 'ASCENDED!!!',
-      airS: 'MARKET CRASH!',
+      airS: 'HUMBLE DOWN!',
       airUlt: 'SIGMA METEOR!',
       throwJ: 'LIGHT WEIGHT',
-      ult: 'JAWLINE SLASH!!!',
+      ult: 'RESPECTFULLY, NO!',
     },
     winQuote: 'I did not win. You simply lost.',
     art: chadArt,
     fx: gigachadFx,
-    paint: { airUlt: sigmaMeteor },
+    paint: { airUlt: sigmaMeteor, neutralS: loadingPunch },
     cinematic: play(gigachadScene),
     scenery: { 'scene-gym': gym, 'scene-temple': temple },
     looks: [

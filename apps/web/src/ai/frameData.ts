@@ -1,4 +1,4 @@
-import { DECOY_FUSE, HOVER_RISE, PREJUMP_FRAMES, PX, findBehavior } from '@meme/sim';
+import { AIR_GRAB_HEIGHT, DECOY_FUSE, HOVER_RISE, PREJUMP_FRAMES, PX, findBehavior } from '@meme/sim';
 import type { CharacterDef, MoveDef, MoveId } from '@meme/sim';
 
 export interface Spot {
@@ -70,7 +70,8 @@ export function contactFrame(
     object = findBehavior(m, 'object');
   if (grab) {
     const o = spot(m.startup + 1);
-    return o.y === 0 && o.gap >= 0 && o.gap <= grab.range ? m.startup + 1 : 0;
+    const level = grab.air ? o.y > 0 && Math.abs(o.y - height) <= AIR_GRAB_HEIGHT : o.y === 0; // vật trên không chỉ bắt người đang bay
+    return level && o.gap >= 0 && o.gap <= grab.range ? m.startup + 1 : 0;
   }
   if (field) return field.from;
   if (object) {

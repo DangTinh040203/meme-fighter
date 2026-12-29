@@ -8,23 +8,23 @@ const types = (events: { type: string }[]) => events.map((e) => e.type);
 const SUPLEX = RIGHT | SKILL;
 
 test.each([
-  [60, 790],
-  [61, 940],
-])('Tạ Người ở khoảng cách %i px: Doge còn %i máu', (gap, hp) => {
+  [62, 840],
+  [63, 940],
+])('Wall Delivery ở khoảng cách %i px: Doge còn %i máu', (gap, hp) => {
   const s = fight('gigachad', 'doge', { gap });
   run(s, 1, SUPLEX, DOWN);
   run(s, 80, 0, DOWN); // đỡ cũng không cản được túm
   expect(s.fighters[1].hp).toBe(hp);
 });
 
-test('giữ 52 khung (ba lần nâng) rồi mới quật, đối thủ ngã', () => {
+test('bế chạy 30 khung rồi mới quật, đối thủ ngã', () => {
   const s = fight('gigachad', 'doge', { gap: 50 });
   run(s, 1, SUPLEX);
   runUntil(s, (q) => q.events.some((e) => e.type === 'grab'));
-  run(s, 51);
+  run(s, 29);
   expect([s.fighters[1].action, s.fighters[1].hp]).toEqual(['grabbed', 940]);
   run(s, 1);
-  expect([s.fighters[1].action, s.fighters[1].hp]).toEqual(['falling', 790]);
+  expect([s.fighters[1].action, s.fighters[1].hp]).toEqual(['falling', 840]);
 });
 
 test('giữ phím nhảy thì không bị túm', () => {
@@ -46,7 +46,7 @@ test('túm phá được Sigma Stance', () => {
   const s = fight('gigachad', 'gigachad', { gap: 50 });
   run(s, 1, SUPLEX, DOWN | SKILL);
   expect(types(run(s, 80))).toContain('grab');
-  expect(s.fighters[1].hp).toBe(950);
+  expect(s.fighters[1].hp).toBe(1000);
 });
 
 test('cùng khung: đòn đánh thắng túm, hai cú túm thì cùng trượt', () => {

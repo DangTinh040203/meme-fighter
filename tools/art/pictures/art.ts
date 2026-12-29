@@ -40,6 +40,6 @@ export function buildPictures(src: PictureSource, def: CharacterDef, cuts: Cuts)
     scale: PX, cell: { w: x + room + Math.max(...all.map((c) => c[2]! - c[4]!)), h: y + room + Math.max(...all.map((c) => c[3]! - c[5]!)), x, y }, poses: names, frames: all.map((c) => [c[0]!, c[1]!, c[2]!, c[3]!, x - c[4]!, y - c[5]!, ...(c[6] ? [c[6]] : [])]),
     turns: names.map((k) => { const p = named.poses[k]!, { move = [0, 0], rot = 0, scale = 1 } = p.root ?? {}, [sx, sy] = typeof scale === 'number' ? [scale, scale] : scale; cutOf(cuts, p); return [used.indexOf(p.body!.art!), r3(move[0]), r3(move[1]), r3(rot), r3(sx), r3(sy)]; }),
     actions: map(named.actions, clip),
-    moves: map(named.moves, (m) => ({ startup: clip(m.startup), active: clip(m.active), recovery: clip(m.recovery), ...(m.hold && { hold: clip(m.hold) }), ...(m.victim && { victim: m.victim }), ...(m.hit && { hit: clip(m.hit) }) })),
+    moves: map(named.moves, (m) => ({ startup: clip(m.startup), active: clip(m.active), recovery: clip(m.recovery), ...(m.hold && { hold: clip(m.hold) }), ...(m.charging && { charging: clip(m.charging) }), ...(m.victim && { victim: m.victim }), ...(m.hit && { hit: clip(m.hit) }) })),
   };
 }

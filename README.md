@@ -41,9 +41,9 @@ Cách bấm theo kiểu Bleach vs Naruto.
 
 | | Doge (hiếu động) | Gigachad (trâu) | Safecracker (ranh ma) | Spin Cat (phân thân) |
 |---|---|---|---|---|
-| U | Boomerbone: xương bay đi rồi về, U nữa là Fetch! (chớp tới chỗ xương) | nện nhạc, có sóng đất | ném ổ khoá | Cat Sandwich: phân thân chạy từ sau lưng tới, kẹp hai bên |
-| A/D + U | Zoomies: chạy nhanh 5 giây | vật nâng tạ | Back Door: hiện ra sau lưng, U nữa là vặn khoá | giống U |
-| W + U | tên lửa, U nữa là Bad Landing: cắm đầu xuống, địch nảy sàn | hút đối thủ lại, U nữa là móc hàm | móc bay | Spin Up: xoay bay lên, U nữa là Big Spin |
+| U | Boomerbone: xương bay đi rồi về, U nữa là Fetch! (chớp tới chỗ xương) | đấm "Loading...": giữ để gồng, vừa đi vừa chịu một đòn | ném ổ khoá | Cat Sandwich: phân thân chạy từ sau lưng tới, kẹp hai bên |
+| A/D + U | Zoomies: chạy nhanh 5 giây | Wall Delivery: túm rồi bế tới tường | Back Door: hiện ra sau lưng, U nữa là vặn khoá | giống U |
+| W + U | tên lửa, U nữa là Bad Landing: cắm đầu xuống, địch nảy sàn | chụp người đang bay, U nữa là hút bằng quai hàm | móc bay | Spin Up: xoay bay lên, U nữa là Big Spin |
 | S + U | thả Doge giả phát nổ, bấm nữa thì tự kích nổ | thế phản đòn | đặt két bẫy, khoá 45 khung | OIIA!: hét hai nhịp, U nữa là hét to hơn |
 | W + I | ăn vặt, hồi 150 máu | đau hơn 20%, hút máu 6 giây | tàng hình 4 giây | Moon Spin: hai con mèo ném cả mặt trăng xuống |
 | J + K | Swole Doge: to, chậm, rung sàn; sóng BONK, húc tàu hoả, đạp từ trên trời | không có | Day Job: ba bản vẽ, thước dây, két bập liền | OIIA Overdrive: mèo vàng, W + U chớp ra sau lưng ba lần |
@@ -60,6 +60,8 @@ Cách bấm theo kiểu Bleach vs Naruto.
 | Brain Freeze Mart | sàn băng trơn, còn đà trượt |
 | Soggy Street | lội nước, chạy và lướt chậm |
 | Totally Fine | phòng cháy: máu rỉ dần (không xuống dưới 60), cột lửa phụt hai bên |
+
+Gigachad là đô vật: không có đạn, chuỗi J chỉ ba nhát, S + J dậm sàn hai bên, I đi bộ tới tát (đòn đánh không cản được). Mỗi lần vật trúng đau thêm 5%, tối đa 5 lần.
 
 ## Kiểm tra
 
