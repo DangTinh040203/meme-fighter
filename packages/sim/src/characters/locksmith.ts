@@ -1,4 +1,5 @@
 import type { CharacterDef, HitWindow, MoveDef, NormalId } from '../types.ts';
+import { LAUNCH_LOW } from '../constants.ts';
 import { makeNormals } from './normals.ts';
 
 const base = makeNormals({ damagePct: 108, startupAdd: 1, reachPct: 95 });
@@ -46,7 +47,7 @@ const normals: Record<NormalId | 'extra2', MoveDef> = {
     },
   ),
   // xà beng dài: với xa hơn, hất thấp hơn
-  launch: own('launch', 'Pop the Lid', { x: 0, y: 20, w: 80, h: 78 }, { launch: 700 }),
+  launch: own('launch', 'Pop the Lid', { x: 0, y: 20, w: 80, h: 78 }, { launch: LAUNCH_LOW }),
   // móc chân kéo lại sát người, không làm ngã
   sweep: own(
     'sweep',

@@ -68,6 +68,7 @@ describe.each(['doge', 'gigachad', 'locksmith', 'oiia'] as const)('%s', (who) =>
     runUntil(s, landed('launch'));
     // W + U của Safecracker chỉ là móc đu, nên thử bằng ổ khoá
     const id = who === 'locksmith' ? 'neutralS' : 'upS';
+    if (who === 'locksmith') run(s, 20); // hất thấp: chờ họ rơi xuống ngang tầm ổ khoá rồi mới ném
     run(s, 1, who === 'locksmith' ? SKILL : UP | SKILL);
     runUntil(s, landed(id));
     expect(s.events.find((e) => e.type === 'hit')?.value).toBe(2);

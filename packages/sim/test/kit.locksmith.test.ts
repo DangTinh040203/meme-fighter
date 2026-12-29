@@ -53,6 +53,12 @@ describe.each([0, 1] as const)('Safecracker ở phía người chơi %i', (me) =
     };
     expect(hit(true)).toBeGreaterThan(hit(false) + 25);
   });
+  test('giữ J từ J1: chuỗi đi tới J4 mà J4 không gồng', () => {
+    const k = side(me, 40);
+    const events = k.go(120, ATTACK);
+    expect(events.some((e) => e.type === 'moveStart' && e.fighter === me && e.move === 'j4')).toBe(true);
+    expect(self(k).charge).toBe(0);
+  });
   test('W + J: xà beng dài, với được người cách 80 px', () => {
     const k = side(me, 80);
     expect(mine(k, [...k.go(1, UP | ATTACK), ...k.go(30)], 'hit', 'launch')).toBe(1);
