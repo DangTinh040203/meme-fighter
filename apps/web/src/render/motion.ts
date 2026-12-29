@@ -38,7 +38,11 @@ export function warpAt(s: Readonly<GameState>, i: PlayerIndex, landed: number): 
     squash = f.actionFrame <= KNOCKDOWN_FRAMES ? 0.16 * spring(f.actionFrame - 1) : 0;
   else if (f.action === 'jump') squash = -0.1 * Math.min(1, Math.abs(f.vy) / 1000);
   else if (f.action === 'prejump') squash = 0.08;
-  else if (f.y === 0 && (f.action === 'idle' || f.action === 'run' || f.action === 'guard')) squash = 0.17 * spring(landed);
+  else if (f.move === 'ult' && f.action === 'move') {
+    // tuyệt chiêu: mỗi cú trong chuỗi nhoài người tới rồi rụt lại
+    const hit = moveOf(f)?.hitboxes.findLast((h) => h.from <= f.actionFrame);
+    if (hit) dx = f.facing * 8 * Math.exp((hit.from - f.actionFrame) / 2.2);
+  } else if (f.y === 0 && (f.action === 'idle' || f.action === 'run' || f.action === 'guard')) squash = 0.17 * spring(landed);
   return { dx, sx: 1 + squash * 0.8, sy: 1 - squash };
 }
 
@@ -48,6 +52,8 @@ export interface Ghost {
   y: number;
   scale: number;
   alpha: number;
+  /** vẽ dáng của chừng này khung trước, thay vì dáng hiện tại */
+  back?: number;
 }
 const TRAIL = 4,
   APART = 2;
@@ -65,6 +71,15 @@ export function ghostsAt(s: Readonly<GameState>, i: PlayerIndex): Ghost[] {
     [vx, vy, age] = [(rush.dx * f.facing) / n / 100, rush.dy / n / 100, Math.min(n, f.actionFrame - rush.from + 1)];
   }
   const out: Ghost[] = [];
+  const hot = f.move === 'ult' && m ? f.actionFrame - m.startup : 0;
+  if (m && hot > 0 && hot <= m.active + 8) {
+    // tuyệt chiêu: cú trước còn lưu lại sau lưng cú này
+    const [first] = m.hitboxes,
+      gap = first ? Math.max(3, first.to - first.from + 1) : 4;
+    return [1, 2, 3]
+      .filter((k) => k * gap < f.actionFrame)
+      .map((k) => ({ x: -f.facing * k * 7, y: 0, scale: 1, alpha: 0.4 - 0.1 * k, back: k * gap }));
+  }
   const late = rush && f.action === 'move' ? Math.max(0, f.actionFrame - rush.to) : 0; // hết lao thì bóng tan dần từ xa tới gần
   for (let k = 1; k <= TRAIL; k++) {
     const back = k * APART;
@@ -119,7 +134,7 @@ export interface Shot {
   x: number;
   y: number;
 }
-const REST: Shot = { zoom: 1, x: VIEW.width / 2, y: VIEW.height / 2 };
+export const REST: Shot = { zoom: 1, x: VIEW.width / 2, y: VIEW.height / 2 };
 /** Máy quay chồm tới chỗ trúng đòn rồi lùi ra êm. Không bao giờ để lộ ra ngoài mép sàn đấu. */
 export function shotAt(frame: number, b: Blow | null): Shot {
   const t = b ? frame - b.at : -1;
@@ -131,6 +146,35 @@ export function shotAt(frame: number, b: Blow | null): Shot {
   return { zoom, x: pull(b.x, VIEW.width), y: pull(b.y, VIEW.height) };
 }
 
+/** Máy quay muốn đứng ở đâu trong lúc tung tuyệt chiêu; `null` = về chỗ cũ. FightScene cho nó trôi dần tới đó. */
+export function pushFor(s: Readonly<GameState>): Shot | null {
+  if (s.cinematic || s.freeze > 0) return null; // lúc đứng hình thì chân dung đang chiếm màn hình
+  const who = s.fighters.find((f) => {
+    const m = moveOf(f);
+    return f.action === 'move' && f.move === 'ult' && !!m && f.actionFrame <= m.startup + m.active + 8;
+  });
+  if (!who) return null;
+  const foe = s.fighters[who === s.fighters[0] ? 1 : 0],
+    apart = Math.abs(foe.x - who.x) / 100;
+  return { zoom: Math.max(1, Math.min(1.3, 460 / (apart + 260))), x: (who.x + foe.x) / 200, y: VIEW.floorY - 70 };
+}
+/** Trôi từ `a` về phía `b` (null = toàn cảnh) trong `ms`. */
+export function glide(a: Shot, b: Shot | null, ms: number): Shot {
+  const to = b ?? REST,
+    k = 1 - Math.exp(-Math.max(0, ms) / 170),
+    go = (p: number, q: number) => (Math.abs(q - p) < 0.0005 ? q : p + (q - p) * k);
+  return { zoom: go(a.zoom, to.zoom), x: go(a.x, to.x), y: go(a.y, to.y) };
+}
+/** Gộp hai máy quay thành một, vẫn không để lộ ra ngoài mép sàn đấu. */
+export function join(a: Shot, b: Shot): Shot {
+  const zoom = a.zoom * b.zoom,
+    fit = (to: number, size: number) => {
+      const room = (size / 2) * (1 - 1 / zoom);
+      return size / 2 + Math.max(-room, Math.min(room, to - size / 2));
+    };
+  return { zoom, x: fit(a.x + b.x - REST.x, VIEW.width), y: fit(a.y + b.y - REST.y, VIEW.height) };
+}
+
 /** Đứng hình để tung tuyệt chiêu: ai ra đòn, đã qua mấy khung trên tổng bao nhiêu. */
 export function activation(s: Readonly<GameState>): { who: PlayerIndex; t: number; n: number } | null {
   if (s.cinematic || s.freeze <= 0) return null;
@@ -139,15 +183,15 @@ export function activation(s: Readonly<GameState>): { who: PlayerIndex; t: numbe
   const n = s.fighters[who].move === 'super' ? SUPER_FREEZE_FRAMES : ULT_FREEZE_FRAMES;
   return { who, t: Math.max(0, n - s.freeze), n };
 }
-/** Vạch tốc độ toả ra quanh một điểm: mỗi vạch là một tam giác [x, y] x 3. Đổi hình mỗi 2 khung. */
+/** Vạch tốc độ toả ra quanh một điểm: mỗi vạch là một tam giác [x, y] x 3, phóng dần ra ngoài. `t` có thể lẻ. */
 export function speedLines(cx: number, cy: number, t: number): (readonly [number, number, number, number, number, number])[] {
-  const seed = Math.trunc(t / 2),
-    near = 46 + 60 * (1 - easeOut(t / 8));
+  const near = 46 + 60 * (1 - easeOut(t / 8));
   return Array.from({ length: 34 }, (_, k) => {
-    const r = Math.abs(Math.sin((k + 1) * 12.9898 + seed * 78.233) * 43758.5453) % 1,
+    const r = Math.abs(Math.sin((k + 1) * 12.9898) * 43758.5453) % 1,
+      go = (r * 7 + t * (0.05 + 0.04 * r)) % 1, // 0 lúc vừa sinh, 1 lúc bay mất; hai đầu đều mảnh dần nên không chớp
       a = ((k + r * 0.8) / 34) * Math.PI * 2,
-      w = 0.012 + 0.022 * r,
-      from = near * (1 + r * 0.9);
+      w = (0.014 + 0.026 * r) * Math.sin(go * Math.PI),
+      from = near * (1 + go * 2.2);
     return [
       cx + Math.cos(a) * from * 1.35,
       cy + Math.sin(a) * from,

@@ -4,7 +4,7 @@ import type { FighterState, GameEvent, GameState } from '@meme/sim';
 import { skins } from '../src/characters/skins.ts';
 import { effectsFor, impactOf } from '../src/render/effects.ts';
 import { HudModel } from '../src/render/hudModel.ts';
-import { activation, ghostsAt, runDust, shotAt, speedLines, warpAt } from '../src/render/motion.ts';
+import { REST, activation, ghostsAt, glide, join, pushFor, runDust, shotAt, speedLines, warpAt } from '../src/render/motion.ts';
 
 const scene = (one: Partial<FighterState>, two: Partial<FighterState> = {}, more: Partial<GameState> = {}) => {
   const s = Object.assign(createMatch('doge', 'gigachad'), { phase: 'fight' }, more);
@@ -55,6 +55,25 @@ test('máy quay chồm nhẹ tới chỗ trúng đòn, không lộ mép sàn, xo
     expect(v.x - 320 / v.zoom).toBeGreaterThanOrEqual(-1e-9);
     expect(v.y + 180 / v.zoom).toBeLessThanOrEqual(360 + 1e-9);
   }
+});
+test('tuyệt chiêu: bóng của cú trước lưu lại sau lưng, máy quay trôi lại gần rồi trôi về, không lộ mép sàn', () => {
+  const at = (actionFrame: number) => scene({ action: 'move', move: 'ult', actionFrame, x: 30000 }, { x: 36000 });
+  const ghosts = ghostsAt(at(30), 0);
+  expect(ghosts.map((g) => g.back)).toEqual([3, 6, 9]);
+  for (const g of ghosts) expect(g.x).toBeLessThan(0);
+  expect(warpAt(at(18), 0, 99).dx).toBeGreaterThan(warpAt(at(21), 0, 99).dx);
+  expect(pushFor(scene({}))).toBeNull();
+  let v = REST;
+  for (let i = 0; i < 60; i++) {
+    const next = glide(v, pushFor(at(30)), 1000 / 60);
+    expect(Math.abs(next.zoom - v.zoom)).toBeLessThan(0.03);
+    v = next;
+  }
+  expect(v.zoom).toBeGreaterThan(1.1);
+  const both = join(v, shotAt(104, { at: 100, x: 640, y: 290, power: 2 }));
+  expect(both.x + 320 / both.zoom).toBeLessThanOrEqual(640 + 1e-9);
+  for (let i = 0; i < 200; i++) v = glide(v, null, 1000 / 60);
+  expect(v).toEqual(REST);
 });
 test('đứng hình tung chiêu: đúng người, đúng độ dài của từng loại; vạch tốc độ luôn giống nhau ở cùng một khung', () => {
   const at = (move: 'ult' | 'super', freeze: number) =>

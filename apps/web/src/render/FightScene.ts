@@ -4,6 +4,7 @@ import { skins } from '../characters/skins.ts';
 import { FixedTicker } from '../loop/fixedTicker.ts';
 import type { Match } from '../match/match.ts';
 import type { Stage } from '../stages.ts';
+import { calm } from '../ui/dom.ts';
 import { lookOf } from './animation.ts';
 import type { CinematicView } from './cinematics/types.ts';
 import { VIEW } from './coords.ts';
@@ -12,8 +13,8 @@ import type { EffectSpec } from './effects.ts';
 import { FighterView, fxFrame, fxImage, preloadArt } from './fighterView.ts';
 import { HudModel } from './hudModel.ts';
 import { HudDraw } from './hudView.ts';
-import { activation, easeOut, runDust, shotAt, speedLines } from './motion.ts';
-import type { Blow } from './motion.ts';
+import { REST, activation, easeOut, glide, join, pushFor, runDust, shotAt, speedLines } from './motion.ts';
+import type { Blow, Shot } from './motion.ts';
 
 interface Live {
   obj: Phaser.GameObjects.Image | Phaser.GameObjects.Text;
@@ -48,6 +49,9 @@ export class FightScene extends Phaser.Scene {
   /** khung chạm đất gần nhất của mỗi người, và cú đánh nặng gần nhất: chỉ dùng để vẽ */
   #landed: [number, number] = [-99, -99];
   #blow: Blow | null = null;
+  /** máy quay đang trôi tới tuyệt chiêu; `#now` là giờ của lần vẽ trước */
+  #push: Shot = REST;
+  #now = 0;
   showBoxes = false;
   paused = false;
   constructor() {
@@ -65,6 +69,7 @@ export class FightScene extends Phaser.Scene {
     this.#fx = [[], []];
     this.#landed = [-99, -99];
     this.#blow = null;
+    this.#push = REST;
     this.paused = false;
   }
   preload(): void {
@@ -114,6 +119,10 @@ export class FightScene extends Phaser.Scene {
       this.#before = { frame: s.frame, at: [spot(s.fighters[0]), spot(s.fighters[1])] };
       this.#match.tick();
     });
+    const s = this.#match.state;
+    if (s.cinematic) this.#push = REST;
+    else if (!this.paused) this.#push = glide(this.#push, calm() ? null : pushFor(s), Math.min(50, time - this.#now));
+    this.#now = time;
     this.render();
   }
   /** Màn hình nhanh hơn 60 Hz: vẽ nhân vật trượt dần từ chỗ của nhịp trước tới chỗ của nhịp này. */
@@ -146,7 +155,7 @@ export class FightScene extends Phaser.Scene {
         if (x.punch) this.#blow = { at: e.frame, x: at.x / 100, y: VIEW.floorY - at.y / 100 - 45, power: x.punch };
       }
     }
-    const shot = shotAt(s.frame, s.cinematic ? null : this.#blow);
+    const shot = join(this.#push, shotAt(s.frame, s.cinematic ? null : this.#blow));
     this.cameras.main.setZoom(VIEW.zoom * shot.zoom).centerOn(shot.x, shot.y);
     this.#views.forEach((v, i) => v.update(s, s.frame - this.#landed[i as 0 | 1], this.#slip(i as 0 | 1)));
     this.#dust.forEach((img, i) => {
@@ -219,13 +228,15 @@ export class FightScene extends Phaser.Scene {
     const s = this.#match.state,
       c = s.cinematic;
     if (!c) {
+      if (this.#scene && !calm()) this.cameras.main.flash(220, 255, 255, 255, true); // cảnh kết ở màn trắng, trận đấu hiện ra từ đó
       this.#scene?.destroy();
       this.#scene = null;
     } else {
-      this.#scene ??= skins[s.fighters[c.attacker].char].cinematic(this, s, c.attacker);
-      this.#scene.update(s, c.frame);
+      this.#scene ??= skins[s.fighters[c.attacker].char].cinematic(this, s, c.attacker, `stage-${this.#stage.id}`);
+      // cũng như #slip: vẽ từ nhịp trước trôi dần tới nhịp này
+      if (!this.paused) this.#scene.update(c.frame - 1 + this.#ticker.alpha);
     }
-    for (const v of this.#views) v.visible = !this.#scene?.fullScreen;
+    for (const v of this.#views) v.visible = !this.#scene;
     this.#grey?.setActive(this.#scene?.grey ?? false);
   }
   /** Mỗi hiệu ứng tính lại từ actionFrame mỗi lần vẽ, nên không cần nhớ gì và tua lại vẫn đúng. */
@@ -264,11 +275,12 @@ export class FightScene extends Phaser.Scene {
   /** Tung tuyệt chiêu: vạch tốc độ toả ra từ người ra đòn, chân dung trượt vào, tên chiêu đập xuống. */
   #cutIn(): void {
     const s = this.#match.state,
-      on = activation(s),
+      act = activation(s),
       g = this.#rays.clear();
-    this.#cut.setVisible(!!on);
-    this.#title.setVisible(!!on);
-    if (!on) return;
+    this.#cut.setVisible(!!act);
+    this.#title.setVisible(!!act);
+    if (!act) return;
+    const on = { ...act, t: Math.max(0, act.t - (this.paused ? 0 : 1 - this.#ticker.alpha)) }; // trượt mượt giữa hai nhịp
     const f = s.fighters[on.who],
       look = skins[f.char].looks[lookOf(s, on.who).endsWith('-p2') ? 1 : 0],
       side = on.who === 0 ? 1 : -1,
@@ -285,7 +297,7 @@ export class FightScene extends Phaser.Scene {
     this.#cut
       .setTexture(`${lookOf(s, on.who)}-portrait`)
       .setPosition(320 - side * (480 - 280 * slide - on.t * 0.8 + 260 * out), 362)
-      .setScale(side * 0.6, 0.6);
+      .setScale(side * (0.43 + 0.0018 * on.t), 0.43 + 0.0018 * on.t);
     const pop = easeOut(on.t / 6);
     this.#title
       .setText(characters[f.char].moves[f.move!].name.toUpperCase())

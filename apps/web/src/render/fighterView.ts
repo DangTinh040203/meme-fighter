@@ -3,8 +3,9 @@ import type { GameState, PlayerIndex } from '@meme/sim';
 import fxSheet from '../art/fx/sheet.json' with { type: 'json' };
 import fxSprites from '../art/fx/sprites.png';
 import { skins } from '../characters/skins.ts';
+import { stages } from '../stages.ts';
 import type { Stage } from '../stages.ts';
-import { drawnAt, lookOf, spriteAt } from './animation.ts';
+import { drawnAt, lookOf, poseAt, spriteAt } from './animation.ts';
 import type { SheetInfo } from './animation.ts';
 import { VIEW } from './coords.ts';
 import { ghostsAt, warpAt } from './motion.ts';
@@ -29,6 +30,7 @@ export function preloadArt(scene: Phaser.Scene, s: Readonly<GameState>, stage: S
       look = skin.looks[key.endsWith('-p2') ? 1 : 0];
     sheet(scene, key, look.sprites, skin.art);
     image(scene, `${key}-portrait`, look.portrait);
+    for (const v of stages) if (skin.scenery.includes(v.id)) image(scene, `stage-${v.id}`, v.image);
   }
   sheet(scene, 'fx', fxSprites, fxSheet);
   image(scene, `stage-${stage.id}`, stage.image);
@@ -44,6 +46,12 @@ export const fxImage = (scene: Phaser.Scene): Phaser.GameObjects.Image =>
     .setOrigin(fxSheet.cell.x / fxSheet.cell.w, fxSheet.cell.y / fxSheet.cell.h)
     .setScale(0.5);
 
+/** Trận đấu với người `i` lùi lại `back` khung trong động tác của mình: để vẽ bóng của dáng cũ. */
+const rewound = (s: Readonly<GameState>, i: PlayerIndex, back: number): GameState => {
+  const [a, b] = s.fighters,
+    f = { ...s.fighters[i], actionFrame: Math.max(1, s.fighters[i].actionFrame - back) };
+  return { ...s, fighters: i === 0 ? [f, b] : [a, f] };
+};
 const GHOSTS = 4;
 export class FighterView {
   #img: Phaser.GameObjects.Image;
@@ -91,11 +99,12 @@ export class FighterView {
       const g = ghosts[k];
       img.setVisible(!!g);
       if (!g) return;
+      const p = g.back ? drawnAt(art, poseAt(art, rewound(s, this.#i, g.back), this.#i)) : d;
       img
-        .setFrame(d.frame, false, false)
-        .setPosition(v.x + g.x + d.x * v.flip, VIEW.floorY - v.y - g.y + d.y)
-        .setScale(v.flip * px * g.scale * d.sx, px * g.scale * d.sy)
-        .setAngle(v.angle + d.angle * v.flip)
+        .setFrame(p.frame, false, false)
+        .setPosition(v.x + g.x + p.x * v.flip, VIEW.floorY - v.y - g.y + p.y)
+        .setScale(v.flip * px * g.scale * p.sx, px * g.scale * p.sy)
+        .setAngle(v.angle + p.angle * v.flip)
         .setAlpha(g.alpha);
     });
     this.#shadow

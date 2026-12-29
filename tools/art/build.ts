@@ -7,7 +7,7 @@ import type { CharacterId } from '@meme/sim';
 import { buildPictures } from './pictures/art.ts';
 import type { Cuts, PictureSource } from './pictures/art.ts';
 import { unpacked } from './png.ts';
-import { buildSheet, render } from './sheet.ts';
+import { buildSheet } from './sheet.ts';
 
 const isPng = (b: Buffer) => b.length > 8 && b.readUInt32BE(0) === 0x89504e47;
 export type Files = Readonly<Record<string, Buffer | string>>;
@@ -26,7 +26,6 @@ const targets: Record<string, () => Promise<Files>> = {
   // ảnh của nhân vật do tools/art/pictures/import.ts làm ra; ở đây chỉ dựng chuyển động
   ...Object.fromEntries(characterIds.map((id) => [id, async () => { const { source, cuts } = await load[id](), art = buildPictures(source, characters[id], cuts); console.log(`${id}: ${Object.keys(cuts).length} ảnh, ${art.poses.length} dáng`); return { [`${id}/animations.json`]: json(art) }; }])),
   fx: async () => { const m = await import('./fx.ts'), s = buildSheet(m.rig, m.poses); return { 'fx/sprites.png': s.png, 'fx/sheet.json': json(s.info) }; },
-  stage: async () => { const m = await import('./stage.ts'); return { 'stage.png': render(m.stage(), 1280, 720, '0 0 640 360').asPng() }; },
 };
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2), root = join(dirname(fileURLToPath(import.meta.url)), '../..'), check = args.includes('--check');

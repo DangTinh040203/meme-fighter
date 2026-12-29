@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 const state = 'window.__meme.match.state';
 
-test('Gigachad: mọi chiêu và cả cảnh đại chiêu chạy trọn, đủ hình, không lỗi; đen trắng tới đúng cú búng', async ({ page }) => {
+test('Gigachad: mọi chiêu và cả cảnh đại chiêu chạy trọn, đủ hình, không lỗi; đen trắng tới đúng nhát cằm', async ({ page }) => {
   const problems: string[] = [];
   page.on('pageerror', (e) => problems.push(String(e)));
   page.on('console', (m) => {
@@ -32,7 +32,7 @@ test('Gigachad: mọi chiêu và cả cảnh đại chiêu chạy trọn, đủ 
     await page.waitForFunction(`${state}.fighters[0].move === '${move}'`);
     for (const k of keys) await page.keyboard.up(k);
     if (move !== 'super') continue;
-    for (const at of [20, 80, 155, 192]) {
+    for (const at of [20, 100, 200, 290]) {
       await page.waitForFunction(`${state}.cinematic?.frame >= ${at}`);
       await page.screenshot({ path: `test-results/gigachad-mode-${at}.png` });
     }

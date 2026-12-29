@@ -1,12 +1,10 @@
 import { Resvg } from '@resvg/resvg-js';
 import type { RenderedImage } from '@resvg/resvg-js';
-import type { ActionClip, CharacterArt, Clip, SheetInfo, Victim } from '../../apps/web/src/render/animation.ts';
-import type { CharacterDef, MoveId } from '@meme/sim';
+import type { ActionClip, SheetInfo, Victim } from '../../apps/web/src/render/animation.ts';
+import type { MoveId } from '@meme/sim';
 import { encodePair } from './png.ts';
 import { drawPose } from './rig.ts';
 import type { Pose, Rig } from './rig.ts';
-import { tween } from './tween.ts';
-import type { NamedClip } from './tween.ts';
 
 export const SCALE = 2;                       // px ảnh cho 1 px logic
 export type Poses = Readonly<Record<string, Pose>>;
@@ -19,7 +17,6 @@ export interface CharacterSource { rig: Rig; poses: Poses; p2: Readonly<Record<s
 /** Mép ngoài cùng của phần có màu, px logic, y hướng LÊN như trong sim. */
 export interface Bounds { left: number; right: number; bottom: number; top: number }
 export interface Sheet { info: SheetInfo; png: Buffer; bounds: Readonly<Record<string, Bounds>> }
-export interface Character extends Sheet { art: CharacterArt; p2: Buffer; portrait: Buffer; portraitP2: Buffer; px: number }
 
 export const LIMIT = 4096; // cạnh ảnh lớn nhất mà card đồ hoạ nào cũng mở được
 const PAD = 4, BIG = { w: 560, h: 420, x: 280, y: 300 }; // khung nháp để đo, px logic
@@ -91,19 +88,3 @@ export function buildSheet(rig: Rig, poses: Poses, p2: Readonly<Record<string, s
   const sheet = assemble(rig, poses, p2); if (!sheet) throw new Error(`${Object.keys(poses).length} hình không vừa một ảnh ${LIMIT} px`); return sheet;
 }
 const recolor = (svg: string, map: Readonly<Record<string, string>>) => svg.replace(/#[0-9a-f]{6}(?![0-9a-f])/g, (c) => map[c] ?? c);
-export const PORTRAIT = 480;
-/** Dịch chừng này px thì có một hình xen giữa. Nhân vật nhiều chiêu quá, không vừa một ảnh thì tự thưa bớt. */
-const DENSITY = [4, 5, 6.5, 8, 11, 15, 22, 40];
-export function buildCharacter(src: CharacterSource, def: CharacterDef): Character {
-  const seen = new Map<string, Shot>();
-  for (const px of DENSITY) {
-    const named = tween(src, def, px), sheet = assemble(src.rig, named.poses, src.p2, seen); if (!sheet) continue;
-    const index = new Map(sheet.info.poses.map((k, i) => [k, i])), at = (k: string) => { const i = index.get(k); if (i === undefined) throw new Error(`chưa vẽ pose "${k}"`); return i; };
-    const clip = (c: NamedClip): Clip => ({ poses: c.poses.map(at), ...(c.each && { each: c.each }), ...(c.out && { out: c.out.map(at) }) });
-    const map = <K extends string, A, B>(o: Readonly<Record<K, A>>, f: (a: A) => B) => Object.fromEntries(Object.entries<A>(o).map(([k, v]) => [k, f(v)])) as Record<K, B>;
-    const [vx, vy, vs] = src.portrait.view, face = drawPose(src.rig, src.portrait.pose), portrait = (svg: string) => render(svg, PORTRAIT, PORTRAIT, `${vx} ${vy} ${vs} ${vs}`).asPng();
-    return { ...sheet, px, portrait: portrait(face), portraitP2: portrait(recolor(face, src.p2)), art: { ...sheet.info, actions: map(named.actions, clip),
-      moves: map(named.moves, (m) => ({ startup: clip(m.startup), active: clip(m.active), recovery: clip(m.recovery), ...(m.hold && { hold: clip(m.hold) }), ...(m.victim && { victim: m.victim }), ...(m.hit && { hit: clip(m.hit) }) })) } };
-  }
-  throw new Error('quá nhiều dáng chính cho một ảnh');
-}

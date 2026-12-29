@@ -225,14 +225,14 @@ export const doge: CharacterDef = {
         {
           // các mốc này khớp với cảnh trong apps/web/src/render/cinematics/doge.ts
           type: 'cinematic',
-          duration: 204,
+          duration: 336,
           hits: [
-            { at: 28, damage: 40 },
-            { at: 50, damage: 25 },
-            { at: 66, damage: 25 },
-            { at: 104, damage: 50 },
-            { at: 126, damage: 40 },
-            { at: 186, damage: 160 },
+            { at: 56, damage: 40 },
+            { at: 134, damage: 25 },
+            { at: 176, damage: 25 },
+            { at: 208, damage: 50 },
+            { at: 226, damage: 40 },
+            { at: 300, damage: 160 },
           ],
         },
       ],

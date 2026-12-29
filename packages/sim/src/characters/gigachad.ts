@@ -231,14 +231,14 @@ export const gigachad: CharacterDef = {
         { type: 'commandGrab', range: 8000, lock: 0, recovery: 10, grabsHitstun: true },
         {
           type: 'cinematic',
-          duration: 204,
-          // bốn dáng gồng theo nhịp trống, rồi một cái búng tay
+          duration: 336,
+          // bốn dáng gồng theo nhịp trống, rồi một nhát cằm; khớp với cảnh trong apps/web/src/render/cinematics/gigachad.ts
           hits: [
-            { at: 48, damage: 40 },
-            { at: 72, damage: 40 },
-            { at: 96, damage: 40 },
-            { at: 120, damage: 40 },
-            { at: 174, damage: 240 },
+            { at: 60, damage: 40 },
+            { at: 92, damage: 40 },
+            { at: 124, damage: 40 },
+            { at: 156, damage: 40 },
+            { at: 258, damage: 240 },
           ],
         },
       ],

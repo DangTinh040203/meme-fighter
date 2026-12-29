@@ -10,7 +10,9 @@ import chadPortrait from '../art/gigachad/portrait.webp';
 import chadSpritesP2 from '../art/gigachad/sprites-p2.webp';
 import chadSprites from '../art/gigachad/sprites.webp';
 import type { CharacterArt } from '../render/animation.ts';
-import { portraitCinematic } from '../render/cinematics/portrait.ts';
+import { dogeScene } from '../render/cinematics/doge.ts';
+import { gigachadScene } from '../render/cinematics/gigachad.ts';
+import { play } from '../render/cinematics/player.ts';
 import type { MakeCinematic } from '../render/cinematics/types.ts';
 import type { MoveFxTable } from '../render/moveFx.ts';
 import { dogeFx } from './dogeFx.ts';
@@ -28,6 +30,8 @@ export interface Skin {
   art: CharacterArt;
   fx: MoveFxTable;
   cinematic: MakeCinematic;
+  /** các sàn mà cảnh đại chiêu mượn làm phông nền */
+  scenery: readonly string[];
   looks: readonly [normal: Look, mirror: Look];
 }
 export const skins: Record<CharacterId, Skin> = {
@@ -38,7 +42,8 @@ export const skins: Record<CharacterId, Skin> = {
     winQuote: 'such win. very fighter. wow.',
     art: dogeArt,
     fx: dogeFx,
-    cinematic: portraitCinematic,
+    cinematic: play(dogeScene),
+    scenery: ['launchpad'],
     looks: [
       { color: 0xffc46b, sprites: dogeSprites, portrait: dogePortrait },
       { color: 0xb7aac9, sprites: dogeSpritesP2, portrait: dogePortraitP2 },
@@ -63,7 +68,8 @@ export const skins: Record<CharacterId, Skin> = {
     winQuote: 'I did not win. You simply lost.',
     art: chadArt,
     fx: gigachadFx,
-    cinematic: portraitCinematic,
+    cinematic: play(gigachadScene),
+    scenery: ['gym'],
     looks: [
       { color: 0xdcdee2, sprites: chadSprites, portrait: chadPortrait },
       { color: 0xf2c65c, sprites: chadSpritesP2, portrait: chadPortraitP2 },
