@@ -47,7 +47,7 @@ Object.assign(art.moves.forwardS, {
   ],
 });
 Object.assign(art.moves.downS, { hit: clip('slap') });
-const arts = { doge: art, gigachad: art, locksmith: art },
+const arts = { doge: art, gigachad: art, locksmith: art, oiia: art },
   name = (s: GameState, i: 0 | 1 = 0) => poses[poseAt(art, s, i)]!;
 const scene = (
   a: CharacterId,

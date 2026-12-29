@@ -12,6 +12,8 @@ const dataOf = (s: GameState, p: Projectile) => {
   return b;
 };
 export const projectileRect = (s: GameState, p: Projectile): Rect => worldRect(dataOf(s, p).box, p.x, p.y, p.dir);
+/** Phân thân đã đánh xong: chỉ còn để nhìn. */
+export const isSpent = (s: GameState, p: Projectile): boolean => { const b = dataOf(s, p); return b.lingers === true && p.struck >= (b.hits ?? 1); };
 type ShotData = ReturnType<typeof dataOf>;
 const landed = (b: ShotData, p: Projectile): boolean => (b.vy ?? 0) < 0 && p.y === 0;
 function fly(s: GameState, p: Projectile): void {
@@ -70,8 +72,8 @@ export function stepProjectiles(s: GameState): void {
     const r = projectileRect(s, p);
     return r.right > 0 && r.left < 64000 && (b.range === null || p.traveled <= b.range);
   });
-  for (const mine of s.projectiles.filter((p) => p.owner === 0)) {
-    const theirs = s.projectiles.find((p) => p.owner === 1 && overlaps(projectileRect(s, mine), projectileRect(s, p)));
+  for (const mine of s.projectiles.filter((p) => p.owner === 0 && !isSpent(s, p))) {
+    const theirs = s.projectiles.find((p) => p.owner === 1 && !isSpent(s, p) && overlaps(projectileRect(s, mine), projectileRect(s, p)));
     if (!theirs) continue;
     s.projectiles = s.projectiles.filter((p) => p !== mine && p !== theirs);
     emit(s, 'projectileClash', 0, mine.move);
@@ -79,7 +81,7 @@ export function stepProjectiles(s: GameState): void {
 }
 export function projectileContact(s: GameState, i: PlayerIndex): Contact | null {
   const foe = hurtRect(s.fighters[otherPlayer(i)]);
-  const ready = (q: Projectile): boolean => q.wait === 0 && (!dataOf(s, q).returns || q.struck === (q.back ? 1 : 0));
+  const ready = (q: Projectile): boolean => q.wait === 0 && !isSpent(s, q) && (!dataOf(s, q).returns || q.struck === (q.back ? 1 : 0));
   const p = s.projectiles.find((q) => q.owner === i && ready(q) && overlaps(projectileRect(s, q), foe));
   if (!p) return null;
   const m = moveOfShot(s, p);
@@ -92,7 +94,7 @@ export function projectileContact(s: GameState, i: PlayerIndex): Contact | null 
     fromX: p.x,
     melee: false,
     countsAsMove: p.lead,
-    knockdown: m.knockdown && last,
+    knockdown: m.knockdown && !m.juggle && last,
     launch: last ? m.launch : 0,
     last,
     projectileId: p.id,

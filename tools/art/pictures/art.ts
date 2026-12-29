@@ -10,7 +10,8 @@ import type { NamedClip } from '../tween.ts';
 export const PX = 4;
 /** tên dáng -> [x, y, rộng, cao] trong ảnh, chỗ bàn chân [x, y] trong khung đó, rồi số trang nếu không phải trang đầu */
 export type Cuts = Readonly<Record<string, readonly number[]>>;
-export type PictureSource = Omit<CharacterSource, 'p2' | 'portrait'>;
+/** `clones`: dáng không động tác nào dùng, chỉ để vẽ phân thân. */
+export type PictureSource = Omit<CharacterSource, 'p2' | 'portrait'> & { readonly clones?: readonly string[] };
 export const pictureRig = (cuts: Cuts): Rig => ({ ink: '', line: 0, picture: true, limbs: {}, parts: { body: { at: [0, 0], z: 0, art: Object.fromEntries(Object.keys(cuts).map((k) => [k, { shape: '' }])) } } });
 export const pic = (art: string, move: Vec = [0, 0], rot = 0, scale: number | Vec = 1): Pose => ({ body: { art }, root: { move, rot, scale } });
 export const cutOf = (cuts: Cuts, pose: Pose) => { const c = cuts[pose.body!.art!]; if (!c) throw new Error(`chưa cắt dáng "${pose.body!.art}"`); return c as [number, number, number, number, number, number]; };

@@ -23,6 +23,18 @@ export const moveOf = (f: FighterState): MoveDef | null => (f.action === 'move' 
 const ONCE: readonly MoveId[] = ['j4', 'j5', 'launch', 'sweep', 'dashJ', 'airJ2', 'neutralS', 'forwardS', 'upS', 'downS', 'airS', 'throwJ', 'extra', 'extra2'];
 /** Bit của đòn trong `comboUsed`; 0 = đòn nhẹ và tuyệt chiêu, dùng lại thoải mái. */
 export const onceBit = (id: MoveId): number => (ONCE.includes(id) ? 1 << ONCE.indexOf(id) : 0);
+/** Đánh dấu đòn này đã dùng trong combo. Trả về true nếu đã quá số lần được phép. */
+export function spend(d: FighterState, a: FighterState, id: MoveId): boolean {
+  const bit = onceBit(id);
+  const again = bit << ONCE.length;
+  if (!(d.comboUsed & bit)) {
+    d.comboUsed |= bit;
+    return false;
+  }
+  const over = !defOf(a).twice?.includes(id) || (d.comboUsed & again) !== 0;
+  d.comboUsed |= again;
+  return over;
+}
 /** Bắt đầu đếm combo lại từ đầu. */
 export function clearCombo(f: FighterState): void {
   f.comboHits = 0;
@@ -54,6 +66,7 @@ export function createFighter(char: CharacterId, i: PlayerIndex, meter: number):
     airUltUsed: false,
     dashLeft: 0,
     approach: false,
+    planted: false,
     stamina: STAMINA_MAX,
     pushVel: 0,
     pushLeft: 0,

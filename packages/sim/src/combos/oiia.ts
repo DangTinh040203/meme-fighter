@@ -1,0 +1,20 @@
+import type { Combo } from '../combos.ts';
+export const oiiaCombos: readonly Combo[] = [
+  { name: 'Use Your Inside Voice', bars: 0, guide: true, steps: ['j1', 'j2', 'downS', 'extra'] },
+  { name: 'Spin Cycle', bars: 0, guide: true, steps: ['j1', 'j2', 'j3', 'j4', 'upS', 'extra2'] },
+  { name: 'Copy, Paste, Spin', bars: 0, steps: ['j1', 'j2', 'j3', 'launch', 'upS', 'extra2'] },
+  { name: 'Sandwich to Go', bars: 0, guide: true, steps: ['j1', 'j2', 'j3', 'neutralS', 'launch', 'upS', 'extra2'] },
+  { name: 'Nine Lives', bars: 0, guide: true, steps: ['j1', 'j2', 'j3', 'neutralS', 'launch', 'dash', 'sweep', 'j1', 'j2', 'upS', 'extra2'] },
+  { name: 'Infinite Cat Glitch', bars: 0, steps: ['j1', 'j2', 'j3', 'neutralS', 'launch', 'dash', 'sweep', 'j1', 'neutralS', 'launch', 'upS', 'extra2'] },
+  { name: 'Loud and Fast', bars: 1, steps: ['j1', 'j2', 'downS', 'ult'] },
+  { name: 'Meowtiplayer', bars: 1, guide: true, steps: ['j1', 'j2', 'j3', 'neutralS', 'launch', 'dash', 'sweep', 'j1', 'ult'] },
+  { name: 'Moon Landing', bars: 1, guide: true, steps: ['j1', 'j2', 'j3', 'j4', 'support'] },
+  { name: 'Cat-astrophe', bars: 1, steps: ['j1', 'j2', 'j3', 'neutralS', 'launch', 'support'] },
+  { name: 'Ceiling Fan', bars: 1, guide: true, steps: ['j1', 'j2', 'j3', 'neutralS', 'jump', 'airUlt'] },
+  { name: 'Herding Cats', bars: 3, steps: ['j1', 'j2', 'downS', 'super'] },
+  { name: 'Whole Shelter', bars: 3, steps: ['j1', 'j2', 'j3', 'j4', 'super'] },
+  { name: 'Adopt Them All', bars: 3, guide: true, steps: ['j1', 'j2', 'j3', 'neutralS', 'launch', 'dash', 'sweep', 'j1', 'j2', 'super'] },
+  { name: 'Golden Retriever', bars: 0, form: true, guide: true, steps: ['j1', 'j2', 'j3', 'upS', 'extra', 'extra2'] },
+  { name: 'Here, There, Everywhere', bars: 0, form: true, steps: ['j1', 'j2', 'j3', 'downS', 'upS', 'extra', 'extra2'] },
+  { name: 'Gold Rush', bars: 1, form: true, steps: ['j1', 'j2', 'j3', 'j4', 'downS', 'ult'] },
+];

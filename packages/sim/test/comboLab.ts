@@ -52,7 +52,7 @@ export function perform(s: GameState, input: (n: number) => InputFrame, escape =
 const doing = (s: GameState, x: ComboStep): boolean => {
   const f = s.fighters[0];
   if (x === 'jump') return f.action === 'jump';
-  return x === 'rush' ? f.action === 'dash' : f.move === x || (x === 'dashJ' && f.move === 'j1');
+  return x === 'rush' || x === 'dash' ? f.action === 'dash' : f.move === x || (x === 'dashJ' && f.move === 'j1');
 };
 /** Bấm từng bước vào khung sớm nhất nối được, trả về lịch bấm và khung mà từng bước bắt đầu ra. */
 export function ideal(who: CharacterId, foe: CharacterId, c: Combo): Result & { at: number[]; began: number[] } {
@@ -75,4 +75,4 @@ export const play = (s: GameState, c: Combo, at: readonly number[], escape = 0):
 export const replay = (who: CharacterId, foe: CharacterId, c: Combo, at: readonly number[]): Result =>
   play(open(who, foe, c), c, at);
 /** Tên đòn, coi dashJ và j1 là một: áp sát xong bấm J thì ra đòn nào tuỳ khoảng cách. */
-export const same = (list: readonly string[]) => list.filter((x) => x !== 'jump' && x !== 'rush').map((x) => (x === 'dashJ' ? 'j1' : x));
+export const same = (list: readonly string[]) => list.filter((x) => x !== 'jump' && x !== 'rush' && x !== 'dash').map((x) => (x === 'dashJ' ? 'j1' : x));

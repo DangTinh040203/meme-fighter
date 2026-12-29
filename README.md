@@ -1,7 +1,7 @@
 # Meme Fighter
 
-Game đối kháng 1 vs 1 chạy trên trình duyệt. Bản MVP có Doge và Gigachad: đánh với máy (Dễ, Vừa, Khó), 2 người 1 máy và luyện tập.
-Chưa có online, âm thanh; hình hiện tại chỉ là tạm.
+Game đối kháng 1 vs 1 chạy trên trình duyệt. Có bốn nhân vật Doge, Gigachad, Safecracker và Spin Cat: đánh với máy (Dễ, Vừa, Khó), 2 người 1 máy và luyện tập.
+Chưa có chơi online.
 
 ## Chạy
 
@@ -30,7 +30,7 @@ Cách bấm theo kiểu Bleach vs Naruto.
 - **J J J J**: chuỗi 4 đòn khác nhau. **W + J**: hất tung. **S + J**: quét chân. **L rồi J**: đánh khi lướt. Trên không J J được hai đòn.
 - **U**, **A/D + U**, **W + U**, **S + U**: bốn chiêu khác nhau; **U** trên không là chiêu thứ năm. Vài chiêu có đòn thứ hai, bấm **U** lần nữa. Chiêu đã trúng thì nối được sang chiêu khác.
 - **K rồi I** (hoặc cùng lúc): tuyệt chiêu trên không, tốn 1 vạch nộ, mỗi lần nhảy một lần. **S + I** dưới đất: đại chiêu, tốn 3 vạch nộ. **A/D + J** khi đứng sát: vật, phá được thế đỡ. **L** khi nằm sàn: bật dậy nhanh.
-- **W + I**: chiêu hỗ trợ, tốn 1 vạch nộ (hồi máu, tăng sức, tàng hình). **J + K** cùng lúc khi đủ 3 vạch: biến hình 12 giây.
+- **W + I**: chiêu hỗ trợ, tốn 1 vạch nộ (hồi máu, tăng sức, tàng hình). **J + K** cùng lúc khi đủ 3 vạch: biến hình 12 giây (Gigachad không có biến hình).
 - **S + L**: áp sát đối thủ, cũng dùng để huỷ động tác sau khi đòn hoặc chiêu trúng, rồi đánh tiếp; trên không thì lao xuống. **W + L**: lướt chéo lên.
 - Combo mẫu: J J, W + J, K, J J, U. Mỗi nhân vật có khoảng 20 combo, xem trong **How to play**.
 - Bấm sớm tới 10 khung (khoảng 0,17 giây) vẫn được tính. Mỗi chiêu và đòn nặng chỉ dùng được một lần trong một combo, dùng lại thì đối thủ ngã.
@@ -39,14 +39,14 @@ Cách bấm theo kiểu Bleach vs Naruto.
 - Phím tắt của trình duyệt bị chặn khi chơi. Riêng Ctrl+W, Ctrl+T, Ctrl+N chỉ chặn được khi bấm **Fullscreen** (Chrome, Edge); giữ `Esc` để thoát toàn màn hình.
 - Chữ trong game là tiếng Anh. Đỡ đòn cũng được cộng nộ.
 
-| | Doge (hiếu động) | Gigachad (trâu) | Safecracker (ranh ma) |
-|---|---|---|---|
-| U | đạn WOW | nện nhạc, có sóng đất | ném ổ khoá |
-| A/D + U | Zoomies: chạy nhanh 5 giây, U nữa là lao 3 nhịp | vật nâng tạ | Back Door: hiện ra sau lưng, U nữa là vặn khoá |
-| W + U | tên lửa | hút đối thủ lại, U nữa là móc hàm | móc bay |
-| S + U | thả Doge giả phát nổ, bấm nữa thì tự kích nổ | thế phản đòn | đặt két bẫy, khoá 45 khung |
-| W + I | ăn vặt, hồi 150 máu | đau hơn 20%, hút máu 6 giây | tàng hình 4 giây |
-| J + K | Swole Doge: đau hơn, với xa hơn, có gậy BONK | Ascended: to hơn, lì đòn | Day Job: ba bản vẽ, thước dây, két bập liền |
+| | Doge (hiếu động) | Gigachad (trâu) | Safecracker (ranh ma) | Spin Cat (phân thân) |
+|---|---|---|---|---|
+| U | đạn WOW | nện nhạc, có sóng đất | ném ổ khoá | Cat Sandwich: phân thân chạy từ sau lưng tới, kẹp hai bên |
+| A/D + U | Zoomies: chạy nhanh 5 giây, U nữa là lao 3 nhịp | vật nâng tạ | Back Door: hiện ra sau lưng, U nữa là vặn khoá | giống U |
+| W + U | tên lửa | hút đối thủ lại, U nữa là móc hàm | móc bay | Spin Up: xoay bay lên, U nữa là Big Spin |
+| S + U | thả Doge giả phát nổ, bấm nữa thì tự kích nổ | thế phản đòn | đặt két bẫy, khoá 45 khung | OIIA!: hét hai nhịp, U nữa là hét to hơn |
+| W + I | ăn vặt, hồi 150 máu | đau hơn 20%, hút máu 6 giây | tàng hình 4 giây | Moon Spin: hai con mèo ném cả mặt trăng xuống |
+| J + K | Swole Doge: đau hơn, với xa hơn, có gậy BONK | không có | Day Job: ba bản vẽ, thước dây, két bập liền | OIIA Overdrive: mèo vàng, W + U chớp ra sau lưng ba lần |
 
 ## Kiểm tra
 

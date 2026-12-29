@@ -66,6 +66,17 @@ const VICTIMS: Readonly<Record<CharacterId, Victim>> = {
     tumble: ['fly_1', 'fly_3', 'fly_4'],
     lie: 'ko',
   },
+  oiia: {
+    k: 1,
+    half: 43,
+    idle: 'stance',
+    uneasy: 'hurt',
+    hurt: 'hurt_2',
+    panic: 'panic',
+    dizzy: 'dizzy',
+    tumble: ['fly', 'fly_3', 'fall'],
+    lie: 'lie',
+  },
 };
 
 const GOLD = 0xffd23f,

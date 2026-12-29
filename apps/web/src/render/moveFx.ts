@@ -22,6 +22,10 @@ export interface MoveFx {
   /** dính theo nhân vật, hay nằm lại chỗ lúc sinh ra */
   follow?: boolean;
   behind?: boolean;
+  /** phân thân: `sprites` là tên dáng của chính người ra đòn, vẽ bằng bộ hình họ đang mặc */
+  self?: true;
+  /** quay mặt ngược với người ra đòn */
+  back?: true;
   /** hình là chữ: quay mặt bên nào cũng không lật ngược */
   text?: true;
   /** `y` tính từ mặt sàn chứ không từ bàn chân: người ra đòn đang bay mà hiệu ứng nổ dưới đất */

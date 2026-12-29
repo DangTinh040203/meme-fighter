@@ -3,7 +3,9 @@ import { doge } from './doge.ts';
 import { dayJob, swoleDoge } from './forms.ts';
 import { gigachad } from './gigachad.ts';
 import { locksmith } from './locksmith.ts';
-export const characters: Record<CharacterId, CharacterDef> = { doge, gigachad, locksmith };
-export const characterIds: readonly CharacterId[] = ['doge', 'gigachad', 'locksmith'];
+import { oiia } from './oiia.ts';
+import { overdrive } from './oiiaForm.ts';
+export const characters: Record<CharacterId, CharacterDef> = { doge, gigachad, locksmith, oiia };
+export const characterIds: readonly CharacterId[] = ['doge', 'gigachad', 'locksmith', 'oiia'];
 /** Dạng biến hình, J + K. Không có tên ở đây thì không biến hình được. */
-export const forms: Partial<Record<CharacterId, CharacterDef>> = { doge: swoleDoge, locksmith: dayJob };
+export const forms: Partial<Record<CharacterId, CharacterDef>> = { doge: swoleDoge, locksmith: dayJob, oiia: overdrive };

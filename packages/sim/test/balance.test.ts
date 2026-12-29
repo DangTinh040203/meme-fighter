@@ -50,7 +50,7 @@ test('bấm loạn 14 phút vẫn không có combo vô hạn', { timeout: 30_000
     DASH,
   ];
   let longest = 0;
-  for (const who of ['doge', 'gigachad', 'locksmith'] as const)
+  for (const who of ['doge', 'gigachad', 'locksmith', 'oiia'] as const)
     for (const at of [320, 590])
       for (let seed = 1; seed <= 2; seed++) {
         const r = rng(seed * 31 + at),

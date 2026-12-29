@@ -85,6 +85,19 @@ export function contactFrame(
     if (object.kind === 'trap') return spot(lit).y === 0 && inside(lit, object.touch) ? lit : 0;
     return inside(lit, object.touch) && inside(hit, object.blast) ? hit : 0;
   }
+  if (shot?.vy) {
+    // ném chéo xuống từ trên không: theo viên đạn tới lúc chạm sàn
+    const from = Math.max(height, findBehavior(m, 'hover')?.minY ?? 0) + (shot.y ?? 0) * PX,
+      { x, y, w, h } = shot.box;
+    for (let n = 0; from + shot.vy * (n - 1) > 0; n++) {
+      const o = spot(shot.frame + n),
+        px = ((shot.x ?? 0) + x) * PX + shot.speed * n,
+        py = Math.max(0, from + shot.vy * n) + y * PX,
+        top = o.y + (o.y > 0 ? defender.air.h : defender.stand.h) * PX;
+      if (px + w * PX > o.gap - half && px < o.gap + half && py < top && py + h * PX > o.y) return shot.frame + n;
+    }
+    return 0;
+  }
   const landing = findBehavior(m, 'landing');
   if (landing) return fallingContact(attacker, m, landing.frame, defender, spot, height);
   if (shot) {

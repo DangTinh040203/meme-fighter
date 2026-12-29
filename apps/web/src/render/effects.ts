@@ -206,8 +206,8 @@ function allEffects(e: GameEvent, pair: readonly [Words, Words], hit: Impact): E
       ];
     case 'teleport':
       return [
-        { kind: 'smoke', ...at, frames: 24, scale: 1, grow: 1.25 },
-        ...both({ kind: 'kick', frames: 16, scale: 1.3, tint: 0x6a5a86 }),
+        { kind: 'smoke', ...at, frames: 20, scale: 0.65, grow: 0.85 },
+        ...both({ kind: 'kick', frames: 16, scale: 0.9, tint: 0x6a5a86 }),
         { kind: 'ring', ...at, frames: 10, up: 36, scale: e.value ? 1.2 : 0.5, grow: e.value ? 0.3 : 1.2 },
       ];
     case 'buff': {

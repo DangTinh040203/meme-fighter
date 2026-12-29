@@ -57,7 +57,7 @@ test('hai nhân vật ngang sức ở mọi mức; Dễ hiếm khi ra combo mẫ
             if (s.fighters[k ? 0 : 1].comboHits > 0 || path[k].length === 0) continue;
             const done = path[k].join();
             const { moves } = characters[s.fighters[k].char];
-            const hits = (c: Combo) => c.steps.filter((x) => x !== 'jump' && x !== 'rush' && moves[x].damage > 0); // bước không gây đau thì không có trong `path`
+            const hits = (c: Combo) => c.steps.filter((x) => x !== 'jump' && x !== 'rush' && x !== 'dash' && moves[x].damage > 0); // bước không gây đau thì không có trong `path`
             if (COMBOS[s.fighters[k].char].some((c) => hits(c).join() === done)) full++;
             path[k] = [];
           }

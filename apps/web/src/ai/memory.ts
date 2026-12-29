@@ -1,4 +1,4 @@
-import { DASH_FRAMES, HOVER_RISE, STAGE_LEFT, STAGE_RIGHT, defFor, findBehavior } from '@meme/sim';
+import { DASH_FRAMES, HOVER_RISE, STAGE_LEFT, STAGE_RIGHT, defFor, findBehavior, isSpent } from '@meme/sim';
 import type { ActionId, CharacterDef, FighterState, GameState, MoveId, ObjectKind, PlayerIndex } from '@meme/sim';
 
 export interface SeenShot {
@@ -86,7 +86,7 @@ export class Memory {
       ...this.#lastSeen!,
       hidden,
       shots: s.projectiles
-        .filter((q) => q.owner === this.#foe)
+        .filter((q) => q.owner === this.#foe && !isSpent(s, q))
         .map((q) => ({
           id: q.id,
           move: q.move,

@@ -1,10 +1,12 @@
-/** Hai tấm ảnh chứa mọi hiệu ứng: `fx` cho trận đấu, `fx-super` cho các hiệu ứng khổng lồ. Không đụng tới Phaser. */
+/** Ba tấm ảnh chứa mọi hiệu ứng: `fx` cho trận đấu, `fx-super` cho các hiệu ứng khổng lồ, `fx-more` cho Spin Cat. Không đụng tới Phaser. */
 import fxSheet from '../art/fx/sheet.json' with { type: 'json' };
+import moreSheet from '../art/fx/more.json' with { type: 'json' };
 import superSheet from '../art/fx/super.json' with { type: 'json' };
 import type { SheetInfo } from './animation.ts';
 
 export interface FxLook {
-  texture: 'fx' | 'fx-super';
+  /** tấm ảnh hiệu ứng, hoặc bộ hình của một nhân vật khi vẽ phân thân */
+  texture: string;
   frame: number;
   /** px logic cho 1 px ảnh */
   px: number;
@@ -15,6 +17,7 @@ export interface FxLook {
 const SHEETS: readonly (readonly [FxLook['texture'], SheetInfo & { scale: number }])[] = [
   ['fx', fxSheet],
   ['fx-super', superSheet],
+  ['fx-more', moreSheet],
 ];
 const looks = new Map<string, FxLook>();
 for (const [texture, { poses, scale, cell }] of SHEETS)

@@ -260,8 +260,8 @@ function decideAir(s: GameState, i: PlayerIndex): boolean {
   }
   if (f.bufButton === Btn.DASH && startDash(s, i)) return true;
   if (f.bufButton === Btn.ATTACK && !f.airAttackUsed) {
-    const id = chainedMove(f) ?? 'airJ';
-    f.airAttackUsed = id === 'airJ2';
+    const id = f.bufDir === 3 && defOf(f).moves.sweep.air ? 'sweep' : (chainedMove(f) ?? 'airJ');
+    f.airAttackUsed = id !== 'airJ';
     startMove(s, i, id);
     return true;
   }
@@ -309,6 +309,7 @@ function cancelInto(s: GameState, i: PlayerIndex): MoveId | null {
   if (m.kind === 'light') return k !== 'light' ? want : null;
   const skill = k === 'special' || k === 'super' || k === 'support';
   if (m.kind === 'heavy') return skill ? want : null;
+  if (m.frees && want === 'launch' && f.contact === 'hit') return want;
   return m.kind === 'special' && skill && want !== f.move && f.contact === 'hit' ? want : null; // chiêu đã trúng thì nối được sang chiêu khác
 }
 /** Đòn thường đã chạm, hoặc chiêu đã trúng: S+L huỷ động tác để áp sát lại; hất tung trúng: K để nhảy theo. */
@@ -318,7 +319,7 @@ function cancelByMoving(s: GameState, i: PlayerIndex): boolean {
   if (!m || f.y > 0 || !landedAll(f, m) || m.kind === 'super') return false;
   if (m.kind === 'special' && f.contact !== 'hit') return false; // chiêu bị đỡ thì phải chịu hở
   if (f.bufButton === Btn.DASH && f.bufDir === 3) return startDash(s, i);
-  if (!wantsJump(f) || f.move !== 'launch' || f.contact !== 'hit') return false;
+  if (!wantsJump(f) || (f.move !== 'launch' && !m.frees) || f.contact !== 'hit') return false;
   startJump(f);
   return true;
 }

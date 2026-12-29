@@ -6,7 +6,7 @@ import { FixedTicker } from '../loop/fixedTicker.ts';
 import type { Match } from '../match/match.ts';
 import type { Stage } from '../stages.ts';
 import { calm } from '../ui/dom.ts';
-import { lookOf } from './animation.ts';
+import { drawnAt, lookOf } from './animation.ts';
 import type { CinematicView } from './cinematics/types.ts';
 import { VIEW } from './coords.ts';
 import { SPRITES, effectsFor, impactOf } from './effects.ts';
@@ -16,11 +16,12 @@ import { fxOf, wordsOf } from './forms.ts';
 import { starts } from './moveFx.ts';
 import type { Showing } from './moveFx.ts';
 import { fxAt, hasFx } from './fxSheets.ts';
+import type { FxLook } from './fxSheets.ts';
 import { HudModel } from './hudModel.ts';
 import { HudDraw } from './hudView.ts';
 import { REST, activation, easeOut, glide, join, pushFor, runDust, shotAt, speedLines } from './motion.ts';
 import type { Blow, Shot } from './motion.ts';
-import { shotSprites } from './objects.ts';
+import { shotLook } from './objects.ts';
 import { PropView, blueprint } from './propView.ts';
 import { HealMeter } from './status.ts';
 import { paintStatus } from './statusPaint.ts';
@@ -274,9 +275,9 @@ export class FightScene extends Phaser.Scene {
       this.#scene?.destroy();
       this.#scene = null;
     } else {
-      this.#scene ??= skins[s.fighters[c.attacker].char].cinematic(this, s, c.attacker, `stage-${this.#stage.id}`);
+      this.#scene ??= skins[s.fighters[c.attacker].char].cinematic?.(this, s, c.attacker, `stage-${this.#stage.id}`) ?? null;
       // cũng như #slip: vẽ từ nhịp trước trôi dần tới nhịp này
-      if (!this.paused) this.#scene.update(c.frame - 1 + this.#ticker.alpha);
+      if (!this.paused) this.#scene?.update(c.frame - 1 + this.#ticker.alpha);
     }
     for (const v of this.#views) v.visible = !this.#scene;
     this.#grey?.setActive(this.#scene?.grey ?? false);
@@ -287,23 +288,42 @@ export class FightScene extends Phaser.Scene {
     while (this.#shots.length < s.projectiles.length) this.#shots.push(fxImage(this).setDepth(20));
     this.#shots.forEach((img, i) => {
       const p = s.projectiles[i],
-        name = p && shotSprites(s, p)[Math.trunc(p.traveled / 1800) % 3]!;
-      img.setVisible(!!name && hasFx(name) && !s.cinematic);
-      if (!p || !name || s.cinematic) return;
+        shot = p && shotLook(s, p);
+      img.setVisible(!!shot && (shot.self || hasFx(shot.sprite)) && !s.cinematic);
+      if (!shot || s.cinematic) return;
       const x = Math.round(p.x / 50) / 2,
-        big = p.move === 'ult' ? 1.8 : 1; // đạn tuyệt chiêu to gấp 1,8
-      if (!hasFx(name)) {
+        y = VIEW.floorY - shot.y;
+      if (!shot.self && !hasFx(shot.sprite)) {
         blueprint(this.#ink[1], x, VIEW.floorY - 36, (p.dir * p.traveled) / 2600);
         return;
       }
-      const look = fxAt(name);
+      const look = this.#look(p.owner, shot.sprite, shot.self);
       img
         .setTexture(look.texture)
         .setFrame(look.frame, false, false)
         .setOrigin(look.ox, look.oy)
-        .setPosition(x, VIEW.floorY + (p.move === 'ult' ? 30 : 0))
-        .setScale(p.dir * look.px * big, look.px * big);
+        .setPosition(x + p.dir * look.dx, y + look.dy)
+        .setAngle(p.dir * (look.angle + shot.angle))
+        .setScale(p.dir * look.px * shot.scale * look.sx, look.px * shot.scale * look.sy);
     });
+  }
+  /** Một hình hiệu ứng, hoặc một dáng của chính người chơi `i` khi là phân thân. */
+  #look(i: 0 | 1, name: string, self?: true): FxLook & { dx: number; dy: number; sx: number; sy: number; angle: number } {
+    if (!self) return { ...fxAt(name), dx: 0, dy: 0, sx: 1, sy: 1, angle: 0 };
+    const { art, key } = this.#views[i]!.outfit,
+      d = drawnAt(art, Math.max(0, art.poses.indexOf(name)));
+    return {
+      texture: key,
+      frame: d.frame,
+      px: 1 / (art.scale ?? 2),
+      ox: art.cell.x / art.cell.w,
+      oy: art.cell.y / art.cell.h,
+      dx: d.x,
+      dy: d.y,
+      sx: d.sx,
+      sy: d.sy,
+      angle: d.angle,
+    };
   }
   /** Mỗi hiệu ứng tính lại từ actionFrame mỗi lần vẽ, nên không cần nhớ gì và tua lại vẫn đúng. */
   #moveFx(): void {
@@ -342,7 +362,7 @@ export class FightScene extends Phaser.Scene {
         const x = list[k],
           t = x ? f.actionFrame - x.at : -1;
         // tên hình sai thì bộ test báo; trong trận chỉ bỏ qua hình đó chứ không làm đứng cả game
-        if (!x || t < 0 || t >= x.frames || !x.sprites.every(hasFx)) {
+        if (!x || t < 0 || t >= x.frames || !(x.self || x.sprites.every(hasFx))) {
           img.setVisible(false).setData('showing', null);
           return;
         }
@@ -353,9 +373,9 @@ export class FightScene extends Phaser.Scene {
           ? { x: f.x / 100 + this.#slip(i as 0 | 1).x, y: f.y / 100 + this.#slip(i as 0 | 1).y, facing: f.facing }
           : { x: img.getData('x') as number, y: img.getData('y') as number, facing: img.getData('facing') as number };
         const n = x.each ? Math.trunc(t / x.each) % x.sprites.length : Math.trunc((t * x.sprites.length) / x.frames),
-          look = fxAt(x.sprites[n]!),
+          look = this.#look(i as 0 | 1, x.sprites[n]!, x.self),
           p = t / x.frames,
-          flip = x.text ? 1 : from.facing,
+          flip = x.text ? 1 : x.back ? -from.facing : from.facing,
           z = big * ((x.scale ?? 1) + ((x.scaleTo ?? x.scale ?? 1) - (x.scale ?? 1)) * p);
         // trễ vài khung thì vẫn kêu và rung, trễ quá thì thôi
         if (fresh && t < 5) {
@@ -369,11 +389,11 @@ export class FightScene extends Phaser.Scene {
           .setFrame(look.frame, false, false)
           .setOrigin(look.ox, look.oy)
           .setPosition(
-            from.x + from.facing * (x.x * big + (x.vx ?? 0) * t),
-            VIEW.floorY - (x.ground ? 0 : from.y) - x.y * big - (x.vy ?? 0) * t,
+            from.x + from.facing * (x.x * big + (x.vx ?? 0) * t + look.dx),
+            VIEW.floorY - (x.ground ? 0 : from.y) - x.y * big - (x.vy ?? 0) * t + look.dy,
           )
-          .setScale(flip * look.px * z, look.px * z)
-          .setAngle(flip * ((x.angle ?? 0) + (x.spin ?? 0) * t))
+          .setScale(flip * look.px * z * look.sx, look.px * z * look.sy)
+          .setAngle(flip * ((x.angle ?? 0) + (x.spin ?? 0) * t + look.angle))
           .setAlpha(x.fade ? 1 - p : 1)
           .setDepth(x.behind ? 9 : 22);
       });

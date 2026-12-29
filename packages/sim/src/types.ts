@@ -1,5 +1,5 @@
 import type { ArenaId } from './arena.ts';
-export type CharacterId = 'doge' | 'gigachad' | 'locksmith';
+export type CharacterId = 'doge' | 'gigachad' | 'locksmith' | 'oiia';
 export type PlayerIndex = 0 | 1;
 export type InputFrame = number;
 export const Btn = {
@@ -38,14 +38,14 @@ export type BuffId = 'haste' | 'power' | 'stealth';
 export type ObjectKind = 'decoy' | 'trap';
 export type Behavior =
   /** `shots` viên, cách nhau `every` khung; bỏ trống = một viên */
-  | { type: 'projectile'; frame: number; box: Box; speed: number; range: number | null; shots?: number; every?: number; x?: number; y?: number; vy?: number; life?: number; hits?: number; interval?: number; returns?: boolean; blocksSkill?: boolean }
+  | { type: 'projectile'; frame: number; box: Box; speed: number; range: number | null; shots?: number; every?: number; x?: number; y?: number; vy?: number; life?: number; hits?: number; interval?: number; returns?: boolean; blocksSkill?: boolean; /** trúng đủ nhịp rồi vẫn đứng lại tới hết `life`, không đánh ai nữa: phân thân */ lingers?: boolean }
   /** tác dụng kéo dài `duration` khung sau khi động tác tới khung `frame` */
   | { type: 'buff'; frame: number; buff: BuffId; duration: number }
   /** hồi dần `total` máu; bị đánh giữa chừng thì mất phần còn lại */
   | { type: 'heal'; from: number; to: number; total: number }
   | { type: 'transform'; frame: number; duration: number }
   /** hiện ra sau lưng đối thủ, cách tâm họ `gap` px */
-  | { type: 'teleport'; frame: number; gap: number; rise?: number; reach?: number; to?: 'foe' | 'shot' }
+  | { type: 'teleport'; frame: number; gap: number; rise?: number; reach?: number; /** `far`: phía bên kia của họ so với mình */ to?: 'foe' | 'far' | 'shot' }
   /** đặt một vật xuống sàn, cách chân `x` px, tồn tại `life` khung, sau `arm` khung mới có tác dụng với người đang dính đòn, `wary` khung với người còn tỉnh. `touch`: vùng chạm; `blast`: vùng nổ (chỉ Doge giả) */
   | { type: 'object'; frame: number; kind: ObjectKind; x: number; life: number; arm: number; wary: number; touch: Box; blast: Box }
   /** bấm U trong khoảng này thì ra `extra` (hoặc `extra2`); `onHit`: phải trúng rồi mới được */
@@ -63,7 +63,8 @@ export type Behavior =
   | { type: 'counter'; from: number; to: number; damage: number; recovery: number }
   | { type: 'commandGrab'; range: number; lock: number; recovery: number; grabsHitstun: boolean; air?: boolean; /** vừa giữ vừa chạy tới, px */ carry?: number; /** chạy tới tường thì đập luôn, sát thương thành ngần này phần trăm */ wallPct?: number }
   | { type: 'cinematic'; duration: number; hits: readonly { at: number; damage: number }[] }
-  | { type: 'multiHitField'; from: number; duration: number; hits: number; interval: number; damage: number }
+  /** `reach`: chỉ trúng người cách mình không quá chừng này px; bỏ trống = cả sân */
+  | { type: 'multiHitField'; from: number; duration: number; hits: number; interval: number; damage: number; reach?: number }
   /** giữ nút của chính đòn đó thì đứng ở khung `at` thêm tối đa `max` khung; gồng đầy thì sát thương thành `pct` phần trăm và hất lên `fullLaunch`. Đừng đặt hành vi nào khác đúng khung `at` */
   | { type: 'charge'; at: number; max: number; pct: number; fullLaunch?: number };
 export interface MoveDef {
@@ -100,6 +101,14 @@ export interface MoveDef {
   stamina?: number;
   /** đang có tác dụng này mà bấm lại thì ra `extra` thay vì chiêu này */
   whenBuffed?: BuffId;
+  /** S + J của người này dùng được cả trên không */
+  air?: true;
+  /** trúng thì huỷ được sang W + J hoặc nhảy theo, như đòn hất tung */
+  frees?: true;
+  /** trúng người đang bay thì dí họ xuống với vận tốc này; chạm đất họ vẫn đứng, khựng tiếp */
+  plant?: number;
+  /** đòn nhiều nhịp: mỗi nhịp trúng thì mang đối thủ theo, giữ họ cách mình chừng này px tới nhịp sau */
+  carries?: { x: number; y: number };
   /** đòn mặt đất mà hết lúc còn trên không: được cử động như đang nhảy, không phải chờ chạm đất */
   freeInAir?: true;
   /** đòn trên không: trúng thì người đánh nảy lên với vận tốc này và được đánh tiếp trên không */
@@ -127,6 +136,10 @@ export interface CharacterDef {
   noAirJump?: true;
   /** chuỗi J dưới đất, bỏ trống = j1 j2 j3 j4 */
   chain?: readonly MoveId[];
+  /** các đòn được dùng hai lần trong một combo, thay vì một */
+  twice?: readonly MoveId[];
+  /** một combo dài tối đa mấy đòn; bỏ trống = COMBO_MOVES_MAX */
+  comboMoves?: number;
   /** mỗi lần vật trúng thì đau thêm `pct` phần trăm tới hết hiệp, tối đa `max` lần */
   gains?: { max: number; pct: number };
   moves: Record<MoveId, MoveDef>;
@@ -172,6 +185,8 @@ export interface FighterState {
   dashLeft: number;
   /** đang lướt áp sát (S + L) */
   approach: boolean;
+  /** đang bị dí xuống sàn, xem `plant` */
+  planted: boolean;
   stamina: number;
   pushVel: number;
   pushLeft: number;

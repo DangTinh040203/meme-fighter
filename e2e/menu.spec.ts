@@ -80,7 +80,7 @@ test('không màn nào bị cắt nội dung ở các cỡ cửa sổ hay gặp'
       await page.waitForTimeout(100);
       expect(await outside(), `${name} ${width}`).toEqual([]);
       if (name === 'How to play')
-        for (const tab of ['Doge', 'Gigachad', 'Safecracker'])
+        for (const tab of ['Doge', 'Gigachad', 'Safecracker', 'Spin Cat'])
           for (const keys of ['P1 keys', 'P2 keys']) {
             await page.getByRole('button', { name: tab }).click();
             await page.getByRole('button', { name: keys }).click();

@@ -24,9 +24,10 @@ import {
 } from './constants.ts';
 import { dealDamage, gainMeter, loseHp } from './damage.ts';
 import type { Contact } from './damage.ts';
-import { clearCombo, emit, moveOf, onceBit, otherPlayer } from './state.ts';
+import { clampX } from './movement.ts';
+import { clearCombo, defOf, emit, moveOf, otherPlayer, spend } from './state.ts';
 import { reveal, seal } from './status.ts';
-import type { GameState, PlayerIndex } from './types.ts';
+import type { FighterState, GameState, MoveDef, PlayerIndex } from './types.ts';
 export type Outcome = 'hit' | 'block' | 'armor' | 'counter';
 export function outcomeOf(s: GameState, c: Contact): Outcome {
   const d = s.fighters[otherPlayer(c.attacker)];
@@ -35,6 +36,27 @@ export function outcomeOf(s: GameState, c: Contact): Outcome {
   if (d.y > 0 || c.move.guard === 'unblockable') return 'hit';
   if (d.action !== 'blockstun' && d.action !== 'guard') return 'hit';
   return (c.fromX - d.x) * d.facing >= 0 ? 'block' : 'hit'; // chỉ đỡ được phía trước mặt
+}
+/** Chỗ đối thủ phải ở khi nhịp sau đánh tới. Tính trước khi ai bị trúng gì, để hai bên cùng trúng nhau vẫn đối xứng. Sát tường thì ép vào tường, không làm họ bật ra. */
+function carryOf(a: FighterState, m: MoveDef): Contact['carry'] {
+  const next = m.hitboxes.find((h) => h.from > a.actionFrame);
+  if (!m.carries || !next) return undefined;
+  const n = next.from - a.actionFrame;
+  const dash = findBehavior(m, 'dash');
+  const steps = dash ? Math.max(0, Math.min(n, dash.to - a.actionFrame)) : 0;
+  const ahead = (total: number): number => (dash ? Math.trunc((total * steps) / (dash.to - dash.from + 1)) : 0);
+  return {
+    n,
+    x: clampX(a.x + a.facing * (m.carries.x * PX + ahead(dash?.dx ?? 0))),
+    y: Math.max(1, a.y + m.carries.y * PX + ahead(dash?.dy ?? 0)),
+    lifts: !!dash?.dy,
+  };
+}
+function carry(d: FighterState, c: NonNullable<Contact['carry']>): void {
+  d.vx = Math.trunc((c.x - d.x) / c.n) || 0;
+  if (d.y === 0 && !c.lifts) return;
+  d.y = Math.max(1, d.y);
+  d.vy = Math.trunc((c.y - d.y) / c.n) + Math.trunc((defOf(d).gravity * (c.n - 1)) / 2);
 }
 function applyContact(s: GameState, c: Contact, outcome: Outcome): void {
   const a = s.fighters[c.attacker];
@@ -45,13 +67,14 @@ function applyContact(s: GameState, c: Contact, outcome: Outcome): void {
   reveal(s, otherPlayer(c.attacker));
   s.hitstop = Math.max(s.hitstop, c.last && outcome === 'hit' ? (m.finishStop ?? m.hitstop) : m.hitstop);
   if (c.melee) a.hitDone = true;
+  const acting = c.melee && a.action === 'move'; // hai người cùng trúng nhau: người thứ hai tới lượt thì đã dính đòn rồi, không chỉnh đà của họ nữa
   if (c.projectileId !== null) {
     const shot = s.projectiles.find((p) => p.id === c.projectileId);
     const b = findBehavior(m, 'projectile');
     if (shot && b) {
       shot.struck++;
       if (shot.struck < (b.hits ?? 1)) shot.wait = Math.max(1, b.interval ?? 1);
-      else if (!b.returns) s.projectiles = s.projectiles.filter((p) => p !== shot);
+      else if (!b.returns && !b.lingers) s.projectiles = s.projectiles.filter((p) => p !== shot);
     }
     for (const p of s.projectiles) if (p.owner === c.attacker && p.move === c.moveId) p.lead = false; // cả loạt tính là một đòn
   }
@@ -90,11 +113,9 @@ function applyContact(s: GameState, c: Contact, outcome: Outcome): void {
     }
   } else {
     if (d.action !== 'hitstun') clearCombo(d);
-    const bit = onceBit(c.moveId);
-    const repeated = c.countsAsMove && (d.comboUsed & bit) !== 0; // đòn nặng hay chiêu nào cũng chỉ dùng một lần mỗi combo
-    d.comboUsed |= bit;
+    const repeated = c.countsAsMove && spend(d, a, c.moveId); // đòn nặng hay chiêu nào cũng chỉ dùng một lần mỗi combo
     dealDamage(s, c.attacker, m, c.base, c.countsAsMove ? 'newMove' : 'sameMove');
-    const spent = d.comboHits >= COMBO_MAX || (d.comboMoves >= COMBO_MOVES_MAX && c.last);
+    const spent = d.comboHits >= COMBO_MAX || (d.comboMoves >= (defOf(a).comboMoves ?? COMBO_MOVES_MAX) && c.last);
     const decay = Math.max(0, d.comboMoves - DECAY_FROM + 1);
     if (c.knockdown || repeated || (spent && m.kind !== 'super')) {
       const high = d.y > 0;
@@ -109,25 +130,30 @@ function applyContact(s: GameState, c: Contact, outcome: Outcome): void {
       d.dashLeft = 0;
       d.vx = 0;
       d.vy = 0;
+      d.planted = false;
       push(pull ?? m.pushHit);
-      if (c.launch) {
+      if (m.plant && d.y > 0) {
+        d.vy = -m.plant;
+        d.planted = true;
+      } else if (c.launch) {
         // đang ở cao thì hất thêm ít thôi, để người đánh nhảy theo còn với tới
         d.vy = Math.max(0, c.launch - decay * DECAY_VY - Math.trunc(d.y / LAUNCH_HEIGHT_LOSS));
         d.vx = m.launchVx ? dir * m.launchVx : 0;
         if (d.y === 0) d.y = 1;
       } else if (d.y > 0) {
         d.vy = Math.max(0, (m.bounce ?? JUGGLE_VY) - decay * DECAY_VY);
-        if (a.y > 0 && c.melee) a.vy = d.vy; // hai người nảy cùng nhau, đòn sau vẫn với tới
+        if (a.y > 0 && acting) a.vy = d.vy; // hai người nảy cùng nhau, đòn sau vẫn với tới
       }
+      if (c.carry) carry(d, c.carry);
     }
     emit(s, 'hit', c.attacker, c.moveId, d.comboHits);
     seal(s, otherPlayer(c.attacker), m);
   }
-  if (c.melee && m.bounceUp && a.y > 0 && outcome === 'hit') {
+  if (acting && m.bounceUp && a.y > 0 && outcome === 'hit') {
     toAir(a);
     a.airAttackUsed = false;
     a.vy = m.bounceUp;
-  } else if (c.melee && m.hitboxes.length < 2) stopDashOnContact(a, m);
+  } else if (acting && m.hitboxes.length < 2) stopDashOnContact(a, m);
 }
 export function strikeContact(s: GameState, i: PlayerIndex): Contact | null {
   const a = s.fighters[i];
@@ -150,6 +176,7 @@ export function strikeContact(s: GameState, i: PlayerIndex): Contact | null {
     launch: !last ? 0 : c && a.charge >= c.max ? (c.fullLaunch ?? m.launch) : m.launch,
     last,
     projectileId: null,
+    carry: carryOf(a, m),
   };
 }
 export function resolveContacts(s: GameState): void {

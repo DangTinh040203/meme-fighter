@@ -83,6 +83,60 @@ export const PROP_SPRITES: Readonly<Record<PropPose, readonly string[]>> = {
   trapOpen: ['trapOpen1', 'trapOpen2', 'trapOpen3', 'trapOpen4'],
   trapShut: ['trapShut1', 'trapShut2'],
 };
+/** Một viên đạn vẽ bằng gì ở khung này. `y`: px trên mặt sàn; `self`: phân thân, vẽ bằng dáng của chính người bắn. */
+export interface ShotLook {
+  sprite: string;
+  self?: true;
+  y: number;
+  scale: number;
+  angle: number;
+}
+export function shotLook(s: Readonly<GameState>, p: Readonly<GameState['projectiles'][number]>): ShotLook {
+  const y = p.y / 100,
+    still = { y, scale: 1, angle: 0 };
+  if (s.fighters[p.owner].char === 'oiia') {
+    const spin = p.age * 23,
+      one = (names: readonly string[], each: number): string => names[Math.min(names.length - 1, Math.trunc(p.age / each))]!;
+    // phân thân móc lên thay mình: nhún, móc, rồi bay theo cú đấm
+    if (p.move === 'launch' && p.age > 12) return { ...still, sprite: `smoke${p.age - 9}`, y: 30, scale: 0.6 }; // hết việc thì tan thành khói
+    if (p.move === 'launch')
+      return {
+        ...still,
+        sprite: one(['upper1', 'upper2', 'upper3', 'upper4', 'upper5'], 2.6),
+        self: true,
+        y: Math.max(0, p.age - 5) * 4,
+      };
+    if (p.move === 'extra')
+      return {
+        ...still,
+        sprite: one(['shout1', 'shout2', 'shout3', 'shout4', 'shout3', 'shout4', 'shout5'], 4),
+        y: 40,
+      };
+    if (p.move === 'airUlt')
+      return {
+        sprite: p.form ? 'goldSpinner1' : 'spinner1',
+        y: y + 19,
+        scale: 1.3,
+        angle: spin,
+      };
+    if (p.move === 'downS')
+      return {
+        ...still,
+        sprite: ['fly0', 'fly1', 'fly2'][Math.trunc(p.age / 3) % 3]!,
+        self: true,
+      };
+    if (p.move === 'neutralS' && p.struck)
+      return {
+        ...still,
+        sprite: `goldDome${3 + (Math.trunc(p.age / 3) % 3)}`,
+        scale: 0.6,
+      };
+    if (p.move === 'neutralS') return { sprite: 'goldSpinner1', y: 40, scale: 0.8, angle: spin };
+    return { sprite: 'spinner1', y: y + 12, scale: 0.62, angle: spin };
+  }
+  const sprite = shotSprites(s, p)[Math.trunc(p.traveled / 1800) % 3]!;
+  return p.move === 'ult' ? { sprite, y: -30, scale: 1.8, angle: 0 } : { ...still, sprite }; // đạn tuyệt chiêu to gấp 1,8
+}
 /** Hình của viên đạn: theo người bắn và dạng của họ lúc bắn. */
 export function shotSprites(s: Readonly<GameState>, p: Readonly<GameState['projectiles'][number]>): readonly string[] {
   const { char } = s.fighters[p.owner],

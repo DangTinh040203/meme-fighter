@@ -15,6 +15,11 @@ import lockPortraitP2 from '../art/locksmith/portrait-p2.webp';
 import lockPortrait from '../art/locksmith/portrait.webp';
 import lockSpritesP2 from '../art/locksmith/sprites-p2.webp';
 import lockSprites from '../art/locksmith/sprites.webp';
+import catArt from '../art/oiia/animations.json' with { type: 'json' };
+import catPortraitP2 from '../art/oiia/portrait-p2.webp';
+import catPortrait from '../art/oiia/portrait.webp';
+import catSpritesP2 from '../art/oiia/sprites-p2.webp';
+import catSprites from '../art/oiia/sprites.webp';
 import crater from '../art/scenes/crater.webp';
 import gym from '../art/scenes/gym.webp';
 import moon from '../art/scenes/moon.webp';
@@ -36,6 +41,7 @@ import type { MovePaintTable } from '../render/movePaint.ts';
 import { dogeFx, swoleFx } from './dogeFx.ts';
 import { gigachadFx } from './gigachadFx.ts';
 import { dayJobFx, locksmithFx } from './locksmithFx.ts';
+import { goldenFx, oiiaFx } from './oiiaFx.ts';
 export interface Look {
   color: number;
   sprites: string;
@@ -50,7 +56,8 @@ export interface Skin {
   fx: MoveFxTable;
   /** phần của chiêu phải vẽ bằng nét */
   paint?: MovePaintTable;
-  cinematic: MakeCinematic;
+  /** cảnh đại chiêu; bỏ trống thì đại chiêu diễn ra ngay trên sàn */
+  cinematic?: MakeCinematic;
   /** tranh nền của cảnh đại chiêu: tên texture -> ảnh */
   scenery: Readonly<Record<string, string>>;
   looks: readonly [normal: Look, mirror: Look];
@@ -157,6 +164,54 @@ export const skins: Record<CharacterId, Skin> = {
       { color: 0xd13a40, sprites: lockSprites, portrait: lockPortrait },
       { color: 0x2563eb, sprites: lockSpritesP2, portrait: lockPortraitP2 },
     ],
-    form: { ...formArt('locksmith'), fx: dayJobFx, aura: 0x7fd4ff, moveWords: { neutralS: 'REVISED!' } },
+    form: {
+      ...formArt('locksmith'),
+      fx: dayJobFx,
+      aura: 0x7fd4ff,
+      moveWords: { neutralS: 'REVISED!' },
+    },
+  },
+  oiia: {
+    color: 0xe0483f,
+    hitWords: ['O', 'I', 'I', 'A', 'OIIA!'],
+    moveWords: {
+      j4: 'ZOOM!',
+      launch: 'COPY CAT!',
+      sweep: 'DROPPED IN!',
+      neutralS: 'SANDWICHED!',
+      forwardS: 'SANDWICHED!',
+      downS: 'OIIA!',
+      extra: 'OIIA OIIA!!',
+      extra2: 'BIG SPIN!',
+      support: 'MOON SPIN!',
+      throwJ: 'FREE HUGS!',
+      airS: 'FIDGET!',
+      ult: 'DOUBLE SPIN!',
+      airUlt: 'GIANT SPINNER!',
+      super: 'EVERY CAT EVER!!!',
+      transform: 'OVERDRIVE!!!',
+    },
+    winQuote: 'o i i a i o i i i a i.',
+    art: catArt,
+    fx: oiiaFx,
+    scenery: {},
+    looks: [
+      { color: 0xe0483f, sprites: catSprites, portrait: catPortrait },
+      { color: 0x2f7be8, sprites: catSpritesP2, portrait: catPortraitP2 },
+    ],
+    form: {
+      ...formArt('oiia'),
+      fx: goldenFx,
+      aura: 0xffd23c,
+      moveWords: {
+        neutralS: 'GOLDEN SPIN!',
+        upS: 'BEHIND YOU!',
+        extra: 'NO, BEHIND YOU!',
+        extra2: 'TOLD YOU!',
+        downS: 'TWO CATS!',
+        airS: 'SURPRISE!',
+        ult: 'GOLDEN HOUR!!!',
+      },
+    },
   },
 };

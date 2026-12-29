@@ -16,7 +16,7 @@ describe.each(sets)('$id', ({ id, look, source: src, cuts }) => {
   const edge = (pose: string) => boundsOf(cuts, src.poses[pose]!);
   test('ảnh đã cắt khớp danh sách; dáng nào cũng được dùng; dáng ra đòn không lộ ra lúc lấy đà', () => {
     expect(Object.keys(cuts)).toEqual(Object.keys(look.poses));
-    const used = new Set([...Object.values(src.actions), ...moves.flatMap(([, m]) => [m.startup, m.active, m.recovery, m.hold, m.hit])].flatMap(names));
+    const used = new Set([...Object.values(src.actions), ...moves.flatMap(([, m]) => [m.startup, m.active, m.recovery, m.hold, m.hit])].flatMap(names).concat(src.clones ?? []));
     expect(Object.keys(src.poses).filter((p) => !used.has(p))).toEqual([]);
     for (const [m, c] of moves) { expect(names(c.startup).filter((p) => names(c.active).includes(p)), m).toEqual([]); expect(c.victim?.length, m).toBe(c.hold && names(c.hold).length); }
   });
@@ -24,8 +24,8 @@ describe.each(sets)('$id', ({ id, look, source: src, cuts }) => {
   test('thấy tới đâu thì đánh tới đó', () => {
     for (const [m, clip] of moves) {
       const box = def.moves[m].hitboxes[0]?.box, behaviors = def.moves[m].behaviors, grab = behaviors.find((b) => b.type === 'commandGrab');
-      // lao người, mưa xương lúc lơ lửng (tầm được thử ở apps/web/test/airUlt.test.ts), sóng xung kích, lực hút từ xa và cú gạt quanh thân có hiệu ứng riêng cho thấy tầm
-      if (m === 'burst' || def.moves[m].pullTo !== undefined || (!grab && (!box || behaviors.some((b) => b.type === 'dash' || b.type === 'projectile' || b.type === 'hover')))) continue;
+      // lao người, mưa xương lúc lơ lửng (tầm được thử ở apps/web/test/airUlt.test.ts), sóng xung kích, tiếng thét của mèo, lực hút từ xa và cú gạt quanh thân có hiệu ứng riêng cho thấy tầm
+      if (m === 'burst' || (id === 'oiia' && m === 'downS') || def.moves[m].pullTo !== undefined || (!grab && (!box || behaviors.some((b) => b.type === 'dash' || b.type === 'projectile' || b.type === 'hover')))) continue;
       const want = grab ? grab.range / 100 - 6 : box!.x + box!.w; expect(Math.abs(edge(names(clip.active)[0]!).right - want), `${id} ${m}`).toBeLessThanOrEqual(17);
     }
   });

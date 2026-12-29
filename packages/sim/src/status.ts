@@ -6,7 +6,7 @@ import type { BuffId, FighterState, GameState, MoveDef, PlayerIndex } from './ty
 export const BUFFS: readonly BuffId[] = ['haste', 'power', 'stealth'];
 /** Động tác này có làm đau ai không: tung ra thì hết tàng hình. */
 export const strikes = (m: MoveDef): boolean =>
-  m.hitboxes.length > 0 || m.behaviors.some((b) => b.type === 'projectile' || b.type === 'commandGrab');
+  m.hitboxes.length > 0 || m.behaviors.some((b) => b.type === 'projectile' || b.type === 'commandGrab' || b.type === 'multiHitField');
 export function reveal(s: GameState, i: PlayerIndex): void {
   const f = s.fighters[i];
   if (!f.stealth) return;

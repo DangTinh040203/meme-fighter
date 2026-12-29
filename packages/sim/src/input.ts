@@ -130,7 +130,7 @@ export function bufferedMove(s: GameState, i: PlayerIndex): MoveId | null {
 /** Bấm U trước rồi mới tới hướng, chậm không quá LENIENCY_FRAMES khung, vẫn ra chiêu có hướng. */
 export function lateDirection(s: GameState, i: PlayerIndex): MoveId | null {
   const f = s.fighters[i];
-  if (f.move !== 'neutralS' || f.actionFrame > LENIENCY_FRAMES) return null;
+  if (f.move !== 'neutralS' || f.actionFrame > LENIENCY_FRAMES || f.bufButton) return null; // đã bấm nút khác thì hướng đó là của nút ấy
   const d = directionOf(f.input);
   const id = skillOf(f, d);
   return d !== 0 && id && canStart(s, i, id) ? id : null;

@@ -14,6 +14,8 @@ export interface Contact {
   /** nhịp cuối của đòn */
   last: boolean;
   projectileId: number | null;
+  /** nhịp này mang đối thủ tới (x, y) trong n khung, xem `MoveDef.carries` */
+  carry?: { n: number; x: number; y: number; lifts: boolean } | undefined;
   /** do vật trên sàn gây ra, không phải tay chân */
   object?: ObjectKind;
 }

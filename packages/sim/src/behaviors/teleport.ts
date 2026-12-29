@@ -20,9 +20,10 @@ export function stepTeleports(s: GameState): void {
     const foe = was[j];
     if (!b || !me || !foe) continue;
     let gap = b.gap * PX;
-    let x = foe.x - foe.facing * gap;
+    const side = b.to !== 'far' ? foe.facing : foe.x === me.x ? (-me.facing as 1 | -1) : foe.x > me.x ? -1 : 1;
+    let x = foe.x - side * gap;
     let y = b.rise === undefined ? 0 : foe.y + b.rise * PX;
-    let facing = foe.facing;
+    let facing = side;
     const limit = b.reach === undefined ? null : b.reach * PX;
     const shot = b.to === 'shot' ? s.projectiles.find((p) => p.owner === i) : undefined;
     if (b.to === 'shot') {
@@ -31,7 +32,7 @@ export function stepTeleports(s: GameState): void {
       x = shot.x;
       y = shot.y;
     } else if (limit !== null && Math.abs(x - me.x) > limit) x = me.x + Math.sign(x - me.x) * limit;
-    if (shot || x !== foe.x - foe.facing * gap) {
+    if (shot || x !== foe.x - side * gap) {
       gap = 0; // không đứng sát sau lưng họ: quay mặt về phía họ, không đẩy ai
       facing = foe.x === x ? me.facing : foe.x > x ? 1 : -1;
     }
@@ -43,7 +44,7 @@ export function stepTeleports(s: GameState): void {
     f.vx = 0;
     f.vy = 0;
     f.facing = facing;
-    if (!now[j] && Math.abs(o.x - f.x) < gap) o.x = clampX(f.x + foe.facing * gap);
+    if (!now[j] && Math.abs(o.x - f.x) < gap) o.x = clampX(f.x + side * gap);
     emit(s, 'teleport', i, f.move, 1);
   }
 }

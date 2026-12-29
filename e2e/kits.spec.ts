@@ -123,3 +123,40 @@ test('Safecracker bấm phím thật: Back Door, két khoá người, Nobody Hom
   await g.photo('lock-blueprints');
   expect(g.errors).toEqual([]);
 });
+
+test('Spin Cat bấm phím thật: kẹp sandwich, phân thân móc, hiện trên đầu, OIIA hai lần, mèo vàng chớp ra sau lưng', async ({ page }) => {
+  const g = await enter(page, 3);
+  await g.place(130);
+  await page.keyboard.press('KeyU', { delay: 40 });
+  await g.until(`me.move === 'neutralS' && foe.hp < 1100`);
+  await g.chord('KeyW', 'KeyJ'); // trúng là nối được ngay
+  await g.until(`s.projectiles.some((p) => p.move === 'launch')`);
+  await g.photo('cat-copy');
+  await g.calm();
+  await g.place(200);
+  await g.chord('KeyS', 'KeyJ');
+  await g.until(`me.move === 'sweep' && me.y > 4000 && Math.abs(me.x - foe.x) < 3000`);
+  await g.photo('cat-drop');
+  await g.calm();
+  await g.place(60);
+  await g.chord('KeyS', 'KeyU');
+  await g.until(`me.move === 'downS' && me.actionFrame > 8`);
+  await page.keyboard.press('KeyU', { delay: 40 });
+  await g.until(`me.move === 'extra'`);
+  await g.photo('cat-extra');
+  await g.calm();
+  await g.place(90, 1200);
+  await g.chord('KeyS', 'KeyI');
+  await g.until(`me.move === 'super' && me.actionFrame > 40`);
+  await g.photo('cat-super');
+  await g.calm();
+  await g.place(300, 1200);
+  await g.chord('KeyJ', 'KeyK');
+  await g.until('me.form === 1');
+  await g.calm();
+  await g.place(150);
+  await g.chord('KeyW', 'KeyU');
+  await g.until('me.x > foe.x');
+  await g.photo('cat-gold');
+  expect(g.errors).toEqual([]);
+});

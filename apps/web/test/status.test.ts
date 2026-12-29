@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { BUFFS, characterIds, characters, createMatch, findBehavior, forms, step } from '@meme/sim';
-import type { FighterState, GameEvent, GameState, MoveId, StageObject } from '@meme/sim';
+import type { CharacterId, FighterState, GameEvent, GameState, MoveId, StageObject } from '@meme/sim';
 import { skins } from '../src/characters/skins.ts';
 import { effectsFor, impactOf } from '../src/render/effects.ts';
 import { formLength, fxOf, growth, nameOf, outfitOf, wordsOf } from '../src/render/forms.ts';
@@ -24,7 +24,7 @@ import {
 } from '../src/render/status.ts';
 import { GLYPHS, iconPulse } from '../src/render/statusIcons.ts';
 
-const fight = (a: 'doge' | 'gigachad' | 'locksmith', one: Partial<FighterState> = {}, more: Partial<GameState> = {}): GameState => {
+const fight = (a: CharacterId, one: Partial<FighterState> = {}, more: Partial<GameState> = {}): GameState => {
   const s = Object.assign(createMatch(a, 'gigachad'), { phase: 'fight', frame: 600 }, more);
   Object.assign(s.fighters[0], one);
   return s;
@@ -177,7 +177,9 @@ describe('dạng biến hình', () => {
         const f = fight(id, { form: 1, formLeft: 100 }).fighters[0];
         const loud = ['ult', 'airUlt', 'super', 'transform'].includes(move);
         expect(fxOf(f, move as MoveId)).toEqual(loud ? list : list.filter((x) => !x.text));
-        for (const x of list) for (const n of x.sprites) expect(hasFx(n), `${id} ${move}: ${n}`).toBe(true);
+        for (const x of list)
+          for (const n of x.sprites)
+            expect(x.self ? skins[id].form!.art!.poses.includes(n) : hasFx(n), `${id} ${move}: ${n}`).toBe(true);
       }
   });
   test('gồng trước khi biến hình; lúc đứng hình có chân dung, chiêu trợ lực thì chỉ có tên', () => {

@@ -1,6 +1,6 @@
 /** Hiệu ứng vẽ tay: mỗi tấm trong art-input có 6 khung liên tiếp trên nền đen. [tên hình, tấm, bề ngang một ô tính bằng px logic, gốc toạ độ] */
 export type Origin = 'center' | 'bottom' | 'top';
-export type Sheet = readonly [name: string, sheet: string, wide: number, origin: Origin, fix?: { flip?: true; /** bỏ phần dưới ô kể từ tỉ lệ này: tấm gốc có ghi chữ */ until?: number; /** số hàng của tấm gốc, thường là 2 */ rows?: number; /** mờ dần ở hai mép trái phải: khói tràn tới sát mép ô */ fade?: true }];
+export type Sheet = readonly [name: string, sheet: string, wide: number, origin: Origin, fix?: { flip?: true; /** bỏ phần dưới ô kể từ tỉ lệ này: tấm gốc có ghi chữ */ until?: number; /** số hàng của tấm gốc, thường là 2 */ rows?: number; /** mờ dần ở hai mép trái phải: khói tràn tới sát mép ô */ fade?: true; /** đổi sang màu vàng kim, cho mèo vàng */ gold?: true }];
 export const FRAMES = 6;
 export const painted: readonly Sheet[] = [
   ['hit', 'fx-hit', 107, 'center'], ['smash', 'fx-smash', 131, 'center'], ['ring', 'fx-ring', 110, 'center'], ['ground', 'fx-ground', 110, 'center'], ['crack', 'fx-crack', 130, 'center'],
@@ -19,6 +19,13 @@ export const props: readonly Prop[] = [
 export const huge: readonly Sheet[] = [
   ['nuke', 'fx-nuke', 380, 'bottom'], ['launch', 'fx-launch', 400, 'bottom', { fade: true }], ['bolt', 'fx-bolt', 300, 'bottom'], ['rays', 'fx-rays', 380, 'center', { fade: true }], ['meteor', 'fx-meteor', 280, 'bottom'], ['shatter', 'fx-shatter', 400, 'center'],
 ];
+/** Hiệu ứng của Spin Cat, nằm ở ảnh thứ ba: quả cầu xoáy, con quay, vòm nổ, tiếng thét, cú đá lửa; bản vàng dành cho lúc biến hình. */
+export const swirls: readonly Sheet[] = [
+  ['orb', 'fx-orb', 110, 'center'], ['spinner', 'fx-spinner', 76, 'center'], ['dome', 'fx-dome', 190, 'bottom'], ['shout', 'fx-shout', 150, 'center'], ['fire', 'fx-fire', 120, 'center'],
+  ['goldOrb', 'fx-orb', 110, 'center', { gold: true }], ['goldSpinner', 'fx-spinner', 76, 'center', { gold: true }], ['goldDome', 'fx-dome', 230, 'bottom', { gold: true }],
+];
+/** Xanh lơ thành vàng kim: giữ độ sáng, chỗ sáng nhất vẫn gần trắng. */
+export const gild = (r: number, g: number, b: number): readonly [number, number, number] => { const l = Math.min(1, (0.45 * r + 0.4 * g + 0.15 * b) / 235); return [255, Math.round(118 + 134 * l), Math.round(10 + 205 * l ** 2.4)]; };
 /** Hình phẳng vẫn vẽ bằng fx.ts: chữ và đồ vật nhỏ. */
 export const drawn = ['wow1', 'wow2', 'wow3', 'wave1', 'wave2', 'wave3', 'dogeWow', 'dogeFight', 'dogeSkill', 'dogeOuch', 'dogeFast', 'dogeYum', 'dogeBoop', 'dogeFake', 'dogeHehe', 'dogeNom', 'dogeNom2', 'dogeHeal', 'dogePower', 'dogeStrong', 'dogeSwole', 'dogeKaboom', 'dogeBonk', 'dogeBall', 'dogeKibble', 'dogeDirt', 'dogeHeart', 'gigachadStar1', 'gigachadStar2', 'gigachadChart1', 'gigachadChart2', 'gigachadChart3', 'gigachadZzz1', 'gigachadZzz2', 'gigachadPing', 'gigachadNote', 'coin1', 'coin2', 'coin3', 'coin4', 'chip1', 'chip2', 'chip3', 'locksmithLock1', 'locksmithLock2', 'locksmithLock3', 'locksmithPad', 'locksmithDial', 'locksmithKey', 'locksmithClick', 'locksmithTick', 'locksmithClank', 'locksmithKnock', 'locksmithWeee', 'locksmithOooo', 'blueprint1', 'blueprint2', 'blueprint3', 'paper1', 'paper2', 'paper3', 'locksmithTape', 'locksmithWhat', 'locksmithSnap', 'locksmithPoof', 'locksmithShh', 'locksmithHired', 'locksmithSwish'] as const;
 /** mọi hình nằm sau các khung vẽ tay trong sheet.json */

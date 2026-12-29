@@ -32,7 +32,8 @@ export function moveFighter(s: GameState, i: PlayerIndex): void {
       f.y = 0;
       f.vy = 0;
       f.vx = 0;
-      if (f.action === 'falling' || f.action === 'hitstun') {
+      if (f.action === 'hitstun' && f.planted && f.hp > 0) f.planted = false;
+      else if (f.action === 'falling' || f.action === 'hitstun') {
         f.actionFrame = 1;
         if (f.hp <= 0) f.action = 'ko';
         else {

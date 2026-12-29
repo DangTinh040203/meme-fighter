@@ -2,12 +2,13 @@ import { isActionable, landedAll } from './actions.ts';
 import { dogeCombos } from './combos/doge.ts';
 import { gigachadCombos } from './combos/gigachad.ts';
 import { locksmithCombos } from './combos/locksmith.ts';
+import { oiiaCombos } from './combos/oiia.ts';
 import { followUpMove, followsUp } from './input.ts';
 import { defOf, moveOf, otherPlayer } from './state.ts';
 import { Btn } from './types.ts';
 import type { CharacterId, GameState, InputFrame, MoveId, PlayerIndex } from './types.ts';
-/** Một bước trong combo: một đòn, `jump` = K, `rush` = S + L. */
-export type ComboStep = MoveId | 'jump' | 'rush';
+/** Một bước trong combo: một đòn, `jump` = K, `rush` = S + L, `dash` = L. */
+export type ComboStep = MoveId | 'jump' | 'rush' | 'dash';
 export interface Combo {
   name: string;
   /** số vạch nộ cần có */
@@ -25,6 +26,7 @@ export const COMBOS: Readonly<Record<CharacterId, readonly Combo[]>> = {
   doge: dogeCombos,
   gigachad: gigachadCombos,
   locksmith: locksmithCombos,
+  oiia: oiiaCombos,
 };
 const KEYS: Readonly<Record<ComboStep, InputFrame>> = {
   j1: Btn.ATTACK,
@@ -50,6 +52,7 @@ const KEYS: Readonly<Record<ComboStep, InputFrame>> = {
   burst: Btn.BURST,
   jump: Btn.JUMP,
   rush: Btn.DOWN | Btn.DASH,
+  dash: Btn.DASH,
   extra: Btn.SKILL,
   support: Btn.UP | Btn.SUPER,
   transform: Btn.ATTACK | Btn.JUMP,
@@ -67,9 +70,12 @@ export function stepReady(s: Readonly<GameState>, i: PlayerIndex, prev: ComboSte
   const free = isActionable(f);
   if (prev === 'jump') return f.action === 'jump';
   if (prev === 'rush') return free || (f.action === 'dash' && Math.abs(s.fighters[otherPlayer(i)].x - f.x) <= RUSH_NEAR);
+  if (prev === 'dash') return free || f.action === 'dash';
+  if (next === 'dash') return free;
   if (f.holdLeft > 0) return false; // còn đang ôm đối thủ
   if (next === 'extra' || next === 'extra2') return followsUp(f) && followUpMove(f) === next;
   const m = moveOf(f);
+  if (m?.frees && f.move === prev && f.contact === 'hit' && (next === 'launch' || next === 'jump')) return true;
   const link = defOf(f).moves[prev].kind !== 'light' && prev !== 'dashJ' && isNormal(next); // đòn nặng không huỷ sang đòn thường: chờ hết động tác
   if (link || !m) return free || (f.y > 0 && f.action === 'jump');
   return f.move === prev && f.contact === 'hit' && landedAll(f, m);

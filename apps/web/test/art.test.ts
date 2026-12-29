@@ -6,7 +6,12 @@ import { skins } from '../src/characters/skins.ts';
 import { spriteAt } from '../src/render/animation.ts';
 import type { SpriteState } from '../src/render/animation.ts';
 
-const arts = { doge: skins.doge.art, gigachad: skins.gigachad.art, locksmith: skins.locksmith.art };
+const arts = {
+  doge: skins.doge.art,
+  gigachad: skins.gigachad.art,
+  locksmith: skins.locksmith.art,
+  oiia: skins.oiia.art,
+};
 /** Bấm loạn 9.000 khung, chỉ hỏi hình mỗi `every` khung. */
 function play(a: CharacterId, b: CharacterId, every: number): Map<number, [SpriteState, SpriteState]> {
   const s = createMatch(a, b, { infiniteTime: true, autoRefill: true }),
@@ -36,6 +41,8 @@ test.each([
   ['gigachad', 'gigachad'],
   ['locksmith', 'locksmith'],
   ['locksmith', 'doge'],
+  ['oiia', 'oiia'],
+  ['oiia', 'gigachad'],
 ] as const)('%s gặp %s: khung nào cũng có ô ảnh, không phụ thuộc các khung đã vẽ trước', (a, b) => {
   const all = play(a, b, 1),
     ok = (v: SpriteState, who: CharacterId) =>

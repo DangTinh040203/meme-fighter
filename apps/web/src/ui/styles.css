@@ -968,6 +968,13 @@ kbd.p2,
   justify-content: space-between;
   margin-bottom: 0.7rem;
 }
+.howto header .row {
+  gap: 0.45rem;
+}
+.howto header .btn {
+  padding-inline: 0.55rem;
+  font-size: 1rem;
+}
 .moves {
   display: grid;
   gap: 0.22rem;

@@ -75,6 +75,16 @@ const KIT_NOTES: Readonly<Record<CharacterId, Partial<Record<MoveId, string>>>> 
     support: 'Invisible for 4 seconds. First hit hurts more.',
     transform: '12 seconds: mask off, three throws, instant safe.',
   },
+  oiia: {
+    neutralS: 'A copy runs in from behind. On hit: jump or W + J.',
+    forwardS: 'Same sandwich, same bread.',
+    upS: 'Carries them into the sky. Again: Big Spin.',
+    downS: 'Yells twice. Again: much louder, from anywhere.',
+    extra: 'After OIIA!: a wall of noise.',
+    airS: 'Throws a fidget spinner at the floor.',
+    support: 'Lifts a whole moon with a friend. Drops it on you.',
+    transform: '12 seconds of gold: blinks behind you, three times.',
+  },
 };
 /** Câu đùa của từng combo; các bước lấy từ COMBOS của sim nên luôn đúng với trận thật. */
 const COMBO_NOTES: Record<string, string> = {
@@ -107,6 +117,23 @@ const COMBO_NOTES: Record<string, string> = {
   'Behind You': 'Your phone was in my pocket.',
   'Inside Job': 'It is always the locksmith.',
   Overtime: 'Paid by the hour, hits by the second.',
+  'Use Your Inside Voice': 'He does not have one.',
+  'Spin Cycle': 'Do not put cats in the washer.',
+  'Copy, Paste, Spin': 'Ctrl + C, Ctrl + Meow.',
+  'Sandwich to Go': 'You are the ham.',
+  'Nine Lives': 'He used three. You used one.',
+  'Infinite Cat Glitch': 'The devs know. The devs are cats.',
+  'Loud and Fast': 'Like 4 a.m. in the hallway.',
+  Meowtiplayer: 'Two players. Same cat.',
+  'Moon Landing': 'One small paw.',
+  'Cat-astrophe': 'The vase was next.',
+  'Ceiling Fan': 'Biggest fan of yours.',
+  'Herding Cats': 'It went as planned. For the cats.',
+  'Whole Shelter': 'They all came for you.',
+  'Adopt Them All': 'You said you wanted one more.',
+  'Golden Retriever': 'Still a cat. Do not ask.',
+  'Here, There, Everywhere': 'Check behind you. And behind that.',
+  'Gold Rush': 'Shiny, loud, and in your face.',
 };
 const PAGE_SIZE = 5;
 /** Combo của một người, chia từng trang: hay dùng trước, khó hơn sau, cuối cùng là của dạng biến hình. */

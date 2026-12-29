@@ -30,9 +30,16 @@ export const VOICES = [
   'ascended',
   'nobody',
   'dayjob',
+  'oiia',
+  'spinrush',
+  'fidget',
+  'everycat',
+  'moonspin',
+  'overdrive',
+  'sunrise',
 ] as const;
 export type Voice = (typeof VOICES)[number];
-export const TRACKS = ['menu', 'alley', 'gym', 'launchpad', 'moon', 'mode', 'heist'] as const;
+export const TRACKS = ['menu', 'alley', 'gym', 'launchpad', 'moon', 'mode', 'heist', 'spin'] as const;
 export type Track = (typeof TRACKS)[number];
 export interface Cue {
   sfx: Sfx;
@@ -66,6 +73,14 @@ export const SHOUT: Record<CharacterId, Record<Shouted, Voice> & { track: Track 
     support: 'nobody',
     transform: 'dayjob',
     track: 'heist',
+  },
+  oiia: {
+    ult: 'spinrush',
+    airUlt: 'fidget',
+    super: 'everycat',
+    support: 'moonspin',
+    transform: 'overdrive',
+    track: 'spin',
   },
 };
 const shouted = (move: GameEvent['move']): move is Shouted =>
@@ -133,6 +148,8 @@ export function cuesFor(e: GameEvent, strength: 1 | 2 | 3): Cue[] {
   }
 }
 export function shoutFor(e: GameEvent, char: CharacterId, form: 0 | 1 = 0): Voice | null {
+  // mèo vàng: chiêu I là Golden Hour chứ không còn là Double Spin Rush
+  if (e.type === 'superFreeze' && char === 'oiia' && form === 1 && e.move === 'ult') return 'sunrise';
   if (e.type === 'superFreeze' && shouted(e.move)) return SHOUT[char][e.move];
   // S + U chỉ là gậy BONK khi đang là Swole Doge; lúc thường nó là Doge giả
   return e.type === 'hit' && char === 'doge' && (e.move === 'airS' || (e.move === 'downS' && form === 1)) ? 'bonk' : null;
@@ -156,8 +173,10 @@ export function linesFor(s: Readonly<GameState>): readonly Voice[] {
   const w = s.roundWinner;
   return (w === 0 || w === 1) && !s.fighters[w].hurt ? ['perfect'] : [];
 }
-export const trackFor = (s: Readonly<GameState>, stage: Track): Track =>
-  (s.cinematic && SHOUT[s.fighters[s.cinematic.attacker].char].track) || stage;
+export function trackFor(s: Readonly<GameState>, stage: Track): Track {
+  if (s.cinematic) return SHOUT[s.fighters[s.cinematic.attacker].char].track;
+  return s.phase === 'fight' && s.fighters.some((f) => f.char === 'oiia' && f.form) ? SHOUT.oiia.track : stage; // mèo vàng không có cảnh riêng nên có nhạc riêng
+}
 /** 0..1 cho mỗi loa; thanh trượt bình phương để tai nghe thấy đều tay */
 export const levels = (v: { volume: { master: number; music: number; sfx: number }; muted: boolean }) => {
   const k = (n: number) => (n / 100) ** 2;

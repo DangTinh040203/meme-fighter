@@ -3,6 +3,8 @@ import Phaser from 'phaser';
 import type { CharacterId } from '@meme/sim';
 import fxSheet from '../art/fx/sheet.json' with { type: 'json' };
 import fxSprites from '../art/fx/sprites.webp';
+import moreSheet from '../art/fx/more.json' with { type: 'json' };
+import moreSprites from '../art/fx/more.webp';
 import superSheet from '../art/fx/super.json' with { type: 'json' };
 import superSprites from '../art/fx/super.webp';
 import { skins } from '../characters/skins.ts';
@@ -47,7 +49,11 @@ export function artFor(chars: readonly [CharacterId, CharacterId], stage: Stage)
       });
     for (const [name, url] of Object.entries(skin.scenery)) all.push({ key: name, url });
   });
-  all.push({ key: 'fx', url: fxSprites, sheet: fxSheet }, { key: 'fx-super', url: superSprites, sheet: superSheet });
+  all.push(
+    { key: 'fx', url: fxSprites, sheet: fxSheet },
+    { key: 'fx-super', url: superSprites, sheet: superSheet },
+    { key: 'fx-more', url: moreSprites, sheet: moreSheet },
+  );
   return [...new Map(all.map((a) => [a.key, a])).values()];
 }
 const bitmaps = new Map<string, Promise<ImageBitmap>>();

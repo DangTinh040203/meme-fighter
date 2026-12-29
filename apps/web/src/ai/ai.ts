@@ -72,7 +72,7 @@ const HELPLESS: readonly string[] = ['hitstun', 'blockstun', 'dizzy', 'falling',
 const doing = (f: FighterState, step: ComboStep): boolean =>
   step === 'jump'
     ? f.action === 'prejump' || f.action === 'jump'
-    : step === 'rush'
+    : step === 'rush' || step === 'dash'
       ? f.action === 'dash'
       : f.action === 'move' && (f.move === step || (step === 'dashJ' && f.move === 'j1'));
 /** Cử động được ngay trong khung sắp chạy, kể cả khi đòn, khựng hoặc nằm vừa hết. */
@@ -210,6 +210,8 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
       if (id === 'downS' && own && (own.kind === 'decoy' || findBehavior(m, 'object'))) return false;
       return !findBehavior(m, 'projectile') || !s.projectiles.some((q) => q.owner === me);
     };
+    /** Lao người một đoạn dài: có bẫy giữa đường thì tự chui vào. */
+    const charges = (id: MoveId): boolean => id === 'extra' || (findBehavior(mine.moves[id], 'dash')?.dx ?? 0) >= HAZARD;
     const fresh = (keys: InputFrame): InputFrame => (keys & BUTTONS & self.input ? keys & ~BUTTONS : keys); // nút còn đang giữ thì nhả ra trước đã
     const press = (id: MoveId): InputFrame => {
       const followUp = id === 'extra' && self.move !== null && stepReady(s, me, self.move, 'extra');
@@ -511,13 +513,14 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
             ([id, from, to]) =>
               gap >= from * PX &&
               gap <= to * PX &&
-              (id === 'jump' ||
-                (id === 'dash'
+              (id === 'jump'
+                ? block > gap || block + HAZARD < mine.jumpVx * 34
+                : id === 'dash'
                   ? self.stamina >= 2 * APPROACH_COST && block > gap
                   : id === 'wait'
                     ? !bored && !inForm
-                    : usable(id) && !tired(id) && (id !== 'extra' || block > gap))) &&
-              (!incoming || id === 'neutralS' || id === 'wait'),
+                    : usable(id) && !tired(id) && (block > gap || !charges(id))) &&
+              (!incoming || id === 'wait' || (id !== 'jump' && id !== 'dash' && !!findBehavior(mine.moves[id], 'projectile'))),
           );
           let pick = random(
             Math.max(

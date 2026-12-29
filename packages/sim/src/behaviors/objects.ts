@@ -6,7 +6,7 @@ import { clampX } from '../movement.ts';
 import { defFor, otherPlayer } from '../state.ts';
 import type { Behavior, GameEventType, GameState, PlayerIndex, StageObject } from '../types.ts';
 import { findBehavior } from './find.ts';
-import { projectileRect } from './projectile.ts';
+import { isSpent, projectileRect } from './projectile.ts';
 type ObjectData = Extract<Behavior, { type: 'object' }>;
 const moveOfObject = (s: GameState, o: StageObject) => defFor(s.fighters[o.owner].char, o.form).moves[o.move];
 function dataOf(s: GameState, o: StageObject): ObjectData {
@@ -68,7 +68,7 @@ export function stepObjects(s: GameState): void {
       return true;
     }
     const touch = objectRect(s, o, 'touch');
-    const shot = s.projectiles.find((p) => p.owner !== o.owner && overlaps(projectileRect(s, p), touch));
+    const shot = s.projectiles.find((p) => p.owner !== o.owner && !isSpent(s, p) && overlaps(projectileRect(s, p), touch));
     if (shot) s.projectiles = s.projectiles.filter((p) => p !== shot);
     if (shot || o.left <= 0) {
       tell(s, 'objectGone', o);

@@ -36,106 +36,106 @@ test('đường đi qua các mốc: đúng giá trị ở mốc, không lố, qu
   ).toBe(0);
 });
 
-describe.each(characterIds.flatMap((me) => characterIds.map((foe) => [me, foe] as const)))(
-  '%s tung đại chiêu vào %s',
-  (me, foe) => {
-    const scene: Scene = scenes[me]({ me, foe, calm: false }),
-      sim = findBehavior(characters[me].moves.super, 'cinematic')!;
-    /** mọi (cảnh nhỏ, lớp, khung) mà lớp đó đang hiện, cách nhau `step` khung */
-    const walk = function* (step: number) {
-      for (const shot of scene.shots)
-        for (const l of shot.layers) for (let f = shot.from; f < shot.to - 0.01; f += step) if (isOn(l, f)) yield { shot, l, f };
-    };
+/** mèo xoay không có cảnh riêng: đại chiêu của nó diễn ra ngay trên sàn, nhưng vẫn là người chịu đòn trong cảnh của người khác */
+const stars = ['doge', 'gigachad', 'locksmith'] as const;
+test('ai có đại chiêu dạng cảnh phim thì có cảnh, ai không thì thôi', () => {
+  expect(characterIds.filter((id) => findBehavior(characters[id].moves.super, 'cinematic'))).toEqual(stars);
+  expect(characterIds.filter((id) => skins[id].cinematic)).toEqual(stars);
+});
+describe.each(stars.flatMap((me) => characterIds.map((foe) => [me, foe] as const)))('%s tung đại chiêu vào %s', (me, foe) => {
+  const scene: Scene = scenes[me]({ me, foe, calm: false }),
+    sim = findBehavior(characters[me].moves.super, 'cinematic')!;
+  /** mọi (cảnh nhỏ, lớp, khung) mà lớp đó đang hiện, cách nhau `step` khung */
+  const walk = function* (step: number) {
+    for (const shot of scene.shots)
+      for (const l of shot.layers) for (let f = shot.from; f < shot.to - 0.01; f += step) if (isOn(l, f)) yield { shot, l, f };
+  };
 
-    test('cú nào mất máu thì đúng khung đó có va chạm trong cảnh; các đoạn nối kín nhau', () => {
-      expect(sim.hits.map((h) => h.at)).toEqual(beats[me]);
-      expect(sim.duration).toBe(scene.length);
-      expect(scene.quakes.map(([at]) => at)).toEqual(expect.arrayContaining(beats[me]));
-      expect(scene.shots.map((s) => s.from)).toEqual([0, ...scene.shots.slice(0, -1).map((s) => s.to)]);
-      expect(scene.shots.at(-1)!.to).toBe(scene.length);
-    });
-    test('tấm ảnh nào cũng có thật, hiệu ứng nào cũng có trong sheet', () => {
-      for (const { layers } of scene.shots) {
-        expect(new Set(layers.map((l) => l.id)).size).toBe(layers.length); // `on` và trail tìm lớp theo tên
-        for (const l of layers) {
-          if (l.kind === 'actor')
-            for (const [, name] of l.pictures) expect(PICTURES[l.who === 'me' ? me : foe], l.id).toContain(name);
-          if (l.kind === 'fx') for (const name of FX_ART[l.art]) expect(fxAt(name).texture).toBe(fxAt(FX_ART[l.art][0]).texture);
-          if (l.kind === 'plate' && !['stage', 'me', 'foe'].includes(l.image))
-            expect(Object.keys(skins[me].scenery)).toContain(l.image);
-        }
+  test('cú nào mất máu thì đúng khung đó có va chạm trong cảnh; các đoạn nối kín nhau', () => {
+    expect(sim.hits.map((h) => h.at)).toEqual(beats[me]);
+    expect(sim.duration).toBe(scene.length);
+    expect(scene.quakes.map(([at]) => at)).toEqual(expect.arrayContaining(beats[me]));
+    expect(scene.shots.map((s) => s.from)).toEqual([0, ...scene.shots.slice(0, -1).map((s) => s.to)]);
+    expect(scene.shots.at(-1)!.to).toBe(scene.length);
+  });
+  test('tấm ảnh nào cũng có thật, hiệu ứng nào cũng có trong sheet', () => {
+    for (const { layers } of scene.shots) {
+      expect(new Set(layers.map((l) => l.id)).size).toBe(layers.length); // `on` và trail tìm lớp theo tên
+      for (const l of layers) {
+        if (l.kind === 'actor')
+          for (const [, name] of l.pictures) expect(PICTURES[l.who === 'me' ? me : foe], l.id).toContain(name);
+        if (l.kind === 'fx') for (const name of FX_ART[l.art]) expect(fxAt(name).texture).toBe(fxAt(FX_ART[l.art][0]).texture);
+        if (l.kind === 'plate' && !['stage', 'me', 'foe'].includes(l.image))
+          expect(Object.keys(skins[me].scenery)).toContain(l.image);
       }
-    });
-    test('trong một đoạn không lớp nào nhảy cóc: dịch 1/100 khung thì xê dịch rất ít', () => {
-      const jumps: string[] = [];
-      for (const { shot, l, f } of walk(0.5)) {
-        // sát mốc phía trước: chỗ dễ bị đứt nhất vì các mốc đều là số nguyên
-        const [a, b] = [f - 0.005, f + 0.005].map((t) => onScreen(scene, shot, l, Math.max(shot.from, t)) as Spot) as [
-          Spot,
-          Spot,
-        ];
-        const far =
-          Math.hypot(a.x - b.x, a.y - b.y) +
-          Math.abs(a.angle - b.angle) / 4 +
-          Math.abs(a.sx - b.sx) * 40 +
-          Math.abs(a.sy - b.sy) * 40;
-        if (far > 1.2) jumps.push(`${l.id} khung ${f}: ${far.toFixed(2)}`);
-      }
-      expect(jumps).toEqual([]);
-    });
-    test('nhân vật không bao giờ đứng cứng quá 6 khung (trừ lúc khựng vì trúng chém)', () => {
-      const stuck: string[] = [];
-      for (const shot of scene.shots)
-        for (const l of shot.layers) {
-          if (l.kind !== 'actor') continue;
-          let since = shot.from;
-          for (let f = shot.from + 1; f < shot.to; f++) {
-            const [a, b] = [onScreen(scene, shot, l, f - 1), onScreen(scene, shot, l, f)];
-            if (Math.abs(a.x - b.x) + Math.abs(a.y - b.y) + Math.abs(a.angle - b.angle) + Math.abs(a.sy - b.sy) * 90 > 0.02)
-              since = f;
-            if (f - since > 6) stuck.push(`${l.id} khung ${f}`);
-          }
-        }
-      expect(stuck).toEqual([]);
-    });
-    test('ảnh nhân vật không bị bóp méo quá 25%, không trong suốt giữa chừng lúc đổi tấm', () => {
-      for (const { shot, l, f } of walk(0.5)) {
+    }
+  });
+  test('trong một đoạn không lớp nào nhảy cóc: dịch 1/100 khung thì xê dịch rất ít', () => {
+    const jumps: string[] = [];
+    for (const { shot, l, f } of walk(0.5)) {
+      // sát mốc phía trước: chỗ dễ bị đứt nhất vì các mốc đều là số nguyên
+      const [a, b] = [f - 0.005, f + 0.005].map((t) => onScreen(scene, shot, l, Math.max(shot.from, t)) as Spot) as [Spot, Spot];
+      const far =
+        Math.hypot(a.x - b.x, a.y - b.y) +
+        Math.abs(a.angle - b.angle) / 4 +
+        Math.abs(a.sx - b.sx) * 40 +
+        Math.abs(a.sy - b.sy) * 40;
+      if (far > 1.2) jumps.push(`${l.id} khung ${f}: ${far.toFixed(2)}`);
+    }
+    expect(jumps).toEqual([]);
+  });
+  test('nhân vật không bao giờ đứng cứng quá 6 khung (trừ lúc khựng vì trúng chém)', () => {
+    const stuck: string[] = [];
+    for (const shot of scene.shots)
+      for (const l of shot.layers) {
         if (l.kind !== 'actor') continue;
-        const { sx, sy } = spotOf(shot, l, f),
-          p = pictureAt(l, f);
-        expect(Math.abs(sx / sy - 1), `${l.id} khung ${f}`).toBeLessThan(0.25);
-        expect(Math.max(p.alpha, p.old ? p.oldAlpha : 0), `${l.id} khung ${f}`).toBeGreaterThan(0.75);
+        let since = shot.from;
+        for (let f = shot.from + 1; f < shot.to; f++) {
+          const [a, b] = [onScreen(scene, shot, l, f - 1), onScreen(scene, shot, l, f)];
+          if (Math.abs(a.x - b.x) + Math.abs(a.y - b.y) + Math.abs(a.angle - b.angle) + Math.abs(a.sy - b.sy) * 90 > 0.02)
+            since = f;
+          if (f - since > 6) stuck.push(`${l.id} khung ${f}`);
+        }
       }
+    expect(stuck).toEqual([]);
+  });
+  test('ảnh nhân vật không bị bóp méo quá 25%, không trong suốt giữa chừng lúc đổi tấm', () => {
+    for (const { shot, l, f } of walk(0.5)) {
+      if (l.kind !== 'actor') continue;
+      const { sx, sy } = spotOf(shot, l, f),
+        p = pictureAt(l, f);
+      expect(Math.abs(sx / sy - 1), `${l.id} khung ${f}`).toBeLessThan(0.25);
+      expect(Math.max(p.alpha, p.old ? p.oldAlpha : 0), `${l.id} khung ${f}`).toBeGreaterThan(0.75);
+    }
+  });
+  test('mọi nét vẽ đều là số thật ở khung lẻ, kể cả khi người chơi muốn ít chuyển động', () => {
+    let bad = 0;
+    const pen: Pen = new Proxy({} as Pen, {
+      get:
+        () =>
+        (...args: unknown[]) => {
+          for (const a of args.flat()) {
+            const list = typeof a === 'object' && a ? Object.values(a) : [a];
+            if (list.some((v) => typeof v === 'number' && !Number.isFinite(v))) bad++;
+          }
+          return pen;
+        },
     });
-    test('mọi nét vẽ đều là số thật ở khung lẻ, kể cả khi người chơi muốn ít chuyển động', () => {
-      let bad = 0;
-      const pen: Pen = new Proxy({} as Pen, {
-        get:
-          () =>
-          (...args: unknown[]) => {
-            for (const a of args.flat()) {
-              const list = typeof a === 'object' && a ? Object.values(a) : [a];
-              if (list.some((v) => typeof v === 'number' && !Number.isFinite(v))) bad++;
-            }
-            return pen;
-          },
-      });
-      for (const calm of [false, true]) {
-        const s = scenes[me]({ me, foe, calm });
-        for (const shot of [...s.shots, { ...s.shots[0]!, from: 0, to: s.length, layers: s.over }])
-          for (const l of shot.layers)
-            if (l.kind === 'paint')
-              for (let f = shot.from; f < shot.to; f += 1.7)
-                if (isOn(l, f))
-                  l.draw(pen, f, (id) =>
-                    spotOf(
-                      shot,
-                      shot.layers.find((o) => o.id === id)!,
-                      f,
-                    ),
-                  );
-      }
-      expect(bad).toBe(0);
-    });
-  },
-);
+    for (const calm of [false, true]) {
+      const s = scenes[me]({ me, foe, calm });
+      for (const shot of [...s.shots, { ...s.shots[0]!, from: 0, to: s.length, layers: s.over }])
+        for (const l of shot.layers)
+          if (l.kind === 'paint')
+            for (let f = shot.from; f < shot.to; f += 1.7)
+              if (isOn(l, f))
+                l.draw(pen, f, (id) =>
+                  spotOf(
+                    shot,
+                    shot.layers.find((o) => o.id === id)!,
+                    f,
+                  ),
+                );
+    }
+    expect(bad).toBe(0);
+  });
+});
