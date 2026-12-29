@@ -25,6 +25,11 @@ export function strike(cuts: Cuts, def: CharacterDef, move: MoveId, pose: Pose, 
   const d = def.moves[move], grab = d.behaviors.find((b) => b.type === 'commandGrab'), far = grab ? grab.range / 100 - 6 : Math.max(...d.hitboxes.slice(0, 1).map((h) => h.box.x + h.box.w)), by = far - boundsOf(cuts, pose).right;
   const m = pose.root?.move ?? [0, 0]; return { ...pose, root: { ...pose.root, move: [m[0] + Math.max(-most, Math.min(most, Math.round(by))), m[1]] } };
 }
+/** Một đòn vẽ sẵn thành chuỗi khung `art_0`, `art_1`...: khung `peak` bước tới vừa tầm đánh, các khung trước tiến dần tới đó, các khung sau lùi dần về. */
+export function sequence<K extends string>(cuts: Cuts, def: CharacterDef, move: MoveId, art: K, frames: readonly number[], peak: number, most?: number): Record<`${K}${number}`, Pose> {
+  const top = strike(cuts, def, move, pic(`${art}_${peak}`), most), by = top.root!.move![0], n = frames.indexOf(peak);
+  return Object.fromEntries(frames.map((f, i) => [`${art}${f}`, f === peak ? top : pic(`${art}_${f}`, [Math.round(by * (i < n ? (i + 1) / (n + 1) : 1 - (i - n) / (frames.length - n))), 0])])) as Record<`${K}${number}`, Pose>;
+}
 export function buildPictures(src: PictureSource, def: CharacterDef, cuts: Cuts): CharacterArt {
   const named = tween(src, def, 4), names = Object.keys(named.poses), index = new Map(names.map((k, i) => [k, i])), used = Object.keys(cuts), all = used.map((k) => cuts[k]!);
   const at = (k: string) => { const i = index.get(k); if (i === undefined) throw new Error(`chưa có dáng "${k}"`); return i; }, r3 = (v: number) => Math.round(v * 1000) / 1000;

@@ -27,14 +27,21 @@ await Promise.all((Object.keys(looks) as CharacterId[]).filter((id) => !only.len
     const p = cut(n, i), k = PX / px, x = take?.x ?? feet(p), w = Math.ceil(p.width * k), h = Math.ceil(p.height * k);
     return { name, data: b64(p.pixels), W: p.width, H: p.height, w, h, flip: !!take?.flip, ox: Math.round((take?.flip && take.x === undefined ? 1 - x : x) * w), oy: h - Math.round(3 * k) };
   });
-  const order = [...poses].sort((a, b) => b.h - a.h), side = 2048, spot = new Map<string, [number, number]>(); let X = 0, Y = 0, row = 0;
+  const order = [...poses].sort((a, b) => b.h - a.h), side = 4096, spot = new Map<string, [number, number]>(); let X = 0, Y = 0, row = 0;
   for (const p of order) { if (X + p.w + 2 > side) { X = 0; Y += row; row = 0; } spot.set(p.name, [X + 1, Y + 1]); X += p.w + 2; row = Math.max(row, p.h + 2); }
   const height = Y + row; if (height > 4096) throw new Error(`${id}: ảnh cao ${height} px`);
-  const face = cut(look.portrait.sheet, 0), out = await page.evaluate(async ({ poses, side, height, id, face, view }) => {
+  // gửi từng dáng: gộp một lần thì quá nặng, Chrome tự đóng trang
+  await page.setContent(`<canvas id="sheet" width="${side}" height="${height}"></canvas>`);
+  for (const p of poses) await page.evaluate(({ p, at }) => {
+    const s = atob(p.data), u = new Uint8ClampedArray(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+    const c = document.createElement('canvas'); c.width = p.W; c.height = p.H; c.getContext('2d')!.putImageData(new ImageData(u, p.W, p.H), 0, 0);
+    const x = document.querySelector<HTMLCanvasElement>('#sheet')!.getContext('2d', { willReadFrequently: true })!; x.imageSmoothingQuality = 'high';
+    x.save(); x.translate(at[0] + (p.flip ? p.w : 0), at[1]); if (p.flip) x.scale(-1, 1); x.drawImage(c, 0, 0, p.w, p.h); x.restore();
+  }, { p, at: spot.get(p.name)! });
+  const face = cut(look.portrait.sheet, 0), out = await page.evaluate(({ id, face, view }) => {
     const canvas = (w: number, h: number) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true })!; x.imageSmoothingQuality = 'high'; return [c, x] as const; };
     const load = (data: string, W: number, H: number) => { const s = atob(data), u = new Uint8ClampedArray(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); const [c, x] = canvas(W, H); x.putImageData(new ImageData(u, W, H), 0, 0); return c; };
-    const [sheet, x] = canvas(side, height);
-    for (const p of poses) { x.save(); x.translate(p.at[0]! + (p.flip ? p.w : 0), p.at[1]!); if (p.flip) x.scale(-1, 1); x.drawImage(load(p.data, p.W, p.H), 0, 0, p.w, p.h); x.restore(); }
+    const sheet = document.querySelector<HTMLCanvasElement>('#sheet')!;
     const N = 720, [port, y] = canvas(N, N), z = N / (view.size * face.H); y.drawImage(load(face.data, face.W, face.H), N / 2 - view.x * face.W * z, view.y * N + N * 0.03, face.W * z, face.H * z);
     /** Màu của người 2: Doge lông đen quần xanh; Gigachad thành tượng vàng. */
     const second = (c: HTMLCanvasElement) => {
@@ -51,7 +58,7 @@ await Promise.all((Object.keys(looks) as CharacterId[]).filter((id) => !only.len
     };
     const pack = (c: HTMLCanvasElement) => c.toDataURL('image/webp', 0.9).split(',')[1]!;
     return { 'sprites.webp': pack(sheet), 'sprites-p2.webp': pack(second(sheet)), 'portrait.webp': pack(port), 'portrait-p2.webp': pack(second(port)) };
-  }, { poses: poses.map((p) => ({ ...p, at: spot.get(p.name)! })), side, height, id, view: look.portrait, face: { data: b64(face.pixels), W: face.width, H: face.height } });
+  }, { id, view: look.portrait, face: { data: b64(face.pixels), W: face.width, H: face.height } });
   for (const [name, data] of Object.entries(out)) writeFileSync(`${root}apps/web/src/art/${id}/${name}`, Buffer.from(data, 'base64'));
   const cuts: Cuts = Object.fromEntries(poses.map((p) => [p.name, [...spot.get(p.name)!, p.w, p.h, p.ox, p.oy]]));
   writeFileSync(`${root}tools/art/pictures/${id}.cuts.json`, '{\n' + Object.entries(cuts).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(',\n') + '\n}\n');
