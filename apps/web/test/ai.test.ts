@@ -105,12 +105,12 @@ test('không đứng đơ, không nép tường, không lặp một đòn', { ti
         if (foe !== nobody) expect(share, `${level} ${pair[0]} lặp đòn`).toBeLessThanOrEqual(0.75);
       }
 });
-test('Vừa và Khó có dùng tuyệt chiêu trên không, và phần lớn là trúng', { timeout: 30_000 }, () => {
+test('Vừa và Khó có dùng tuyệt chiêu trên không, và phần lớn là trúng', { timeout: 60_000 }, () => {
   for (const level of ['normal', 'hard'] as const)
     for (const me of characterIds) {
       let used = 0,
         landed = 0;
-      for (let seed = 1; seed <= 16; seed++) {
+      for (let seed = 1; seed <= 24; seed++) {
         let open = false;
         play([me, 'gigachad'], ai(level), ai(level), seed * 7919, (s) => {
           for (const e of s.events) {

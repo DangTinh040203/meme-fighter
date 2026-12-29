@@ -147,7 +147,7 @@ describe.each(sides)('bắt trên không, người chơi %i ra đòn', (me) => {
     make('neutralS', [grab]);
     const { s, go, a, d, foe } = duel(me, 60);
     go(1, Btn.SKILL);
-    expect(count(go(30), 'grab')).toBe(0);
+    expect(count(go(100), 'grab')).toBe(0);
     lift(s, foe, 6000);
     go(1, Btn.SKILL);
     until(

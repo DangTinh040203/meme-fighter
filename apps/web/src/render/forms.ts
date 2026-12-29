@@ -55,9 +55,11 @@ export function fxOf(f: Readonly<FighterState>, move: MoveId): readonly MoveFx[]
   return quiet((f.form ? skin.form?.fx?.[move] : undefined) ?? skin.fx[move] ?? [], move);
 }
 /** Chữ bay của người chơi ở dạng đang dùng. */
-export function wordsOf(f: Readonly<Pick<FighterState, 'char' | 'form'>>): Pick<Skin, 'hitWords' | 'moveWords'> {
+export function wordsOf(f: Readonly<Pick<FighterState, 'char' | 'form'>>): Pick<Skin, 'hitWords' | 'moveWords' | 'sparks'> {
   const skin = skins[f.char];
-  return f.form && skin.form?.moveWords ? { hitWords: skin.hitWords, moveWords: { ...skin.moveWords, ...skin.form.moveWords } } : skin;
+  if (!f.form || !skin.form) return skin;
+  const { moveWords, sparks } = skin.form;
+  return { hitWords: skin.hitWords, moveWords: { ...skin.moveWords, ...moveWords }, sparks: { ...skin.sparks, ...sparks } };
 }
 export const nameOf = (f: Readonly<FighterState>): string =>
   f.form ? defFor(f.char, 1).moves.transform.name : characters[f.char].name;
