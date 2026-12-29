@@ -77,7 +77,7 @@ export const dayJob: CharacterDef = {
     if (id === 'neutralS')
       return behaviors({ ...m, name: 'Three Revisions', damage: 30 }, (b) => (b.type === 'projectile' ? { ...b, shots: 3, every: 7 } : b));
     if (id === 'downS')
-      return behaviors({ ...m, name: 'Express Install' }, (b) => (b.type === 'object' ? { ...b, arm: 1, x: 60 } : b));
+      return behaviors({ ...m, name: 'Express Install' }, (b) => (b.type === 'object' ? { ...b, arm: 1, wary: 16, x: 60 } : b));
     return m;
   }),
 };

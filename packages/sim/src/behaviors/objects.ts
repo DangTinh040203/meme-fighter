@@ -85,7 +85,14 @@ export function stepObjects(s: GameState): void {
 export function objectContact(s: GameState, i: PlayerIndex): Contact | null {
   const o = ownObject(s, i);
   const foe = s.fighters[otherPlayer(i)];
-  if (!o || (o.kind === 'decoy' ? o.fuse !== 1 : o.fuse || o.age < dataOf(s, o).arm || foe.y > 0)) return null;
+  if (!o) return null;
+  if (o.kind === 'decoy') {
+    if (o.fuse !== 1) return null;
+  } else {
+    const b = dataOf(s, o);
+    // người vừa đỡ đòn thì két không bập: không thì đỡ cũng dính trọn combo
+    if (o.fuse || foe.y > 0 || foe.action === 'blockstun' || o.age < (foe.action === 'hitstun' ? b.arm : b.wary)) return null;
+  }
   if (!overlaps(objectRect(s, o, o.kind === 'decoy' ? 'blast' : 'touch'), hurtRect(foe))) return null;
   const m = moveOfObject(s, o);
   return {

@@ -168,6 +168,7 @@ export const doge: CharacterDef = {
           x: 14,
           life: 240,
           arm: 1,
+          wary: 1,
           touch: { x: -30, y: 0, w: 60, h: 62 },
           blast: { x: -62, y: 0, w: 124, h: 100 },
         },

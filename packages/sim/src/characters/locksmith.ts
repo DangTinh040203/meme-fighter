@@ -162,6 +162,7 @@ export const locksmith: CharacterDef = {
           x: 70,
           life: 360,
           arm: 6,
+          wary: 28,
           touch: { x: -24, y: 0, w: 48, h: 30 },
           blast: { x: -24, y: 0, w: 48, h: 30 },
         },

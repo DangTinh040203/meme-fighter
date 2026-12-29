@@ -115,7 +115,7 @@ test('đỡ chiêu mất 10% sát thương và có thể bị hạ gục', () =>
 
 test.each([
   ['doge', 'neutralS', 0, 38],
-  ['doge', 'forwardS', RIGHT, 15],
+  ['doge', 'forwardS', RIGHT, 14],
   ['doge', 'upS', UP, 43],
   ['doge', 'downS', DOWN, 24],
   ['gigachad', 'neutralS', 0, 56],

@@ -169,6 +169,18 @@ describe('Safecracker', () => {
     t.fighters[1].action = 'jump';
     expect(run(t, 5).some((e) => e.type === 'trapShut')).toBe(false);
   });
+  test('Safe Trap: đỡ J rồi vẫn kịp bước khỏi chỗ két; đang dính đòn thì két bập nhanh', () => {
+    const shut = (foe: InputFrame, after: InputFrame) => {
+      const s = fight('locksmith', 'doge', { gap: 40 });
+      run(s, 1, ATTACK, foe);
+      runUntil(s, (q) => q.fighters[0].contact !== 'none', 0, foe);
+      run(s, 1, DOWN | SKILL, foe);
+      runUntil(s, has('objectSpawn'), 0, foe);
+      const e = [...run(s, 14, 0, foe), ...run(s, 60, 0, after)];
+      return e.some((x) => x.type === 'trapShut');
+    };
+    expect([shut(DOWN, RIGHT | DASH), shut(0, 0)]).toEqual([false, true]);
+  });
   test('Safe Trap: ăn thêm đòn thì két bung ra ngay', () => {
     const s = fight('locksmith', 'gigachad', { gap: 200 });
     cast(s, DOWN | SKILL);
@@ -271,11 +283,48 @@ describe('biến hình', () => {
   });
 });
 
+describe('chỗ dễ hỏng', () => {
+  test('hai bên cùng đặt vật: mỗi người một cái, nổ đúng khung hết hiệp không làm hỏng trận', () => {
+    const s = fight('doge', 'doge', { gap: 260, hp: [70, 70] });
+    run(s, 1, DOWN | SKILL, DOWN | SKILL);
+    run(s, 40);
+    expect(s.objects.map((o) => o.owner)).toEqual([0, 1]);
+    [s.fighters[0].x, s.fighters[1].x] = [s.objects[1]!.x, s.objects[0]!.x];
+    runUntil(s, (q) => q.phase === 'roundEnd');
+    expect([s.roundWinner, s.objects.length]).toEqual(['draw', 0]);
+    runUntil(s, (q) => q.phase === 'fight');
+  });
+  test('đang tàng hình mà bị vật thì lộ', () => {
+    const s = fight('locksmith', 'gigachad', { gap: 40, meter: [METER_BAR, 0] });
+    cast(s, UP | SUPER);
+    s.fighters[1].facing = -1;
+    run(s, 1, 0, LEFT | SKILL);
+    runUntil(s, has('grab', 1));
+    expect(s.fighters[0].stealth).toBe(0);
+  });
+  test('Back Door khi đối thủ đang bay: hiện ra dưới đất, phía sau họ', () => {
+    const s = fight('locksmith', 'gigachad', { gap: 200 });
+    run(s, 10, 0, JUMP);
+    run(s, 1, RIGHT | SKILL);
+    runUntil(s, has('teleport'));
+    expect([s.fighters[0].y, Math.abs(px(s)), s.fighters[1].y > 0]).toEqual([0, 45, true]);
+  });
+  test('biến hình hết giờ lúc đang bị vật hay nằm sàn vẫn về dạng thường êm', () => {
+    const s = formed('doge', 'gigachad', 40);
+    s.fighters[0].formLeft = 12;
+    run(s, 1, 0, LEFT | SKILL);
+    runUntil(s, has('grab', 1));
+    run(s, 20);
+    expect([s.fighters[0].form, s.fighters[0].action]).toEqual([0, 'grabbed']);
+    expect(() => run(s, 200)).not.toThrow();
+  });
+});
+
 test('bấm loạn với đủ chiêu mới: chép trạng thái chạy tiếp ra y hệt, không ai ra khỏi sàn', () => {
+  const seen = new Set<string>();
   for (const [a, b] of [['doge', 'locksmith'], ['gigachad', 'doge'], ['locksmith', 'gigachad']] as const) {
     const r = rng(7 + a.length);
     const s = fight(a, b, { rules: { infiniteTime: true, autoRefill: true }, meter: [METER_MAX, METER_MAX] });
-    const seen = new Set<string>();
     let twin = cloneState(s);
     for (let n = 0, p = 0, q = 0; n < 9000; n++) {
       if (r() % 7 === 0) p = r() & 1023;
@@ -289,6 +338,6 @@ test('bấm loạn với đủ chiêu mới: chép trạng thái chạy tiếp r
       }
       for (const f of s.fighters) expect(f.x >= STAGE_LEFT && f.x <= STAGE_RIGHT && f.y >= 0 && f.stamina >= 0 && f.meter >= 0).toBe(true);
     }
-    expect([...seen]).toEqual(expect.arrayContaining(['transform', 'formEnd', 'buff', 'objectSpawn']));
   }
+  expect([...seen]).toEqual(expect.arrayContaining(['transform', 'formEnd', 'buff', 'heal', 'teleport', 'objectSpawn', 'trapShut', 'objectBlow', 'reveal']));
 });

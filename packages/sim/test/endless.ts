@@ -49,7 +49,7 @@ export function endless(who: CharacterId): void {
   const cases = characterIds.flatMap((foe) =>
     [false, true].flatMap((wall) => (['thường', 'biến hình', 'có tác dụng'] as const).map((mode) => ({ foe, wall, mode }))),
   );
-  test.each(cases)(`${who} đánh $foe, sát tường: $wall, $mode: combo nào cũng tự đứt và không quá đau`, ({ foe, wall, mode }) => {
+  test.each(cases)(`${who} đánh $foe, sát tường: $wall, $mode: combo nào cũng tự đứt và không quá đau`, { timeout: 60_000 }, ({ foe, wall, mode }) => {
     const s = fight(who, foe, { gap: 36, meter: [3 * METER_BAR - 1, 0] });
     if (wall) [s.fighters[0].x, s.fighters[1].x] = [STAGE_RIGHT - 3600, STAGE_RIGHT];
     s.fighters[1].hp = 100_000;

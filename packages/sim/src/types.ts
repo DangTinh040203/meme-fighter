@@ -45,8 +45,8 @@ export type Behavior =
   | { type: 'transform'; frame: number; duration: number }
   /** hiện ra sau lưng đối thủ, cách tâm họ `gap` px */
   | { type: 'teleport'; frame: number; gap: number }
-  /** đặt một vật xuống sàn, cách chân `x` px, tồn tại `life` khung, sau `arm` khung mới có tác dụng. `touch`: vùng chạm; `blast`: vùng nổ (chỉ Doge giả) */
-  | { type: 'object'; frame: number; kind: ObjectKind; x: number; life: number; arm: number; touch: Box; blast: Box }
+  /** đặt một vật xuống sàn, cách chân `x` px, tồn tại `life` khung, sau `arm` khung mới có tác dụng với người đang dính đòn, `wary` khung với người còn tỉnh. `touch`: vùng chạm; `blast`: vùng nổ (chỉ Doge giả) */
+  | { type: 'object'; frame: number; kind: ObjectKind; x: number; life: number; arm: number; wary: number; touch: Box; blast: Box }
   /** bấm U trong khoảng này thì ra `extra`; `onHit`: phải trúng rồi mới được */
   | { type: 'followUp'; from: number; onHit: boolean }
   | { type: 'dash'; from: number; to: number; dx: number; dy: number; stopOnContact: boolean }
