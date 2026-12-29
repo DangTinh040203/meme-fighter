@@ -134,14 +134,20 @@ export function shotLook(s: Readonly<GameState>, p: Readonly<GameState['projecti
     if (p.move === 'neutralS') return { sprite: 'goldSpinner1', y: 40, scale: 0.8, angle: spin };
     return { sprite: 'spinner1', y: y + 12, scale: 0.62, angle: spin };
   }
-  const sprite = shotSprites(s, p)[Math.trunc(p.traveled / 1800) % 3]!;
+  const sprite = shotSprites(s, p)[Math.trunc((p.traveled + p.age * 300) / 1800) % 3]!;
+  // Day Job: ba bản vẽ bay ở ba độ cao cho dễ đếm; chồng hồ sơ Deadline vẽ đúng cỡ hộp đạn
+  if (s.fighters[p.owner].char === 'locksmith' && p.form)
+    return { ...still, sprite, y: p.move === 'neutralS' ? y + ((p.id % 3) - 1) * 13 : y };
   return p.move === 'ult' ? { sprite, y: -30, scale: 1.8, angle: 0 } : { ...still, sprite }; // đạn tuyệt chiêu to gấp 1,8
 }
 /** Hình của viên đạn: theo người bắn và dạng của họ lúc bắn. */
 export function shotSprites(s: Readonly<GameState>, p: Readonly<GameState['projectiles'][number]>): readonly string[] {
   const { char } = s.fighters[p.owner],
     three = (n: string) => [1, 2, 3].map((k) => `${n}${k}`);
-  if (char === 'locksmith') return three(p.form ? 'blueprint' : 'locksmithLock');
+  if (char === 'locksmith') {
+    if (!p.form) return three(p.move === 'airS' ? 'locksmithKeys' : 'locksmithLock');
+    return three(p.move === 'extra' ? 'locksmithStamp' : p.move === 'airS' ? 'locksmithPlane' : p.move === 'ult' ? 'locksmithFiles' : 'blueprint');
+  }
   const data = findBehavior(defFor(char, p.form).moves[p.move], 'projectile');
   return three(data?.range === null ? 'wow' : 'wave');
 }

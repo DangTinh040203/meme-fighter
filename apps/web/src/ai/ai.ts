@@ -169,7 +169,7 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
     const self = s.fighters[me],
       mine = defOf(self),
       their = defFor(s.fighters[foe].char, seen.form),
-      plan = CHARS[self.char];
+      plan = (self.form === 1 && CHARS[self.char].form) || CHARS[self.char];
     const path = predict(seen, their, dt + LOOK),
       at = (n: number) => path[Math.min(dt + n, dt + LOOK)]!,
       here = at(0);
@@ -508,7 +508,7 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
           return start('ult', false);
         if (usable('super') && contactFrame(mine, 'super', their, foeAt) > 0 && chance(p.super)) return start('super', true);
         const eager = inForm || self.stealth > 0 || self.haste > 0 || self.power > 0 ? 160 : 100; // tác dụng sắp hết: tranh thủ
-        if (bored || chance((p.attack * (plan.zeal?.[o.level] ?? 100) * eager) / 10_000)) {
+        if (bored || chance((p.attack * (CHARS[self.char].zeal?.[o.level] ?? 100) * eager) / 10_000)) {
           const list = plan.openers.filter(
             ([id, from, to]) =>
               gap >= from * PX &&

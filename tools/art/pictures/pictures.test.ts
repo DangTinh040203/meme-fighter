@@ -10,6 +10,8 @@ import { defOfSet, loadLook, loadSource, setIds } from './sets.ts';
 const names = (c: ClipSource = []) => ('poses' in c ? c.poses : c);
 /** `ART_SET=doge npx vitest run tools/art/pictures`: chỉ thử một bộ, khi bộ khác đang vẽ dở */
 const only = process.env.ART_SET;
+/** các đòn của Day Job mà cây thước mới là thứ chạm vào người ta */
+const RULER = ['j1', 'j2', 'j3', 'airJ', 'airJ2', 'sweep'];
 const sets = await Promise.all(setIds.filter((id) => !only || id === only).map(async (id) => ({ id, look: await loadLook(id), ...(await loadSource(id)) })));
 describe.each(sets)('$id', ({ id, look, source: src, cuts }) => {
   const def = defOfSet(id), art = buildPictures(src, def, cuts), moves = Object.entries(src.moves) as [MoveId, MoveSource][];
@@ -24,8 +26,9 @@ describe.each(sets)('$id', ({ id, look, source: src, cuts }) => {
   test('thấy tới đâu thì đánh tới đó', () => {
     for (const [m, clip] of moves) {
       const box = def.moves[m].hitboxes[0]?.box, behaviors = def.moves[m].behaviors, grab = behaviors.find((b) => b.type === 'commandGrab');
+      // thước gấp, thước dây của Day Job vẽ bằng nét, tầm được thử ở apps/web/test/locksmithFx.test.ts
       // lao người, mưa xương lúc lơ lửng (tầm được thử ở apps/web/test/airUlt.test.ts), sóng xung kích, tiếng thét của mèo, lực hút từ xa và cú gạt quanh thân có hiệu ứng riêng cho thấy tầm
-      if (m === 'burst' || (id === 'oiia' && m === 'downS') || def.moves[m].pullTo !== undefined || (!grab && (!box || behaviors.some((b) => b.type === 'dash' || b.type === 'projectile' || b.type === 'hover')))) continue;
+      if (m === 'burst' || (id === 'oiia' && m === 'downS') || (id === 'locksmith-form' && RULER.includes(m)) || def.moves[m].pullTo !== undefined || (!grab && (!box || behaviors.some((b) => b.type === 'dash' || b.type === 'projectile' || b.type === 'hover')))) continue;
       const want = grab ? grab.range / 100 - 6 : box!.x + box!.w; expect(Math.abs(edge(names(clip.active)[0]!).right - want), `${id} ${m}`).toBeLessThanOrEqual(17);
     }
   });

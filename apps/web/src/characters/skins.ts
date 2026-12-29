@@ -41,6 +41,7 @@ import type { MovePaintTable } from '../render/movePaint.ts';
 import { dogeFx, swoleFx } from './dogeFx.ts';
 import { gigachadFx } from './gigachadFx.ts';
 import { dayJobFx, locksmithFx } from './locksmithFx.ts';
+import { dayJobPaint, locksmithPaint } from './locksmithPaint.ts';
 import { goldenFx, oiiaFx } from './oiiaFx.ts';
 export interface Look {
   color: number;
@@ -69,6 +70,8 @@ export interface FormSkin {
   art?: CharacterArt;
   sprites?: readonly [normal: string, mirror: string];
   fx?: Partial<MoveFxTable>;
+  /** nét vẽ riêng của dạng này; có bảng này thì không dùng bảng của dạng thường */
+  paint?: MovePaintTable;
   /** chữ bay riêng của dạng này, đè lên chữ thường; chuỗi rỗng = không có chữ */
   moveWords?: Partial<Record<MoveId, string>>;
   scale?: number;
@@ -142,22 +145,22 @@ export const skins: Record<CharacterId, Skin> = {
       launch: 'POPPED!',
       sweep: 'LOST MY KEY!',
       airJ2: 'KNOCK KNOCK!',
-      neutralS: 'LOCKED!',
+      neutralS: 'CHILD LOCK!',
       forwardS: 'BEHIND YOU!',
       extra: 'CLICK!',
-      upS: 'BREAK OUT!',
+      upS: 'SWING BY!',
       downS: 'GOTCHA!',
       support: 'NOBODY HOME',
       transform: 'CLOCKING IN!!!',
       throwJ: 'IN YOU GO!',
-      airS: '200 KG!',
-      ult: 'CRACKED IT!',
+      airS: 'KEYS!',
+      ult: 'TRIPLE LOCKED!',
       airUlt: 'MAKE IT RAIN!',
     },
     winQuote: 'Forgot your password? Call me.',
     art: lockArt,
     fx: locksmithFx,
-    paint: { airUlt: makeItRain },
+    paint: { ...locksmithPaint, airUlt: makeItRain },
     cinematic: play(locksmithScene),
     scenery: {},
     looks: [
@@ -167,8 +170,17 @@ export const skins: Record<CharacterId, Skin> = {
     form: {
       ...formArt('locksmith'),
       fx: dayJobFx,
+      paint: dayJobPaint,
       aura: 0x7fd4ff,
-      moveWords: { neutralS: 'REVISED!' },
+      moveWords: {
+        neutralS: 'REVISED!',
+        extra: 'REJECTED!',
+        ult: 'DUE TODAY!',
+        airUlt: 'PRICE DROP!',
+        super: 'NOT UP TO CODE!',
+        support: 'BREAK TIME',
+        throwJ: 'SEE ME.',
+      },
     },
   },
   oiia: {

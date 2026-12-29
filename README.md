@@ -41,12 +41,12 @@ Cách bấm theo kiểu Bleach vs Naruto.
 
 | | Doge (hiếu động) | Gigachad (trâu) | Safecracker (ranh ma) | Spin Cat (phân thân) |
 |---|---|---|---|---|
-| U | đạn WOW | nện nhạc, có sóng đất | ném ổ khoá | Cat Sandwich: phân thân chạy từ sau lưng tới, kẹp hai bên |
+| U | đạn WOW | nện nhạc, có sóng đất | Child Lock: ném ổ khoá, trúng thì khoá U 3 giây | Cat Sandwich: phân thân chạy từ sau lưng tới, kẹp hai bên |
 | A/D + U | Zoomies: chạy nhanh 5 giây, U nữa là lao 3 nhịp | vật nâng tạ | Back Door: hiện ra sau lưng, U nữa là vặn khoá | giống U |
-| W + U | tên lửa | hút đối thủ lại, U nữa là móc hàm | móc bay | Spin Up: xoay bay lên, U nữa là Big Spin |
-| S + U | thả Doge giả phát nổ, bấm nữa thì tự kích nổ | thế phản đòn | đặt két bẫy, khoá 45 khung | OIIA!: hét hai nhịp, U nữa là hét to hơn |
+| W + U | tên lửa | hút đối thủ lại, U nữa là móc hàm | Grappling Key: quăng móc đu đi, không đánh ai | Spin Up: xoay bay lên, U nữa là Big Spin |
+| S + U | thả Doge giả phát nổ, bấm nữa thì tự kích nổ | thế phản đòn | đặt két bẫy, khoá 45 khung; trên không: Key Drop | OIIA!: hét hai nhịp, U nữa là hét to hơn |
 | W + I | ăn vặt, hồi 150 máu | đau hơn 20%, hút máu 6 giây | tàng hình 4 giây | Moon Spin: hai con mèo ném cả mặt trăng xuống |
-| J + K | Swole Doge: đau hơn, với xa hơn, có gậy BONK | không có | Day Job: ba bản vẽ, thước dây, két bập liền | OIIA Overdrive: mèo vàng, W + U chớp ra sau lưng ba lần |
+| J + K | Swole Doge: đau hơn, với xa hơn, có gậy BONK | không có | Day Job: kỹ sư đánh xa bằng thước gấp, bản vẽ, con dấu REJECTED, thước dây kéo người, dàn giáo, máy bay giấy, Deadline, cà phê | OIIA Overdrive: mèo vàng, W + U chớp ra sau lưng ba lần |
 
 ## Kiểm tra
 
