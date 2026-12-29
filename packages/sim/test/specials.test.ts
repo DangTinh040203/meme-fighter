@@ -98,7 +98,7 @@ describe('huỷ đòn', () => {
     expect(s.fighters[0].move).toBe('launch');
   });
   test('chiêu trúng thì nối được tuyệt chiêu, bị đỡ thì không', () => {
-    expect([after(UP | SKILL, SUPER, 'hit', METER_MAX), after(UP | SKILL, SUPER, 'block', METER_MAX)]).toEqual(['super', 'upS']);
+    expect([after(SKILL, SUPER, 'hit', METER_MAX), after(SKILL, SUPER, 'block', METER_MAX)]).toEqual(['super', 'neutralS']);
   });
 });
 
@@ -118,9 +118,9 @@ test.each([
   ['doge', 'forwardS', RIGHT, 14],
   ['doge', 'upS', UP, 43],
   ['doge', 'downS', DOWN, 24],
-  ['gigachad', 'neutralS', 0, 56],
-  ['gigachad', 'forwardS', RIGHT, 48],
-  ['gigachad', 'upS', UP, 39],
+  ['gigachad', 'neutralS', 0, 40],
+  ['gigachad', 'forwardS', RIGHT, 51],
+  ['gigachad', 'upS', UP, 44],
   ['gigachad', 'downS', DOWN, 45],
   ['locksmith', 'neutralS', 0, 38],
   ['locksmith', 'forwardS', RIGHT, 18],

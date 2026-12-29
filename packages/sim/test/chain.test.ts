@@ -15,23 +15,21 @@ const mash = (s: GameState, key: InputFrame, times: number, foe: InputFrame = 0)
 describe.each(['doge', 'gigachad', 'locksmith', 'oiia'] as const)('%s', (who) => {
   test('J J J J: bốn đòn khác nhau rồi quay lại đòn đầu, kể cả đánh hụt', () => {
     for (const gap of [45, 400])
-      expect(moves(mash(fight(who, 'gigachad', { gap }), ATTACK, 18)).slice(0, 5), `cách ${gap}`).toEqual([
-        'j1',
-        'j2',
-        'j3',
-        'j4',
-        'j1',
-      ]);
+      expect(moves(mash(fight(who, 'gigachad', { gap }), ATTACK, 18)).slice(0, 5), `cách ${gap}`).toEqual(
+        who === 'gigachad' ? ['j1', 'j2', 'j3', 'j1', 'j2'] : ['j1', 'j2', 'j3', 'j4', 'j1'], // đô vật chỉ có ba nhát
+      );
   });
   test('J J J J đứng gần là combo 4 đòn, đòn cuối làm ngã (Spin Cat thì làm khựng rất lâu)', () => {
     const s = fight(who, 'gigachad', { gap: 45 });
     const events = mash(s, ATTACK, 9);
-    expect(hits(events).slice(0, 4)).toEqual([
+    const chain: [string, number][] = [
       ['j1', 1],
       ['j2', 2],
       ['j3', 3],
       ['j4', 4],
-    ]);
+    ];
+    const long = who === 'gigachad' ? 3 : 4;
+    expect(hits(events).slice(0, long)).toEqual(chain.slice(0, long));
     expect([...events, ...run(s, 40)].some((e) => e.type === 'knockdown')).toBe(who !== 'oiia');
   });
   test('đỡ được cả chuỗi', () => {
@@ -60,7 +58,8 @@ describe.each(['doge', 'gigachad', 'locksmith', 'oiia'] as const)('%s', (who) =>
     if (who === 'oiia') return; // con quay của Spin Cat không đóng ai xuống sàn
     run(s, 1, SKILL); // đóng xuống sàn
     runUntil(s, landed('airS'));
-    expect([s.fighters[1].action, s.fighters[1].vy < 0]).toEqual(['falling', true]);
+    // Gigachad dí xuống rồi để sóng chấn động kết liễu, chưa ngã ngay
+    expect([s.fighters[1].action, s.fighters[1].vy < 0]).toEqual([who === 'gigachad' ? 'hitstun' : 'falling', true]);
   });
   test('đang bay thì ăn thêm chiêu được', () => {
     const s = fight(who, 'gigachad', { gap: 42 });

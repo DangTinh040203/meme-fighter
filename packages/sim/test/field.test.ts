@@ -2,6 +2,7 @@ import { afterAll, beforeAll, expect, test } from 'vitest';
 import { Btn, METER_MAX, characters } from '../src/index.ts';
 import type { MoveDef } from '../src/index.ts';
 import { fight, run } from './helpers.ts';
+import { withWave } from './wave.ts';
 const { DOWN, JUMP, SKILL } = Btn;
 const SUPER = Btn.DOWN | Btn.SUPER; // đại chiêu 3 vạch
 // Không nhân vật nào còn dùng multiHitField, nên test luật này bằng một chiêu mượn tạm.
@@ -52,7 +53,8 @@ test('đang nhảy vẫn ăn đủ 12 đòn', () => {
   expect(s.fighters[1].hp).toBe(800);
 });
 
-test('Doge bị sóng Phonk đánh trúng thì mưa tắt', () => {
+test('Doge bị sóng của đối thủ đánh trúng thì mưa tắt', () =>
+  withWave(() => {
   const s = fight('doge', 'gigachad', { gap: 150, meter: [METER_MAX, 0] });
   run(s, 1, 0, SKILL);
   run(s, 18);
@@ -63,4 +65,4 @@ test('Doge bị sóng Phonk đánh trúng thì mưa tắt', () => {
   expect(hitBy.at(-1)).toBe(1); // sau khi Doge trúng đòn thì không còn đồng xu nào rơi trúng nữa
   expect(hitBy.length).toBeLessThan(12);
   expect(s.fighters[0].hp).toBe(900);
-});
+  }));

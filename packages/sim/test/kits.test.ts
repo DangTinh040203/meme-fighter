@@ -81,27 +81,6 @@ describe('Doge', () => {
 });
 
 describe('Gigachad', () => {
-  test('Gravity: hút người đứng xa 240 px về sát, bấm U nữa ra Jawline Uppercut', () => {
-    const s = fight('gigachad', 'doge', { gap: 240 });
-    run(s, 1, UP | SKILL);
-    runUntil(s, has('hit', 0));
-    const e = [...run(s, 14), ...run(s, 1, SKILL), ...run(s, 40)];
-    expect(e.some((x) => x.type === 'hit' && x.move === 'extra')).toBe(true);
-  });
-  test('Gravity: bị đỡ thì chỉ kéo nửa đường, và U không ra đòn thứ hai', () => {
-    const s = fight('gigachad', 'doge', { gap: 210 });
-    run(s, 1, UP | SKILL, DOWN);
-    runUntil(s, has('block'), 0, DOWN);
-    const e = [...run(s, 14, 0, DOWN), ...run(s, 1, SKILL, DOWN), ...run(s, 3, 0, DOWN)];
-    expect(e.some((x) => x.type === 'moveStart' && x.move === 'extra')).toBe(false);
-    expect(px(s)).toBeGreaterThan(115);
-    expect(px(s)).toBeLessThan(145);
-  });
-  test('Gravity: quá 285 px thì không với tới', () => {
-    const s = fight('gigachad', 'doge', { gap: 300 });
-    run(s, 1, UP | SKILL);
-    expect(run(s, 45).some((x) => x.type === 'hit')).toBe(false);
-  });
   test('Sigma Grindset: đau hơn 20%, hồi 30% sát thương gây ra, chạy chậm hơn', () => {
     const s = fight('gigachad', 'doge', { gap: 60, hp: [600, 940], meter: [METER_BAR, 0] });
     cast(s, UP | SUPER);

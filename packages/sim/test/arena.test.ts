@@ -128,6 +128,7 @@ test.each(arenaIds)('%s: hiệp mới thì đồng hồ của sân chạy lại 
       expect(hashState(old)).toBe(hashState(s));
     }
   }
+  s.rules.autoRefill = false; // đang rảnh tay thì tự hồi máu, sẽ không chết được
   s.fighters[0].hp = 0;
   for (let i = 0; i < 900 && !(s.phase === 'fight' && s.round > 1); i++) step(s, 0, 0);
   expect([s.round > 1, s.arenaClock]).toEqual([true, 0]);

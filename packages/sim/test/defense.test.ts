@@ -20,15 +20,6 @@ test.each([
   expect(frames).toEqual(Array.from({ length: last }, (_, i) => i + 1));
 });
 
-test('Phonk Flex chịu một chữ WOW, mất 60 máu nhưng sóng vẫn ra', () => {
-  const s = fight('gigachad', 'doge', { gap: 120 });
-  run(s, 1, 0, SKILL);
-  run(s, 14);
-  run(s, 1, SKILL);
-  const events = types(run(s, 60));
-  expect(events).toEqual(expect.arrayContaining(['armor', 'projectileSpawn']));
-  expect(s.fighters[0].hp).toBe(1040);
-});
 
 test('giáp chỉ chịu được một đòn', () => {
   const s = fight('gigachad', 'doge', { gap: 45 });
