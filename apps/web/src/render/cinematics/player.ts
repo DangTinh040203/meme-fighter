@@ -145,7 +145,8 @@ export function play(write: WriteScene): MakeCinematic {
         now = Math.max(0, Math.min(scene.length, time));
         const shot = shotAt(scene, now);
         for (const p of parts)
-          for (const { l, draw } of p.layers) draw((!p.shot || p.shot === shot) && isOn(l, now) ? now : null, scene, p.shot ?? shot);
+          for (const { l, draw } of p.layers)
+            draw((!p.shot || p.shot === shot) && isOn(l, now) ? now : null, scene, p.shot ?? shot);
       },
       destroy: () => root.destroy(true),
     };

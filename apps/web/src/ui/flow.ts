@@ -37,6 +37,7 @@ export function choose(app: App, mode: Mode): void {
       back: () => home(app),
       onDone: (setup, start) => {
         last = start;
+        app.warm(setup.chars, setup.stage);
         app.go(vsScreen(setup, () => fight(app, setup)));
       },
     }),

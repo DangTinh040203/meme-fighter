@@ -214,6 +214,16 @@ export const billow = (o: Billow): Layer[] =>
     });
   });
 /** Tranh nền phủ kín khung hình, xa hơn nhân vật nên chỉ trôi theo máy quay một phần. */
-export const backdrop = (image: string, move: Partial<Plate> = {}): Layer => ({ kind: 'plate', id: image, image, width: 780, x: 320, y: 180, near: 0.4, ...move });
+export const backdrop = (image: string, move: Partial<Plate> = {}): Layer => ({
+  kind: 'plate',
+  id: image,
+  image,
+  width: 780,
+  x: 320,
+  y: 180,
+  near: 0.4,
+  ...move,
+});
 /** Sét đánh từ trên xuống, chạm đất ở (x, y). */
-export const strike = (at: number, x: number, y: number, size = 1, more: Partial<Sprite> = {}): Layer => burst('bolt', at, 24, x, y, size, size * 1.08, more);
+export const strike = (at: number, x: number, y: number, size = 1, more: Partial<Sprite> = {}): Layer =>
+  burst('bolt', at, 24, x, y, size, size * 1.08, more);

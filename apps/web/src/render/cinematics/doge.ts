@@ -46,7 +46,9 @@ const straps = (...at: readonly [number, number, number]): Layer => ({
       const t = outCubic(span(f, at[i]!, at[i]! + 5)),
         snap = read(spring(at[i]! + 5, 2.4, 6, 4), f);
       if (t <= 0) return;
-      const list = Array.from({ length: 9 }, (_, k) => along(s + Math.sin((k / 8) * Math.PI) * (3 + snap), lerp(-6, 54, (k / 8) * t)));
+      const list = Array.from({ length: 9 }, (_, k) =>
+        along(s + Math.sin((k / 8) * Math.PI) * (3 + snap), lerp(-6, 54, (k / 8) * t)),
+      );
       rope(g, list, 2.3);
     }),
 });
@@ -118,9 +120,24 @@ export const dogeScene = ({ foe, calm }: Cast): Scene => {
     from: 0,
     to: PAD,
     cam: {
-      x: [[0, 330], [18, 322], [YANK, 296], [YANK + 14, 320], [PAD, 392, 'in']],
-      y: [[0, 210], [YANK, 216], [PAD, 172, 'in']],
-      zoom: [[0, 1.22], [YANK - 4, 1.42], [YANK + 10, 1.24], [PAD, 1.16]],
+      x: [
+        [0, 330],
+        [18, 322],
+        [YANK, 296],
+        [YANK + 14, 320],
+        [PAD, 392, 'in'],
+      ],
+      y: [
+        [0, 210],
+        [YANK, 216],
+        [PAD, 172, 'in'],
+      ],
+      zoom: [
+        [0, 1.22],
+        [YANK - 4, 1.42],
+        [YANK + 10, 1.24],
+        [PAD, 1.16],
+      ],
     },
     layers: [
       { kind: 'plate', id: 'stage', image: 'stage', width: 720, x: 320, y: 180 },
@@ -133,14 +150,36 @@ export const dogeScene = ({ foe, calm }: Cast): Scene => {
         pivot: 'middle',
         flip: true,
         scale: 1.5 * k,
-        pictures: [[0, 'hurt'], [24, scared], [YANK + 5, panic]],
+        pictures: [
+          [0, 'hurt'],
+          [24, scared],
+          [YANK + 5, panic],
+        ],
         x: sum(
-          [[0, 440], [21, 446], [YANK - 4, 428], [YANK + 5, 312, 'in'], [PAD, 640, 'line']],
+          [
+            [0, 440],
+            [21, 446],
+            [YANK - 4, 428],
+            [YANK + 5, 312, 'in'],
+            [PAD, 640, 'line'],
+          ],
           sway(1.4, 17),
           (f) => 2.2 * Math.sin(f * 1.4) * span(f, 22, 28) * (1 - span(f, YANK - 2, YANK)),
         ),
-        y: [[0, FLOOR - 60], [YANK - 2, FLOOR - 60], [YANK + 2, FLOOR - 72], [YANK + 6, FLOOR - 64], [PAD, -130, 'out']],
-        angle: [[0, 0], [21, 0], [YANK - 4, 11], [YANK + 5, -18], [PAD, 420, 'line']],
+        y: [
+          [0, FLOOR - 60],
+          [YANK - 2, FLOOR - 60],
+          [YANK + 2, FLOOR - 72],
+          [YANK + 6, FLOOR - 64],
+          [PAD, -130, 'out'],
+        ],
+        angle: [
+          [0, 0],
+          [21, 0],
+          [YANK - 4, 11],
+          [YANK + 5, -18],
+          [PAD, 420, 'line'],
+        ],
         trail: [2, 4],
       },
       {
@@ -149,11 +188,43 @@ export const dogeScene = ({ foe, calm }: Cast): Scene => {
         who: 'me',
         pivot: 'feet',
         scale: 1.5,
-        pictures: [[0, 'crouch'], [13, 'grab'], [YANK + 6, 'bowl_3'], [YANK + 18, 'bowl_5']],
-        x: sum([[0, 214], [11, 204], [18, 222, 'out'], [YANK - 3, 196], [YANK + 9, 216, 'out'], [PAD, 212]], sway(0.8, 21)),
+        pictures: [
+          [0, 'crouch'],
+          [13, 'grab'],
+          [YANK + 6, 'bowl_3'],
+          [YANK + 18, 'bowl_5'],
+        ],
+        x: sum(
+          [
+            [0, 214],
+            [11, 204],
+            [18, 222, 'out'],
+            [YANK - 3, 196],
+            [YANK + 9, 216, 'out'],
+            [PAD, 212],
+          ],
+          sway(0.8, 21),
+        ),
         y: sum(FLOOR, arc(YANK + 6, YANK + 24, 26)),
-        angle: [[0, 0], [11, -6], [18, 5, 'out'], [YANK - 3, -13], [YANK + 9, 9, 'out'], [PAD, 0]],
-        sy: sum([[0, 1], [11, 0.92], [18, 1], [YANK - 4, 0.94], [YANK + 5, 1.05], [PAD, 1]], spring(YANK + 24, -0.06)),
+        angle: [
+          [0, 0],
+          [11, -6],
+          [18, 5, 'out'],
+          [YANK - 3, -13],
+          [YANK + 9, 9, 'out'],
+          [PAD, 0],
+        ],
+        sy: sum(
+          [
+            [0, 1],
+            [11, 0.92],
+            [18, 1],
+            [YANK - 4, 0.94],
+            [YANK + 5, 1.05],
+            [PAD, 1],
+          ],
+          spring(YANK + 24, -0.06),
+        ),
         trail: [2],
       },
       {
@@ -161,7 +232,10 @@ export const dogeScene = ({ foe, calm }: Cast): Scene => {
         id: 'rope',
         from: 13,
         to: YANK + 16,
-        alpha: [[YANK + 9, 1], [YANK + 16, 0]],
+        alpha: [
+          [YANK + 9, 1],
+          [YANK + 16, 0],
+        ],
         draw: (g, f, at) => {
           const a = at('me'),
             b = at('foe'),
@@ -195,9 +269,24 @@ export const dogeScene = ({ foe, calm }: Cast): Scene => {
     from: PAD,
     to: CLIMB,
     cam: {
-      x: [[PAD, 350], [slam, 322, 'out'], [CLIMB, 316]],
-      y: [[PAD, 170], [slam, 184, 'out'], [LIFTOFF, 188], [CLIMB, 150, 'in']],
-      zoom: [[PAD, 1], [slam + 6, 1.06], [122, 1.12], [LIFTOFF, 1.24], [CLIMB, 1.02]],
+      x: [
+        [PAD, 350],
+        [slam, 322, 'out'],
+        [CLIMB, 316],
+      ],
+      y: [
+        [PAD, 170],
+        [slam, 184, 'out'],
+        [LIFTOFF, 188],
+        [CLIMB, 150, 'in'],
+      ],
+      zoom: [
+        [PAD, 1],
+        [slam + 6, 1.06],
+        [122, 1.12],
+        [LIFTOFF, 1.24],
+        [CLIMB, 1.02],
+      ],
     },
     layers: [
       { kind: 'plate', id: 'city', image: 'stage-launchpad', width: 1240, x: 596, y: 142, near: 0.5 },
@@ -211,7 +300,10 @@ export const dogeScene = ({ foe, calm }: Cast): Scene => {
         pictures: [[0, 'ride']],
         x: (f) => 292 + Math.sin(f * 1.7) * 2.4 * rumble(f),
         y: sum(
-          [[LIFTOFF, 172], [CLIMB, -330, 'in']],
+          [
+            [LIFTOFF, 172],
+            [CLIMB, -330, 'in'],
+          ],
           (f) => Math.cos(f * 2.1) * 1.8 * rumble(f) + 7 * smooth(span(f, 138, LIFTOFF)),
           sway(1, 24),
         ),
@@ -219,10 +311,27 @@ export const dogeScene = ({ foe, calm }: Cast): Scene => {
         trail: [2, 4],
       },
       passenger({
-        pictures: [[0, panic], [slam, 'hurt'], [slam + 18, scared]],
-        x: [[PAD, entry[0]], [slam, SEAT[0], 'in']],
-        y: [[PAD, entry[1]], [slam, SEAT[1], 'in']],
-        angle: sum([[PAD, -UP + 330], [slam, -UP, 'line']], spring(slam, 12, 8, 6), (f) => 3 * Math.sin(f * 0.5) * span(f, 104, 116)),
+        pictures: [
+          [0, panic],
+          [slam, 'hurt'],
+          [slam + 18, scared],
+        ],
+        x: [
+          [PAD, entry[0]],
+          [slam, SEAT[0], 'in'],
+        ],
+        y: [
+          [PAD, entry[1]],
+          [slam, SEAT[1], 'in'],
+        ],
+        angle: sum(
+          [
+            [PAD, -UP + 330],
+            [slam, -UP, 'line'],
+          ],
+          spring(slam, 12, 8, 6),
+          (f) => 3 * Math.sin(f * 0.5) * span(f, 104, 116),
+        ),
         sx: sum(1, spring(slam, -0.12, 9, 5)),
         trail: [2, 4],
       }),
@@ -230,14 +339,28 @@ export const dogeScene = ({ foe, calm }: Cast): Scene => {
       {
         kind: 'paint',
         id: 'can',
-        x: [[LIFTOFF, 323], [CLIMB, 240, 'out']],
+        x: [
+          [LIFTOFF, 323],
+          [CLIMB, 240, 'out'],
+        ],
         y: sum(FLOOR + 3, arc(LIFTOFF, CLIMB, 60)),
-        angle: sum([[LIFTOFF, 0], [CLIMB, -130, 'line']], (f) => 1.8 * Math.sin(f * 1.3) * rumble(f)),
+        angle: sum(
+          [
+            [LIFTOFF, 0],
+            [CLIMB, -130, 'line'],
+          ],
+          (f) => 1.8 * Math.sin(f * 1.3) * rumble(f),
+        ),
         draw: can,
       },
       burst('hit', slam, 20, 372, 178, 1.2, 2.6),
       burst('ring', slam, 22, 372, 178, 0.6, 2.6),
-      { kind: 'paint', id: 'stars', draw: (g, f) => debris(g, f, { from: slam, x: 372, y: 180, n: 9, power: 5, colors: [0xffffff, 0xffe27a, 0xe0393e], life: 24 }) },
+      {
+        kind: 'paint',
+        id: 'stars',
+        draw: (g, f) =>
+          debris(g, f, { from: slam, x: 372, y: 180, n: 9, power: 5, colors: [0xffffff, 0xffe27a, 0xe0393e], life: 24 }),
+      },
       ...[96, 104, 112].map((at, i) => burst('hit', at + 4, 11, 322 + (i % 2) * 74, 128 + i * 24, 0.4, 0.9)),
       ...billow({ from: 132, x: 322, y: FLOOR + 10, n: 9, gap: 3, wide: 150, size: 1.3, life: 34 }),
       // ba bản lệch giờ chồng mép lên nhau thành một bờ khói rộng kín khung
@@ -262,10 +385,24 @@ export const dogeScene = ({ foe, calm }: Cast): Scene => {
     cam: {
       x: 320,
       y: 180,
-      zoom: [[CLIMB, 1.14], [zap, 1.02], [zap + 5, 1.2, 'out'], [zap + 20, 1.12], [SPACE, 1]],
+      zoom: [
+        [CLIMB, 1.14],
+        [zap, 1.02],
+        [zap + 5, 1.2, 'out'],
+        [zap + 20, 1.12],
+        [SPACE, 1],
+      ],
     },
     layers: [
-      backdrop('scene-sky', { near: 0.2, width: 720, y: [[CLIMB, -236], [zap, 120], [SPACE, 590]] }),
+      backdrop('scene-sky', {
+        near: 0.2,
+        width: 720,
+        y: [
+          [CLIMB, -236],
+          [zap, 120],
+          [SPACE, 590],
+        ],
+      }),
       strike(CLIMB + 18, 96, 374, 1.4, { alpha: 0.8 }),
       strike(zap - 10, 560, 374, 1.4, { alpha: 0.9 }),
       burst('explosion', zap, 26, 340, 170, 1, 3.2),
@@ -281,13 +418,43 @@ export const dogeScene = ({ foe, calm }: Cast): Scene => {
         pivot: 'middle',
         scale: 1.7,
         pictures: [[0, 'ride']],
-        x: sum([[CLIMB, 268], [zap, 300], [zap + 14, 286], [SPACE, 330]], sway(3, 23)),
-        y: sum([[CLIMB, 520], [192, 194, 'out'], [zap, 186], [zap + 9, 216, 'out'], [SPACE - 12, 178], [SPACE, -190, 'in']], sway(2.5, 17)),
-        angle: sum([[CLIMB, UP + 2], [zap, UP + 6], [SPACE, UP + 12]], sway(2, 19), spring(zap, 11, 13, 9)),
+        x: sum(
+          [
+            [CLIMB, 268],
+            [zap, 300],
+            [zap + 14, 286],
+            [SPACE, 330],
+          ],
+          sway(3, 23),
+        ),
+        y: sum(
+          [
+            [CLIMB, 520],
+            [192, 194, 'out'],
+            [zap, 186],
+            [zap + 9, 216, 'out'],
+            [SPACE - 12, 178],
+            [SPACE, -190, 'in'],
+          ],
+          sway(2.5, 17),
+        ),
+        angle: sum(
+          [
+            [CLIMB, UP + 2],
+            [zap, UP + 6],
+            [SPACE, UP + 12],
+          ],
+          sway(2, 19),
+          spring(zap, 11, 13, 9),
+        ),
         trail: [2, 4],
       },
       passenger({
-        pictures: [[0, scared], [zap, 'hurt'], [zap + 20, scared]],
+        pictures: [
+          [0, scared],
+          [zap, 'hurt'],
+          [zap + 20, scared],
+        ],
         angle: sum(-UP, sway(5, 11), spring(zap, 22, 5, 11)),
       }),
       straps(0, 0, 0),
@@ -305,12 +472,35 @@ export const dogeScene = ({ foe, calm }: Cast): Scene => {
     from: SPACE,
     to: MOON,
     cam: {
-      x: [[SPACE, 320], [MOON, 340]],
+      x: [
+        [SPACE, 320],
+        [MOON, 340],
+      ],
       y: 180,
-      zoom: [[SPACE, 1.1], [satellite, 1], [satellite + 5, 1.14, 'out'], [MOON, 1.05]],
+      zoom: [
+        [SPACE, 1.1],
+        [satellite, 1],
+        [satellite + 5, 1.14, 'out'],
+        [MOON, 1.05],
+      ],
     },
     layers: [
-      backdrop('scene-space', { near: 0.2, x: [[SPACE, 356], [MOON, 300]], y: [[SPACE, 176], [MOON, 206]], scale: [[SPACE, 1.02], [MOON - 14, 1.08], [MOON, 1.24, 'in']] }),
+      backdrop('scene-space', {
+        near: 0.2,
+        x: [
+          [SPACE, 356],
+          [MOON, 300],
+        ],
+        y: [
+          [SPACE, 176],
+          [MOON, 206],
+        ],
+        scale: [
+          [SPACE, 1.02],
+          [MOON - 14, 1.08],
+          [MOON, 1.24, 'in'],
+        ],
+      }),
       burst('explosion', satellite, 30, 376, 240, 0.8, 2.6),
       burst('ring', satellite, 26, 376, 240, 0.6, 3.6),
       ...thrust((f) => 0.8 + 0.5 * span(f, MOON - 18, MOON - 6)),
@@ -319,24 +509,68 @@ export const dogeScene = ({ foe, calm }: Cast): Scene => {
         id: 'ship',
         who: 'me',
         pivot: 'middle',
-        scale: [[SPACE, 1.75], [satellite, 1.5], [satellite + 14, 1.4], [MOON, 0.42]],
+        scale: [
+          [SPACE, 1.75],
+          [satellite, 1.5],
+          [satellite + 14, 1.4],
+          [MOON, 0.42],
+        ],
         pictures: [[0, 'ride']],
-        x: sum([[SPACE, -130], [satellite, 262, 'out'], [satellite + 14, 292], [MOON, 590, 'in']], sway(2, 19)),
-        y: sum([[SPACE, 300], [satellite, 186, 'out'], [satellite + 14, 182], [MOON, 74, 'in']], sway(4, 21)),
-        angle: sum([[SPACE, -6], [MOON, -16]], sway(2.5, 22), spring(satellite, -9, 14, 9)),
+        x: sum(
+          [
+            [SPACE, -130],
+            [satellite, 262, 'out'],
+            [satellite + 14, 292],
+            [MOON, 590, 'in'],
+          ],
+          sway(2, 19),
+        ),
+        y: sum(
+          [
+            [SPACE, 300],
+            [satellite, 186, 'out'],
+            [satellite + 14, 182],
+            [MOON, 74, 'in'],
+          ],
+          sway(4, 21),
+        ),
+        angle: sum(
+          [
+            [SPACE, -6],
+            [MOON, -16],
+          ],
+          sway(2.5, 22),
+          spring(satellite, -9, 14, 9),
+        ),
         trail: [2, 4],
       },
       passenger({
-        pictures: [[0, scared], [satellite, 'hurt'], [satellite + 20, scared]],
+        pictures: [
+          [0, scared],
+          [satellite, 'hurt'],
+          [satellite + 20, scared],
+        ],
         angle: sum(-UP, sway(5, 12), spring(satellite, 16, 7, 9)),
       }),
       straps(0, 0, 0),
       {
         kind: 'paint',
         id: 'satellite',
-        x: [[SPACE, 760], [satellite, 382, 'line'], [MOON, 480, 'out']],
-        y: [[SPACE, 190], [satellite, 246, 'line'], [MOON, 460]],
-        angle: [[SPACE, 34], [satellite, 6, 'line'], [MOON, 330, 'line']],
+        x: [
+          [SPACE, 760],
+          [satellite, 382, 'line'],
+          [MOON, 480, 'out'],
+        ],
+        y: [
+          [SPACE, 190],
+          [satellite, 246, 'line'],
+          [MOON, 460],
+        ],
+        angle: [
+          [SPACE, 34],
+          [satellite, 6, 'line'],
+          [MOON, 330, 'line'],
+        ],
         draw: probe,
       },
       burst('hit', satellite, 18, 366, 236, 0.8, 2),
@@ -344,7 +578,17 @@ export const dogeScene = ({ foe, calm }: Cast): Scene => {
       {
         kind: 'paint',
         id: 'bits',
-        draw: (g, f) => debris(g, f, { from: satellite, x: 366, y: 240, n: 24, power: 6, colors: [0xd9dde3, 0x2f66c9, 0xf0b13a, 0xffffff], pull: 0, life: 34 }),
+        draw: (g, f) =>
+          debris(g, f, {
+            from: satellite,
+            x: 366,
+            y: 240,
+            n: 24,
+            power: 6,
+            colors: [0xd9dde3, 0x2f66c9, 0xf0b13a, 0xffffff],
+            pull: 0,
+            life: 34,
+          }),
       },
       say('very vacuum', SPACE + 6, satellite + 6, 150, 72, 21, WOW[4]),
       say('CLONK!', satellite, MOON - 6, 486, 170, 46, '#ffffff', { slam: true, tilt: 6 }),
@@ -359,12 +603,37 @@ export const dogeScene = ({ foe, calm }: Cast): Scene => {
     from: MOON,
     to: FALL,
     cam: {
-      x: [[MOON, 340], [plant, 330], [FALL, 330]],
-      y: [[MOON, 180], [plant, 190], [FALL - 10, 178], [FALL, 240, 'in']],
-      zoom: [[MOON, 1], [land, 1.02], [plant, 1.14], [FALL - 10, 1.28], [FALL, 1.16]],
+      x: [
+        [MOON, 340],
+        [plant, 330],
+        [FALL, 330],
+      ],
+      y: [
+        [MOON, 180],
+        [plant, 190],
+        [FALL - 10, 178],
+        [FALL, 240, 'in'],
+      ],
+      zoom: [
+        [MOON, 1],
+        [land, 1.02],
+        [plant, 1.14],
+        [FALL - 10, 1.28],
+        [FALL, 1.16],
+      ],
     },
     layers: [
-      backdrop('scene-moon', { y: 200, x: [[MOON, 330], [FALL, 312]], scale: [[MOON, 1], [FALL, 1.06]] }),
+      backdrop('scene-moon', {
+        y: 200,
+        x: [
+          [MOON, 330],
+          [FALL, 312],
+        ],
+        scale: [
+          [MOON, 1],
+          [FALL, 1.06],
+        ],
+      }),
       burst('crack', land, 60, 372, FLOOR + 6, 1.2, 1.8),
       {
         kind: 'actor',
@@ -373,10 +642,40 @@ export const dogeScene = ({ foe, calm }: Cast): Scene => {
         pivot: 'middle',
         flip: true,
         scale: 1.55 * k,
-        pictures: [[0, 'fly'], [land, 'lie'], [plant + 1, panic]],
-        x: sum([[MOON, 640], [land, 372, 'line'], [plant, 360, 'out'], [plant + 18, 432], [FALL, 520]], (f) => 4 * Math.sin(f * 0.4) * span(f, plant + 8, plant + 16)),
-        y: sum([[MOON, -90], [land, lying, 'in'], [plant, lying], [plant + 20, 138, 'out'], [FALL, 96]], arc(land, land + 14, 26)),
-        angle: sum([[MOON, 330], [land, 0, 'line'], [plant, 0], [FALL, 230]], (f) => 7 * Math.sin(f * 0.6) * span(f, plant + 6, plant + 14)),
+        pictures: [
+          [0, 'fly'],
+          [land, 'lie'],
+          [plant + 1, panic],
+        ],
+        x: sum(
+          [
+            [MOON, 640],
+            [land, 372, 'line'],
+            [plant, 360, 'out'],
+            [plant + 18, 432],
+            [FALL, 520],
+          ],
+          (f) => 4 * Math.sin(f * 0.4) * span(f, plant + 8, plant + 16),
+        ),
+        y: sum(
+          [
+            [MOON, -90],
+            [land, lying, 'in'],
+            [plant, lying],
+            [plant + 20, 138, 'out'],
+            [FALL, 96],
+          ],
+          arc(land, land + 14, 26),
+        ),
+        angle: sum(
+          [
+            [MOON, 330],
+            [land, 0, 'line'],
+            [plant, 0],
+            [FALL, 230],
+          ],
+          (f) => 7 * Math.sin(f * 0.6) * span(f, plant + 6, plant + 14),
+        ),
         sy: sum(1, spring(land, -0.16, 9, 5), spring(plant, -0.2, 9, 4)),
         trail: [2, 4],
       },
@@ -387,9 +686,30 @@ export const dogeScene = ({ foe, calm }: Cast): Scene => {
         pivot: 'middle',
         scale: 1.6,
         pictures: [[0, 'flag']],
-        x: sum([[MOON, 300], [plant, 352]], sway(0.7, 40)),
-        y: sum([[MOON, -130], [plant - 9, 116], [plant, FLOOR - 66, 'in']], arc(plant, plant + 14, 8), sway(0.6, 30)),
-        angle: sum([[MOON, -14], [plant - 9, -5], [plant, 0, 'in']], sway(0.8, 34)),
+        x: sum(
+          [
+            [MOON, 300],
+            [plant, 352],
+          ],
+          sway(0.7, 40),
+        ),
+        y: sum(
+          [
+            [MOON, -130],
+            [plant - 9, 116],
+            [plant, FLOOR - 66, 'in'],
+          ],
+          arc(plant, plant + 14, 8),
+          sway(0.6, 30),
+        ),
+        angle: sum(
+          [
+            [MOON, -14],
+            [plant - 9, -5],
+            [plant, 0, 'in'],
+          ],
+          sway(0.8, 34),
+        ),
         sy: sum(1, spring(plant, -0.07, 10, 5), sway(0.008, 30)),
         trail: [2],
       },
@@ -399,8 +719,14 @@ export const dogeScene = ({ foe, calm }: Cast): Scene => {
         on: 'me',
         from: COOL - 4,
         x: -16,
-        y: [[COOL - 4, -150], [COOL + 16, -26.5, 'out']],
-        angle: [[COOL - 4, -200], [COOL + 16, 0, 'out']],
+        y: [
+          [COOL - 4, -150],
+          [COOL + 16, -26.5, 'out'],
+        ],
+        angle: [
+          [COOL - 4, -200],
+          [COOL + 16, 0, 'out'],
+        ],
         scale: 0.86,
         draw: shades,
       },
@@ -414,7 +740,10 @@ export const dogeScene = ({ foe, calm }: Cast): Scene => {
         from: COOL + 14,
         to: COOL + 32,
         scale: (f) => 0.85 * Math.sin(span(f, COOL + 14, COOL + 32) * Math.PI),
-        angle: [[COOL + 14, 0], [COOL + 32, 100, 'line']],
+        angle: [
+          [COOL + 14, 0],
+          [COOL + 32, 100, 'line'],
+        ],
       },
       burst('ground', land, 26, 372, FLOOR + 4, 1.4, 3.4),
       ...billow({ from: land, x: 372, y: FLOOR + 8, n: 6, gap: 1, wide: 130, size: 1.1, life: 28 }),
@@ -448,24 +777,103 @@ export const dogeScene = ({ foe, calm }: Cast): Scene => {
   const fall: Shot = {
     from: FALL,
     to: boom,
-    cam: { x: 320, y: 180, zoom: [[FALL, 1], [boom - 8, 1.06], [boom, 1.2, 'in']] },
+    cam: {
+      x: 320,
+      y: 180,
+      zoom: [
+        [FALL, 1],
+        [boom - 8, 1.06],
+        [boom, 1.2, 'in'],
+      ],
+    },
     layers: [
-      backdrop('scene-sky', { near: 0.2, width: 720, y: [[FALL, 590], [boom, -236, 'line']] }),
+      backdrop('scene-sky', {
+        near: 0.2,
+        width: 720,
+        y: [
+          [FALL, 590],
+          [boom, -236, 'line'],
+        ],
+      }),
       {
         kind: 'paint', // khối đang rơi: chỉ là cái khung cho người và lửa bám vào
         id: 'mass',
-        x: sum([[FALL, 196], [FALL + 20, 300], [boom, 330]], sway(4, 9)),
-        y: sum([[FALL, -170], [FALL + 15, 190, 'out'], [boom - 9, 204], [boom, 262, 'in']], sway(4, 13)),
-        angle: sum([[FALL, -20], [boom, -4]], sway(3, 21)),
-        scale: [[FALL, 1.3], [boom - 8, 1.5], [boom, 1.75, 'in']],
+        x: sum(
+          [
+            [FALL, 196],
+            [FALL + 20, 300],
+            [boom, 330],
+          ],
+          sway(4, 9),
+        ),
+        y: sum(
+          [
+            [FALL, -170],
+            [FALL + 15, 190, 'out'],
+            [boom - 9, 204],
+            [boom, 262, 'in'],
+          ],
+          sway(4, 13),
+        ),
+        angle: sum(
+          [
+            [FALL, -20],
+            [boom, -4],
+          ],
+          sway(3, 21),
+        ),
+        scale: [
+          [FALL, 1.3],
+          [boom - 8, 1.5],
+          [boom, 1.75, 'in'],
+        ],
         draw: () => {},
       },
-      ...flames([[2.6, -14, -14, 0.8], [2.2, 20, 2, 0.8]], 30),
-      { kind: 'actor', id: 'foe', who: 'foe', pivot: 'middle', flip: true, on: 'mass', y: 12, scale: 1.05 * k, angle: sway(6, 8), pictures: [[0, 'fly']] },
-      { kind: 'actor', id: 'me', who: 'me', pivot: 'middle', on: 'mass', x: 2, y: sum(-29, sway(1.6, 13)), angle: sway(2, 17), pictures: [[0, 'loaf']] },
+      ...flames(
+        [
+          [2.6, -14, -14, 0.8],
+          [2.2, 20, 2, 0.8],
+        ],
+        30,
+      ),
+      {
+        kind: 'actor',
+        id: 'foe',
+        who: 'foe',
+        pivot: 'middle',
+        flip: true,
+        on: 'mass',
+        y: 12,
+        scale: 1.05 * k,
+        angle: sway(6, 8),
+        pictures: [[0, 'fly']],
+      },
+      {
+        kind: 'actor',
+        id: 'me',
+        who: 'me',
+        pivot: 'middle',
+        on: 'mass',
+        x: 2,
+        y: sum(-29, sway(1.6, 13)),
+        angle: sway(2, 17),
+        pictures: [[0, 'loaf']],
+      },
       { kind: 'paint', id: 'glasses', on: 'me', x: 20, y: -9.5, scale: 0.74, draw: shades },
       // quầng lửa vòng trước bụng, đuôi lửa tạt về phía sau
-      { kind: 'fx', id: 'plasma', art: 'meteor', on: 'mass', each: 4, x: 4, y: 74, scale: 1.25, sx: -1, sy: sum(1, sway(0.05, 11)), angle: sway(3, 15) },
+      {
+        kind: 'fx',
+        id: 'plasma',
+        art: 'meteor',
+        on: 'mass',
+        each: 4,
+        x: 4,
+        y: 74,
+        scale: 1.25,
+        sx: -1,
+        sy: sum(1, sway(0.05, 11)),
+        angle: sway(3, 15),
+      },
       { kind: 'paint', id: 'wind', near: 0, draw: (g, f) => wind(g, f, -Math.PI / 2, 40, 0xffe9c9, calm ? 0.15 : 0.5) },
       say('very gravity', FALL + 5, boom - 12, 118, 128, 22, WOW[2]),
       say('no refund', FALL + 14, boom - 2, 530, 116, 22, WOW[0]),
@@ -494,18 +902,52 @@ export const dogeScene = ({ foe, calm }: Cast): Scene => {
     to: LENGTH,
     cam: {
       x: 320,
-      y: [[boom, 200], [LENGTH, 186]],
-      zoom: [[boom, 1.24], [boom + 20, 1.04, 'out'], [LENGTH, 1.14]],
+      y: [
+        [boom, 200],
+        [LENGTH, 186],
+      ],
+      zoom: [
+        [boom, 1.24],
+        [boom + 20, 1.04, 'out'],
+        [LENGTH, 1.14],
+      ],
     },
     layers: [
-      backdrop('scene-crater', { y: 178, scale: [[boom, 1.1], [LENGTH, 1]] }),
-      { kind: 'fx', id: 'glow', art: 'glow', each: 16, x: 330, y: 170, scale: [[boom, 1], [boom + 14, 2.6, 'out'], [LENGTH, 3]], angle: (f) => (f - boom) * 0.5, alpha: [[boom, 0.45], [boom + 40, 0.2], [LENGTH, 0]] },
+      backdrop('scene-crater', {
+        y: 178,
+        scale: [
+          [boom, 1.1],
+          [LENGTH, 1],
+        ],
+      }),
+      {
+        kind: 'fx',
+        id: 'glow',
+        art: 'glow',
+        each: 16,
+        x: 330,
+        y: 170,
+        scale: [
+          [boom, 1],
+          [boom + 14, 2.6, 'out'],
+          [LENGTH, 3],
+        ],
+        angle: (f) => (f - boom) * 0.5,
+        alpha: [
+          [boom, 0.45],
+          [boom + 40, 0.2],
+          [LENGTH, 0],
+        ],
+      },
       // cột nấm nở thật chậm sau lưng cả hai
       burst('nuke', boom, 62, 330, FLOOR + 4, 0.72, 0.98),
       burst('crack', boom, 68, 330, FLOOR + 14, 1.6, 3.6),
-      ...([[-190, 262, 6, 1.7], [196, 256, 10, 1.8]] as const).map(([x, y, late, z], i) =>
-        burst('explosion', boom + late, 26, 330 + x, y, 0.5, z, { angle: i * 70 }),
-      ),
+      ...(
+        [
+          [-190, 262, 6, 1.7],
+          [196, 256, 10, 1.8],
+        ] as const
+      ).map(([x, y, late, z], i) => burst('explosion', boom + late, 26, 330 + x, y, 0.5, z, { angle: i * 70 })),
       {
         kind: 'actor',
         id: 'foe',
@@ -513,10 +955,28 @@ export const dogeScene = ({ foe, calm }: Cast): Scene => {
         pivot: 'middle',
         flip: true,
         scale: 1.55 * k,
-        pictures: [[0, 'fly'], [TOUCH, 'lie']],
-        x: sum([[boom, 350], [TOUCH, 446, 'line'], [LENGTH, 450]]),
-        y: sum([[boom, 270], [TOUCH, lying + 4, 'line']], arc(boom, TOUCH, 185), arc(TOUCH, TOUCH + 11, 14), (f) => 0.8 * Math.sin((f - TOUCH) * 0.5) * span(f, TOUCH, TOUCH + 4)),
-        angle: [[boom, 0], [TOUCH, 360, 'line']],
+        pictures: [
+          [0, 'fly'],
+          [TOUCH, 'lie'],
+        ],
+        x: sum([
+          [boom, 350],
+          [TOUCH, 446, 'line'],
+          [LENGTH, 450],
+        ]),
+        y: sum(
+          [
+            [boom, 270],
+            [TOUCH, lying + 4, 'line'],
+          ],
+          arc(boom, TOUCH, 185),
+          arc(TOUCH, TOUCH + 11, 14),
+          (f) => 0.8 * Math.sin((f - TOUCH) * 0.5) * span(f, TOUCH, TOUCH + 4),
+        ),
+        angle: [
+          [boom, 0],
+          [TOUCH, 360, 'line'],
+        ],
         sy: sum(1, spring(TOUCH, -0.15, 9, 4)),
         trail: [2, 4],
       },
@@ -526,10 +986,29 @@ export const dogeScene = ({ foe, calm }: Cast): Scene => {
         who: 'me',
         pivot: 'middle',
         scale: 1.6,
-        pictures: [[0, 'jump'], [boom + T - 9, 'win']],
-        x: [[boom, 310], [TOUCH - 6, 214, 'line']],
-        y: sum([[boom, 250], [TOUCH - 6, FLOOR - 62, 'line']], arc(boom, TOUCH - 6, 165), sway(0.5, 26)),
-        angle: sum([[boom, 0], [TOUCH - 6, -360, 'line']], spring(TOUCH - 6, 3, 12, 6)),
+        pictures: [
+          [0, 'jump'],
+          [boom + T - 9, 'win'],
+        ],
+        x: [
+          [boom, 310],
+          [TOUCH - 6, 214, 'line'],
+        ],
+        y: sum(
+          [
+            [boom, 250],
+            [TOUCH - 6, FLOOR - 62, 'line'],
+          ],
+          arc(boom, TOUCH - 6, 165),
+          sway(0.5, 26),
+        ),
+        angle: sum(
+          [
+            [boom, 0],
+            [TOUCH - 6, -360, 'line'],
+          ],
+          spring(TOUCH - 6, 3, 12, 6),
+        ),
         sy: sum(1, spring(TOUCH - 6, -0.13, 10, 5)),
         trail: [2, 4],
       },
@@ -539,7 +1018,17 @@ export const dogeScene = ({ foe, calm }: Cast): Scene => {
       {
         kind: 'paint',
         id: 'rubble',
-        draw: (g, f) => debris(g, f, { from: boom, x: 330, y: 290, n: 28, power: 8, colors: [0x3a2a28, 0x6b5650, 0xff8a1f], life: 48, pull: 0.2 }),
+        draw: (g, f) =>
+          debris(g, f, {
+            from: boom,
+            x: 330,
+            y: 290,
+            n: 28,
+            power: 8,
+            colors: [0x3a2a28, 0x6b5650, 0xff8a1f],
+            life: 48,
+            pull: 0.2,
+          }),
       },
       burst('ground', TOUCH - 6, 18, 214, FLOOR + 4, 0.7, 1.8),
       burst('ground', TOUCH, 18, 446, FLOOR + 4, 0.7, 1.8),
@@ -551,7 +1040,16 @@ export const dogeScene = ({ foe, calm }: Cast): Scene => {
   return {
     length: LENGTH,
     shots: [leash, pad, climb, space, moon, fall, end],
-    quakes: [[YANK + 5, 5], [slam, 9], [LIFTOFF, 10], [zap, 9], [satellite, 9], [land, 10], [plant, 8], [boom, 19]],
+    quakes: [
+      [YANK + 5, 5],
+      [slam, 9],
+      [LIFTOFF, 10],
+      [zap, 9],
+      [satellite, 9],
+      [land, 10],
+      [plant, 8],
+      [boom, 19],
+    ],
     over: [
       flash(0, 1, 9, calm),
       whip(PAD, 'x', [0x182244, 0x3b4a86, 0xf2c27a], calm),

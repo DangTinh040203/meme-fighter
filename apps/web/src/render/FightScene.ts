@@ -11,7 +11,7 @@ import type { CinematicView } from './cinematics/types.ts';
 import { VIEW } from './coords.ts';
 import { SPRITES, effectsFor, impactOf } from './effects.ts';
 import type { EffectSpec } from './effects.ts';
-import { FighterView, fxFrame, FX, fxImage, preloadArt } from './fighterView.ts';
+import { FighterView, fxFrame, FX, fxImage } from './fighterView.ts';
 import { fxAt } from './fxSheets.ts';
 import { HudModel } from './hudModel.ts';
 import { HudDraw } from './hudView.ts';
@@ -73,9 +73,6 @@ export class FightScene extends Phaser.Scene {
     this.#blow = null;
     this.#push = REST;
     this.paused = false;
-  }
-  preload(): void {
-    preloadArt(this, this.#match.state, this.#stage);
   }
   create(): void {
     this.cameras.main.setZoom(VIEW.zoom).centerOn(320, 180);

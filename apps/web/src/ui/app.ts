@@ -60,6 +60,8 @@ export class App {
     window.addEventListener('pointerdown', () => delete root.dataset['nav']);
     this.#watchPads();
   }
+  /** gọi khi đã biết ai đánh ai, ở sân nào */
+  warm: GameHost['warm'] = (chars, stage) => this.#host.warm(chars, stage);
   get playing(): boolean {
     return this.#match !== null;
   }

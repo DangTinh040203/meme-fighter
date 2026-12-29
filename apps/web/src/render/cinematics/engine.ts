@@ -190,7 +190,10 @@ export const isOn = (l: Layer, f: number): boolean => f >= (l.from ?? -Infinity)
 const FADE = 4;
 const SETTLE = 9;
 /** Tấm ảnh đang hiện, tấm cũ đang tan (`old`), và mức nhún che chỗ đổi (0..1). */
-export function pictureAt(l: Actor, f: number): { name: string; alpha: number; old: string | null; oldAlpha: number; dip: number } {
+export function pictureAt(
+  l: Actor,
+  f: number,
+): { name: string; alpha: number; old: string | null; oldAlpha: number; dip: number } {
   let i = 0;
   while (i + 1 < l.pictures.length && l.pictures[i + 1]![0] <= f) i++;
   const [at, name] = l.pictures[i]!,
@@ -203,7 +206,13 @@ export function pictureAt(l: Actor, f: number): { name: string; alpha: number; o
   return { name, alpha: clamp(k * 2), old: k < 1 ? old : null, oldAlpha: clamp(1.4 - 1.6 * k), dip };
 }
 /** Hình đang chiếu của một hiệu ứng `n` hình, và hình kế tiếp đang hiện dần lên trên nó. Lượt cuối thì tự tan. */
-export function frameAt(l: Sprite, n: number, from: number, to: number, f: number): { now: number; alpha: number; next: number; nextAlpha: number } {
+export function frameAt(
+  l: Sprite,
+  n: number,
+  from: number,
+  to: number,
+  f: number,
+): { now: number; alpha: number; next: number; nextAlpha: number } {
   if (n === 1) return { now: 0, alpha: 1, next: 0, nextAlpha: 0 };
   const u = l.each ? Math.max(0, f - from) / l.each + (l.phase ?? 0) : Math.min(n - 0.001, span(f, from, to) * n),
     now = Math.trunc(u) % n,
@@ -248,7 +257,14 @@ export function cameraOf(scene: Scene, shot: Shot, f: number, near: number, calm
       angle: read(shot.cam.angle ?? 0, f) * near,
       alpha: 1,
     };
-  const move: Spot = { x: -320 - (read(shot.cam.x, f) - 320) * near, y: -180 - (read(shot.cam.y, f) - 180) * near, sx: 1, sy: 1, angle: 0, alpha: 1 };
+  const move: Spot = {
+    x: -320 - (read(shot.cam.x, f) - 320) * near,
+    y: -180 - (read(shot.cam.y, f) - 180) * near,
+    sx: 1,
+    sy: 1,
+    angle: 0,
+    alpha: 1,
+  };
   return compose(view, move);
 }
 /** Chỗ của một lớp trên màn hình. */

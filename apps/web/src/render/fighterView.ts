@@ -1,42 +1,12 @@
 import Phaser from 'phaser';
 import type { GameState, PlayerIndex } from '@meme/sim';
 import fxSheet from '../art/fx/sheet.json' with { type: 'json' };
-import fxSprites from '../art/fx/sprites.webp';
-import superSheet from '../art/fx/super.json' with { type: 'json' };
-import superSprites from '../art/fx/super.webp';
 import { skins } from '../characters/skins.ts';
-import type { Stage } from '../stages.ts';
 import { drawnAt, lookOf, poseAt, spriteAt } from './animation.ts';
-import type { SheetInfo } from './animation.ts';
 import { VIEW } from './coords.ts';
 import { ghostsAt, warpAt } from './motion.ts';
 
 const arts = { doge: skins.doge.art, gigachad: skins.gigachad.art };
-/** Ảnh đã xếp sát nhau: khai lại từng hình kèm lề đã cắt, để mọi hình vẫn chung một gốc toạ độ là chân nhân vật. */
-const sheet = (scene: Phaser.Scene, key: string, url: string, { cell, frames }: SheetInfo) => {
-  if (scene.textures.exists(key)) return;
-  scene.load.image(key, url);
-  scene.load.once(`filecomplete-image-${key}`, () => {
-    const texture = scene.textures.get(key);
-    frames.forEach(([x, y, w, h, dx, dy], i) => texture.add(i, 0, x!, y!, w!, h!)?.setTrim(cell.w, cell.h, dx!, dy!, w!, h!));
-  });
-};
-const image = (scene: Phaser.Scene, key: string, url: string) => {
-  if (!scene.textures.exists(key)) scene.load.image(key, url);
-};
-export function preloadArt(scene: Phaser.Scene, s: Readonly<GameState>, stage: Stage): void {
-  for (const i of [0, 1] as const) {
-    const key = lookOf(s, i),
-      skin = skins[s.fighters[i].char],
-      look = skin.looks[key.endsWith('-p2') ? 1 : 0];
-    sheet(scene, key, look.sprites, skin.art);
-    image(scene, `${key}-portrait`, look.portrait);
-    for (const [name, url] of Object.entries(skin.scenery)) image(scene, name, url);
-  }
-  sheet(scene, 'fx', fxSprites, fxSheet);
-  sheet(scene, 'fx-super', superSprites, superSheet);
-  image(scene, `stage-${stage.id}`, stage.image);
-}
 export function fxFrame(name: string): number {
   const i = fxSheet.poses.indexOf(name);
   if (i < 0) throw new Error(`fx không có "${name}"`);

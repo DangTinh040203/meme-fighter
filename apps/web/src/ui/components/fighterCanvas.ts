@@ -28,15 +28,28 @@ export function boundsOf(art: CharacterArt, poses: readonly Pose[]): Bounds {
     y = Math.min(...all.map((f) => f.t));
   return { x, y, w: Math.max(...all.map((f) => f.r)) - x, h: Math.max(...all.map((f) => f.b)) - y };
 }
-const sheets = new Map<string, HTMLImageElement>();
-function sheetOf(url: string): HTMLImageElement {
-  let img = sheets.get(url);
-  if (!img) {
-    img = new Image();
-    img.src = url;
-    sheets.set(url, img);
+interface Sheet {
+  /** null = còn đang tải; giải nén ở luồng nền nên lúc bấm chọn không bị khựng */
+  img: ImageBitmap | null;
+}
+const sheets = new Map<string, Sheet>();
+function sheetOf(url: string): Sheet {
+  let s = sheets.get(url);
+  if (!s) {
+    const made: Sheet = { img: null };
+    fetch(url)
+      .then((r) => r.blob())
+      .then((b) => createImageBitmap(b))
+      .then(
+        (img) => {
+          made.img = img;
+        },
+        () => sheets.delete(url),
+      );
+    sheets.set(url, made);
+    s = made;
   }
-  return img;
+  return s;
 }
 export interface FighterCanvas {
   readonly el: HTMLCanvasElement;
@@ -47,7 +60,7 @@ export interface FighterCanvas {
 export function fighterCanvas(className = ''): FighterCanvas {
   const el = h('canvas', { className: `fighter ${className}`.trim(), attrs: { 'aria-hidden': 'true' } });
   const ctx = el.getContext('2d')!;
-  let now: { art: CharacterArt; img: HTMLImageElement; box: Bounds; flip: boolean; pose: Pose } | null = null;
+  let now: { art: CharacterArt; sheet: Sheet; box: Bounds; flip: boolean; pose: Pose } | null = null;
   let drawn = '';
   let away = 0;
   const still = calm();
@@ -65,10 +78,11 @@ export function fighterCanvas(className = ''): FighterCanvas {
       return;
     }
     requestAnimationFrame(paint);
-    if (!now?.img.complete || !now.img.naturalWidth || !el.width) return;
-    const { art, img, box, flip, pose } = now;
+    if (!now?.sheet.img || !el.width) return;
+    const { art, box, flip, pose } = now,
+      { img } = now.sheet;
     const i = pick(art.actions[pose], still ? 0 : Math.trunc(time / (1000 / 60)), KNOCKDOWN_FRAMES);
-    const key = `${img.src}:${i}:${flip}`;
+    const key = `${i}:${flip}`;
     if (key === drawn) return;
     drawn = key;
     const d = drawnAt(art, i),
@@ -91,7 +105,7 @@ export function fighterCanvas(className = ''): FighterCanvas {
     el,
     show: (char, { look = 0, flip = false, pose = 'idle' } = {}) => {
       const { art, looks } = skins[char];
-      now = { art, img: sheetOf(looks[look].sprites), box: boundsOf(art, [pose]), flip, pose };
+      now = { art, sheet: sheetOf(looks[look].sprites), box: boundsOf(art, [pose]), flip, pose };
       drawn = '';
     },
   };
