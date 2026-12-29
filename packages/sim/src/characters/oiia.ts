@@ -140,7 +140,7 @@ export const oiia: CharacterDef = {
       startup: 5,
       active: 16,
       recovery: 26,
-      damage: 17,
+      damage: 15,
       guard: 'mid',
       hitstun: 26,
       blockstun: 14,
