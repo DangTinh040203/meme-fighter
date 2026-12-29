@@ -201,7 +201,7 @@ export const skins: Record<CharacterId, Skin> = {
     winQuote: 'Forgot your password? Call me.',
     art: lockArt,
     fx: locksmithFx,
-    sparks: { neutralS: 'lockWrap', forwardS: 'goldHit', upS: 'goldHit', airS: 'goldHit' },
+    sparks: { neutralS: 'lockWrap', forwardS: 'goldHit', upS: 'goldHit', downS: 'goldHit', extra: 'goldHit', airS: 'goldHit', airUlt: 'goldHit' },
     cinematic: play(locksmithScene),
     scenery: { 'scene-l3fall': l3fall, 'scene-l3hall': l3hall, 'scene-l3door': l3door, 'scene-l3burst': l3burst, 'scene-l3calm': l3calm },
     looks: [

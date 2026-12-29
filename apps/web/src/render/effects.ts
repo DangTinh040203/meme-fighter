@@ -244,13 +244,16 @@ function allEffects(e: GameEvent, pair: readonly [Words, Words], hit: Impact): E
       ];
     case 'trapShut':
       return [
-        { kind: 'smash', ...at, frames: 16, up: 24, scale: 0.9, shake: 6, punch: 1 },
+        // két của Safecracker sập bằng ánh vàng, không cháy
+        pair[e.fighter].sparks?.downS === 'goldHit'
+          ? { kind: 'goldHit', ...at, frames: 20, up: 30, scale: 0.6, grow: 0.8, shake: 3 }
+          : { kind: 'smash', ...at, frames: 16, up: 24, scale: 0.9, shake: 6, punch: 1 },
         { kind: 'ring', ...at, frames: 14, scale: 0.4, grow: 1.8, flat: 0.3 },
         ...both({ kind: 'chip', frames: 16, up: 20, scale: 1.2 }),
         { kind: 'word', ...at, frames: 48, text: own ?? 'GOTCHA!', size: 24 },
       ];
     case 'teleport':
-      if (e.move && pair[e.fighter].sparks?.[e.move] === 'goldHit') return []; // Safecracker đi qua cửa, không cần khói
+      if (e.move === 'forwardS' && pair[e.fighter].sparks?.forwardS === 'goldHit') return []; // Safecracker đi qua cửa, không cần khói
       return [
         { kind: 'smoke', ...at, frames: 20, scale: 0.65, grow: 0.85 },
         ...both({ kind: 'kick', frames: 16, scale: 0.9, tint: 0x6a5a86 }),

@@ -1,5 +1,6 @@
 import { backdrop, billow, burst, flash, say } from './brushes.ts';
 import { outCubic, read, smooth, span, spring, sum, sway } from './engine.ts';
+import { ZOOM } from '../../characters/locksmithFx.ts';
 import type { Actor, Cast, Key, Layer, Scene, Shot, Sprite, Track } from './engine.ts';
 
 /** "GUESS THE PASSWORD". Sáu mốc này là sáu nhịp mất máu: phải khớp với `hits` của super trong packages/sim/src/characters/locksmith.ts. */
@@ -70,7 +71,10 @@ export const locksmithScene = ({ foe, calm }: Cast): Scene => {
     scale: 1.5 * k,
     ...more,
   });
-  const fx = (id: string, art: Sprite['art'], more: Partial<Sprite>): Layer => ({ kind: 'fx', id, art, ...more });
+  const fx = (id: string, art: Sprite['art'], more: Partial<Sprite>): Layer => {
+    const z = art === 'coinRain' ? ZOOM.coinRain! : /^vault|^tinySafe/.test(art) ? ZOOM.vaultPart! : 1;
+    return { kind: 'fx', id, art, ...more, scale: (f) => read(more.scale ?? 1, f) * z };
+  };
 
   // 1. Sàn đấu tối dần. Safecracker vặn cái núm vô hình, một cánh cửa mở ra ngay sau lưng đối thủ và nuốt họ
   const doorway: Shot = {
@@ -104,7 +108,7 @@ export const locksmithScene = ({ foe, calm }: Cast): Scene => {
         scale: (f) => 0.3 + 1.1 * smooth(span(f, 18, 46)),
         alpha: (f) => 0.95 * span(f, 18, 34),
       }),
-      fx('door', 'backDoor', { from: 14, to: FALL, x: 452, y: FLOOR + 8, scale: 1.75 }),
+      fx('door', 'backDoor', { from: 14, to: FALL, x: 452, y: FLOOR + 40, scale: 1.75 }),
       victim({
         pictures: [
           [0, 'hurt'],
@@ -230,7 +234,7 @@ export const locksmithScene = ({ foe, calm }: Cast): Scene => {
     },
     layers: [
       backdrop('scene-l3hall'),
-      fx('door', 'backDoor', { from: HALL + 22, to: DOOR, x: 186, y: FLOOR + 6, scale: 1.65 }),
+      fx('door', 'backDoor', { from: HALL + 22, to: DOOR, x: 186, y: FLOOR + 36, scale: 1.65 }),
       victim({
         pictures: [
           [HALL, 'fall'],
@@ -463,7 +467,7 @@ export const locksmithScene = ({ foe, calm }: Cast): Scene => {
           });
         }),
       ),
-      burst('jackpot', boom, 62, 326, 300, 1, 2.3),
+      burst('jackpot', boom, 62, 326, 300, ZOOM.jackpot!, 2.3 * ZOOM.jackpot!),
       victim({
         from: boom,
         pictures: [

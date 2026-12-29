@@ -12,6 +12,30 @@ const HIT = frames('hit', 5),
   COIN = ['coin1', 'coin2', 'coin3', 'coin4'],
   STAR = ['gigachadStar2', 'gigachadStar1', 'gigachadStar2'];
 
+/** Hình to được đóng vào ảnh đúng cỡ tấm gốc cho nhẹ, lúc vẽ mới phóng lên chừng này lần. */
+export const ZOOM: Readonly<Record<string, number>> = {
+  coinRain: 1.36,
+  jackpot: 1.57,
+  vaultPart: 1.43,
+  bigLock: 1.22,
+  inkStamp: 1.29,
+  ruler: 1.215,
+  scaffold: 1.22,
+  wrecker: 1.36,
+  fileWave: 1.5,
+  tower: 2.16,
+};
+const zoomed = <T extends Partial<MoveFxTable>>(table: T): T =>
+  Object.fromEntries(
+    Object.entries(table).map(([move, list]) => [
+      move,
+      (list as readonly MoveFx[]).map((e) => {
+        const z = ZOOM[e.sprites[0]!.replace(/\d+$/, '')];
+        return z ? { ...e, scale: (e.scale ?? 1) * z, ...(e.scaleTo === undefined ? {} : { scaleTo: e.scaleTo * z }) } : e;
+      }),
+    ]),
+  ) as unknown as T;
+
 const pow = (at: number, x: number, y: number, scale = 1, shake = 0): MoveFx => ({
   at,
   frames: 14,
@@ -247,7 +271,7 @@ const halo = (at: number, life: number, size: number): MoveFx[] => [
 ];
 
 /** Hiệu ứng riêng của từng chiêu của Safecracker. Mốc khung khớp với packages/sim/src/characters/locksmith.ts. */
-export const locksmithFx: MoveFxTable = {
+export const locksmithFx = zoomed<MoveFxTable>({
   // ổ khoá đấm như quả đấm sắt
   j1: [pow(6, 48, 50, 0.6), gleam(6, 44, 56, 0.5)],
   j2: [swing(6, 30, 50, 0.45, -20), pow(7, 50, 50, 0.8), gleam(8, 48, 58, 0.6)],
@@ -287,9 +311,9 @@ export const locksmithFx: MoveFxTable = {
   neutralS: [gleam(4, -16, 72, 0.6), rush(11, 22, 44, 9), click(12, 34, 40, 0.5), puff(12, 6, -1, 0.6)],
   // mở cửa ngay trên không, bước vào; cửa thứ hai hiện ra sau lưng họ, bước ra rồi đạp cửa sập vào người
   forwardS: [
-    { at: 1, frames: 11, sprites: cells('backDoor', 1, 2, 3, 4), x: 6, y: -4, scale: 0.9, behind: true },
-    { at: 7, frames: 6, sprites: cells('backDoor', 3, 4), x: -4, y: -4, scale: 0.9, scaleTo: 1, behind: true },
-    { at: 13, frames: 15, sprites: cells('backDoor', 5, 5, 6), x: 30, y: -4, scale: 0.95, scaleTo: 1.1 },
+    { at: 1, frames: 11, sprites: cells('backDoor', 1, 2, 3, 4), x: 6, y: -20, scale: 0.9, behind: true },
+    { at: 7, frames: 6, sprites: cells('backDoor', 3, 4), x: -4, y: -20, scale: 0.9, scaleTo: 1, behind: true },
+    { at: 13, frames: 15, sprites: cells('backDoor', 5, 5, 6), x: 14, y: -20, scale: 0.95, scaleTo: 1.1, behind: true },
     puff(13, 12, -1.6, 0.7),
   ],
   // quăng chìa khoá vàng làm móc, giật cả hai lên trời, tới đỉnh thì đá
@@ -528,7 +552,7 @@ export const locksmithFx: MoveFxTable = {
     { at: 69, frames: 30, sprites: CRACK.slice(1), x: 78, y: -4, ground: true, scale: 1.3, scaleTo: 1.7, fade: true, behind: true },
   ],
   super: [ring(5, 0, 1.4), rush(5, 0, 46, 10), turning(1, 5, 34, 56, 0.7), click(6, 40, 56, 0.9)],
-};
+});
 
 /** Thước gấp bung thẳng từ tay ra tới `reach` px (mép vùng trúng), rồi gấp lại. Hình gốc dài 170 px, đầu trái nằm sát mép trái ô. */
 export const RULER = 170;
@@ -556,13 +580,15 @@ const draft = (at: number, life: number): MoveFx => ({
   follow: true,
   behind: true,
 });
+/** Sóng hồ sơ dâng lên rồi cuộn mãi, không xẹp xuống giữa chừng. */
+const SURGE = cells('fileWave', 1, 2, 3, 4, 5, 6, 5, 4, 5, 6, 5, 4);
 const stamp = (at: number, x: number, scale: number, more: Partial<MoveFx> = {}): MoveFx[] => [
   { at: at - 5, frames: 5, sprites: cells('inkStamp', 1, 2), x, y: -4, ground: true, scale, ...more },
   { at, frames: 22, sprites: cells('inkStamp', 3, 4, 5, 6), x, y: -4, ground: true, scale, scaleTo: scale * 1.15, ...more },
 ];
 
 /** Day Job: không còn khói hay chìa khoá, chỉ còn giấy tờ và đồ nghề bằng ánh sáng xanh bản vẽ. */
-export const dayJobFx: Partial<MoveFxTable> = {
+export const dayJobFx = zoomed<Partial<MoveFxTable>>({
   j1: ruler(8, 98, 45),
   j2: [...ruler(9, 112, 42), ...sheetFly(9, 80, 46, 1.4, 3, 9, 0.6)],
   j3: [...ruler(11, 130, 38), puff(11, -12, -1, 0.6), ...sheetFly(12, 100, 40, 2, 3.4, -10, 0.7)],
@@ -602,8 +628,8 @@ export const dayJobFx: Partial<MoveFxTable> = {
   // búng tay: sóng hồ sơ cuộn tới, rồi con dấu hạn chót giáng xuống đầu họ
   ult: [
     draft(2, 58),
-    { at: 6, frames: 58, sprites: frames('fileWave'), each: 3, x: 58, y: -6, vx: 1.3, ground: true, scale: 0.55, scaleTo: 1.15 },
-    { at: 14, frames: 50, sprites: cells('fileWave', 4, 5, 6, 1, 2, 3), each: 3, x: 40, y: -6, vx: 1.9, ground: true, scale: 0.5, scaleTo: 1, behind: true },
+    { at: 6, frames: 58, sprites: SURGE, each: 5, x: 58, y: -6, vx: 1.3, ground: true, scale: 0.55, scaleTo: 1.15 },
+    { at: 16, frames: 48, sprites: SURGE, each: 5, x: 36, y: -6, vx: 1.9, ground: true, scale: 0.45, scaleTo: 1, behind: true },
     ...[12, 24, 36, 48].map((at, k): MoveFx => ({
       at,
       frames: 12,
@@ -666,4 +692,4 @@ export const dayJobFx: Partial<MoveFxTable> = {
   support: [gleam(13, 26, 66, 0.9), wave(13, 0, 42, 1.1), puff(14, -14, -1.2, 0.7), ...streak(16, -10, 40)],
   throwJ: [puff(9, 20, -1.4), puff(9, 44, 1.6), ring(9, 34, 0.9), ...sheetFly(9, 34, 60, -1.4, 3.6, 9), ...sheetFly(10, 34, 60, 1.6, 4, -9)],
   burst: [wave(3, 0, 60, 2, 4), ring(3, 0, 1.8), alarm(3, 26, 92, 2.6, -14, 1), alarm(3, -26, 92, -2.6, 194, 1), puff(3, -36, -1.8, 1), puff(3, 36, 1.8, 1)],
-};
+});

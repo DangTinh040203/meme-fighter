@@ -144,9 +144,9 @@ export function shotLook(s: Readonly<GameState>, p: Readonly<GameState['projecti
   const sprite = shotSprites(s, p)[Math.trunc((p.traveled + (s.fighters[p.owner].char === 'locksmith' ? p.age * 300 : 0)) / 1800) % 3]!;
   // Day Job: ba bản vẽ bay ở ba độ cao cho dễ đếm; quả tạ vung thấp rồi lên dần
   if (s.fighters[p.owner].char === 'locksmith') {
-    if (p.move === 'downS') return { ...still, sprite: `wrecker${p.traveled < 9000 ? 1 : 2}`, y: 52, scale: 0.9 };
+    if (p.move === 'downS') return { ...still, sprite: `wrecker${p.traveled < 9000 ? 1 : 2}`, y: 52, scale: 1.22 };
     if (!p.form) return { ...still, sprite, y: p.move === 'airS' ? y - 22 : y + 38 };
-    return p.move === 'airS' ? { ...still, sprite, scale: 1.1 } : { ...still, sprite, scale: 0.75, y: y + ((p.id % 3) - 1) * 13 };
+    return p.move === 'airS' ? { ...still, sprite, scale: 1.1 } : { ...still, sprite, scale: 0.8, y: y + 40 + ((p.id % 3) - 1) * 12 };
   }
   return p.move === 'ult' ? { sprite, y: -30, scale: 1.8, angle: 0 } : { ...still, sprite }; // đạn tuyệt chiêu to gấp 1,8
 }

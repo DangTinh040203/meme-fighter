@@ -35,7 +35,7 @@ export const FX_ART = {
   // thế giới két vàng của Safecracker
   goldDial: frames('goldDial'),
   dialTurn: frames('goldDial', 3),
-  backDoor: frames('goldDial'), // TAM
+  backDoor: frames('backDoor'),
   coinRain: ['coinRain1'],
   jackpot: frames('jackpot'),
   chainWrap: ['chainLock6'],
