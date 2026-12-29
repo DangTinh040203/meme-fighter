@@ -9,7 +9,7 @@ import type { CinematicView } from './cinematics/types.ts';
 import { VIEW } from './coords.ts';
 import { SPRITES, effectsFor, impactOf } from './effects.ts';
 import type { EffectSpec } from './effects.ts';
-import { FighterView, fxFrame, fxImage, preloadArt } from './fighterView.ts';
+import { FighterView, fxFrame, FX, fxImage, preloadArt } from './fighterView.ts';
 import { HudModel } from './hudModel.ts';
 import { HudDraw } from './hudView.ts';
 import { activation, easeOut, runDust, shotAt, speedLines } from './motion.ts';
@@ -156,7 +156,7 @@ export class FightScene extends Phaser.Scene {
         img
           .setFrame(fxFrame(p.sprite), false, false)
           .setPosition(p.x, VIEW.floorY - p.y)
-          .setScale(p.dir * 0.5 * p.scale, 0.5 * p.scale)
+          .setScale(p.dir * FX * p.scale, FX * p.scale)
           .setAlpha(p.alpha);
     });
     this.#shots.forEach((img, i) => {
@@ -168,7 +168,7 @@ export class FightScene extends Phaser.Scene {
       img
         .setFrame(fxFrame(`${kind?.range === null ? 'wow' : 'wave'}${n + 1}`), false, false)
         .setPosition(Math.round(p.x / 50) / 2, VIEW.floorY + (p.move === 'ult' ? 30 : 0)) // đạn tuyệt chiêu to gấp 1,8
-        .setScale(p.dir * (p.move === 'ult' ? 0.9 : 0.5), p.move === 'ult' ? 0.9 : 0.5);
+        .setScale(p.dir * FX * (p.move === 'ult' ? 1.8 : 1), FX * (p.move === 'ult' ? 1.8 : 1));
     });
     this.#dark.setVisible(s.freeze > 0 || !!s.cinematic);
     this.#cutIn();
@@ -192,7 +192,7 @@ export class FightScene extends Phaser.Scene {
       }
       if (x.kind === 'flash') return true;
       const list = SPRITES[x.kind],
-        z = 0.5 * ((x.scale ?? 1) + ((x.grow ?? x.scale ?? 1) - (x.scale ?? 1)) * easeOut(k)),
+        z = FX * ((x.scale ?? 1) + ((x.grow ?? x.scale ?? 1) - (x.scale ?? 1)) * easeOut(k)),
         dir = x.dir ?? 1;
       (l.obj as Phaser.GameObjects.Image)
         .setFrame(fxFrame(list[Math.min(list.length - 1, Math.trunc(k * list.length))]!), false, false)
@@ -254,7 +254,7 @@ export class FightScene extends Phaser.Scene {
           .setVisible(true)
           .setFrame(fxFrame(x.sprites[n]!), false, false)
           .setPosition(from.x + from.facing * (x.x + (x.vx ?? 0) * t), VIEW.floorY - from.y - x.y - (x.vy ?? 0) * t)
-          .setScale(from.facing * 0.5 * z, 0.5 * z)
+          .setScale(from.facing * FX * z, FX * z)
           .setAngle(from.facing * ((x.angle ?? 0) + (x.spin ?? 0) * t))
           .setAlpha(x.fade ? 1 - p : 1)
           .setDepth(x.behind ? 9 : 22);

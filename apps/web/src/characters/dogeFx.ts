@@ -1,4 +1,13 @@
+import { frames } from '../render/moveFx.ts';
 import type { MoveFx, MoveFxTable } from '../render/moveFx.ts';
+const HIT = frames('hit', 5),
+  BARK = frames('bark'),
+  DUST = frames('dust'),
+  CRACK = frames('crack'),
+  FLAME = frames('flame'),
+  WATER = frames('water'),
+  AURA = frames('aura'),
+  GLINT = ['gigachadStar1'];
 /** chữ nguệch ngoạc bay ra: nảy to rồi mờ dần */
 const say = (word: string, at: number, x: number, y: number, vx = 0.6, vy = 0.9, frames = 22): MoveFx => ({
   at,
@@ -14,8 +23,8 @@ const say = (word: string, at: number, x: number, y: number, vx = 0.6, vy = 0.9,
 });
 const pow = (at: number, x: number, y: number, scale = 1): MoveFx => ({
   at,
-  frames: 7,
-  sprites: ['dogeHit1', 'dogeHit2'],
+  frames: 14,
+  sprites: HIT,
   x,
   y,
   scale,
@@ -25,7 +34,7 @@ const pow = (at: number, x: number, y: number, scale = 1): MoveFx => ({
 const puff = (at: number, x: number, vx: number, y = 6, scale = 0.7): MoveFx => ({
   at,
   frames: 16,
-  sprites: ['dogeSmoke'],
+  sprites: DUST,
   x,
   y,
   vx,
@@ -54,9 +63,9 @@ export const dogeFx: MoveFxTable = {
   j2: [pow(6, 50, 40, 0.7)],
   j3: [puff(7, 34, 1.4, 34, 0.5), puff(13, 28, 1.6, 30, 0.6), say('dogeWow', 9, 34, 78, 0.2, 0.8, 14)],
   j4: [
-    { at: 10, frames: 6, sprites: ['dogeRing'], x: 40, y: 42, vx: 3, scale: 0.7, scaleTo: 1.5, fade: true },
+    { at: 10, frames: 6, sprites: BARK, x: 40, y: 42, vx: 3, scale: 0.7, scaleTo: 1.5, fade: true },
     pow(18, 58, 42, 1.2),
-    { at: 18, frames: 10, sprites: ['dogeRing'], x: 48, y: 42, vx: 5, scale: 1, scaleTo: 2, fade: true, shake: 6 },
+    { at: 18, frames: 10, sprites: BARK, x: 48, y: 42, vx: 5, scale: 1, scaleTo: 2, fade: true, shake: 6 },
     say('dogeOuch', 20, 58, 84, 0.8, 1, 20),
   ],
   launch: [
@@ -74,7 +83,7 @@ export const dogeFx: MoveFxTable = {
   ],
   dashJ: [
     puff(4, -10, -1.5),
-    { at: 7, frames: 8, sprites: ['dogeRing'], x: 44, y: 42, vx: 4, scale: 0.8, scaleTo: 1.7, fade: true },
+    { at: 7, frames: 8, sprites: BARK, x: 44, y: 42, vx: 4, scale: 0.8, scaleTo: 1.7, fade: true },
     puff(13, 0, -1, 4, 0.9),
   ],
   airJ: [pow(5, 32, 22, 0.6), say('dogeFast', 6, 26, 64, 0.2, 0.9, 10)],
@@ -82,7 +91,7 @@ export const dogeFx: MoveFxTable = {
     {
       at: 8,
       frames: 10,
-      sprites: ['dogeFlame1', 'dogeFlame2'],
+      sprites: FLAME,
       each: 2,
       x: -14,
       y: 62,
@@ -94,7 +103,7 @@ export const dogeFx: MoveFxTable = {
     {
       at: 8,
       frames: 10,
-      sprites: ['dogeFlame2', 'dogeFlame1'],
+      sprites: FLAME,
       each: 2,
       x: 16,
       y: 62,
@@ -106,8 +115,8 @@ export const dogeFx: MoveFxTable = {
     say('dogeOuch', 9, 10, 84, 0, 1, 14),
   ],
   neutralS: [
-    { at: 4, frames: 9, sprites: ['dogeRing'], x: 34, y: 54, vx: -1.8, scale: 1.4, scaleTo: 0.3, follow: true },
-    { at: 13, frames: 10, sprites: ['dogeRing'], x: 26, y: 50, vx: 5, scale: 0.6, scaleTo: 1.7, fade: true },
+    { at: 4, frames: 9, sprites: BARK, x: 34, y: 54, vx: -1.8, scale: 1.4, scaleTo: 0.3, follow: true },
+    { at: 13, frames: 10, sprites: BARK, x: 26, y: 50, vx: 5, scale: 0.6, scaleTo: 1.7, fade: true },
     say('dogeFight', 14, 50, 72, 4.4, 0.5, 24),
     say('dogeSkill', 18, 40, 24, 4, -0.2, 20),
     say('dogeOuch', 23, 34, 88, 3, 0.7, 15),
@@ -128,11 +137,11 @@ export const dogeFx: MoveFxTable = {
     say('dogeFast', 12, -30, 70, 0, 0.9, 26),
   ],
   upS: [
-    { at: 2, frames: 14, sprites: ['dogeFlame1', 'dogeFlame2'], each: 2, x: 17, y: 12, scale: 1.4, follow: true, behind: true },
+    { at: 2, frames: 14, sprites: FLAME, each: 2, x: 17, y: 12, scale: 1.4, follow: true, behind: true },
     {
       at: 4,
       frames: 26,
-      sprites: ['dogeSmoke'],
+      sprites: DUST,
       x: 6,
       y: 6,
       vx: -1.2,
@@ -142,15 +151,15 @@ export const dogeFx: MoveFxTable = {
       behind: true,
       shake: 5,
     },
-    { at: 4, frames: 26, sprites: ['dogeSmoke'], x: 26, y: 6, vx: 1.2, scale: 0.9, scaleTo: 2, fade: true, behind: true },
-    { at: 7, frames: 24, sprites: ['dogeSmoke'], x: 17, y: -8, scale: 0.8, scaleTo: 1.7, fade: true, behind: true },
-    { at: 10, frames: 22, sprites: ['dogeSmoke'], x: 17, y: -10, scale: 0.7, scaleTo: 1.5, fade: true, behind: true },
+    { at: 4, frames: 26, sprites: DUST, x: 26, y: 6, vx: 1.2, scale: 0.9, scaleTo: 2, fade: true, behind: true },
+    { at: 7, frames: 24, sprites: DUST, x: 17, y: -8, scale: 0.8, scaleTo: 1.7, fade: true, behind: true },
+    { at: 10, frames: 22, sprites: DUST, x: 17, y: -10, scale: 0.7, scaleTo: 1.5, fade: true, behind: true },
     say('dogeWow', 12, 40, 70, 0.4, 0.8, 24),
   ],
   downS: [
-    { at: 12, frames: 9, sprites: ['dogeHit1'], x: -28, y: 100, spin: 12, scale: 0.3, scaleTo: 0.9, follow: true },
+    { at: 12, frames: 9, sprites: GLINT, x: -28, y: 100, spin: 12, scale: 0.3, scaleTo: 0.9, follow: true },
     { at: 21, frames: 16, sprites: ['dogeBonk'], x: 60, y: 134, vy: 0.5, scale: 0.75, scaleTo: 1.05, shake: 9 },
-    { at: 21, frames: 17, sprites: ['dogeCrack'], x: 54, y: 0, scale: 0.6, scaleTo: 1.2, fade: true },
+    { at: 21, frames: 17, sprites: CRACK, x: 54, y: 0, scale: 0.6, scaleTo: 1.2, fade: true },
     puff(21, 44, -1.6),
     puff(21, 62, 1.8),
   ],
@@ -159,12 +168,11 @@ export const dogeFx: MoveFxTable = {
     { at: 6, frames: 24, sprites: ['dogeHeart'], x: 30, y: 74, vx: 0.8, vy: 1.4, scale: 0.6, scaleTo: 1.2, fade: true },
   ],
   burst: [
-    { at: 1, frames: 5, sprites: ['dogeDrops1'], x: 0, y: 34, scale: 0.4, scaleTo: 1, follow: true },
+    { at: 1, frames: 5, sprites: WATER, x: 0, y: 34, scale: 0.4, scaleTo: 1, follow: true },
     {
       at: 3,
       frames: 14,
-      sprites: ['dogeDrops1', 'dogeDrops2'],
-      each: 3,
+      sprites: WATER,
       x: 0,
       y: 40,
       scale: 0.8,
@@ -172,13 +180,13 @@ export const dogeFx: MoveFxTable = {
       fade: true,
       shake: 6,
     },
-    { at: 9, frames: 13, sprites: ['dogeDrops2', 'dogeDrops1'], each: 3, x: 0, y: 36, scale: 0.5, scaleTo: 1.6, fade: true },
+    { at: 9, frames: 13, sprites: WATER, x: 0, y: 36, scale: 0.5, scaleTo: 1.6, fade: true },
   ],
   airS: [
     {
       at: 9,
       frames: 22,
-      sprites: ['dogeFlame1', 'dogeFlame2'],
+      sprites: FLAME,
       each: 2,
       x: 4,
       y: 58,
@@ -190,7 +198,7 @@ export const dogeFx: MoveFxTable = {
     {
       at: 9,
       frames: 22,
-      sprites: ['dogeFlame2', 'dogeFlame1'],
+      sprites: FLAME,
       each: 2,
       x: 40,
       y: 60,
@@ -199,7 +207,7 @@ export const dogeFx: MoveFxTable = {
       follow: true,
       behind: true,
     },
-    { at: 31, frames: 15, sprites: ['dogeCrack'], x: 42, y: 0, scale: 0.8, scaleTo: 1.5, fade: true, shake: 8 },
+    { at: 31, frames: 15, sprites: CRACK, x: 42, y: 0, scale: 0.8, scaleTo: 1.5, fade: true, shake: 8 },
     puff(31, 30, -2, 6, 0.9),
     puff(31, 54, 2, 6, 0.9),
   ],
@@ -207,7 +215,7 @@ export const dogeFx: MoveFxTable = {
     {
       at: 4,
       frames: 62,
-      sprites: ['dogeAura1', 'dogeAura2'],
+      sprites: AURA,
       each: 3,
       x: 0,
       y: 0,
@@ -216,13 +224,13 @@ export const dogeFx: MoveFxTable = {
       follow: true,
       behind: true,
     },
-    { at: 10, frames: 8, sprites: ['dogeRing'], x: 0, y: 50, scale: 1, scaleTo: 4, fade: true, shake: 8 },
+    { at: 10, frames: 8, sprites: BARK, x: 0, y: 50, scale: 1, scaleTo: 4, fade: true, shake: 8 },
     ...Array.from({ length: 8 }, (_, k) => pow(14 + 4 * k, 88 + (k % 2) * 8, [74, 54, 40, 62][k % 4]!, 0.9)),
     ...PUNCH_WORDS.map((w, k) => say(w, 20 + 14 * k, 96 - k * 40, 134 + k * 6, 1.2, 0.8, 24)),
-    { at: 46, frames: 11, sprites: ['dogeHit1'], x: 90, y: 68, spin: 16, scale: 0.2, scaleTo: 1, follow: true },
+    { at: 46, frames: 11, sprites: GLINT, x: 90, y: 68, spin: 16, scale: 0.2, scaleTo: 1, follow: true },
     { at: 58, frames: 24, sprites: ['dogeBonk'], x: 104, y: 158, vy: 0.5, scale: 1.1, scaleTo: 1.7, shake: 22 },
-    { at: 58, frames: 26, sprites: ['dogeCrack'], x: 84, y: 0, scale: 1, scaleTo: 1.9, fade: true },
-    { at: 58, frames: 14, sprites: ['dogeRing'], x: 90, y: 50, vx: 5, scale: 1.4, scaleTo: 3.4, fade: true },
+    { at: 58, frames: 26, sprites: CRACK, x: 84, y: 0, scale: 1, scaleTo: 1.9, fade: true },
+    { at: 58, frames: 14, sprites: BARK, x: 90, y: 50, vx: 5, scale: 1.4, scaleTo: 3.4, fade: true },
     puff(58, 64, -2, 6, 1.1),
     puff(58, 104, 2.4, 6, 1.1),
     // xì hơi
@@ -230,5 +238,5 @@ export const dogeFx: MoveFxTable = {
     puff(87, -20, -2.8, 46, 0.6),
     puff(92, -16, -2.4, 30, 0.6),
   ],
-  super: [{ at: 7, frames: 8, sprites: ['dogeRing'], x: 60, y: 42, vx: 3, scale: 0.7, scaleTo: 1.4, fade: true }],
+  super: [{ at: 7, frames: 8, sprites: BARK, x: 60, y: 42, vx: 3, scale: 0.7, scaleTo: 1.4, fade: true }],
 };

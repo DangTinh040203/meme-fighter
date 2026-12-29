@@ -8,15 +8,15 @@ interface Words {
 const seq = (name: string, n: number) => Array.from({ length: n }, (_, i) => `${name}${i + 1}`);
 /** Các hình lần lượt của mỗi loại hiệu ứng, chia đều cho cả đoạn. */
 export const SPRITES = {
-  jab: seq('jab', 3),
-  blow: seq('blow', 4),
-  smash: seq('smash', 4),
-  streak: seq('streak', 3),
+  jab: seq('hit', 5),
+  blow: seq('hit', 5),
+  smash: seq('smash', 6),
+  streak: seq('speed', 5),
   chip: seq('chip', 3),
-  ring: seq('ring', 3),
-  shield: seq('shield', 1),
-  dust: seq('dust', 2),
-  kick: seq('kick', 3),
+  ring: seq('ring', 5),
+  shield: seq('shield', 6),
+  dust: seq('dust', 6),
+  kick: seq('dust', 6),
 } as const;
 export interface EffectSpec {
   kind: keyof typeof SPRITES | 'word' | 'flash';
@@ -87,12 +87,12 @@ export function effectsFor(e: GameEvent, pair: readonly [Words, Words], hit: Imp
           kind: n === 3 ? 'smash' : n === 2 ? 'blow' : 'jab',
           ...blow,
           angle: (e.frame * 47) % 360,
-          frames: 7 + n * 3,
+          frames: 12 + n * 4,
           shake: heavy ? 4 : 0,
-          scale: 0.7 + 0.1 * n,
+          scale: [0.6, 0.85, 1][n - 1]!,
           punch: n === 3 ? 1 : 0,
         },
-        { kind: 'streak', ...blow, frames: 6 + n * 2, scale: 0.7 + 0.35 * n, grow: 0.8 + 0.5 * n },
+        { kind: 'streak', ...blow, frames: 8 + n * 2, scale: 0.3 + 0.15 * n, grow: 0.5 + 0.2 * n },
         ...(n > 1 ? [{ kind: 'chip' as const, ...blow, frames: 10 + n * 2, scale: 0.8 + 0.2 * n }] : []),
         ...(n > 2 ? [{ kind: 'ring' as const, ...blow, angle: 0, frames: 12, scale: 0.35, grow: 1.15 }] : []),
         ...(heavy && !hit.midway ? [{ kind: 'word' as const, ...at, frames: 40, text: own ?? w[e.frame % w.length]! }] : []),

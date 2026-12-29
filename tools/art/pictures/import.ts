@@ -11,7 +11,7 @@ import { PX } from './art.ts';
 import type { Cuts } from './art.ts';
 import { looks } from './list.ts';
 
-const root = fileURLToPath(new URL('../../../', import.meta.url)), only = process.argv.slice(2) as CharacterId[];
+const root = fileURLToPath(new URL('../../../', import.meta.url)), from = process.env.ART_INPUT ?? `${root}art-input`, only = process.argv.slice(2) as CharacterId[];
 const b64 = (p: Uint8Array) => Buffer.from(p.buffer, p.byteOffset, p.byteLength).toString('base64');
 /** giữa hai bàn chân: trung bình mép trái, mép phải của dải thấp nhất */
 function feet(p: Pixels): number {
@@ -21,7 +21,7 @@ function feet(p: Pixels): number {
 const browser = await chromium.launch({ channel: 'chrome' });
 await Promise.all((Object.keys(looks) as CharacterId[]).filter((id) => !only.length || only.includes(id)).map(async (id) => {
   const look = looks[id], page = await browser.newPage(), sheets = new Map<string, { img: Pixels; at: ReturnType<typeof pieces> }>();
-  const open = (n: string) => { let s = sheets.get(n); if (!s) { const raw = decode(readFileSync(`${root}art-input/${n}.png`)), img = keyGreen(raw, look.grey); s = { img, at: pieces(img, raw.width * raw.height * 0.002) }; sheets.set(n, s); } return s; };
+  const open = (n: string) => { let s = sheets.get(n); if (!s) { const raw = decode(readFileSync(`${from}/${n}.png`)), img = keyGreen(raw, look.grey); s = { img, at: pieces(img, raw.width * raw.height * 0.002) }; sheets.set(n, s); } return s; };
   const cut = (n: string, i: number) => { const { img, at } = open(n), q = at.list[i]; if (!q) throw new Error(`${n} không có mảnh ${i}`); return lift(img, at.label, q); };
   const poses = Object.entries(look.poses).map(([name, [n, i, px, take]]) => {
     const p = cut(n, i), k = PX / px, x = take?.x ?? feet(p), w = Math.ceil(p.width * k), h = Math.ceil(p.height * k);
