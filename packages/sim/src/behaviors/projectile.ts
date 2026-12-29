@@ -53,6 +53,7 @@ export function projectileContact(s: GameState, i: PlayerIndex): Contact | null 
     countsAsMove: true,
     knockdown: m.knockdown,
     launch: m.launch,
+    last: true,
     projectileId: p.id,
   };
 }

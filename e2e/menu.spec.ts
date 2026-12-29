@@ -69,6 +69,7 @@ test('không màn nào bị cắt nội dung ở các cỡ cửa sổ hay gặp'
     [1366, 768],
     [1920, 1080],
     [1024, 600],
+    [1024, 576],
   ] as const) {
     await page.setViewportSize({ width, height });
     await page.goto('/');
@@ -78,6 +79,14 @@ test('không màn nào bị cắt nội dung ở các cỡ cửa sổ hay gặp'
       await page.getByRole('button', { name, exact: true }).click();
       await page.waitForTimeout(100);
       expect(await outside(), `${name} ${width}`).toEqual([]);
+      if (name === 'How to play')
+        for (const tab of ['Doge combos', 'Gigachad combos'])
+          for (const keys of ['P1 keys', 'P2 keys']) {
+            await page.getByRole('button', { name: tab }).click();
+            await page.getByRole('button', { name: keys }).click();
+            await expect(page.locator('.combo')).toHaveCount(5);
+            expect(await outside(), `${tab}, ${keys} ${width}`).toEqual([]);
+          }
       await page.keyboard.press('Escape');
     }
   }

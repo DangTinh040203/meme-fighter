@@ -53,8 +53,14 @@ export interface MoveDef {
   pushBlock: number;
   hitstop: number;
   knockdown: boolean;
+  /** ngã từ từ: còn đang bay thì vẫn ăn đòn tiếp được, chạm đất mới tính là ngã */
+  juggle?: boolean;
   /** hất đối thủ lên trời với vận tốc này; 0 = không */
   launch: number;
+  /** đẩy đi ngang khi bị hất; bỏ trống = bay thẳng lên */
+  launchVx?: number;
+  /** trúng người đang bay thì đóng thẳng xuống sàn với vận tốc này */
+  spike?: number;
   hitboxes: readonly HitWindow[];
   behaviors: readonly Behavior[];
 }
@@ -118,6 +124,8 @@ export interface FighterState {
   pushRebound: boolean;
   comboHits: number;
   comboMoves: number;
+  /** những đòn nặng và chiêu đã trúng mình trong combo này, mỗi đòn một bit */
+  comboUsed: number;
   input: InputFrame;
   bufButton: number;
   bufDir: number;
@@ -125,6 +133,8 @@ export interface FighterState {
   /** đòn vừa ra trong chuỗi J J J, còn bao nhiêu khung để bấm tiếp */
   chainFrom: MoveId | null;
   chainLeft: number;
+  /** đầu khung này có vật được không; chốt trước khi hai bên cử động để không thiên vị P1 */
+  throwable: boolean;
 }
 export interface Projectile {
   id: number;

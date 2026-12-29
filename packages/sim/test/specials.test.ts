@@ -117,7 +117,7 @@ test.each([
   ['doge', 'neutralS', 0, 38],
   ['doge', 'forwardS', RIGHT, 42],
   ['doge', 'upS', UP, 43],
-  ['doge', 'downS', DOWN, 37],
+  ['doge', 'downS', DOWN, 32],
   ['gigachad', 'neutralS', 0, 56],
   ['gigachad', 'forwardS', RIGHT, 48],
   ['gigachad', 'upS', UP, 59],

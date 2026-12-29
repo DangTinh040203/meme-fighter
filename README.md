@@ -30,8 +30,9 @@ Cách bấm theo kiểu Bleach vs Naruto.
 - **J J J J**: chuỗi 4 đòn khác nhau. **W + J**: hất tung. **S + J**: quét chân. **L rồi J**: đánh khi lướt. Trên không J J được hai đòn.
 - **U**, **A/D + U**, **W + U**, **S + U**: bốn chiêu khác nhau; **U** trên không là chiêu thứ năm.
 - **S + I**: đại chiêu, tốn 3 vạch nộ. **A/D + J** khi đứng sát: vật, phá được thế đỡ. **L** khi nằm sàn: bật dậy nhanh.
-- **S + L**: áp sát đối thủ, cũng dùng để huỷ động tác giữa combo; trên không thì lao xuống. **W + L**: lướt chéo lên.
-- Combo mẫu: J J, W + J, K, J, K, J J.
+- **S + L**: áp sát đối thủ, cũng dùng để huỷ động tác sau khi đòn hoặc chiêu trúng, rồi đánh tiếp; trên không thì lao xuống. **W + L**: lướt chéo lên.
+- Combo mẫu: J J, W + J, K, J J, U. Mỗi nhân vật có 5 combo trong **How to play**, thẻ **Doge combos** và **Gigachad combos**.
+- Bấm sớm tới 10 khung (khoảng 0,17 giây) vẫn được tính. Mỗi chiêu và đòn nặng chỉ dùng được một lần trong một combo, dùng lại thì đối thủ ngã.
 - Chỉ đỡ được phía trước mặt; đang giữ S thì bấm A hoặc D để quay. Đỡ và lướt tốn thể lực (thanh xanh lá), đỡ tới cạn thì vỡ thủ và choáng.
 - `Esc` tạm dừng, `F1` hiện khung va chạm. Tắt Unikey trước khi chơi. Đổi phím trong Settings.
 - Phím tắt của trình duyệt bị chặn khi chơi. Riêng Ctrl+W, Ctrl+T, Ctrl+N chỉ chặn được khi bấm **Fullscreen** (Chrome, Edge); giữ `Esc` để thoát toàn màn hình.

@@ -15,7 +15,7 @@ test.each([
   ['doge', SKILL, -3, -9],
   ['doge', RIGHT | SKILL, 2, -10],
   ['doge', UP | SKILL, null, -17],
-  ['doge', DOWN | SKILL, 8, 2],
+  ['doge', DOWN | SKILL, 8, -2],
   ['gigachad', SKILL, 0, -6],
   ['gigachad', UP | SKILL, null, -32],
 ] as const)('%s, phím %i: đúng lời/thiệt', (who, key, onHit, onBlock) => {

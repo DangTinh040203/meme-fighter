@@ -3,7 +3,7 @@ import { stepCinematic, stepHolds } from './behaviors/grab.ts';
 import { stepProjectiles } from './behaviors/projectile.ts';
 import { resolveContacts } from './combat.ts';
 import { METER_MAX, STAMINA_MAX } from './constants.ts';
-import { ageBuffers, readInput } from './input.ts';
+import { ageBuffers, isGrabbable, readInput } from './input.ts';
 import { moveFighter, separate } from './movement.ts';
 import { checkRoundOver, stepIntro, stepRoundEnd } from './rounds.ts';
 import { defOf } from './state.ts';
@@ -40,6 +40,7 @@ export function step(s: GameState, p1: InputFrame, p2: InputFrame): void {
   }
   ageBuffers(s);
   stepHolds(s);
+  for (const f of s.fighters) f.throwable = isGrabbable(f, false);
   advanceFighter(s, 0);
   advanceFighter(s, 1);
   if (s.freeze === 0) {
