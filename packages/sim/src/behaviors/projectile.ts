@@ -61,7 +61,8 @@ export function stepProjectiles(s: GameState): void {
       wait: 0,
       back: false,
       form: f.form,
-      lead: k === 0 || s.projectiles.every((p) => p.owner !== i || p.move !== f.move || p.lead),
+      // viên đầu đã trúng và biến mất trước khi viên sau bay ra: vẫn là cùng một loạt
+      lead: k === 0 || (f.contact === 'none' && s.projectiles.every((p) => p.owner !== i || p.move !== f.move || p.lead)),
     });
     emit(s, 'projectileSpawn', i, f.move);
   }

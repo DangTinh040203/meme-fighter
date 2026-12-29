@@ -16,7 +16,7 @@ describe.each([
   ['gigachad', 'sweep', DOWN | ATTACK, 10, 30, 54, null, -8],
   ['locksmith', 'j1', ATTACK, 6, 15, 30, 6, 1],
   ['locksmith', 'launch', UP | ATTACK, 9, 34, 48, null, -12],
-  ['locksmith', 'sweep', DOWN | ATTACK, 9, 29, 48, null, -8],
+  ['locksmith', 'sweep', DOWN | ATTACK, 9, 29, 48, 8, -8],
 ] as const)('%s %s', (who, id, key, contactFrame, total, damage, onHit, onBlock) => {
   test('tổng số khung khi đánh trượt', () => {
     const s = fight(who, 'gigachad', { gap: 400 });

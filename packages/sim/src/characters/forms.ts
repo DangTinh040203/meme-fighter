@@ -1,6 +1,5 @@
-import type { Behavior, Box, CharacterDef, MoveDef, MoveId, NormalId } from '../types.ts';
+import type { Box, CharacterDef, MoveDef, MoveId, NormalId } from '../types.ts';
 import { doge } from './doge.ts';
-import { locksmith } from './locksmith.ts';
 const NORMALS: readonly NormalId[] = ['j1', 'j2', 'j3', 'j4', 'launch', 'sweep', 'dashJ', 'airJ', 'airJ2'];
 const isNormal = (id: MoveId): boolean => (NORMALS as readonly MoveId[]).includes(id);
 const pct = (v: number, p: number): number => Math.trunc((v * p) / 100);
@@ -22,7 +21,6 @@ const armored = (m: MoveDef): MoveDef =>
   m.damage === 0 || m.behaviors.some((b) => b.type === 'armor')
     ? m
     : { ...m, behaviors: [...m.behaviors, { type: 'armor', from: 1, to: m.startup + m.active, hits: 1 }] };
-const behaviors = (m: MoveDef, f: (b: Behavior) => Behavior): MoveDef => ({ ...m, behaviors: m.behaviors.map(f) });
 
 const bonk: MoveDef = {
   ...doge.moves.airS,
@@ -47,17 +45,4 @@ export const swoleDoge: CharacterDef = {
   moves: change({ ...doge, moves: { ...doge.moves, downS: bonk } }, (m, id) =>
     isNormal(id) ? harder(boxes(m, (b) => reach(b, 120)), 120) : m.kind === 'special' && id !== 'burst' ? armored(m) : m,
   ),
-};
-/** Day Job: tháo mặt nạ đi làm kỹ sư. Thước dây với xa, quăng ba bản vẽ, két bập liền tay. */
-export const dayJob: CharacterDef = {
-  ...locksmith,
-  run: pct(locksmith.run, 110),
-  moves: change(locksmith, (m, id) => {
-    if (isNormal(id)) return boxes(m, (b) => reach(b, 125));
-    if (id === 'neutralS')
-      return behaviors({ ...m, name: 'Three Revisions', damage: 30 }, (b) => (b.type === 'projectile' ? { ...b, shots: 3, every: 7 } : b));
-    if (id === 'downS')
-      return behaviors({ ...m, name: 'Express Install' }, (b) => (b.type === 'object' ? { ...b, arm: 1, wary: 16, x: 60 } : b));
-    return m;
-  }),
 };

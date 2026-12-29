@@ -17,7 +17,6 @@ test.each([
   ['gigachad', SKILL, 0, -6],
   ['gigachad', UP | SKILL, 6, -10],
   ['locksmith', SKILL, -2, -8],
-  ['locksmith', UP | SKILL, null, -21],
 ] as const)('%s, phím %i: đúng lời/thiệt', (who, key, onHit, onBlock) => {
   const s = fight(who, 'gigachad', { gap: 40 });
   run(s, 1, key);

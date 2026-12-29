@@ -57,7 +57,7 @@ describe.each(['doge', 'gigachad', 'locksmith', 'oiia'] as const)('%s', (who) =>
     run(s, 1, ATTACK);
     runUntil(s, landed('airJ2'));
     expect(s.events.find((e) => e.type === 'hit')?.value).toBe(5);
-    if (who === 'oiia') return; // con quay của Spin Cat không đóng ai xuống sàn
+    if (who === 'oiia' || who === 'locksmith') return; // con quay và chùm chìa khoá không đóng ai xuống sàn
     run(s, 1, SKILL); // đóng xuống sàn
     runUntil(s, landed('airS'));
     expect([s.fighters[1].action, s.fighters[1].vy < 0]).toEqual(['falling', true]);
@@ -66,8 +66,10 @@ describe.each(['doge', 'gigachad', 'locksmith', 'oiia'] as const)('%s', (who) =>
     const s = fight(who, 'gigachad', { gap: 42 });
     run(s, 1, UP | ATTACK);
     runUntil(s, landed('launch'));
-    run(s, 1, UP | SKILL);
-    runUntil(s, landed('upS'));
+    // W + U của Safecracker chỉ là móc đu, nên thử bằng ổ khoá
+    const id = who === 'locksmith' ? 'neutralS' : 'upS';
+    run(s, 1, who === 'locksmith' ? SKILL : UP | SKILL);
+    runUntil(s, landed(id));
     expect(s.events.find((e) => e.type === 'hit')?.value).toBe(2);
   });
 });
