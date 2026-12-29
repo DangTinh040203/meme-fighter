@@ -135,8 +135,8 @@ export const CHARS: Readonly<Record<CharacterId, CharParams>> = {
   // đô vật: không có đạn, áp sát rồi vật; đứng xa thì gồng đấm hay đi bộ tát, đòn gì cũng chịu được
   gigachad: {
     near: 0,
-    far: 70,
-    zeal: { easy: 78 },
+    far: 60,
+    zeal: { easy: 80, hard: 90 },
     openers: [
       ['neutralS', 70, 190, 5],
       ['dash', 75, 330, 9],

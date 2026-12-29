@@ -426,8 +426,9 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
       });
     let incoming = false;
     for (const q of flights) {
-      const shot = findBehavior(their.moves[q.move], 'projectile')!,
-        flown = Math.max(0, q.flown) * shot.speed;
+      const shot = findBehavior(their.moves[q.move], 'projectile');
+      if (!shot) continue; // hết dạng giữa lúc đạn đang bay: đòn cùng tên của dạng thường không bắn gì
+      const flown = Math.max(0, q.flown) * shot.speed;
       const distance = (self.x - q.x) * q.dir - flown - (shot.box.x + shot.box.w) * PX - (mine.stand.w * PX) / 2;
       const arrives = Math.trunc(distance / shot.speed) + Math.max(0, -q.flown);
       if (arrives < -8 || distance > q.left - flown) continue;

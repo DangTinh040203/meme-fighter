@@ -1,3 +1,4 @@
+import { LAUNCH_HIGH } from '../constants.ts';
 import type { CharacterDef, HitWindow, MoveDef, NormalId } from '../types.ts';
 import { makeNormals } from './normals.ts';
 const base = makeNormals({ damagePct: 120, startupAdd: 2, reachPct: 100 });
@@ -34,7 +35,7 @@ const normals: Record<NormalId | 'extra2', MoveDef> = {
   // không nằm trong chuỗi, không phím nào ra được
   j4: base.j4,
   // nhấc bổng một tay: chậm, hất rất cao
-  launch: own('launch', 'Human Curl', { x: 0, y: 20, w: 56, h: 80 }, { launch: 1080 }),
+  launch: own('launch', 'Human Curl', { x: 0, y: 20, w: 56, h: 80 }, { launch: LAUNCH_HIGH }),
   // dậm sàn: sóng sát đất cả hai bên, chỉ người đang đứng mới dính
   sweep: own('sweep', 'Floor Is Weak', { x: -120, y: 0, w: 240, h: 10 }),
   dashJ: own('dashJ', 'Hair Flip Tackle', { x: 8, y: 14, w: 60, h: 68 }),
@@ -204,7 +205,7 @@ export const gigachad: CharacterDef = {
       startup: 4,
       active: 2,
       recovery: 22,
-      damage: 85,
+      damage: 76,
       guard: 'unblockable',
       hitstun: 0,
       blockstun: 18,

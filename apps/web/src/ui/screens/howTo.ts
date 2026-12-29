@@ -107,7 +107,7 @@ const COMBO_NOTES: Record<string, string> = {
   'Chin Reaction': 'Up, then back again.',
   'Black Hole Chin': 'Nothing escapes it.',
   'Full Body Day': 'Arms, chest, chin.',
-  'Gains Goblin': 'Drinks mid-fight.',
+  'Gains Goblin': 'Throw, sip, throw again.',
   'Loading Complete': '99%... 99%... delivered.',
   'Alley-Oop': 'Curl, jump, dunk, sit.',
   'Jawline Tax': 'Jump now, pay later.',

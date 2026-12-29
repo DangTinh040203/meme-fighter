@@ -8,7 +8,7 @@ export const gigachadCombos: readonly Combo[] = [
   { name: 'Drop and Give Me One', bars: 0, guide: true, steps: ['sweep', 'neutralS', 'upS', 'extra'] },
   { name: 'Pre-Workout', bars: 1, guide: true, steps: ['j1', 'neutralS', 'support', 'forwardS'] },
   { name: 'Jawline Tax', bars: 1, guide: true, steps: ['j1', 'launch', 'jump', 'airJ', 'airJ2', 'airUlt'] },
-  { name: 'Gains Goblin', bars: 1, guide: true, steps: ['j1', 'launch', 'support', 'upS'] },
+  { name: 'Gains Goblin', bars: 1, guide: true, steps: ['throwJ', 'support', 'upS', 'extra'] },
   { name: 'Final Form', bars: 3, guide: true, steps: ['j1', 'j2', 'neutralS', 'rush', 'dashJ', 'super'] },
   { name: 'Come Here, Bro', bars: 0, steps: ['throwJ', 'upS', 'extra'] },
   { name: 'Full Body Day', bars: 0, steps: ['j1', 'j2', 'j3', 'upS', 'extra', 'neutralS'] },
