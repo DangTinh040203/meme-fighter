@@ -185,9 +185,10 @@ export class ArenaView {
           );
         }
       const age = s.frame - this.#landed[i];
+      const splash = this.#splash[i]!;
       if (age >= 0 && age < 18)
-        this.#splash
-          [i]!.setVisible(true)
+        splash
+          .setVisible(true)
           .setTexture('fx')
           .setFrame(fxFrame(`water${1 + Math.trunc(age / 3)}`), false, false)
           .setPosition(x, VIEW.floorY - 3)
@@ -270,10 +271,11 @@ export class ArenaView {
     }
     const t = p.age - h.warn;
     g.fillStyle(0xff7a1a, 0.45).fillEllipse(x, floor, wide + 12, 12);
-    this.#props
-      [i]!.setVisible(true)
+    const pillar = this.#props[i]!;
+    pillar
+      .setVisible(true)
       .setPosition(x, floor + 3)
       .setAlpha(0.92);
-    show(this.#props[i]!, pillarAt(t, h.life), i ? -1 : 1);
+    show(pillar, pillarAt(t, h.life), i ? -1 : 1);
   }
 }
