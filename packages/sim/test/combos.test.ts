@@ -1,112 +1,73 @@
 import { describe, expect, test } from 'vitest';
-import {
-  BUFFER_FRAMES,
-  Btn,
-  COMBOS,
-  COMBO_MOVES_MAX,
-  METER_BAR,
-  STAGE_RIGHT,
-  characterIds,
-  characters,
-  cloneState,
-  isActionable,
-  step,
-  stepKeys,
-  stepReady,
-} from '../src/index.ts';
-import type { CharacterId, Combo, ComboStep, GameState, InputFrame } from '../src/index.ts';
+import { BUFFER_FRAMES, Btn, COMBOS, METER_BAR, characterIds } from '../src/index.ts';
+import type { InputFrame } from '../src/index.ts';
+import { guard, ideal, landed, open, play, replay, same } from './comboLab.ts';
 import { fight, run, runUntil } from './helpers.ts';
-const { LEFT, RIGHT, UP, DOWN, ATTACK, SKILL, DASH, BURST } = Btn;
-const landed = (move: string) => (s: GameState) => s.events.some((e) => e.type === 'hit' && e.move === move);
-/** Người bị đánh luôn giữ thế đỡ và quay mặt vào, rảnh tay khung nào là đỡ được khung đó. */
-const guard = (s: GameState): InputFrame => DOWN | (s.fighters[0].x < s.fighters[1].x ? LEFT : RIGHT);
-const open = (who: CharacterId, foe: CharacterId, c: Combo): GameState =>
-  fight(who, foe, { gap: c.steps[0] === 'throwJ' ? 36 : 40, at: c.corner ? 600 : 300, meter: [c.bars * METER_BAR, 0] });
-const keysOf = (x: ComboStep): InputFrame => stepKeys(x).keys | (stepKeys(x).sided ? RIGHT : 0);
-interface Result {
-  hits: number;
-  moves: string[];
-  missed: number;
-  escaped: boolean;
-  percent: number;
-}
-/** Chạy tới khi đối thủ nằm sàn hoặc thoát. Đòn mở màn trúng người đứng yên, sau đó họ giữ đỡ suốt. */
-function perform(s: GameState, input: (n: number) => InputFrame, escape = 0): Result {
-  const v = s.fighters[1],
-    hp = v.hp,
-    moves: string[] = [],
-    touched = new Set<number>();
-  let hits = 0,
-    escaped = false;
-  for (let n = 0; n < 700; n++) {
-    step(s, input(n), hits === 0 ? 0 : guard(s) | (escape && hits >= escape && n % 2 ? BURST : 0));
-    for (const e of s.events) {
-      if (e.type === 'moveStart' && e.fighter === 0) moves.push(e.move!);
-      if ((e.type === 'hit' || e.type === 'cinematicHit') && e.fighter === 0) {
-        hits++;
-        touched.add(moves.lastIndexOf(e.move!));
-      }
-      if (e.type === 'block' || (e.type === 'moveStart' && e.fighter === 1)) escaped = true;
-    }
-    if (hits > 0 && isActionable(v)) escaped = true;
-    if (escaped || v.action === 'knockdown') break;
-  }
-  return { hits, moves, missed: moves.length - touched.size, escaped, percent: (100 * (hp - v.hp)) / characters[v.char].maxHp };
-}
-const doing = (s: GameState, x: ComboStep): boolean => {
-  const f = s.fighters[0];
-  if (x === 'jump') return f.action === 'jump';
-  return x === 'rush' ? f.action === 'dash' : f.move === x || (x === 'dashJ' && f.move === 'j1');
-};
-/** Bấm từng bước vào khung sớm nhất nối được, trả về lịch bấm và khung mà từng bước bắt đầu ra. */
-function ideal(who: CharacterId, foe: CharacterId, c: Combo): Result & { at: number[]; began: number[] } {
-  const s = open(who, foe, c),
-    at = [0],
-    began: number[] = [];
-  const result = perform(s, (n) => {
-    if (n === 0) return keysOf(c.steps[0]!);
-    const next = c.steps[at.length];
-    if (began.length < at.length && doing(s, c.steps[at.length - 1]!)) began.push(n);
-    if (!next || !stepReady(s, 0, c.steps[at.length - 1]!, next)) return 0;
-    at.push(n);
-    return keysOf(next);
-  });
-  return { ...result, at, began };
-}
-const replay = (who: CharacterId, foe: CharacterId, c: Combo, at: readonly number[]): Result =>
-  perform(open(who, foe, c), (n) => (at.includes(n) ? keysOf(c.steps[at.indexOf(n)]!) : 0));
-/** Tên đòn, coi dashJ và j1 là một: áp sát xong bấm J thì ra đòn nào tuỳ khoảng cách. */
-const same = (list: readonly string[]) => list.filter((x) => x !== 'jump' && x !== 'rush').map((x) => (x === 'dashJ' ? 'j1' : x));
-
-// số nhịp trúng, rồi % máu khi đánh Doge, Gigachad và Safecracker
-const EXPECTED: Record<string, [hits: number, doge: number, gigachad: number, locksmith: number]> = {
-  'Bad Dog': [6, 19, 16.3, 17.9],
-  'Air Bud': [6, 22.1, 18.9, 20.8],
-  'Dig Site': [7, 29.9, 25.5, 28.1],
-  'Gym Membership': [17, 36.8, 31.5, 34.6],
-  'Moon Mission': [10, 42.4, 36.3, 39.9],
-  'Bone Appetit': [11, 29.4, 25.1, 27.6],
-  'Sigma Landing': [6, 31, 26.5, 29.1],
-  'Make It Rain': [11, 30.6, 26.2, 28.8],
-  'Fetch!': [10, 27.2, 23.3, 25.6],
-  'Lick, Yeet, Rocket': [6, 21.1, 18, 19.8],
-  'Bounce House': [10, 24.4, 20.8, 22.9],
-  'Leg Day': [7, 26.3, 22.5, 24.7],
-  'Three Sets': [3, 21.7, 18.5, 20.4],
-  'Alley-Oop': [5, 25, 21.4, 23.5],
-  'Jawline Tax': [10, 32.9, 28.1, 30.9],
-  'Final Form': [8, 45.4, 38.8, 42.7],
-  'Drop and Give Me One': [7, 29.7, 25.4, 27.9],
-  'Free Spotter': [5, 24, 20.5, 22.6],
-  'Wall Sit': [9, 28.4, 24.3, 26.7],
-  'Wrong Password': [6, 20.4, 17.5, 19.2],
-  'Upstairs Neighbor': [6, 23.7, 20.3, 22.3],
-  'Lost and Found': [6, 29.4, 25.1, 27.6],
-  'Breaking and Entering': [13, 34.4, 29.4, 32.3],
-  'Jackpot': [9, 44, 37.6, 41.4],
-  'Express Shipping': [9, 27.9, 23.8, 26.2],
-  'No Refunds': [5, 21.1, 18, 19.8],
-  'Locked In': [9, 25.2, 21.5, 23.7],
+const { UP, DOWN, ATTACK, SKILL, DASH } = Btn;
+// số nhịp trúng / % máu khi đánh Doge, Gigachad và Safecracker
+const EXPECTED: Readonly<Record<string, readonly [doge: string, gigachad: string, locksmith: string]>> = {
+  'Bad Dog': ['6/19.0', '6/16.3', '6/17.9'],
+  'Air Bud': ['6/22.1', '6/18.9', '6/20.8'],
+  'Walkies': ['9/24.6', '9/21.0', '9/23.1'],
+  'Fake Doge News': ['7/24.4', '7/20.8', '7/22.9'],
+  'Zoomie Overload': ['11/27.9', '11/23.8', '11/26.2'],
+  'Gym Membership': ['18/38.0', '18/32.5', '18/35.7'],
+  'Bone Appetit': ['11/29.4', '11/25.1', '11/27.6'],
+  'Moon Mission': ['13/46.1', '13/39.4', '13/43.3'],
+  'Swole Patrol': ['12/34.9', '12/29.8', '12/32.8'],
+  'Fetch!': ['7/23.5', '7/20.1', '7/22.1'],
+  'Such Decoy, Very Boom': ['10/29.0', '11/26.2', '10/27.3'],
+  'Dig Site': ['3/17.0', '4/17.0', '3/16.0'],
+  'Stick, Not Ball': ['5/21.7', '5/18.5', '5/20.4'],
+  'Two Doges': ['6/24.8', '7/22.8', '6/23.3'],
+  'Sausage Roll': ['9/23.4', '10/21.5', '10/23.7'],
+  'Lick, Yeet, Rocket': ['6/21.1', '6/18.0', '6/19.8'],
+  'Protein Snack': ['11/29.8', '11/25.5', '11/28.0'],
+  'Go Long': ['14/31.2', '14/26.6', '14/29.3'],
+  'Bounce House': ['10/24.4', '10/20.8', '10/22.9'],
+  'Bonk Jail': ['7/30.2', '7/25.8', '7/28.4'],
+  'Whole Litter': ['10/32.8', '10/28.0', '10/30.8'],
+  'Three Sets': ['3/21.7', '3/18.5', '3/20.4'],
+  'Leg Day': ['8/27.2', '8/23.3', '8/25.6'],
+  'Alley-Oop': ['5/25.0', '5/21.4', '5/23.5'],
+  'Come Here, Bro': ['4/23.0', '4/19.6', '4/21.6'],
+  'Drop and Give Me One': ['8/31.0', '8/26.5', '8/29.1'],
+  'Pre-Workout': ['8/29.5', '8/25.2', '8/27.7'],
+  'Jawline Tax': ['10/32.9', '10/28.1', '10/30.9'],
+  'Final Form': ['11/46.8', '11/40.0', '11/44.0'],
+  'Too Big to Fail': ['9/29.5', '9/25.2', '9/27.7'],
+  'Full Body Day': ['7/28.2', '7/24.1', '7/26.5'],
+  'Black Hole Chin': ['7/26.8', '7/22.9', '7/25.2'],
+  'Free Spotter': ['6/25.3', '6/21.6', '6/23.8'],
+  'Elevator Music': ['6/22.6', '6/19.3', '6/21.2'],
+  'Chin Reaction': ['3/16.0', '3/13.6', '3/15.0'],
+  'Sigma Landing': ['6/31.0', '6/26.5', '6/29.1'],
+  'Chin Check': ['10/32.9', '10/28.1', '10/30.9'],
+  'Gains Goblin': ['7/29.5', '7/25.2', '7/27.7'],
+  'Wall Sit': ['10/28.7', '10/24.5', '10/27.0'],
+  'Heavy Singles': ['5/25.1', '5/21.5', '5/23.6'],
+  'Personal Record': ['4/20.4', '4/17.5', '4/19.2'],
+  'Wrong Password': ['6/20.4', '6/17.5', '6/19.2'],
+  'Upstairs Neighbor': ['6/23.7', '6/20.3', '6/22.3'],
+  'Behind You': ['6/24.9', '6/21.3', '6/23.4'],
+  'Lost and Found': ['8/24.9', '8/21.3', '8/23.4'],
+  'Breaking and Entering': ['8/28.7', '8/24.5', '8/27.0'],
+  'Inside Job': ['11/32.8', '11/28.0', '11/30.8'],
+  'Make It Rain': ['11/30.6', '11/26.2', '11/28.8'],
+  'Jackpot': ['10/47.0', '10/40.2', '10/44.2'],
+  'Overtime': ['9/28.6', '9/24.5', '9/26.9'],
+  'Full Heist': ['9/29.8', '9/25.5', '9/28.0'],
+  'Express Shipping': ['7/26.1', '7/22.3', '7/24.5'],
+  'Penthouse Safe': ['8/26.0', '8/22.2', '8/24.4'],
+  'Return to Sender': ['5/28.6', '5/24.5', '5/26.9'],
+  'No Refunds': ['5/21.1', '5/18.0', '5/19.8'],
+  'Storage Wars': ['4/25.0', '4/21.4', '4/23.5'],
+  'Smash and Grab': ['11/32.6', '11/27.8', '11/30.6'],
+  'Vanishing Act': ['8/26.1', '8/22.3', '8/24.5'],
+  'Perfect Crime': ['12/33.6', '12/28.7', '12/31.6'],
+  'Locked In': ['9/25.2', '9/21.5', '9/23.7'],
+  'Deadline': ['7/23.4', '7/20.0', '7/22.0'],
+  'Final Final v3': ['7/23.9', '7/20.5', '7/22.5'],
 };
 const ALL = characterIds.flatMap((who) =>
   COMBOS[who].flatMap((combo) => characterIds.map((foe) => ({ who, foe, combo, name: combo.name }))),
@@ -114,14 +75,9 @@ const ALL = characterIds.flatMap((who) =>
 describe.each(ALL)('$who đánh $foe: $name', ({ who, foe, combo }) => {
   const best = ideal(who, foe, combo);
   test('đủ đòn, đúng số nhịp, đúng sát thương, giữ đỡ suốt cũng không đỡ được', () => {
-    const { hits, moves, missed, escaped } = best;
-    expect({ hits, moves, missed, escaped, percent: Math.round(best.percent * 10) / 10 }).toEqual({
-      hits: EXPECTED[combo.name]![0],
-      moves: best.moves,
-      missed: 0,
-      escaped: false,
-      percent: EXPECTED[combo.name]![foe === 'doge' ? 1 : foe === 'gigachad' ? 2 : 3],
-    });
+    const { hits, missed, escaped, percent } = best;
+    expect([missed, escaped]).toEqual([0, false]);
+    expect(`${hits}/${percent.toFixed(1)}`).toBe(EXPECTED[combo.name]![characterIds.indexOf(foe)]);
     expect(same(best.moves)).toEqual(same(combo.steps));
   });
   test('tay người: một bước bấm trễ 6 khung, hoặc sớm tới 8 khung, vẫn ra đủ combo', () => {
@@ -138,90 +94,25 @@ describe.each(ALL)('$who đánh $foe: $name', ({ who, foe, combo }) => {
   test('O vẫn thoát được giữa chừng', () => {
     const s = open(who, foe, combo);
     s.fighters[1].meter = METER_BAR;
-    const r = perform(s, (n) => (best.at.includes(n) ? keysOf(combo.steps[best.at.indexOf(n)]!) : 0), 2);
+    const r = play(s, combo, best.at, 2);
     expect([r.escaped, s.fighters[1].move]).toEqual([true, 'burst']);
   });
 });
-test('mỗi nhân vật có 6 combo trong bảng hướng dẫn, có cả loại không tốn nộ, một vạch và ba vạch', () => {
+test('mỗi nhân vật có 9 combo trong bảng hướng dẫn, đủ loại: không tốn nộ, một vạch, ba vạch, lúc biến hình', () => {
   for (const who of characterIds) {
     const shown = COMBOS[who].filter((c) => c.guide);
-    expect(shown).toHaveLength(6);
+    expect(shown).toHaveLength(9);
     expect(new Set(shown.map((c) => c.bars))).toEqual(new Set([0, 1, 3]));
+    expect(shown.filter((c) => c.form)).toHaveLength(1);
+    expect(COMBOS[who].length).toBeGreaterThanOrEqual(20);
+    expect(new Set(COMBOS[who].map((c) => c.steps.join())).size).toBe(COMBOS[who].length);
   }
 });
 
-describe('không có combo vô hạn', () => {
-  const STEPS: readonly ComboStep[] = [
-    ...(['j1', 'j2', 'j3', 'j4', 'dashJ', 'launch', 'sweep', 'throwJ', 'airJ', 'airJ2'] as const),
-    ...(['neutralS', 'forwardS', 'upS', 'downS', 'airS', 'ult', 'airUlt', 'jump', 'rush'] as const),
-  ];
-  const caught = (s: GameState) => ['hitstun', 'grabbed'].includes(s.fighters[1].action);
-  /** Nối thêm `next` sau `prev`; null = không nối được mà không cho đối thủ thoát. */
-  function extend(from: GameState, prev: ComboStep | undefined, next: ComboStep): GameState | null {
-    const s = cloneState(from),
-      [a, v] = s.fighters;
-    if (prev)
-      for (let n = 0; !stepReady(s, 0, prev, next); n++) {
-        step(s, 0, guard(s));
-        if (n > 60 || !caught(s)) return null;
-      }
-    const { keys, sided } = stepKeys(next),
-      before = v.comboMoves;
-    const flying = a.action === 'jump';
-    let started = false;
-    for (let i = 0; i < 110; i++) {
-      step(s, i ? 0 : keys | (sided ? (v.x > a.x ? RIGHT : LEFT) : 0), prev ? guard(s) : 0);
-      if (next === 'jump' && (flying ? s.events.some((e) => e.type === 'airJump') : a.action === 'jump')) return s;
-      if (next === 'jump' && flying) return null;
-      if (next === 'rush' && a.action === 'dash') return s;
-      started ||= a.move === next;
-      if (i > 11 && !started && next !== 'jump') return null;
-      if (started && v.comboMoves > before) {
-        const last = characters[a.char].moves[next as 'j1'].hitboxes.at(-1)?.to ?? 0;
-        while (a.move === next && a.actionFrame < last && caught(s)) step(s, 0, guard(s));
-        return s;
-      }
-      if (prev && !caught(s)) return null;
-    }
-    return null;
-  }
-  test.each(ALL.filter((x) => x.combo === COMBOS[x.who][0]).flatMap((x) => [false, true].map((wall) => ({ ...x, wall }))))(
-    '$who đánh $foe, sát tường: $wall: máy tìm mọi cách nối, combo nào cũng tự đứt và không quá nửa cây máu',
-    ({ who, foe, wall }) => {
-      const s = fight(who, foe, { gap: 36, meter: [3 * METER_BAR - 1, 0] });
-      if (wall) [s.fighters[0].x, s.fighters[1].x] = [STAGE_RIGHT - 3600, STAGE_RIGHT];
-      s.fighters[1].hp = 100_000;
-      let beam: { s: GameState; path: ComboStep[] }[] = [{ s, path: [] }],
-        most = 0,
-        moves = 0,
-        path = '',
-        depth = 0;
-      for (; beam.length && depth < 40; depth++) {
-        const found = new Map<string, (typeof beam)[number]>();
-        for (const b of beam)
-          for (const next of STEPS) {
-            const t = extend(b.s, b.path.at(-1), next);
-            if (!t) continue;
-            const [a, v] = t.fighters,
-              lost = 100_000 - v.hp;
-            moves = Math.max(moves, v.comboMoves);
-            if (lost > most) [most, path] = [lost, [...b.path, next].join(' ')];
-            if (caught(t))
-              found.set([next, v.hp, v.comboMoves, a.stamina >> 6, v.y >> 9].join(), { s: t, path: [...b.path, next] });
-          }
-        const kept: Partial<Record<ComboStep, number>> = {};
-        beam = [...found.values()]
-          .sort((p, q) => p.s.fighters[1].hp - q.s.fighters[1].hp)
-          .filter((x) => (kept[x.path.at(-1)!] = (kept[x.path.at(-1)!] ?? 0) + 1) <= 5);
-      }
-      expect(depth, path).toBeLessThan(40);
-      expect(moves).toBeLessThanOrEqual(COMBO_MOVES_MAX + 1);
-      expect((100 * most) / characters[foe].maxHp, path).toBeLessThanOrEqual(54);
-      expect((100 * most) / characters[foe].maxHp).toBeGreaterThan(25);
-    },
-  );
+describe('không có combo vô hạn, xem thêm endless.*.test.ts', () => {
   test('dùng lại cùng một chiêu trong một combo thì đối thủ ngã luôn', () => {
     const s = fight('doge', 'gigachad', { gap: 40 });
+    Object.assign(s.fighters[0], { form: 1, formLeft: 720 }); // S + U lúc này là một gậy BONK
     for (const last of [false, true]) {
       run(s, 1, DOWN | SKILL);
       runUntil(s, landed('downS'));

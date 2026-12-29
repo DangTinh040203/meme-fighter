@@ -1,6 +1,6 @@
-import { METER_MAX, SUPER_SCALE_MIN } from './constants.ts';
-import { otherPlayer } from './state.ts';
-import type { FighterState, GameState, MoveDef, MoveId, PlayerIndex } from './types.ts';
+import { AMBUSH_DAMAGE, FORM_METER, METER_MAX, POWER_DAMAGE, POWER_STEAL, SUPER_SCALE_MIN } from './constants.ts';
+import { defOf, otherPlayer } from './state.ts';
+import type { FighterState, GameState, MoveDef, MoveId, ObjectKind, PlayerIndex } from './types.ts';
 export interface Contact {
   attacker: PlayerIndex;
   moveId: MoveId;
@@ -14,12 +14,19 @@ export interface Contact {
   /** nhịp cuối của đòn */
   last: boolean;
   projectileId: number | null;
+  /** do vật trên sàn gây ra, không phải tay chân */
+  object?: ObjectKind;
 }
 export const loseHp = (s: GameState, f: FighterState, n: number): void => {
   f.hp = Math.max(s.rules.autoRefill ? 1 : 0, f.hp - n);
 };
 export const gainMeter = (f: FighterState, n: number): void => {
-  f.meter = Math.min(METER_MAX, f.meter + n);
+  f.meter = Math.min(METER_MAX, f.meter + (f.form ? Math.trunc((n * FORM_METER) / 100) : n));
+};
+export const healHp = (f: FighterState, n: number): number => {
+  const before = f.hp;
+  f.hp = Math.min(defOf(f).maxHp, f.hp + n);
+  return f.hp - before;
 };
 export function dealDamage(
   s: GameState,
@@ -36,7 +43,12 @@ export function dealDamage(
     if (mode === 'newMove') d.comboMoves++;
     n = Math.trunc((base * Math.max(m.kind === 'super' ? SUPER_SCALE_MIN : 30, 100 - 10 * Math.max(0, d.comboMoves - 2))) / 100);
   }
+  // tác dụng kéo dài không cộng vào tuyệt chiêu: tuyệt chiêu đã đau sẵn
+  if (m.kind !== 'super' && a.power) n = Math.trunc((n * POWER_DAMAGE) / 100);
+  if (m.kind !== 'super' && a.ambush) n = Math.trunc((n * AMBUSH_DAMAGE) / 100);
+  n = Math.trunc((n * (defOf(d).takes ?? 100)) / 100);
   loseHp(s, d, n);
+  if (a.power) a.steal += Math.trunc((n * POWER_STEAL) / 100);
   gainMeter(d, Math.trunc(n / 2));
   if (m.kind !== 'super') gainMeter(a, n);
   return n;

@@ -1,11 +1,12 @@
 import type { Contact } from '../damage.ts';
 import { hurtRect, overlaps, worldRect } from '../boxes.ts';
 import type { Rect } from '../boxes.ts';
-import { defOf, emit, moveOf, otherPlayer } from '../state.ts';
+import { defFor, emit, moveOf, otherPlayer } from '../state.ts';
 import type { GameState, PlayerIndex, Projectile } from '../types.ts';
 import { findBehavior } from './find.ts';
+const moveOfShot = (s: GameState, p: Projectile) => defFor(s.fighters[p.owner].char, p.form).moves[p.move];
 const dataOf = (s: GameState, p: Projectile) => {
-  const b = findBehavior(defOf(s.fighters[p.owner]).moves[p.move], 'projectile');
+  const b = findBehavior(moveOfShot(s, p), 'projectile');
   if (!b) throw new Error('projectile move without data');
   return b;
 };
@@ -19,30 +20,41 @@ export function stepProjectiles(s: GameState): void {
   for (const i of [0, 1] as const) {
     const f = s.fighters[i];
     const b = findBehavior(moveOf(f), 'projectile');
-    if (b && f.move && f.actionFrame === b.frame) {
-      s.projectiles = s.projectiles.filter((p) => p.owner !== i);
-      s.projectiles.push({ id: s.nextProjectileId++, owner: i, move: f.move, x: f.x, y: 0, dir: f.facing, traveled: 0 });
-      emit(s, 'projectileSpawn', i, f.move);
-    }
+    if (!b || !f.move) continue;
+    const k = f.actionFrame - b.frame;
+    const every = b.every ?? 1;
+    if (k < 0 || k % every !== 0 || k >= every * (b.shots ?? 1)) continue;
+    if (k === 0) s.projectiles = s.projectiles.filter((p) => p.owner !== i);
+    s.projectiles.push({
+      id: s.nextProjectileId++,
+      owner: i,
+      move: f.move,
+      x: f.x,
+      y: 0,
+      dir: f.facing,
+      traveled: 0,
+      form: f.form,
+      lead: k === 0 || s.projectiles.every((p) => p.owner !== i || p.lead),
+    });
+    emit(s, 'projectileSpawn', i, f.move);
   }
   s.projectiles = s.projectiles.filter((p) => {
     const b = dataOf(s, p);
     const r = projectileRect(s, p);
     return r.right > 0 && r.left < 64000 && (b.range === null || p.traveled <= b.range);
   });
-  const mine = s.projectiles.find((p) => p.owner === 0);
-  const theirs = s.projectiles.find((p) => p.owner === 1);
-  if (mine && theirs && overlaps(projectileRect(s, mine), projectileRect(s, theirs))) {
-    // đạn tuyệt chiêu xuyên qua đạn thường, còn lại thì cùng tan
-    s.projectiles =
-      mine.move === theirs.move || (mine.move !== 'ult' && theirs.move !== 'ult') ? [] : [mine.move === 'ult' ? mine : theirs];
+  for (const mine of s.projectiles.filter((p) => p.owner === 0)) {
+    const theirs = s.projectiles.find((p) => p.owner === 1 && overlaps(projectileRect(s, mine), projectileRect(s, p)));
+    if (!theirs) continue;
+    s.projectiles = s.projectiles.filter((p) => p !== mine && p !== theirs);
     emit(s, 'projectileClash', 0, mine.move);
   }
 }
 export function projectileContact(s: GameState, i: PlayerIndex): Contact | null {
-  const p = s.projectiles.find((q) => q.owner === i);
-  if (!p || !overlaps(projectileRect(s, p), hurtRect(s.fighters[otherPlayer(i)]))) return null;
-  const m = defOf(s.fighters[i]).moves[p.move];
+  const foe = hurtRect(s.fighters[otherPlayer(i)]);
+  const p = s.projectiles.find((q) => q.owner === i && overlaps(projectileRect(s, q), foe));
+  if (!p) return null;
+  const m = moveOfShot(s, p);
   return {
     attacker: i,
     moveId: p.move,
@@ -50,7 +62,7 @@ export function projectileContact(s: GameState, i: PlayerIndex): Contact | null 
     base: m.damage,
     fromX: p.x,
     melee: false,
-    countsAsMove: true,
+    countsAsMove: p.lead,
     knockdown: m.knockdown,
     launch: m.launch,
     last: true,

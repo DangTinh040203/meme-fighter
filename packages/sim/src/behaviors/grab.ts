@@ -2,6 +2,7 @@ import { knockDown } from '../actions.ts';
 import { dealDamage } from '../damage.ts';
 import { isGrabbable } from '../input.ts';
 import { clearCombo, emit, moveOf, onceBit, otherPlayer } from '../state.ts';
+import { reveal } from '../status.ts';
 import type { GameState, PlayerIndex } from '../types.ts';
 import { isInvulnerable } from './defense.ts';
 import { findBehavior } from './find.ts';
@@ -29,6 +30,7 @@ export function resolveGrabs(s: GameState): void {
   const m = moveOf(a);
   const g = findBehavior(m, 'commandGrab');
   if (!g) return;
+  reveal(s, otherPlayer(i));
   if (d.action !== 'hitstun') clearCombo(d);
   if (a.move) d.comboUsed |= onceBit(a.move);
   a.hitDone = true;

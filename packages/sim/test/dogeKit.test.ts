@@ -46,6 +46,7 @@ test('Much Zoom và tên lửa: trúng gần thì đủ ba nhịp', () => {
     [UP | SKILL, 110],
   ] as const) {
     const s = fight('doge', 'gigachad', { gap: 40 });
+    s.fighters[0].haste = 200;
     run(s, 1, key);
     const events = run(s, 90);
     expect([count(events, 'hit'), 1100 - s.fighters[1].hp]).toEqual([3, damage]);

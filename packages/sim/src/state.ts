@@ -1,5 +1,5 @@
-import { characters } from './characters/index.ts';
-import { ROUND_FRAMES, STAMINA_MAX, START_X } from './constants.ts';
+import { characters, forms } from './characters/index.ts';
+import { HASTE_DASH, HASTE_RUN, POWER_RUN, ROUND_FRAMES, STAMINA_MAX, START_X } from './constants.ts';
 import type {
   CharacterDef,
   CharacterId,
@@ -12,9 +12,15 @@ import type {
   Rules,
 } from './types.ts';
 export const otherPlayer = (i: PlayerIndex): PlayerIndex => (i === 0 ? 1 : 0);
-export const defOf = (f: FighterState): CharacterDef => characters[f.char];
+/** Số liệu của nhân vật ở dạng đang dùng. */
+export const defFor = (char: CharacterId, form: 0 | 1): CharacterDef => (form ? forms : characters)[char];
+export const defOf = (f: FighterState): CharacterDef => defFor(f.char, f.form);
+const percent = (v: number, p: number): number => Math.trunc((v * p) / 100);
+export const runOf = (f: FighterState): number =>
+  percent(percent(defOf(f).run, f.haste ? HASTE_RUN : 100), f.power ? POWER_RUN : 100);
+export const dashOf = (f: FighterState): number => percent(defOf(f).dash, f.haste ? HASTE_DASH : 100);
 export const moveOf = (f: FighterState): MoveDef | null => (f.action === 'move' && f.move ? defOf(f).moves[f.move] : null);
-const ONCE: readonly MoveId[] = ['j4', 'launch', 'sweep', 'dashJ', 'airJ2', 'neutralS', 'forwardS', 'upS', 'downS', 'airS', 'throwJ'];
+const ONCE: readonly MoveId[] = ['j4', 'launch', 'sweep', 'dashJ', 'airJ2', 'neutralS', 'forwardS', 'upS', 'downS', 'airS', 'throwJ', 'extra'];
 /** Bit của đòn trong `comboUsed`; 0 = đòn nhẹ và tuyệt chiêu, dùng lại thoải mái. */
 export const onceBit = (id: MoveId): number => (ONCE.includes(id) ? 1 << ONCE.indexOf(id) : 0);
 /** Bắt đầu đếm combo lại từ đầu. */
@@ -63,6 +69,16 @@ export function createFighter(char: CharacterId, i: PlayerIndex, meter: number):
     jumpGrace: false,
     chainFrom: null,
     chainLeft: 0,
+    haste: 0,
+    power: 0,
+    stealth: 0,
+    hidden: false,
+    steal: 0,
+    form: 0,
+    formLeft: 0,
+    ambush: false,
+    ageJ: 99,
+    ageK: 99,
     throwable: true,
   };
 }
@@ -82,6 +98,7 @@ export function createMatch(p1: CharacterId, p2: CharacterId, rules: Partial<Rul
     rules: { infiniteTime: false, autoRefill: false, ...rules },
     fighters: [createFighter(p1, 0, 0), createFighter(p2, 1, 0)],
     projectiles: [],
+    objects: [],
     nextProjectileId: 1,
     events: [],
   };
@@ -94,6 +111,7 @@ export function cloneState(s: GameState): GameState {
     rules: { ...s.rules },
     fighters: [{ ...s.fighters[0] }, { ...s.fighters[1] }],
     projectiles: s.projectiles.map((p) => ({ ...p })),
+    objects: s.objects.map((o) => ({ ...o })),
     events: s.events.map((e) => ({ ...e })),
   };
 }

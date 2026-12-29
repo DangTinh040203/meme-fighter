@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { Btn, METER_BAR, METER_MAX, characters, isActionable } from '../src/index.ts';
+import { Btn, METER_BAR, METER_MAX, characters, forms, isActionable } from '../src/index.ts';
 import type { GameState, MoveId } from '../src/index.ts';
 import { fight, run, runUntil } from './helpers.ts';
 const { LEFT, RIGHT, UP, DOWN, ATTACK, JUMP, SKILL } = Btn;
@@ -103,29 +103,29 @@ describe('huỷ đòn', () => {
 });
 
 test('đỡ chiêu mất 10% sát thương và có thể bị hạ gục', () => {
-  const blockBonk = (hp: number) => {
+  const blockBoom = (hp: number) => {
     const s = fight('doge', 'gigachad', { gap: 40, hp: [900, hp] });
     run(s, 1, DOWN | SKILL, DOWN);
     run(s, 40, 0, DOWN);
     return s;
   };
-  expect(blockBonk(1100).fighters[1].hp).toBe(1091);
-  expect(blockBonk(9).phase).toBe('roundEnd');
+  expect(blockBoom(1100).fighters[1].hp).toBe(1093);
+  expect(blockBoom(7).phase).toBe('roundEnd');
 });
 
 test.each([
   ['doge', 'neutralS', 0, 38],
-  ['doge', 'forwardS', RIGHT, 42],
+  ['doge', 'forwardS', RIGHT, 15],
   ['doge', 'upS', UP, 43],
-  ['doge', 'downS', DOWN, 32],
+  ['doge', 'downS', DOWN, 24],
   ['gigachad', 'neutralS', 0, 56],
   ['gigachad', 'forwardS', RIGHT, 48],
-  ['gigachad', 'upS', UP, 59],
+  ['gigachad', 'upS', UP, 39],
   ['gigachad', 'downS', DOWN, 45],
   ['locksmith', 'neutralS', 0, 38],
-  ['locksmith', 'forwardS', RIGHT, 42],
+  ['locksmith', 'forwardS', RIGHT, 18],
   ['locksmith', 'upS', UP, 45],
-  ['locksmith', 'downS', DOWN, 31],
+  ['locksmith', 'downS', DOWN, 28],
 ] as const)('%s %s đánh trượt dài đúng tổng số khung', (who, id, direction, total) => {
   const s = fight(who, 'doge', { gap: 500 });
   run(s, 1, direction | SKILL);
@@ -133,9 +133,9 @@ test.each([
   expect(runUntil(s, (q) => isActionable(q.fighters[0]))).toBe(total);
 });
 
-test('nhân vật nào cũng đủ 19 đòn, hitbox nằm đúng trong khung active', () => {
-  for (const c of Object.values(characters)) {
-    expect(Object.keys(c.moves)).toHaveLength(19);
+test('nhân vật nào cũng đủ 22 đòn, hitbox nằm đúng trong khung active', () => {
+  for (const c of [...Object.values(characters), ...Object.values(forms)]) {
+    expect(Object.keys(c.moves)).toHaveLength(22);
     for (const id of Object.keys(c.moves) as MoveId[])
       for (const w of c.moves[id].hitboxes)
         expect([id, w.from > c.moves[id].startup, w.to <= c.moves[id].startup + c.moves[id].active]).toEqual([id, true, true]);

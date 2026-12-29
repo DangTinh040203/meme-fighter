@@ -3,6 +3,7 @@ import { stopDashOnContact } from './behaviors/dash.ts';
 import { absorbs, applyArmor, applyCounter, counters, isInvulnerable } from './behaviors/defense.ts';
 import { fieldContact } from './behaviors/field.ts';
 import { resolveGrabs } from './behaviors/grab.ts';
+import { objectContact, settleObjects, shutTrap } from './behaviors/objects.ts';
 import { projectileContact } from './behaviors/projectile.ts';
 import { hitWindow, hurtRect, overlaps, worldRect } from './boxes.ts';
 import {
@@ -23,6 +24,7 @@ import {
 import { dealDamage, gainMeter, loseHp } from './damage.ts';
 import type { Contact } from './damage.ts';
 import { clearCombo, emit, moveOf, onceBit, otherPlayer } from './state.ts';
+import { reveal } from './status.ts';
 import type { GameState, PlayerIndex } from './types.ts';
 export type Outcome = 'hit' | 'block' | 'armor' | 'counter';
 export function outcomeOf(s: GameState, c: Contact): Outcome {
@@ -37,16 +39,22 @@ function applyContact(s: GameState, c: Contact, outcome: Outcome): void {
   const a = s.fighters[c.attacker];
   const d = s.fighters[otherPlayer(c.attacker)];
   const m = c.move;
-  const dir: 1 | -1 = d.x === a.x ? a.facing : d.x > a.x ? 1 : -1;
+  const from = c.object ? c.fromX : a.x;
+  const dir: 1 | -1 = d.x === from ? a.facing : d.x > from ? 1 : -1;
+  reveal(s, otherPlayer(c.attacker));
   s.hitstop = Math.max(s.hitstop, c.last && outcome === 'hit' ? (m.finishStop ?? m.hitstop) : m.hitstop);
   if (c.melee) a.hitDone = true;
-  if (c.projectileId !== null) s.projectiles = s.projectiles.filter((p) => p.id !== c.projectileId);
+  if (c.projectileId !== null) {
+    s.projectiles = s.projectiles.filter((p) => p.id !== c.projectileId);
+    for (const p of s.projectiles) if (p.owner === c.attacker) p.lead = false; // cả loạt tính là một đòn
+  }
   if (outcome === 'counter') {
     applyCounter(s, c);
     return;
   }
   // đạn trúng lúc còn đang ra chiêu thì cũng tính là chạm, để nối tiếp được
-  if (c.projectileId === null || (a.action === 'move' && a.move === c.moveId)) a.contact = outcome === 'block' ? 'block' : 'hit';
+  const remote = c.projectileId !== null || c.object !== undefined;
+  if (!remote || (a.action === 'move' && a.move === c.moveId)) a.contact = outcome === 'block' ? 'block' : 'hit';
   if (outcome === 'armor') {
     applyArmor(s, c);
     return;
@@ -54,8 +62,9 @@ function applyContact(s: GameState, c: Contact, outcome: Outcome): void {
   const push = (px: number) => {
     d.pushVel = px ? dir * Math.trunc((px * PX) / PUSH_FRAMES) : 0; // 0 nhân -1 ra -0, làm lệch hash
     d.pushLeft = px ? PUSH_FRAMES : 0;
-    d.pushRebound = c.melee;
+    d.pushRebound = c.melee && px > 0;
   };
+  const pull = m.pullTo === undefined ? null : Math.min(0, m.pullTo - Math.trunc(Math.abs(d.x - a.x) / PX));
   if (outcome === 'block') {
     if (m.kind === 'special' || m.kind === 'super') loseHp(s, d, Math.max(1, Math.trunc(c.base / 10)));
     gainMeter(d, Math.trunc(c.base / 2) + BLOCK_METER);
@@ -63,7 +72,7 @@ function applyContact(s: GameState, c: Contact, outcome: Outcome): void {
     d.stun = m.blockstun;
     d.actionFrame = 0;
     d.vx = 0;
-    push(m.pushBlock);
+    push(pull === null ? m.pushBlock : Math.trunc(pull / 2));
     d.stamina = Math.max(0, d.stamina - c.base * GUARD_COST);
     emit(s, 'block', c.attacker, c.moveId, c.base);
     if (d.stamina === 0) {
@@ -93,7 +102,7 @@ function applyContact(s: GameState, c: Contact, outcome: Outcome): void {
       d.dashLeft = 0;
       d.vx = 0;
       d.vy = 0;
-      push(m.pushHit);
+      push(pull ?? m.pushHit);
       if (c.launch) {
         // đang ở cao thì hất thêm ít thôi, để người đánh nhảy theo còn với tới
         d.vy = Math.max(0, c.launch - decay * DECAY_VY - Math.trunc(d.y / LAUNCH_HEIGHT_LOSS));
@@ -133,11 +142,15 @@ export function resolveContacts(s: GameState): void {
   const found: [Contact, Outcome][] = [];
   for (const i of [0, 1] as const) {
     if (isInvulnerable(s.fighters[otherPlayer(i)])) continue;
-    for (const find of [strikeContact, fieldContact, projectileContact]) {
+    for (const find of [strikeContact, fieldContact, projectileContact, objectContact]) {
       const c = find(s, i);
       if (c) found.push([c, outcomeOf(s, c)]);
     }
   }
-  for (const [c, o] of found) applyContact(s, c, o);
+  for (const [c, o] of found) {
+    applyContact(s, c, o);
+    if (c.object === 'trap') shutTrap(s, c.attacker);
+  }
+  settleObjects(s);
   resolveGrabs(s);
 }

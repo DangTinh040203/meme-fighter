@@ -60,3 +60,20 @@ export const PUSH_FRAMES = 10;
 export const FALL_VY = 300;
 export const FALL_VX = 250;
 export const WINS_NEEDED = 2;
+/** W + I và J + K đứng hình ngắn hơn tuyệt chiêu, vì không gây đòn */
+export const SUPPORT_FREEZE_FRAMES = 16;
+/** Zoomies: % tốc độ chạy và lướt */
+export const HASTE_RUN = 140;
+export const HASTE_DASH = 125;
+/** Sigma Grindset: % sát thương, % sát thương đổi thành máu, % tốc độ chạy */
+export const POWER_DAMAGE = 120;
+export const POWER_STEAL = 30;
+export const POWER_RUN = 85;
+/** đòn đầu tiên tung ra từ lúc tàng hình */
+export const AMBUSH_DAMAGE = 130;
+/** đang biến hình thì nộ tích chậm lại, % */
+export const FORM_METER = 50;
+/** Doge giả nhấp nháy chừng này khung rồi nổ */
+export const DECOY_FUSE = 6;
+/** phím J và K cách nhau không quá chừng này khung thì là J + K */
+export const CHORD_FRAMES = 2;

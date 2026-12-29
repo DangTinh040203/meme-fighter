@@ -61,6 +61,7 @@ test('Phonk Flex: S đỡ được, tan sau 200 px', () => {
 test('Much Zoom: đi đúng 160 px; trúng đủ 3 nhịp thì lời, bị đỡ thì hớ', () => {
   const s = fight('doge', 'gigachad', { gap: 400 });
   const x = s.fighters[0].x;
+  s.fighters[0].haste = 200;
   run(s, 1, RIGHT | SKILL);
   run(s, 60);
   expect(s.fighters[0].x - x).toBe(16000);
@@ -69,6 +70,7 @@ test('Much Zoom: đi đúng 160 px; trúng đủ 3 nhịp thì lời, bị đỡ
     ['block', DOWN, -10],
   ] as const) {
     const g = fight('doge', 'gigachad', { gap: 40 });
+    g.fighters[0].haste = 200;
     run(g, 1, RIGHT | SKILL, held);
     let left = 3;
     runUntil(g, (q) => touched(type)(q) && --left === 0, 0, held);

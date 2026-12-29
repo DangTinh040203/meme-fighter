@@ -18,6 +18,7 @@ function endRound(s: GameState, w: Winner): void {
   s.phase = 'roundEnd';
   s.phaseFrame = 0;
   s.projectiles = [];
+  s.objects = [];
   s.hitstop = 0;
   s.freeze = 0;
   emit(s, 'roundEnd', w === 1 ? 1 : 0);

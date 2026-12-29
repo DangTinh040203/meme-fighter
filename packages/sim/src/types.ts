@@ -14,8 +14,11 @@ export const Btn = {
   BURST: 512,
 } as const;
 export type NormalId = 'j1' | 'j2' | 'j3' | 'j4' | 'launch' | 'sweep' | 'dashJ' | 'airJ' | 'airJ2';
-export type SpecialId = 'neutralS' | 'forwardS' | 'upS' | 'downS' | 'airS';
-export type MoveId = NormalId | SpecialId | 'throwJ' | 'burst' | 'ult' | 'airUlt' | 'super';
+/** `extra`: đòn thứ hai của một chiêu, xem `followUp` và `whenBuffed` */
+export type SpecialId = 'neutralS' | 'forwardS' | 'upS' | 'downS' | 'airS' | 'extra';
+/** W + I và J + K */
+export type SupportId = 'support' | 'transform';
+export type MoveId = NormalId | SpecialId | SupportId | 'throwJ' | 'burst' | 'ult' | 'airUlt' | 'super';
 export type Guard = 'mid' | 'unblockable';
 export interface Box {
   x: number;
@@ -30,8 +33,22 @@ export interface HitWindow {
   /** đòn nhiều nhịp: mỗi cửa sổ đánh trúng một lần, chỉ cửa sổ cuối mới làm ngã hoặc hất tung; bỏ trống = dùng `damage` của đòn */
   damage?: number;
 }
+export type BuffId = 'haste' | 'power' | 'stealth';
+export type ObjectKind = 'decoy' | 'trap';
 export type Behavior =
-  | { type: 'projectile'; frame: number; box: Box; speed: number; range: number | null }
+  /** `shots` viên, cách nhau `every` khung; bỏ trống = một viên */
+  | { type: 'projectile'; frame: number; box: Box; speed: number; range: number | null; shots?: number; every?: number }
+  /** tác dụng kéo dài `duration` khung sau khi động tác tới khung `frame` */
+  | { type: 'buff'; frame: number; buff: BuffId; duration: number }
+  /** hồi dần `total` máu; bị đánh giữa chừng thì mất phần còn lại */
+  | { type: 'heal'; from: number; to: number; total: number }
+  | { type: 'transform'; frame: number; duration: number }
+  /** hiện ra sau lưng đối thủ, cách tâm họ `gap` px */
+  | { type: 'teleport'; frame: number; gap: number }
+  /** đặt một vật xuống sàn, cách chân `x` px, tồn tại `life` khung, sau `arm` khung mới có tác dụng. `touch`: vùng chạm; `blast`: vùng nổ (chỉ Doge giả) */
+  | { type: 'object'; frame: number; kind: ObjectKind; x: number; life: number; arm: number; touch: Box; blast: Box }
+  /** bấm U trong khoảng này thì ra `extra`; `onHit`: phải trúng rồi mới được */
+  | { type: 'followUp'; from: number; onHit: boolean }
   | { type: 'dash'; from: number; to: number; dx: number; dy: number; stopOnContact: boolean }
   /** lơ lửng tại chỗ, không rơi; đang thấp hơn `minY` thì bay dần lên tới đó, nên vừa rời đất đã bấm vẫn ra đủ đòn */
   | { type: 'hover'; from: number; to: number; minY: number }
@@ -48,7 +65,7 @@ export type Behavior =
   | { type: 'multiHitField'; from: number; duration: number; hits: number; interval: number; damage: number };
 export interface MoveDef {
   name: string;
-  kind: 'light' | 'heavy' | 'special' | 'super';
+  kind: 'light' | 'heavy' | 'special' | 'super' | 'support';
   startup: number;
   active: number;
   recovery: number;
@@ -72,6 +89,14 @@ export interface MoveDef {
   bounce?: number;
   /** trúng người đang bay thì đóng thẳng xuống sàn với vận tốc này */
   spike?: number;
+  /** kéo đối thủ lại, còn cách chừng này px; bị đỡ thì chỉ kéo nửa đường */
+  pullTo?: number;
+  /** két nhả người: hết giờ khoá thì hất lên với vận tốc này */
+  spitUp?: number;
+  /** thể lực phải trả để ra chiêu */
+  stamina?: number;
+  /** đang có tác dụng này mà bấm lại thì ra `extra` thay vì chiêu này */
+  whenBuffed?: BuffId;
   hitboxes: readonly HitWindow[];
   behaviors: readonly Behavior[];
 }
@@ -88,6 +113,9 @@ export interface CharacterDef {
   stand: Box;
   air: Box;
   push: Box;
+  /** % sát thương phải nhận; bỏ trống = 100 */
+  takes?: number;
+  noAirJump?: true;
   moves: Record<MoveId, MoveDef>;
 }
 export type ActionId =
@@ -150,6 +178,22 @@ export interface FighterState {
   /** đòn vừa ra trong chuỗi J J J, còn bao nhiêu khung để bấm tiếp */
   chainFrom: MoveId | null;
   chainLeft: number;
+  /** số khung còn lại của từng tác dụng, 0 = không có */
+  haste: number;
+  power: number;
+  stealth: number;
+  /** đầu khung này có đang tàng hình không; xét một lần cho cả hai bên trước khi ai kịp ra đòn */
+  hidden: boolean;
+  /** máu hút được, cộng vào đầu khung sau: hai bên trúng nhau cùng lúc thì không ai được cộng trước */
+  steal: number;
+  /** 1 = đang biến hình; hết giờ mà còn dở đòn thì đánh nốt đòn đó rồi mới về dạng thường */
+  form: 0 | 1;
+  formLeft: number;
+  /** đòn đang ra được tung từ trong bóng tối: đau hơn */
+  ambush: boolean;
+  /** số khung từ lần bấm J và K gần nhất, để nhận ra J + K */
+  ageJ: number;
+  ageK: number;
   /** đầu khung này có vật được không; chốt trước khi hai bên cử động để không thiên vị P1 */
   throwable: boolean;
 }
@@ -161,6 +205,24 @@ export interface Projectile {
   y: number;
   dir: 1 | -1;
   traveled: number;
+  /** dạng của người bắn lúc bắn */
+  form: 0 | 1;
+  /** loạt đạn: viên trúng đầu tiên mới tính là một đòn mới trong combo */
+  lead: boolean;
+}
+/** Vật đặt trên sàn. Mỗi người tối đa một. */
+export interface StageObject {
+  owner: PlayerIndex;
+  kind: ObjectKind;
+  move: MoveId;
+  form: 0 | 1;
+  x: number;
+  facing: 1 | -1;
+  /** số khung còn lại */
+  left: number;
+  age: number;
+  /** Doge giả: số khung tới lúc nổ, 0 = chưa châm. Két: số khung còn đóng cửa nhốt người, 0 = đang há miệng chờ */
+  fuse: number;
 }
 export type GameEventType =
   | 'roundStart'
@@ -181,6 +243,16 @@ export type GameEventType =
   | 'cinematicHit'
   | 'cinematicEnd'
   | 'land'
+  | 'buff'
+  | 'heal'
+  | 'teleport'
+  | 'objectSpawn'
+  | 'objectBlow'
+  | 'objectGone'
+  | 'trapShut'
+  | 'transform'
+  | 'formEnd'
+  | 'reveal'
   | 'knockdown'
   | 'ko'
   | 'roundEnd'
@@ -214,6 +286,7 @@ export interface GameState {
   rules: Rules;
   fighters: [FighterState, FighterState];
   projectiles: Projectile[];
+  objects: StageObject[];
   nextProjectileId: number;
   events: GameEvent[];
 }

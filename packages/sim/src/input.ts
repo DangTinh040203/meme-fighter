@@ -1,6 +1,6 @@
-import { BUFFER_FRAMES, GUARD_BUFFER_FRAMES, LENIENCY_FRAMES, METER_BAR, METER_MAX } from './constants.ts';
+import { BUFFER_FRAMES, CHORD_FRAMES, GUARD_BUFFER_FRAMES, LENIENCY_FRAMES, METER_BAR, METER_MAX } from './constants.ts';
 import { findBehavior } from './behaviors/find.ts';
-import { defOf, otherPlayer } from './state.ts';
+import { defOf, moveOf, otherPlayer } from './state.ts';
 import { Btn } from './types.ts';
 import type { FighterState, GameState, InputFrame, MoveId, PlayerIndex } from './types.ts';
 const specialByDir: readonly MoveId[] = ['neutralS', 'forwardS', 'upS', 'downS'];
@@ -25,6 +25,8 @@ export function readInput(s: GameState, i: PlayerIndex, raw: InputFrame): void {
   const inp = cleanInput(raw);
   const pressed = inp & ~f.input;
   f.input = inp;
+  f.ageJ = pressed & Btn.ATTACK ? 0 : Math.min(99, f.ageJ + 1);
+  f.ageK = pressed & Btn.JUMP ? 0 : Math.min(99, f.ageK + 1);
   if (s.phase !== 'fight') {
     f.bufButton = 0;
     return;
@@ -44,13 +46,34 @@ export function ageBuffers(s: GameState): void {
       if (f.bufAge > (f.action === 'blockstun' ? GUARD_BUFFER_FRAMES : BUFFER_FRAMES)) f.bufButton = 0;
     }
 }
+/** Nộ phải trả cho một chiêu. */
+export const costOf = (id: MoveId): number =>
+  id === 'super' || id === 'transform' ? METER_MAX : id === 'ult' || id === 'airUlt' || id === 'support' ? METER_BAR : 0;
 export function canStart(s: GameState, i: PlayerIndex, id: MoveId): boolean {
-  if (id === 'super') return s.fighters[i].meter >= METER_MAX;
-  if (id === 'ult' || id === 'airUlt') return s.fighters[i].meter >= METER_BAR;
-  return !(
-    defOf(s.fighters[i]).moves[id].behaviors.some((b) => b.type === 'projectile') && s.projectiles.some((p) => p.owner === i)
-  );
+  const f = s.fighters[i];
+  const m = defOf(f).moves[id];
+  if (id === 'transform' && f.form) return false;
+  if (f.meter < costOf(id) || f.stamina < (m.stamina ?? 0)) return false;
+  return !(findBehavior(m, 'projectile') && s.projectiles.some((p) => p.owner === i));
 }
+/** Chiêu đang ra có đòn thứ hai: U không kèm hướng, hoặc vẫn còn giữ hướng của chiêu đó. Hướng khác thì ra chiêu của hướng đó. */
+export function wantsFollowUp(f: FighterState, dir: number): boolean {
+  const b = findBehavior(moveOf(f), 'followUp');
+  return !!b && (!b.onHit || f.contact === 'hit') && (dir === 0 || specialByDir[dir] === f.move);
+}
+/** Đã tới lúc ra đòn thứ hai chưa. */
+export const followsUp = (f: FighterState, dir = 0): boolean =>
+  wantsFollowUp(f, dir) && f.actionFrame >= (findBehavior(moveOf(f), 'followUp')?.from ?? 0);
+/** U kèm hướng ra chiêu nào, tính cả đòn thứ hai. */
+function skillOf(f: FighterState, dir: number): MoveId | null {
+  if (followsUp(f, dir)) return 'extra';
+  const id = specialByDir[dir];
+  const buff = id && defOf(f).moves[id].whenBuffed;
+  return buff && f[buff] ? 'extra' : (id ?? null);
+}
+/** J và K vừa bấm gần như cùng lúc. */
+export const pressedChord = (f: FighterState): boolean =>
+  f.ageJ <= CHORD_FRAMES && f.ageK <= CHORD_FRAMES && (f.input & Btn.ATTACK) !== 0 && (f.input & Btn.JUMP) !== 0;
 const chains: Partial<Record<MoveId, MoveId>> = { j1: 'j2', j2: 'j3', j3: 'j4', dashJ: 'j2', airJ: 'airJ2' };
 /** Đòn kế tiếp nếu vừa bấm lại J mà không kèm lên/xuống, và còn kịp. */
 export function chainedMove(f: FighterState): MoveId | null {
@@ -78,8 +101,8 @@ export function bufferedMove(s: GameState, i: PlayerIndex): MoveId | null {
   if (id) return id;
   if (f.bufButton === Btn.SUPER) {
     if (f.bufJump) return null; // đang chờ nhảy
-    id = f.bufDir === 3 && f.meter >= METER_MAX ? 'super' : 'ult';
-  } else if (f.bufButton === Btn.SKILL) id = specialByDir[f.bufDir] ?? null;
+    id = f.bufDir === 3 && f.meter >= METER_MAX ? 'super' : f.bufDir === 2 ? 'support' : 'ult';
+  } else if (f.bufButton === Btn.SKILL) id = skillOf(f, f.bufDir);
   else if (f.bufButton === Btn.ATTACK)
     id =
       f.bufDir === 2
@@ -98,6 +121,6 @@ export function lateDirection(s: GameState, i: PlayerIndex): MoveId | null {
   const f = s.fighters[i];
   if (f.move !== 'neutralS' || f.actionFrame > LENIENCY_FRAMES) return null;
   const d = directionOf(f.input);
-  const id = specialByDir[d];
+  const id = skillOf(f, d);
   return d !== 0 && id && canStart(s, i, id) ? id : null;
 }

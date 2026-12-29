@@ -33,10 +33,9 @@ test('Guess the Password: năm nhịp đúng mốc của cảnh, 360 máu; đứ
   run(far, 100);
   expect([far.cinematic, far.fighters[1].hp]).toEqual([null, 1100]);
 });
-test('Heavy Shipping và Breakout: trúng gần thì đủ nhịp', () => {
+test('Breakout: trúng gần thì đủ nhịp', () => {
   for (const foe of foes)
     for (const [key, hits, damage] of [
-      [RIGHT | SKILL, 3, 85],
       [UP | SKILL, 2, 100],
     ] as const) {
       const s = fight('locksmith', foe, { gap: 60 });

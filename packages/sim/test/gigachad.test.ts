@@ -30,12 +30,13 @@ test('Jawline Slash: đứng sát ăn đủ bốn nhát 180 máu, càng xa càng
 test('Jawline Uppercut hai nhịp, nhịp sau mới ngã', () => {
   const s = fight('gigachad', 'doge', { gap: 45 });
   run(s, 1, UP | SKILL);
-  const events = run(s, 40);
+  runUntil(s, (q) => q.fighters[0].actionFrame === 18);
+  const events = [...run(s, 1, SKILL), ...run(s, 40)];
   expect(hits(events)).toEqual([
-    ['upS', 1],
-    ['upS', 2],
+    ['extra', 2],
+    ['extra', 3],
   ]);
-  expect(s.fighters[1].hp).toBe(820);
+  expect(s.fighters[1].hp).toBe(790);
 });
 test('Búa Kép: búa đầu giữ chân, búa sau mới ngã', () => {
   const s = fight('gigachad', 'doge', { gap: 45 });

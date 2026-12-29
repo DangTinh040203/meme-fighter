@@ -86,7 +86,7 @@ test.each(scenes)('%s: tua lại 8 khung ở mọi thời điểm đều ra như
   expect([...seen]).toContain(must);
 });
 
-test('hai bên bấm đối xứng thì trận đối xứng, với đủ 57 đòn', () => {
+test('hai bên bấm đối xứng thì trận đối xứng, với đủ 66 đòn', () => {
   const KEYS = [
     0,
     RIGHT,
@@ -107,6 +107,8 @@ test('hai bên bấm đối xứng thì trận đối xứng, với đủ 57 đ�
     Btn.BURST,
     RIGHT | ATTACK,
     JUMP,
+    UP | Btn.SUPER,
+    ATTACK | JUMP,
   ];
   const started = new Set<string>();
   for (const c of ['doge', 'gigachad', 'locksmith'] as const)

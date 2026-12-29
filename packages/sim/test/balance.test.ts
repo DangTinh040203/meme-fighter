@@ -13,15 +13,11 @@ const lastTouch = (type: 'hit' | 'block', who: CharacterId, key: number) => {
 // lời khi trúng, lời khi bị đỡ, chạm ở khoảng cách 40 px
 test.each([
   ['doge', SKILL, -3, -9],
-  ['doge', RIGHT | SKILL, 2, -10],
   ['doge', UP | SKILL, null, -17],
-  ['doge', DOWN | SKILL, 8, -2],
   ['gigachad', SKILL, 0, -6],
-  ['gigachad', UP | SKILL, null, -32],
+  ['gigachad', UP | SKILL, 6, -10],
   ['locksmith', SKILL, -2, -8],
-  ['locksmith', RIGHT | SKILL, 2, -11],
   ['locksmith', UP | SKILL, null, -21],
-  ['locksmith', DOWN | SKILL, 6, -4],
 ] as const)('%s, phím %i: đúng lời/thiệt', (who, key, onHit, onBlock) => {
   const s = fight(who, 'gigachad', { gap: 40 });
   run(s, 1, key);

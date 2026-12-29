@@ -13,9 +13,9 @@ import {
   FALL_VX,
   FALL_VY,
   KNOCKDOWN_FRAMES,
+  CHORD_FRAMES,
   LENIENCY_FRAMES,
   METER_BAR,
-  METER_MAX,
   PREJUMP_FRAMES,
   QUICK_RISE_FRAMES,
   RISE_VX,
@@ -23,11 +23,14 @@ import {
   STAMINA_MAX,
   STAMINA_REGEN,
   SUPER_FREEZE_FRAMES,
+  SUPPORT_FREEZE_FRAMES,
   ULT_FREEZE_FRAMES,
 } from './constants.ts';
 import { waitsToLand } from './behaviors/hover.ts';
-import { bufferedMove, canStart, chainedMove, lateDirection, sideOf, wantsJump } from './input.ts';
-import { clearCombo, defOf, emit, moveOf, otherPlayer } from './state.ts';
+import { lightDecoy } from './behaviors/objects.ts';
+import { bufferedMove, canStart, chainedMove, costOf, followsUp, lateDirection, pressedChord, sideOf, wantsFollowUp, wantsJump } from './input.ts';
+import { clearCombo, dashOf, defOf, emit, moveOf, otherPlayer, runOf } from './state.ts';
+import { reveal, sees, strikes } from './status.ts';
 import { Btn } from './types.ts';
 import type { ActionId, FighterState, GameState, MoveDef, MoveId, PlayerIndex } from './types.ts';
 export const isActionable = (f: FighterState): boolean => f.action === 'idle' || f.action === 'run' || f.action === 'guard';
@@ -73,7 +76,10 @@ export function startMove(s: GameState, i: PlayerIndex, id: MoveId): void {
   const m = defOf(f).moves[id];
   const o = s.fighters[otherPlayer(i)];
   // giữ hướng nào thì đánh hướng đó, không giữ thì tự quay về phía đối thủ
-  f.facing = sideOf(f) || (o.x === f.x ? f.facing : o.x > f.x ? 1 : -1);
+  f.facing = sideOf(f) || (o.x === f.x || !sees(s, i) ? f.facing : o.x > f.x ? 1 : -1);
+  f.ambush = f.stealth > 0 && strikes(m);
+  if (f.ambush) reveal(s, i);
+  f.stamina -= m.stamina ?? 0;
   f.action = 'move';
   f.move = id;
   f.actionFrame = 1;
@@ -92,9 +98,9 @@ export function startMove(s: GameState, i: PlayerIndex, id: MoveId): void {
     f.vy = id === 'airS' ? AIR_SKILL_VY : 0;
   }
   emit(s, 'moveStart', i, id);
-  if (m.kind === 'super') {
-    f.meter -= id === 'super' ? METER_MAX : METER_BAR;
-    s.freeze = id === 'super' ? SUPER_FREEZE_FRAMES : ULT_FREEZE_FRAMES;
+  if (m.kind === 'super' || m.kind === 'support') {
+    f.meter -= costOf(id);
+    s.freeze = m.kind === 'support' ? SUPPORT_FREEZE_FRAMES : id === 'super' ? SUPER_FREEZE_FRAMES : ULT_FREEZE_FRAMES;
     emit(s, 'superFreeze', i, id);
   }
 }
@@ -109,7 +115,7 @@ function startDash(s: GameState, i: PlayerIndex): boolean {
   const f = s.fighters[i];
   const o = s.fighters[otherPlayer(i)];
   const air = f.y > 0;
-  const approach = f.bufDir === 3 && !air;
+  const approach = f.bufDir === 3 && !air && sees(s, i);
   const cost = approach ? APPROACH_COST : DASH_COST;
   if (f.stamina < cost || (air && f.airDashUsed)) return false;
   f.bufButton = 0;
@@ -119,7 +125,7 @@ function startDash(s: GameState, i: PlayerIndex): boolean {
   f.actionFrame = 1;
   f.move = null;
   f.contact = 'none';
-  f.vx = f.facing * defOf(f).dash;
+  f.vx = f.facing * dashOf(f);
   f.vy = 0;
   f.dashLeft = DASH_FRAMES;
   f.airDashUsed = air || f.bufDir === 2;
@@ -129,7 +135,7 @@ function startDash(s: GameState, i: PlayerIndex): boolean {
   } else if (approach) {
     f.dashLeft = APPROACH_FRAMES;
     f.vx = approachSpeed(s, i);
-  } else if (f.bufDir === 3) {
+  } else if (f.bufDir === 3 && air) {
     f.dashLeft = DIVE_FRAMES;
     f.vx = 0;
     f.vy = DIVE_VY;
@@ -202,7 +208,7 @@ function decide(s: GameState, i: PlayerIndex): void {
   if (f.input & Btn.DOWN) setAction(f, 'guard');
   else if (side) {
     setAction(f, 'run');
-    f.vx = defOf(f).run * side;
+    f.vx = runOf(f) * side;
   } else setAction(f, 'idle');
 }
 /** Trên không I (có giữ S hay không) là tuyệt chiêu trên không, mỗi lần nhảy một lần. */
@@ -225,7 +231,7 @@ function cancelInAir(s: GameState, i: PlayerIndex): boolean {
 function decideAir(s: GameState, i: PlayerIndex): boolean {
   const f = s.fighters[i];
   if (tryAirUlt(s, i)) return true;
-  if (f.bufButton === Btn.JUMP && !f.airJumpUsed) {
+  if (f.bufButton === Btn.JUMP && !f.airJumpUsed && !defOf(f).noAirJump) {
     f.bufButton = 0;
     f.airJumpUsed = true;
     takeOff(f);
@@ -271,6 +277,7 @@ function cancelInto(s: GameState, i: PlayerIndex): MoveId | null {
   if (!m || f.y > 0) return null;
   const chained = chainedMove(f);
   if (chained && (f.contact !== 'none' || f.actionFrame > m.startup + m.active)) return chained; // đánh hụt vẫn nối được
+  if (f.bufButton === Btn.SKILL && wantsFollowUp(f, f.bufDir)) return followsUp(f, f.bufDir) && canStart(s, i, 'extra') ? 'extra' : null; // bấm sớm thì chờ tới lúc
   if (f.contact === 'none') {
     if (f.actionFrame > LENIENCY_FRAMES || m.kind === 'super') return null;
     return lateDirection(s, i);
@@ -279,8 +286,9 @@ function cancelInto(s: GameState, i: PlayerIndex): MoveId | null {
   if (!want) return null;
   const k = defOf(f).moves[want].kind;
   if (m.kind === 'light') return k !== 'light' ? want : null;
-  if (m.kind === 'heavy') return k === 'special' || k === 'super' ? want : null;
-  return m.kind === 'special' && k === 'super' && f.contact === 'hit' ? want : null;
+  const skill = k === 'special' || k === 'super' || k === 'support';
+  if (m.kind === 'heavy') return skill ? want : null;
+  return m.kind === 'special' && skill && want !== f.move && f.contact === 'hit' ? want : null; // chiêu đã trúng thì nối được sang chiêu khác
 }
 /** Đòn thường đã chạm, hoặc chiêu đã trúng: S+L huỷ động tác để áp sát lại; hất tung trúng: K để nhảy theo. */
 function cancelByMoving(s: GameState, i: PlayerIndex): boolean {
@@ -293,8 +301,26 @@ function cancelByMoving(s: GameState, i: PlayerIndex): boolean {
   startJump(f);
   return true;
 }
+/** J + K, đủ ba vạch, đứng dưới đất: biến hình. Phím nào tới trước một hai khung thì bỏ động tác vừa chớm ra. */
+function tryTransform(s: GameState, i: PlayerIndex): boolean {
+  const f = s.fighters[i];
+  if (!pressedChord(f) || f.y > 0 || !canStart(s, i, 'transform')) return false;
+  const early = f.actionFrame <= CHORD_FRAMES + 1 && f.contact === 'none';
+  const slip = f.action === 'prejump' || f.move === 'j1' || f.move === 'throwJ';
+  if (!isActionable(f) && !(early && slip)) return false;
+  startMove(s, i, 'transform');
+  return true;
+}
+const HELPLESS: readonly ActionId[] = ['hitstun', 'blockstun', 'dizzy', 'falling', 'knockdown', 'grabbed', 'ko'];
+/** S + U lần nữa khi Doge giả còn đó: cho nổ, không tốn động tác nào. */
+function tryLight(s: GameState, i: PlayerIndex): void {
+  const f = s.fighters[i];
+  if (f.bufButton === Btn.SKILL && f.bufDir === 3 && !HELPLESS.includes(f.action) && lightDecoy(s, i)) f.bufButton = 0;
+}
 export function advanceFighter(s: GameState, i: PlayerIndex): void {
   const f = s.fighters[i];
+  tryLight(s, i);
+  if (tryTransform(s, i)) return;
   if (f.chainLeft > 0) f.chainLeft--;
   if (f.action === 'idle' || f.action === 'run' || f.action === 'jump' || f.action === 'move')
     f.stamina = Math.min(STAMINA_MAX, f.stamina + STAMINA_REGEN);
