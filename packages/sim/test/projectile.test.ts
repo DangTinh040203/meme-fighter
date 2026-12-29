@@ -1,10 +1,27 @@
-import { expect, test } from 'vitest';
-import { Btn, projectileRect } from '../src/index.ts';
-import type { GameState } from '../src/index.ts';
+import { afterAll, beforeAll, expect, test } from 'vitest';
+import { Btn, characters, projectileRect } from '../src/index.ts';
+import type { GameState, MoveDef } from '../src/index.ts';
 import { advantage, fight, run, runUntil } from './helpers.ts';
 const { LEFT, RIGHT, UP, DOWN, JUMP, SKILL } = Btn;
 const types = (events: { type: string }[]) => events.map((e) => e.type);
 const touched = (type: string) => (s: GameState) => s.events.some((e) => e.type === type);
+
+// đạn mẫu bay thẳng (chữ WOW cũ của Doge), để thử phần đạn của engine
+const sample = characters.doge.moves as Record<'neutralS', MoveDef>;
+const boomerbone = sample.neutralS;
+beforeAll(() => {
+  sample.neutralS = {
+    ...boomerbone,
+    damage: 60,
+    pushHit: 20,
+    pushBlock: 20,
+    hitstop: 10,
+    behaviors: [{ type: 'projectile', frame: 13, box: { x: 8, y: 22, w: 44, h: 24 }, speed: 600, range: null }],
+  };
+});
+afterAll(() => {
+  sample.neutralS = boomerbone;
+});
 
 test('Such Wow: ra ở khung 13, bay 6 px mỗi khung, gây 60', () => {
   const s = fight('doge', 'gigachad', { gap: 300 });
@@ -58,26 +75,6 @@ test('Phonk Flex: S đỡ được, tan sau 200 px', () => {
   expect(s.fighters[1].hp).toBe(940);
 });
 
-test('Much Zoom: đi đúng 160 px; trúng đủ 3 nhịp thì lời, bị đỡ thì hớ', () => {
-  const s = fight('doge', 'gigachad', { gap: 400 });
-  const x = s.fighters[0].x;
-  s.fighters[0].haste = 200;
-  run(s, 1, RIGHT | SKILL);
-  run(s, 60);
-  expect(s.fighters[0].x - x).toBe(16000);
-  for (const [type, held, expected] of [
-    ['hit', 0, 2],
-    ['block', DOWN, -10],
-  ] as const) {
-    const g = fight('doge', 'gigachad', { gap: 40 });
-    g.fighters[0].haste = 200;
-    run(g, 1, RIGHT | SKILL, held);
-    let left = 3;
-    runUntil(g, (q) => touched(type)(q) && --left === 0, 0, held);
-    expect(advantage(g, 0, held)).toBe(expected);
-  }
-});
-
 test('To The Moon: bay cao 90 px, trúng thì đối thủ ngã', () => {
   const s = fight('doge', 'gigachad', { gap: 400 });
   run(s, 1, UP | SKILL);
@@ -89,8 +86,8 @@ test('To The Moon: bay cao 90 px, trúng thì đối thủ ngã', () => {
   expect(top).toBe(9000);
   const g = fight('doge', 'gigachad', { gap: 40 });
   run(g, 1, UP | SKILL);
-  runUntil(g, (q) => q.fighters[1].action === 'falling');
-  expect([g.fighters[1].hp, g.fighters[1].action]).toEqual([990, 'falling']);
+  runUntil(g, (q) => q.fighters[1].action === 'knockdown');
+  expect([g.fighters[1].hp, g.fighters[1].action]).toEqual([990, 'knockdown']);
 });
 
 test('To The Moon đánh bật đối thủ nhảy vào mà không mất máu', () => {

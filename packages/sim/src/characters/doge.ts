@@ -1,5 +1,6 @@
 import type { CharacterDef, HitWindow, MoveDef } from '../types.ts';
 import { makeNormals } from './normals.ts';
+
 const base = makeNormals({ damagePct: 100, startupAdd: 0, reachPct: 90 });
 /** Đổi vài thông số của một đòn thường; `box` thay hitbox mà giữ nguyên khung đánh. */
 const own = (m: MoveDef, change: Partial<MoveDef>, box?: HitWindow['box']): MoveDef => ({
@@ -7,6 +8,7 @@ const own = (m: MoveDef, change: Partial<MoveDef>, box?: HitWindow['box']): Move
   hitboxes: box ? m.hitboxes.map((h) => ({ ...h, box })) : m.hitboxes,
   ...change,
 });
+
 // GỒNG: tám cú đấm, mỗi cú cách nhau 6 khung, rồi một gậy
 const FIST = { x: 8, y: 20, w: 84, h: 88 };
 const PUNCHES: HitWindow[] = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => ({ from: 14 + 6 * k, to: 16 + 6 * k, box: FIST, damage: 11 }));
@@ -17,6 +19,7 @@ const BONES: HitWindow[] = [0, 1, 2, 3, 4].map((k) => ({
   box: { x: -10, y: -220, w: 165, h: 280 },
   damage: 12,
 }));
+
 export const doge: CharacterDef = {
   id: 'doge',
   name: 'Doge',
@@ -30,48 +33,85 @@ export const doge: CharacterDef = {
   stand: { x: -18, y: 0, w: 36, h: 72 },
   air: { x: -18, y: 0, w: 36, h: 56 },
   push: { x: -14, y: 0, w: 28, h: 50 },
+  chain: ['j1', 'j2', 'j3', 'j4', 'j5'],
   moves: {
     ...base,
-    // J J J J leo thang: chọc mũi, tát, lắc mông, rồi lôi khúc xương to hơn cả người ra
-    j1: own(base.j1, { name: 'Boop' }),
-    j2: own(base.j2, { name: 'Much Slap' }),
-    j3: own(base.j3, { name: 'Butt Wiggle' }),
-    j4: own(base.j4, {
+    // năm J liền tay: chọc mũi, tát, lắc mông, nhảy qua đầu đá sau gáy, rồi khúc xương to hơn cả người
+    j1: own(base.j1, { name: 'Boop', startup: 3, active: 2, recovery: 8, damage: 24, hitboxes: [{ from: 4, to: 5, box: { x: 8, y: 22, w: 38, h: 50 } }] }),
+    j2: own(base.j2, { name: 'Much Slap', startup: 3, active: 2, recovery: 9, damage: 26, hitboxes: [{ from: 4, to: 5, box: { x: 8, y: 16, w: 43, h: 58 } }] }),
+    j3: own(base.j3, { name: 'Butt Wiggle', startup: 4, active: 2, recovery: 10, damage: 28, blockstun: 8, hitboxes: [{ from: 5, to: 6, box: { x: 8, y: 12, w: 47, h: 53 } }] }),
+    // lên khỏi đầu đối thủ rồi giáng xuống sau lưng họ: ai đang đỡ phải quay mặt lại
+    j4: own(base.j1, {
+      name: 'Leap Frog',
+      startup: 10,
+      active: 3,
+      recovery: 9,
+      damage: 26,
+      hitstun: 22,
+      blockstun: 9,
+      pushHit: 0,
+      pushBlock: 6,
+      hitboxes: [{ from: 11, to: 13, box: { x: -6, y: 0, w: 56, h: 66 } }],
+      behaviors: [
+        { type: 'teleport', frame: 4, gap: 30, rise: 70, reach: 120 },
+        { type: 'dash', from: 5, to: 10, dx: 0, dy: -7000, stopOnContact: false },
+      ],
+    }),
+    j5: own(base.j5, {
       name: 'Very Bone',
+      startup: 6,
       active: 11,
       recovery: 20,
-      hitstun: 22,
+      damage: 45,
+      hitstun: 24,
       hitstop: 7,
       juggle: true,
       launch: 680,
       launchVx: 240,
       hitboxes: [
-        { from: 10, to: 12, box: { x: 8, y: 24, w: 53, h: 36 }, damage: 22 },
-        { from: 18, to: 20, box: { x: 8, y: 24, w: 53, h: 36 }, damage: 38 },
+        { from: 7, to: 9, box: { x: 0, y: 20, w: 68, h: 44 }, damage: 18 },
+        { from: 14, to: 17, box: { x: 0, y: 20, w: 68, h: 44 }, damage: 30 },
       ],
     }),
-    launch: own(base.launch, { name: 'Food Bowl Flip' }),
-    sweep: own(base.sweep, { name: 'Dig Dig Dig' }),
-    dashJ: own(base.dashJ, { name: 'Flying Dropkick' }),
-    airJ: own(base.airJ, { name: 'Doggy Paddle' }),
-    airJ2: own(base.airJ2, { name: 'Falling Loaf' }),
+    // bay lên cùng đối thủ: khỏi bấm K, đánh tiếp luôn trên không
+    launch: own(base.launch, {
+      name: 'Such Hop',
+      recovery: 4,
+      damage: 36,
+      freeInAir: true,
+      behaviors: [{ type: 'dash', from: 8, to: 15, dx: 0, dy: 8000, stopOnContact: false }],
+    }),
+    // trượt thấp 90 px, chạm ai thì đứng lại sát người đó
+    sweep: own(base.sweep, {
+      name: 'Dig Dig Dig',
+      active: 6,
+      damage: 36,
+      hitboxes: [{ from: 8, to: 13, box: { x: 0, y: 0, w: 56, h: 16 } }],
+      behaviors: [{ type: 'dash', from: 4, to: 13, dx: 9000, dy: 0, stopOnContact: true }],
+    }),
+    dashJ: own(base.dashJ, { name: 'Flying Dropkick', damage: 42 }),
+    airJ: own(base.airJ, { name: 'Doggy Paddle', damage: 26 }, { x: -8, y: -12, w: 50, h: 60 }),
+    airJ2: own(base.airJ2, { name: 'Falling Loaf', damage: 45 }, { x: -10, y: -20, w: 58, h: 66 }),
     neutralS: {
-      name: 'Such Wow',
+      name: 'Boomerbone',
       kind: 'special',
       startup: 12,
       active: 1,
       recovery: 25,
-      damage: 60,
+      damage: 35,
       guard: 'mid',
       hitstun: 22,
       blockstun: 16,
-      pushHit: 20,
-      pushBlock: 20,
-      hitstop: 10,
+      pushHit: 10,
+      pushBlock: 10,
+      hitstop: 5,
       knockdown: false,
       launch: 0,
       hitboxes: [],
-      behaviors: [{ type: 'projectile', frame: 13, box: { x: 8, y: 22, w: 44, h: 24 }, speed: 600, range: null }],
+      behaviors: [
+        { type: 'projectile', frame: 13, box: { x: 8, y: 22, w: 40, h: 20 }, speed: 600, range: 23000, returns: true, blocksSkill: false },
+        { type: 'followUp', from: 14, onHit: false },
+      ],
     },
     forwardS: {
       name: 'Zoomies',
@@ -89,33 +129,28 @@ export const doge: CharacterDef = {
       knockdown: false,
       launch: 0,
       hitboxes: [],
-      whenBuffed: 'haste',
       behaviors: [
         { type: 'buff', frame: 5, buff: 'haste', duration: 300 },
-        { type: 'followUp', from: 6, onHit: false },
       ],
     },
     extra: {
-      name: 'Much Zoom',
+      name: 'Fetch!',
       kind: 'special',
-      startup: 8,
-      active: 14,
-      recovery: 20,
-      damage: 80,
+      startup: 3,
+      active: 2,
+      recovery: 5,
+      damage: 25,
       guard: 'mid',
-      hitstun: 25,
-      blockstun: 13,
-      pushHit: 14,
-      pushBlock: 10,
-      hitstop: 5,
+      hitstun: 20,
+      blockstun: 9,
+      pushHit: 5,
+      pushBlock: 6,
+      hitstop: 4,
       knockdown: false,
-      launch: 0,
-      hitboxes: [
-        { from: 9, to: 12, box: { x: 0, y: 10, w: 30, h: 44 }, damage: 25 },
-        { from: 14, to: 17, box: { x: 0, y: 10, w: 30, h: 44 }, damage: 25 },
-        { from: 19, to: 22, box: { x: 0, y: 10, w: 34, h: 44 }, damage: 30 },
-      ],
-      behaviors: [{ type: 'dash', from: 9, to: 22, dx: 16000, dy: 0, stopOnContact: true }],
+      // ngoạm xương xong hất nhẹ, để bay theo đánh tiếp
+      launch: 520,
+      hitboxes: [{ from: 4, to: 5, box: { x: -24, y: 0, w: 58, h: 54 } }],
+      behaviors: [{ type: 'teleport', frame: 2, gap: 0, to: 'shot' }],
     },
     upS: {
       name: 'Homemade Rocket',
@@ -125,13 +160,14 @@ export const doge: CharacterDef = {
       recovery: 30,
       damage: 110,
       guard: 'mid',
-      hitstun: 20,
+      hitstun: 22,
       blockstun: 16,
       pushHit: 2,
       pushBlock: 8,
       hitstop: 5,
       knockdown: true,
-      launch: 0,
+      juggle: true,
+      launch: 520,
       // đầu tên lửa húc, rồi lửa ở đuôi nướng người còn đứng dưới
       hitboxes: [
         { from: 4, to: 6, box: { x: -10, y: 20, w: 44, h: 70 }, damage: 30 },
@@ -141,6 +177,34 @@ export const doge: CharacterDef = {
       behaviors: [
         { type: 'invuln', from: 1, to: 5 },
         { type: 'dash', from: 4, to: 13, dx: 2000, dy: 9000, stopOnContact: false },
+        { type: 'followUp', from: 14, onHit: false, into: 'extra2' },
+      ],
+    },
+    extra2: {
+      name: 'Bad Landing',
+      kind: 'special',
+      startup: 4,
+      active: 18,
+      recovery: 22,
+      damage: 30,
+      guard: 'mid',
+      hitstun: 22,
+      blockstun: 14,
+      pushHit: 0,
+      pushBlock: 10,
+      hitstop: 6,
+      knockdown: false,
+      juggle: true,
+      // nhịp đầu đóng họ xuống sàn, nhịp chạm đất hất họ nảy lên lại
+      plant: 2400,
+      launch: 760,
+      hitboxes: [
+        { from: 5, to: 18, box: { x: -20, y: -10, w: 60, h: 70 }, damage: 22 },
+        { from: 20, to: 22, box: { x: -40, y: 0, w: 100, h: 60 }, damage: 36 },
+      ],
+      behaviors: [
+        { type: 'dash', from: 5, to: 18, dx: 3000, dy: -25000, stopOnContact: false },
+        { type: 'landing', frame: 19 },
       ],
     },
     downS: {
@@ -251,23 +315,24 @@ export const doge: CharacterDef = {
       behaviors: [{ type: 'invuln', from: 1, to: 14 }],
     },
     airS: {
-      name: 'Meteor Bonk',
+      name: 'Head Bonk',
       kind: 'special',
-      startup: 8,
-      active: 22,
-      recovery: 16,
-      damage: 75,
+      startup: 6,
+      active: 14,
+      recovery: 14,
+      damage: 65,
       guard: 'mid',
-      hitstun: 0,
-      blockstun: 18,
+      hitstun: 24,
+      blockstun: 16,
       pushHit: 0,
-      pushBlock: 26,
-      hitstop: 10,
-      knockdown: true,
+      pushBlock: 20,
+      hitstop: 8,
+      knockdown: false,
       launch: 0,
-      spike: 1200,
-      hitboxes: [{ from: 9, to: 30, box: { x: 6, y: 20, w: 54, h: 60 } }],
-      behaviors: [{ type: 'dash', from: 9, to: 30, dx: 7000, dy: -26000, stopOnContact: false }],
+      // trúng thì nảy lên đánh tiếp; dùng lần hai trong một combo thì đối thủ ngã
+      bounceUp: 850,
+      hitboxes: [{ from: 7, to: 20, box: { x: -20, y: -20, w: 60, h: 84 } }],
+      behaviors: [{ type: 'dash', from: 7, to: 20, dx: 2000, dy: -24000, stopOnContact: false }],
     },
     ult: {
       name: 'SWOLE MODE!!!',

@@ -22,7 +22,7 @@ test.each([
   const s = fight(who, 'gigachad', { gap: 40 });
   run(s, 1, key);
   runUntil(s, lastTouch('hit', who, key));
-  if (onHit === null) runUntil(s, (q) => q.fighters[1].action === 'falling');
+  if (onHit === null) runUntil(s, (q) => q.fighters[1].action === 'falling' || q.fighters[1].action === 'knockdown');
   else expect(advantage(s, 0)).toBe(onHit);
   const b = fight(who, 'gigachad', { gap: 40 });
   run(b, 1, key, DOWN);

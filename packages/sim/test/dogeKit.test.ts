@@ -40,15 +40,9 @@ test('các mốc đánh của cảnh tăng dần và nằm trong cảnh', () => 
   expect(at).toEqual([...at].sort((a, b) => a - b));
   expect(at.at(-1)).toBeLessThan(c.duration);
 });
-test('Much Zoom và tên lửa: trúng gần thì đủ ba nhịp', () => {
-  for (const [key, damage] of [
-    [RIGHT | SKILL, 80],
-    [UP | SKILL, 110],
-  ] as const) {
-    const s = fight('doge', 'gigachad', { gap: 40 });
-    s.fighters[0].haste = 200;
-    run(s, 1, key);
-    const events = run(s, 90);
-    expect([count(events, 'hit'), 1100 - s.fighters[1].hp]).toEqual([3, damage]);
-  }
+test('tên lửa: trúng gần thì đủ ba nhịp', () => {
+  const s = fight('doge', 'gigachad', { gap: 40 });
+  run(s, 1, UP | SKILL);
+  const events = run(s, 90);
+  expect([count(events, 'hit'), 1100 - s.fighters[1].hp]).toEqual([3, 110]);
 });

@@ -29,12 +29,6 @@ describe('Doge', () => {
     run(s, left);
     expect([s.fighters[0].haste, runOf(s.fighters[0])]).toEqual([0, 430]);
   });
-  test('đang Zoomies bấm A/D + U ra Much Zoom ba nhịp', () => {
-    const s = fight('doge', 'gigachad', { gap: 90 });
-    cast(s, RIGHT | SKILL);
-    const e = [...run(s, 1, RIGHT | SKILL), ...run(s, 60)];
-    expect(e.filter((x) => x.type === 'hit' && x.move === 'extra')).toHaveLength(3);
-  });
   test('Doge giả: đối thủ chạm vào thì nổ, đỡ được, mỗi người một con', () => {
     const s = fight('doge', 'gigachad', { gap: 200 });
     cast(s, DOWN | SKILL);
