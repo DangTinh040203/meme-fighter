@@ -31,14 +31,27 @@ async function enter(page: Page, right: number) {
   };
 }
 
-test('Doge bấm phím thật: Zoomies, Much Zoom, Doge giả, Snack Break, Swole Doge', async ({ page }) => {
+test('Doge bấm phím thật: Boomerbone + Fetch!, tên lửa + Bad Landing, Zoomies, Doge giả, Snack, Swole Doge', async ({ page }) => {
   const g = await enter(page, 0);
+  await g.place(300);
+  await page.keyboard.press('KeyU', { delay: 40 });
+  await g.until('s.projectiles.length > 0');
+  await g.photo('doge-bone');
+  await page.keyboard.press('KeyU', { delay: 40 }); // chụp hình lâu hơn thì lỡ nhịp
+  await g.until(`me.move === 'extra'`);
+  await g.photo('doge-fetch');
+  await g.calm();
+  await g.place(45);
+  await g.chord('KeyW', 'KeyU');
+  await g.until('me.y > 0 && me.actionFrame >= 14');
+  await page.keyboard.press('KeyU', { delay: 40 });
+  await g.until(`me.move === 'extra2'`);
+  await g.photo('doge-dive');
+  await g.calm();
   await g.place(120);
   await g.chord('KeyD', 'KeyU');
   await g.until('me.haste > 0');
-  await page.keyboard.press('KeyU', { delay: 40 }); // chụp hình ở đây là lỡ nhịp bấm tiếp
-  await g.until(`me.move === 'extra'`);
-  await g.photo('doge-extra');
+  await g.photo('doge-zoomies');
   await g.calm();
   await g.place(300);
   await g.chord('KeyS', 'KeyU');
@@ -64,6 +77,28 @@ test('Doge bấm phím thật: Zoomies, Much Zoom, Doge giả, Snack Break, Swol
   await g.photo('doge-form-air');
   await g.calm();
   await g.photo('doge-swole');
+  // bốn chiêu của Swole Doge
+  await g.place(220);
+  await page.keyboard.press('KeyU', { delay: 40 });
+  await g.until('s.projectiles.length > 0');
+  await g.photo('swole-wave');
+  await g.calm();
+  await g.place(200);
+  await g.chord('KeyD', 'KeyU');
+  await g.until(`me.move === 'forwardS' && me.actionFrame >= 18`);
+  await g.photo('swole-train');
+  await g.calm();
+  await g.place(70);
+  await g.chord('KeyW', 'KeyU');
+  await g.until(`me.move === 'upS' && me.actionFrame >= 20`);
+  await g.photo('swole-tornado');
+  await g.calm();
+  await g.place(220);
+  await g.chord('KeyS', 'KeyU');
+  await g.until(`me.move === 'downS' && me.y > 8000`);
+  await g.photo('swole-stomp');
+  await g.until(`me.move === 'downS' && me.actionFrame >= 26`);
+  await g.photo('swole-stomp-land');
   expect(g.errors).toEqual([]);
 });
 
