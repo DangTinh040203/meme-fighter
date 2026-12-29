@@ -7,7 +7,8 @@ export interface Part { in?: string; at: Vec; z: number; art: Readonly<Record<st
 export type Bone = (len: number) => Art;
 /** Tay hoặc chân: hai xương nối từ khớp `at` (trong part `in`) tới điểm đích của pose; xa quá thì xương tự dài ra. */
 export interface Limb { in: string; at: Vec; z: number; len: Vec; bend: 1 | -1; bones: readonly [Bone, Bone]; end: Readonly<Record<string, Art>>; flat?: boolean }
-export interface Rig { ink: string; line: number; parts: Readonly<Record<string, Part>>; limbs: Readonly<Record<string, Limb>> }
+/** `picture`: mỗi dáng là một tấm ảnh trọn người (part `body`), chỉ `root` cử động. */
+export interface Rig { ink: string; line: number; picture?: true; parts: Readonly<Record<string, Part>>; limbs: Readonly<Record<string, Limb>> }
 export interface PartPose { move?: Vec; rot?: number; scale?: number | Vec; art?: string; z?: number; hide?: boolean }
 export interface LimbPose { to?: Vec; bend?: 1 | -1; rot?: number; art?: string; size?: number; z?: number; hide?: boolean }
 /** Tên part/limb -> thay đổi so với rig. `root` xoay/dời/bóp cả hình quanh (0,0). */

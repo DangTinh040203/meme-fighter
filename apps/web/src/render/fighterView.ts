@@ -4,7 +4,7 @@ import fxSheet from '../art/fx/sheet.json' with { type: 'json' };
 import fxSprites from '../art/fx/sprites.png';
 import { skins } from '../characters/skins.ts';
 import type { Stage } from '../stages.ts';
-import { lookOf, spriteAt } from './animation.ts';
+import { drawnAt, lookOf, spriteAt } from './animation.ts';
 import type { SheetInfo } from './animation.ts';
 import { VIEW } from './coords.ts';
 import { ghostsAt, warpAt } from './motion.ts';
@@ -65,10 +65,13 @@ export class FighterView {
   /** `landed`: số khung từ lúc chạm đất gần nhất, để bẹp người xuống rồi nảy lại. */
   update(s: Readonly<GameState>, landed: number, slip = { x: 0, y: 0 }): void {
     const f = s.fighters[this.#i],
-      c = arts[f.char].cell,
+      art = arts[f.char],
+      c = art.cell,
+      px = 1 / (art.scale ?? 2),
       at = spriteAt(arts, s, this.#i),
       v = { ...at, x: at.x + slip.x, y: at.y + slip.y }, // slip: vị trí vẽ lùi lại giữa hai nhịp
       w = warpAt(s, this.#i, landed),
+      d = drawnAt(art, at.frame),
       key = lookOf(s, this.#i);
     if (this.#key !== key) {
       this.#key = key;
@@ -77,10 +80,10 @@ export class FighterView {
       for (const g of this.#ghosts) g.setTintMode(Phaser.TintModes.FILL).setTint(color);
     }
     this.#img
-      .setFrame(v.frame, false, false)
-      .setPosition(v.x + w.dx, VIEW.floorY - v.y)
-      .setScale(v.flip * 0.5 * w.sx, 0.5 * w.sy)
-      .setAngle(v.angle);
+      .setFrame(d.frame, false, false)
+      .setPosition(v.x + w.dx + d.x * v.flip, VIEW.floorY - v.y + d.y)
+      .setScale(v.flip * px * w.sx * d.sx, px * w.sy * d.sy)
+      .setAngle(v.angle + d.angle * v.flip);
     this.#img.setTintMode(v.flash ? Phaser.TintModes.FILL : Phaser.TintModes.MULTIPLY).setTint(0xffffff);
     this.#img.setDepth(f.action === 'move' ? 11 : 10);
     const ghosts = ghostsAt(s, this.#i);
@@ -89,9 +92,10 @@ export class FighterView {
       img.setVisible(!!g);
       if (!g) return;
       img
-        .setFrame(v.frame, false, false)
-        .setPosition(v.x + g.x, VIEW.floorY - v.y - g.y)
-        .setScale(v.flip * 0.5 * g.scale, 0.5 * g.scale)
+        .setFrame(d.frame, false, false)
+        .setPosition(v.x + g.x + d.x * v.flip, VIEW.floorY - v.y - g.y + d.y)
+        .setScale(v.flip * px * g.scale * d.sx, px * g.scale * d.sy)
+        .setAngle(v.angle + d.angle * v.flip)
         .setAlpha(g.alpha);
     });
     this.#shadow
