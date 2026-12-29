@@ -27,12 +27,39 @@ export interface Stage {
 }
 /** Thêm sân thì thêm một dòng ở đây: màn chọn, thẻ VS và trận đấu tự nhận. */
 export const stages: readonly [Stage, ...Stage[]] = [
-  { id: 'alley', name: 'Iced Tea Alley', rule: 'Delivery bike coming through. Jump it or block!', image: alley, thumb: alleyThumb },
+  {
+    id: 'alley',
+    name: 'Iced Tea Alley',
+    rule: 'Delivery bike coming through. Jump it or block!',
+    image: alley,
+    thumb: alleyThumb,
+  },
   { id: 'gym', name: 'Okayest Gym', rule: 'The floor moves. Leg day is every day.', image: gym, thumb: gymThumb },
   { id: 'launchpad', name: 'To The Moon', rule: 'Low gravity. Much float. Very moon.', image: launchpad, thumb: launchpadThumb },
-  { id: 'rink', name: 'Brain Freeze Mart', rule: 'Icy floor. Stopping is optional.', music: 'launchpad', image: rink, thumb: rinkThumb },
-  { id: 'flood', name: 'Soggy Street', rule: 'Ankle-deep water. Everyone is slow.', music: 'heist', image: flood, thumb: floodThumb },
-  { id: 'fine', name: 'Totally Fine', rule: 'Room on fire. Health drains. This is fine.', music: 'mode', image: fine, thumb: fineThumb },
+  {
+    id: 'rink',
+    name: 'Brain Freeze Mart',
+    rule: 'Icy floor. Stopping is optional.',
+    music: 'launchpad',
+    image: rink,
+    thumb: rinkThumb,
+  },
+  {
+    id: 'flood',
+    name: 'Soggy Street',
+    rule: 'Ankle-deep water. Everyone is slow.',
+    music: 'heist',
+    image: flood,
+    thumb: floodThumb,
+  },
+  {
+    id: 'fine',
+    name: 'Totally Fine',
+    rule: 'Room on fire. Health drains. This is fine.',
+    music: 'mode',
+    image: fine,
+    thumb: fineThumb,
+  },
 ];
 /** Luật của một trận mới. Tập luyện thì sân phẳng, không có gì phá đám. */
 export const rulesFor = (mode: 'versus' | 'training' | 'cpu', stage: Stage): Partial<Rules> =>

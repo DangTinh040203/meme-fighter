@@ -4,6 +4,7 @@ import type { GameState, HazardSpot } from '@meme/sim';
 import { VIEW } from './coords.ts';
 import { fxFrame, fxImage } from './fighterView.ts';
 import { fxAt } from './fxSheets.ts';
+import { pillarAt } from './pillar.ts';
 
 /** Bề ngang một bước mũi tên trên băng chuyền, px */
 const STEP = 40;
@@ -14,16 +15,12 @@ const wrap = (v: number, n: number): number => ((v % n) + n) % n;
 /** Đặt một hình của ảnh `fx-arena` lên, đúng gốc và đúng cỡ; `flip` -1 là quay sang trái. */
 function show(img: Phaser.GameObjects.Image, name: string, flip: number): void {
   const look = fxAt(name);
-  img.setTexture(look.texture).setFrame(look.frame, false, false).setOrigin(look.ox, look.oy).setScale(flip * look.px, look.px);
+  img
+    .setTexture(look.texture)
+    .setFrame(look.frame, false, false)
+    .setOrigin(look.ox, look.oy)
+    .setScale(flip * look.px, look.px);
 }
-/** Lửa phụt theo thời gian: nứt sàn, bốc cao, rồi tàn. */
-export function pillarAt(t: number, life: number): string {
-  if (t < 4) return 'pillar1';
-  if (t >= life - 8) return 'pillar6';
-  if (t < 8) return 'pillar2';
-  return `pillar${3 + (Math.trunc(t / 5) % 3)}`;
-}
-
 /** Vẽ luật riêng của sân. Mọi thứ tính từ trạng thái trận; chỉ nhớ lúc chạm đất để té nước. */
 export class ArenaView {
   #floor: Phaser.GameObjects.Graphics;
@@ -61,7 +58,11 @@ export class ArenaView {
         .setDepth(DEPTH.sign + 0.1)
         .setVisible(false),
     );
-    this.#rule = scene.add.text(320, 172, '', { ...style, fontSize: 15 }).setOrigin(0.5).setDepth(29).setVisible(false);
+    this.#rule = scene.add
+      .text(320, 172, '', { ...style, fontSize: 15 })
+      .setOrigin(0.5)
+      .setDepth(29)
+      .setVisible(false);
   }
 
   update(s: Readonly<GameState>, rule: string, calm: boolean): void {
@@ -101,7 +102,9 @@ export class ArenaView {
       y = VIEW.floorY - 3,
       offset = wrap(Math.trunc(s.arenaClock * (ARENAS.gym.belt.push / 100) * (dir || 1)), STEP);
     g.fillStyle(0x15121c, 0.72).fillRect(0, y, VIEW.width, 24);
-    g.fillStyle(0xb8a8d8, 0.55).fillRect(0, y, VIEW.width, 1.5).fillRect(0, y + 22.5, VIEW.width, 1.5);
+    g.fillStyle(0xb8a8d8, 0.55)
+      .fillRect(0, y, VIEW.width, 1.5)
+      .fillRect(0, y + 22.5, VIEW.width, 1.5);
     for (let x = offset - STEP; x < VIEW.width + STEP; x += STEP) {
       g.lineStyle(1.5, 0x6a5f86, 0.7).lineBetween(x, y + 2, x, y + 22);
       if (!dir) continue; // đang nghỉ: không có mũi tên
@@ -136,14 +139,21 @@ export class ArenaView {
       if (f.y === 0 && Math.abs(f.vx) > 40) {
         const back = f.vx > 0 ? -1 : 1;
         for (let k = 0; k < 3; k++)
-          near.lineStyle(1.5, 0xffffff, 0.75 - k * 0.2).lineBetween(x + back * (10 + k * 9), feet + 1 + k, x + back * (22 + k * 11), feet + 1 + k);
+          near
+            .lineStyle(1.5, 0xffffff, 0.75 - k * 0.2)
+            .lineBetween(x + back * (10 + k * 9), feet + 1 + k, x + back * (22 + k * 11), feet + 1 + k);
       }
     });
   }
 
   #flood(g: Phaser.GameObjects.Graphics, s: Readonly<GameState>, t: number): void {
     const top = VIEW.floorY - 6;
-    g.fillGradientStyle(0x4a86c8, 0x4a86c8, 0x14233f, 0x14233f, 0.38, 0.38, 0.55, 0.55).fillRect(0, top, VIEW.width, VIEW.height - top);
+    g.fillGradientStyle(0x4a86c8, 0x4a86c8, 0x14233f, 0x14233f, 0.38, 0.38, 0.55, 0.55).fillRect(
+      0,
+      top,
+      VIEW.width,
+      VIEW.height - top,
+    );
     // mép nước gợn liền một đường, và vài vệt sáng trôi
     g.lineStyle(1.2, 0xcfe4ff, 0.6).beginPath().moveTo(0, top);
     for (let x = 0; x <= VIEW.width; x += 16) g.lineTo(x, top + Math.sin(t / 18 + x / 23) * 1.4);
@@ -168,11 +178,16 @@ export class ArenaView {
       if (moving)
         for (let r = 0; r < 4; r++) {
           const p = wrap(s.frame + r * 4, 16) / 16;
-          g.fillStyle(0xdcecff, 0.8 * (1 - p)).fillCircle(x - f.facing * (6 + p * 18 + r * 3), VIEW.floorY - 5 - Math.sin(p * Math.PI) * 9, 1.4);
+          g.fillStyle(0xdcecff, 0.8 * (1 - p)).fillCircle(
+            x - f.facing * (6 + p * 18 + r * 3),
+            VIEW.floorY - 5 - Math.sin(p * Math.PI) * 9,
+            1.4,
+          );
         }
       const age = s.frame - this.#landed[i];
       if (age >= 0 && age < 18)
-        this.#splash[i]!.setVisible(true)
+        this.#splash
+          [i]!.setVisible(true)
           .setTexture('fx')
           .setFrame(fxFrame(`water${1 + Math.trunc(age / 3)}`), false, false)
           .setPosition(x, VIEW.floorY - 3)
@@ -189,7 +204,11 @@ export class ArenaView {
     for (const f of s.fighters) {
       if (f.hp <= floor) continue;
       for (let k = 0; k < 3; k++)
-        g.fillStyle(0xff7a1a, 0.9 * (1 - age / 18)).fillCircle(f.x / 100 + (k - 1) * 9, VIEW.floorY - f.y / 100 - 30 - k * 9 - age * 0.8, 1.6);
+        g.fillStyle(0xff7a1a, 0.9 * (1 - age / 18)).fillCircle(
+          f.x / 100 + (k - 1) * 9,
+          VIEW.floorY - f.y / 100 - 30 - k * 9 - age * 0.8,
+          1.6,
+        );
     }
   }
 
@@ -200,7 +219,14 @@ export class ArenaView {
       const edge = p.dir === 1 ? 0 : VIEW.width,
         grow = Math.min(1, p.age / 40),
         at = edge + p.dir * 26;
-      g.fillStyle(0xfff2a8, 0.16 + 0.12 * grow).fillTriangle(edge, floor - 34, edge + p.dir * (60 + 70 * grow), floor, edge, floor);
+      g.fillStyle(0xfff2a8, 0.16 + 0.12 * grow).fillTriangle(
+        edge,
+        floor - 34,
+        edge + p.dir * (60 + 70 * grow),
+        floor,
+        edge,
+        floor,
+      );
       for (let i = 0; i < 4; i++) {
         const k = wrap(p.age + i * 9, 36) / 36;
         g.fillStyle(0xd8c8b0, 0.6 * (1 - k)).fillCircle(edge + p.dir * (6 + k * 38), floor - 4 - k * 12 - i, 3 + k * 6);
@@ -209,8 +235,7 @@ export class ArenaView {
       return;
     }
     const bob = calm ? 0 : Math.abs(Math.sin(p.age * 0.7)) * 2;
-    this.#props[0]!.setVisible(true)
-      .setPosition(p.x / 100, floor - bob);
+    this.#props[0]!.setVisible(true).setPosition(p.x / 100, floor - bob);
     show(this.#props[0]!, Math.trunc(p.age / 6) % 2 ? 'bike2' : 'bike1', p.dir);
     for (let i = 0; i < 3; i++) {
       const k = wrap(p.age + i * 5, 15) / 15;
@@ -245,7 +270,8 @@ export class ArenaView {
     }
     const t = p.age - h.warn;
     g.fillStyle(0xff7a1a, 0.45).fillEllipse(x, floor, wide + 12, 12);
-    this.#props[i]!.setVisible(true)
+    this.#props
+      [i]!.setVisible(true)
       .setPosition(x, floor + 3)
       .setAlpha(0.92);
     show(this.#props[i]!, pillarAt(t, h.life), i ? -1 : 1);
