@@ -37,7 +37,7 @@ export function catSource(cuts: Cuts, def: CharacterDef): PictureSource {
       ...flat('upper', [1, 2, 3, 4, 5]),
       ...flat('rush', [0, 1, 7]), fly0: pic('rush_3', [6, -6]), fly1: pic('rush_4', [6, -8]), fly2: pic('rush_5', [6, -8]), clap: hit('neutralS', 'rush_6'), rushEnd: pic('rush_6', [2, 0]),
       ...flat('palm', [0, 1, 5, 6, 7]), yell: hit('downS', 'palm_2', [0, 0], 0, 1, 10), yell2: hit('downS', 'palm_3', [0, 0], 0, 1.03, 10), roar: pic('palm_4', [2, 0], 0, 1.06), roar2: pic('palm_4', [3, 0], 0, [1.1, 1.03]),
-      orb0: pic('orb_0'), orb1: pic('orb_1'), orb2: pic('orb_2', [-3, 0]), orbHit: hit('upS', 'orb_3', [0, 0], 0, 1, 14), orbUp: hit('upS', 'orb_4', [0, 0], 4, 1, 14), orbUp2: hit('upS', 'orb_5', [0, 0], 0, 1, 14), orbUp3: hit('upS', 'orb_6', [0, 0], -4, 1, 14), orb7: pic('orb_7'),
+      orb0: pic('orb_0'), orb1: pic('orb_1'), orb2: pic('orb_2', [-3, 0]), orbHit: hit('upS', 'orb_3', [0, 0], 0, 1, 14), snatch: hit('super', 'sky_6', [0, 0], 0, 1, 40), orbUp: hit('upS', 'orb_4', [0, 0], 4, 1, 14), orbUp2: hit('upS', 'orb_5', [0, 0], 0, 1, 14), orbUp3: hit('upS', 'orb_6', [0, 0], -4, 1, 14), orb7: pic('orb_7'),
       big0: pic('moon_2', [-3, 0]), big1: pic('moon_3', [-4, 0]), bigHit: hit('extra2', 'moon_4', [0, 0], 0, 1.04), bigEnd: pic('moon_4', [4, 0], 6),
       ...flat('hurl', [0, 1, 2, 3, 4, 5, 6, 7]),
       lift0: pic('moon_0'), lift1: pic('moon_1'), lift1b: pic('moon_1', [0, 0], 0, [1.03, 0.97]), leap: pic('moon_2', [4, -10]), leap2: pic('moon_3', [4, -16]), smash0: hit('support', 'moon_4', [0, -8]), smash1: hit('support', 'moon_5'), smash2: pic('moon_6', [6, 0]), smash3: pic('moon_7'),
@@ -77,7 +77,7 @@ export function catSource(cuts: Cuts, def: CharacterDef): PictureSource {
       ult: { startup: ['rush0', 'rush1'], active: ['charge0', 'charge1', 'charge2', 'charge1', 'charge0', 'charge1', 'charge2', 'blast', 'blast'], recovery: ['blast', 'rushEnd', 'rush7', 'power7', 'idle1'] },
       airUlt: { startup: ['hurl0', 'hurl1'], active: ['hurl2'], recovery: ['hurl3', 'hurl3', 'hurl4', 'hurl4', 'jump5', 'jump6', 'land', 'land'] },
       // chắp tay gọi phân thân, rồi ngồi thiền xoay tròn giữa đám mèo
-      super: { startup: ['sign0', 'sign1'], active: { poses: [...whirl, 'lotus', 'lotus2'], each: 3 }, recovery: ['sky', 'power3', 'win4', 'win4', 'idle1'] },
+      super: { startup: ['sign0', 'sign1'], active: ['snatch'], recovery: ['sky', 'power3', 'win4', 'win4', 'idle1'] },
     },
   };
 }

@@ -67,7 +67,8 @@ describe.each([0, 1] as const)('Doge là người chơi %i', (p) => {
     const x = s.fighters[p].x;
     s.fighters[p].chainFrom = 'j3';
     s.fighters[p].chainLeft = 10;
-    const e = go(s, 40, ATTACK);
+    const e = go(s, 1, ATTACK);
+    e.push(...go(s, 39));
     expect(Math.abs(s.fighters[p].x - x)).toBe(12000);
     expect([hitsOf(e), s.fighters[p].y, s.fighters[p].action]).toEqual([0, 0, 'idle']);
   });
@@ -122,7 +123,8 @@ describe.each([0, 1] as const)('Doge là người chơi %i', (p) => {
     go(lazy, 1, SKILL, DOWN);
     expect(hitsOf(go(lazy, 120, 0, DOWN))).toBe(1);
     const t = match(400);
-    go(t, 45, SKILL);
+    go(t, 1, SKILL);
+    go(t, 44);
     expect(t.projectiles).toHaveLength(1);
     go(t, 1, SKILL);
     expect(t.fighters[p].move).toBeNull();
@@ -164,6 +166,7 @@ describe.each([0, 1] as const)('Doge là người chơi %i', (p) => {
     go(s, 20);
     expect(s.fighters[p].haste).toBeGreaterThan(0);
     expect(lost(s)).toBe(0);
+    go(s, 40); // cùng một chiêu phải nghỉ xong mới ra lại được
     go(s, 1, TOWARD | SKILL);
     expect(s.fighters[p].move).toBe('forwardS');
   });
@@ -208,7 +211,7 @@ describe.each([0, 1] as const)('Doge là người chơi %i', (p) => {
     expect([far.objects.length, lost(far)]).toEqual([1, 0]);
     const s = match(40);
     go(s, 60, DOWN | SKILL);
-    expect([s.objects.length, lost(s)]).toEqual([0, 70]);
+    expect([s.objects.length, lost(s)]).toEqual([0, 60]);
     const b = match(40);
     expect(blocksOf(go(b, 60, DOWN | SKILL, DOWN), 'downS')).toBe(1);
   });
@@ -395,7 +398,7 @@ describe.each([0, 1] as const)('Doge là người chơi %i', (p) => {
       expect(lost(s)).toBeGreaterThanOrEqual(300);
       const t = formed(40);
       go(t, 70, TOWARD | ATTACK, DOWN);
-      expect(lost(t)).toBe(75);
+      expect(lost(t)).toBe(60);
       const miss = formed(300, METER_MAX);
       go(miss, 100, DOWN | SUPER);
       expect(lost(miss)).toBe(0);

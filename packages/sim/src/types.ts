@@ -136,6 +136,8 @@ export interface CharacterDef {
   noAirJump?: true;
   /** chuỗi J dưới đất, bỏ trống = j1 j2 j3 j4 */
   chain?: readonly MoveId[];
+  /** hai nút cùng ra một chiêu thì chờ chung: đòn này tính là đòn kia */
+  sameAs?: Partial<Record<MoveId, MoveId>>;
   /** các đòn được dùng hai lần trong một combo, thay vì một */
   twice?: readonly MoveId[];
   /** một combo dài tối đa mấy đòn; bỏ trống = COMBO_MOVES_MAX */
@@ -201,6 +203,15 @@ export interface FighterState {
   bufAge: number;
   /** nút I đang chờ là của cú nhảy (K bấm trước hoặc cùng lúc): phải rời đất rồi mới ra */
   bufJump: boolean;
+  /** nút đang chờ là do giữ phím chứ không phải vừa bấm */
+  bufHeld: boolean;
+  /** đòn đang ra là do giữ phím: J không tự gồng */
+  repeated: boolean;
+  /** J và U đã giữ được bao nhiêu khung */
+  heldJ: number;
+  heldU: number;
+  /** lúc sớm nhất (theo `arenaClock`, không tính khung đứng hình) mà từng chiêu ra lại được; đổi thì thay cả bảng, đừng sửa tại chỗ */
+  readyAt: Readonly<Partial<Record<MoveId, number>>>;
   /** tuyệt chiêu mặt đất vừa ra từ thế rảnh tay: K tới trễ một hai khung vẫn đổi sang nhảy được */
   jumpGrace: boolean;
   /** đòn vừa ra trong chuỗi J J J, còn bao nhiêu khung để bấm tiếp */

@@ -14,6 +14,7 @@ const blink = (name: string, box: HitWindow['box'], change: Partial<MoveDef> = {
   launch: 0,
   hitstop: 4,
   stamina: 120,
+  frees: true, // chớp trúng là đá lên trời được ngay
   hitboxes: beats(3, 9, 4, 3, box),
   behaviors: [
     { type: 'invuln', from: 1, to: 8 },
@@ -27,8 +28,22 @@ export const overdrive: CharacterDef = {
   ...oiia,
   run: faster(oiia.run),
   dash: faster(oiia.dash),
+  sameAs: {},
   moves: {
     ...m,
+    // tự mình đá bổng đối thủ rồi bay theo: U là khoan luôn trên trời
+    launch: {
+      ...m.launch,
+      name: 'Moon Boot',
+      startup: 5,
+      active: 4,
+      recovery: 6,
+      damage: 40,
+      hitstop: 9,
+      freeInAir: true,
+      hitboxes: [{ from: 6, to: 9, box: { x: -14, y: 0, w: 78, h: 104 } }],
+      behaviors: [{ type: 'dash', from: 7, to: 16, dx: 1200, dy: 11500, stopOnContact: false }],
+    },
     // con quay nhỏ bay xa, chạm người thì nổ thành vòm khoan nhiều nhịp
     neutralS: {
       ...m.extra,
@@ -81,16 +96,24 @@ export const overdrive: CharacterDef = {
     },
     airS: {
       ...m.airS,
-      name: 'Surprise Kick',
-      startup: 8,
-      active: 8,
+      name: 'Sky Spinner',
+      startup: 6,
+      active: 24,
       recovery: 14,
-      damage: 60,
+      damage: 12,
       hitstun: 30,
+      hitstop: 3,
+      finishStop: 14,
       stamina: 120,
-      spike: 1100,
-      hitboxes: [{ from: 9, to: 16, box: { x: -10, y: -24, w: 62, h: 70 } }],
-      behaviors: [{ type: 'teleport', frame: 6, gap: 30, rise: 26, to: 'far' }],
+      knockdown: true,
+      juggle: false,
+      spike: 1500,
+      carries: { x: 32, y: 2 },
+      hitboxes: [...beats(5, 7, 4, 3, { x: -14, y: -26, w: 74, h: 96 }), { from: 27, to: 30, box: { x: -18, y: -34, w: 88, h: 110 }, damage: 46 }],
+      behaviors: [
+        { type: 'hover', from: 1, to: 30, minY: 0 },
+        { type: 'teleport', frame: 4, gap: 30, rise: 4, to: 'far' },
+      ],
     },
     support: {
       ...m.support,
@@ -123,10 +146,6 @@ export const overdrive: CharacterDef = {
     super: {
       ...m.super,
       name: 'OIIA Till Sunrise',
-      behaviors: [
-        { type: 'invuln', from: 1, to: 73 },
-        { type: 'multiHitField', from: 10, duration: 63, hits: 10, interval: 7, damage: 34 },
-      ],
     },
   },
 };

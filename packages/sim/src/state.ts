@@ -79,6 +79,11 @@ export function createFighter(char: CharacterId, i: PlayerIndex, meter: number):
     bufDir: 0,
     bufAge: 0,
     bufJump: false,
+    bufHeld: false,
+    repeated: false,
+    heldJ: 0,
+    heldU: 0,
+    readyAt: {},
     jumpGrace: false,
     chainFrom: null,
     chainLeft: 0,
@@ -122,6 +127,7 @@ export function createMatch(p1: CharacterId, p2: CharacterId, rules: Partial<Rul
     events: [],
   };
 }
+const copy = (f: FighterState): FighterState => ({ ...f, readyAt: { ...f.readyAt } });
 export function cloneState(s: GameState): GameState {
   return {
     ...s,
@@ -129,7 +135,7 @@ export function cloneState(s: GameState): GameState {
     cinematic: s.cinematic ? { ...s.cinematic } : null,
     rules: { ...s.rules },
     arenaStruck: [s.arenaStruck[0], s.arenaStruck[1]],
-    fighters: [{ ...s.fighters[0] }, { ...s.fighters[1] }],
+    fighters: [copy(s.fighters[0]), copy(s.fighters[1])],
     projectiles: s.projectiles.map((p) => ({ ...p })),
     objects: s.objects.map((o) => ({ ...o })),
     events: s.events.map((e) => ({ ...e })),

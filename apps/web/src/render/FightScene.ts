@@ -243,10 +243,13 @@ export class FightScene extends Phaser.Scene {
       }
       if (x.kind === 'flash') return true;
       const list = SPRITES[x.kind],
-        z = FX * ((x.scale ?? 1) + ((x.grow ?? x.scale ?? 1) - (x.scale ?? 1)) * easeOut(k)),
+        look = fxAt(list[Math.min(list.length - 1, Math.trunc(k * list.length))]!),
+        z = look.px * ((x.scale ?? 1) + ((x.grow ?? x.scale ?? 1) - (x.scale ?? 1)) * easeOut(k)),
         dir = x.dir ?? 1;
       (l.obj as Phaser.GameObjects.Image)
-        .setFrame(fxFrame(list[Math.min(list.length - 1, Math.trunc(k * list.length))]!), false, false)
+        .setTexture(look.texture)
+        .setFrame(look.frame, false, false)
+        .setOrigin(look.ox, look.oy)
         .setTint(x.tint ?? 0xffffff)
         .setScale(dir * z, z * (x.flat ?? 1))
         .setAngle(dir * (x.angle ?? 0))
@@ -395,7 +398,8 @@ export class FightScene extends Phaser.Scene {
           )
           .setScale(flip * look.px * z * look.sx, look.px * z * look.sy)
           .setAngle(flip * ((x.angle ?? 0) + (x.spin ?? 0) * t + look.angle))
-          .setAlpha(x.fade ? 1 - p : 1)
+          .setAlpha((x.alpha ?? 1) * (x.fade ? 1 - p : 1))
+          .setBlendMode(x.glow ? Phaser.BlendModes.ADD : Phaser.BlendModes.NORMAL)
           .setDepth(x.behind ? 9 : 22);
       });
     });
@@ -463,9 +467,7 @@ export class FightScene extends Phaser.Scene {
               resolution: 2,
             })
             .setOrigin(0.5)
-        : fxImage(this)
-            .setFrame(fxFrame(SPRITES[spec.kind][0]!), false, false)
-            .setPosition(x + (spec.side ?? 0), VIEW.floorY - y - (spec.up ?? 0));
+        : fxImage(this).setPosition(x + (spec.side ?? 0), VIEW.floorY - y - (spec.up ?? 0));
     // chữ dài cỡ nào cũng nằm trọn trong màn hình
     if (spec.kind === 'word') obj.setX(Math.max(obj.width / 2 + 6, Math.min(634 - obj.width / 2, x)));
     obj.setDepth(spec.behind ? 9 : spec.kind === 'streak' ? 29 : 30).setData('y', wordY);

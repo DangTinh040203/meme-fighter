@@ -4,6 +4,7 @@ import { easeOut } from './motion.ts';
 import type { Shot } from './motion.ts';
 import { skins } from '../characters/skins.ts';
 import { lookOf } from './animation.ts';
+import { METER_BARS } from '@meme/sim';
 import type { GameState } from '@meme/sim';
 import { nameOf } from './forms.ts';
 import type { HudView } from './hudModel.ts';
@@ -21,7 +22,7 @@ const INK = 0x1b1030,
 /** Mọi toạ độ viết cho bên trái, bên phải là ảnh gương. */
 const HP = { x: 46, y: 10, w: 244, h: 15, cut: 6 },
   STAMINA = { x: 52, y: 29.5, w: 150, h: 4, cut: 2 },
-  METER = { x: 12, y: 338, w: 56, h: 11, cut: 5, gap: 4 },
+  METER = { x: 12, y: 338, w: 41, h: 11, cut: 5, gap: 4 },
   FACE = { x: 6, y: 6, size: 36 };
 /** trộn hai màu, k = 0..1 */
 function mix(a: number, b: number, k: number): number {
@@ -138,22 +139,22 @@ export class HudDraw {
       const st = v.stamina[i];
       bar(g, INK, STAMINA, 0, 1, 2);
       bar(g, st < 0.3 ? mix(RED, 0xffffff, beat * 0.5) : JADE, STAMINA, 0, st);
-      // ba vạch nộ, vạch đầy thì sáng lên theo nhịp
-      for (let k = 0; k < 3; k++) {
+      // bốn vạch nộ, vạch đầy thì sáng lên theo nhịp; đủ ba là tung được đại chiêu
+      for (let k = 0; k < METER_BARS; k++) {
         const box = { ...METER, x: METER.x + k * (METER.w + METER.gap) },
-          part = Math.max(0, Math.min(1, v.meter[i] * 3 - k)),
+          part = Math.max(0, Math.min(1, v.meter[i] * METER_BARS - k)),
           full = part >= 1;
-        if (full) bar(g, v.bars[i] === 3 ? MANGO : SUPER, box, 0, 1, 3.5 + beat * 1.5, 0.55);
+        if (full) bar(g, v.bars[i] >= 3 ? MANGO : SUPER, box, 0, 1, 3.5 + beat * 1.5, 0.55);
         bar(g, INK, box, 0, 1, 2.2);
         bar(g, EMPTY, box);
-        const c = full ? mix(v.bars[i] === 3 ? MANGO : SUPER, 0xffffff, beat * 0.55) : 0x2b7fc4;
+        const c = full ? mix(v.bars[i] >= 3 ? MANGO : SUPER, 0xffffff, beat * 0.55) : 0x2b7fc4;
         bar(g, c, box, 0, part);
         bar(g, mix(c, 0xffffff, 0.5), strip(box, 1.5, 2), 0, part);
       }
       const ready = this.#ready[i]!;
       ready
-        .setText(v.bars[i] === 3 ? 'MEGA SUPER READY!' : v.bars[i] ? `SUPER ×${v.bars[i]}` : 'SUPER')
-        .setColor(v.bars[i] === 3 ? css(MANGO) : v.bars[i] ? css(SUPER) : '#bfb0d8')
+        .setText(v.bars[i] >= 3 ? 'MEGA SUPER READY!' : v.bars[i] ? `SUPER ×${v.bars[i]}` : 'SUPER')
+        .setColor(v.bars[i] >= 3 ? css(MANGO) : v.bars[i] ? css(SUPER) : '#bfb0d8')
         .setAlpha(v.bars[i] ? 1 : 0.85);
       // khung mặt
       const key = lookOf(s, i),

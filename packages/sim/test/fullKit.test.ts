@@ -118,10 +118,12 @@ test('hai bên bấm đối xứng thì trận đối xứng, với đủ mọi 
       for (let i = 0, a = 0; i < 4000; i++) {
         if (r() % 8 === 0) a = KEYS[r() % KEYS.length]!;
         if (i % 500 < 60) a = i % 8 < 3 ? ATTACK : 0; // đoạn bấm J liên tục, để ra đủ chuỗi J J J J
+        if (i % 500 >= 50 && i % 500 < 70) a = i % 4 < 2 ? Btn.BURST : 0; // đang ăn đòn của chuỗi đó thì thoát
         if (i % 500 >= 100 && i % 500 < 170) a = i % 500 < 103 ? JUMP : i % 8 < 3 ? ATTACK : 0; // và chuỗi trên không
         if (i % 500 >= 200 && i % 500 < 230) a = i % 500 < 203 ? DASH : i % 500 < 208 ? ATTACK : 0;
-        if (i % 500 >= 300 && i % 500 < 345) a = i % 500 < 303 ? DOWN | DASH : i % 500 === 340 ? RIGHT | ATTACK : 0; // áp sát rồi vật
+        if (i % 500 >= 300 && i % 500 < 345) a = i % 500 < 303 ? DOWN | DASH : i % 500 === 330 || i % 500 === 340 ? RIGHT | ATTACK : 0; // áp sát rồi vật
         if (i % 500 >= 400 && i % 500 < 450) a = i % 500 < 403 ? UP | SKILL : i % 8 < 3 ? SKILL : 0; // W + U rồi bấm U tiếp
+        if (i % 500 >= 450 && i % 500 < 495) a = i % 500 < 453 ? DOWN | SKILL : i % 8 < 3 ? SKILL : 0; // S + U rồi bấm U tiếp
         step(s, a, flip(a));
         for (const e of s.events) if (e.type === 'moveStart') started.add(`${c} ${e.move}`);
         const [p, q] = s.fighters.map((f, k) => [k === 0 ? f.x : 64000 - f.x, f.y, f.hp, f.meter, f.action]);

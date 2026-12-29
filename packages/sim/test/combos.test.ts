@@ -8,7 +8,7 @@ const { UP, DOWN, ATTACK, SKILL, DASH } = Btn;
 const EXPECTED: Readonly<Record<string, readonly [doge: string, gigachad: string, locksmith: string, oiia: string]>> = {
   'Bad Dog': ['6/13.6', '6/11.6', '6/13.5', '6/14.2'],
   'Air Bud': ['6/17.4', '6/14.9', '6/17.3', '6/18.2'],
-  'Fetch!': ['9/22.2', '9/19.0', '9/22.0', '9/23.2'],
+  'Fetch!': ['9/22.0', '9/18.8', '9/21.8', '9/23.0'],
   'Such Rocket': ['8/21.2', '8/18.1', '8/20.9', '8/22.1'],
   'Dig Site': ['6/20.4', '6/17.5', '6/20.2', '6/21.3'],
   'Gym Membership': ['13/22.9', '13/19.5', '13/22.6', '13/23.9'],
@@ -19,11 +19,11 @@ const EXPECTED: Readonly<Record<string, readonly [doge: string, gigachad: string
   'Fake Doge News': ['7/20.1', '7/17.2', '7/19.9', '7/21.0'],
   'Zoomie Overload': ['8/18.9', '8/16.2', '8/18.7', '8/19.8'],
   'Bone Breaker': ['9/20.6', '9/17.6', '9/20.4', '9/21.6'],
-  'Stick, Not Ball': ['8/19.8', '8/16.9', '8/19.6', '8/20.7'],
+  'Stick, Not Ball': ['8/19.6', '8/16.7', '8/19.4', '8/20.4'],
   'Head Pats': ['6/16.9', '6/14.5', '6/16.7', '6/17.7'],
   'Sky Walkies': ['4/15.3', '4/13.1', '4/15.2', '4/16.0'],
-  'Lick, Yeet, Rocket': ['6/21.7', '6/18.5', '6/21.5', '6/22.7'],
-  'Go Long': ['12/24.0', '12/20.5', '12/23.8', '12/25.1'],
+  'Lick, Yeet, Rocket': ['6/21.4', '6/18.3', '6/21.2', '6/22.3'],
+  'Go Long': ['12/23.8', '12/20.4', '12/23.6', '12/24.9'],
   'Leg Day Earthquake': ['7/24.0', '7/20.5', '7/23.8', '7/25.1'],
   'Wave Goodbye': ['5/19.0', '5/16.3', '5/18.8', '5/19.9'],
   'Moon Slam': ['3/17.3', '3/14.8', '3/17.2', '3/18.1'],
@@ -69,19 +69,23 @@ const EXPECTED: Readonly<Record<string, readonly [doge: string, gigachad: string
   'Use Your Inside Voice': ['5/15.6', '5/13.4', '5/15.5', '5/16.3'],
   'Spin Cycle': ['9/21.7', '9/18.5', '9/21.5', '9/22.7'],
   'Copy, Paste, Spin': ['9/20.6', '9/17.6', '9/20.4', '9/21.6'],
-  'Sandwich to Go': ['10/22.7', '10/19.4', '10/22.4', '10/23.7'],
+  'Sandwich to Go': ['9/21.6', '9/18.5', '9/21.4', '9/22.6'],
   'Nine Lives': ['18/23.9', '18/20.5', '18/23.7', '18/25.0'],
   'Infinite Cat Glitch': ['19/25.7', '19/22.0', '19/25.5', '19/26.9'],
   'Loud and Fast': ['11/24.5', '11/20.9', '11/24.2', '11/25.6'],
   'Meowtiplayer': ['19/31.4', '19/26.8', '19/31.1', '19/32.8'],
   'Moon Landing': ['6/27.0', '6/23.1', '6/26.7', '6/28.2'],
-  'Cat-astrophe': ['7/29.0', '7/24.8', '7/28.7', '7/30.3'],
+  'Cat Tower': ['6/17.2', '6/14.7', '6/17.1', '6/18.0'],
+  'Cat-astrophe': ['13/31.0', '13/26.5', '13/30.6', '13/32.3'],
   'Ceiling Fan': ['10/23.6', '10/20.2', '10/23.4', '10/24.7'],
-  'Herding Cats': ['14/39.1', '14/33.5', '14/38.7', '14/40.9'],
-  'Whole Shelter': ['14/37.3', '14/31.9', '14/36.9', '14/39.0'],
-  'Adopt Them All': ['23/44.3', '23/37.8', '23/43.8', '23/46.2'],
+  'Herding Cats': ['10/39.4', '10/33.6', '10/38.9', '10/41.1'],
+  'Whole Shelter': ['10/38.1', '10/32.5', '10/37.7', '10/39.8'],
+  'Adopt Them All': ['19/45.0', '19/38.5', '19/44.5', '19/47.0'],
   'Golden Retriever': ['12/21.1', '12/18.0', '12/20.8', '12/22.0'],
   'Here, There, Everywhere': ['13/22.0', '13/18.8', '13/21.8', '13/23.0'],
+  'Cat in Orbit': ['10/20.0', '10/17.1', '10/19.8', '10/20.9'],
+  'Ninth Life in Space': ['16/25.7', '16/22.0', '16/25.5', '16/26.9'],
+  'Satellite Dish': ['15/32.4', '15/27.7', '15/32.1', '15/33.9'],
   'Gold Rush': ['17/29.1', '17/24.9', '17/28.8', '17/30.4'],
 };
 const ALL = characterIds.flatMap((who) =>
@@ -147,7 +151,7 @@ describe('không có combo vô hạn, xem thêm endless.*.test.ts', () => {
         run(s, 1, DOWN | SKILL);
         runUntil(s, landed('downS'));
         expect(s.fighters[1].action).toBe(last ? 'falling' : 'hitstun');
-        Object.assign(s.fighters[0], { action: 'idle', move: null }); // coi như đã huỷ được động tác
+        Object.assign(s.fighters[0], { action: 'idle', move: null, readyAt: {} }); // coi như đã huỷ được động tác và nghỉ xong
         run(s, 1, 0, DOWN);
       }
     } finally {
