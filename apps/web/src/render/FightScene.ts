@@ -211,6 +211,7 @@ export class FightScene extends Phaser.Scene {
     this.#dust.forEach((img, i) => {
       const p = runDust(s, i as 0 | 1);
       img.setVisible(!!p);
+      if (p?.heavy) this.#quake(4, s.frame);
       if (p)
         img
           .setFrame(fxFrame(p.sprite), false, false)
@@ -302,7 +303,7 @@ export class FightScene extends Phaser.Scene {
         .setTexture(look.texture)
         .setFrame(look.frame, false, false)
         .setOrigin(look.ox, look.oy)
-        .setPosition(x + p.dir * look.dx, y + look.dy)
+        .setPosition(x + p.dir * (look.dx + (shot.dx ?? 0)), y + look.dy)
         .setAngle(p.dir * (look.angle + shot.angle))
         .setScale(p.dir * look.px * shot.scale * look.sx, look.px * shot.scale * look.sy);
     });

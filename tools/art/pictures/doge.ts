@@ -27,7 +27,7 @@ const all = <K extends string>(art: K, frames: readonly number[], lift: Readonly
 export const source: PictureSource = {
   rig: { ink: '', line: 0, picture: true, limbs: {}, parts: { body: { at: [0, 0], z: 0, art: Object.fromEntries(Object.keys(cuts).map((k) => [k, { shape: '' }])) } } },
   poses: {
-    idle1: pic('idk_0'), idle2: pic('idk_1'), idle3: pic('idk_2'),
+    idle1: pic('idle'),
     // chiêu mới
     throw0: pic('throw_0', [-4, 0]), throw1: pic('throw_1', [-2, 0]), throw2: pic('throw_2', [4, 0]), throw3: pic('throw_3', [2, 0]),
     fetch0: pic('fetch_0'), fetch1: pic('fetch_1'), fetch2: hit('extra', 'fetch_2', [0, 0], 0, 1, 14), fetch3: pic('fetch_3'),
@@ -49,10 +49,8 @@ export const source: PictureSource = {
     ...six('launch', 'bowl', [0, 1, 2, 3, 5, 6], 2),
     paddle0: pic('jump', [0, -2], -14), paddle1: hit('airJ', 'paddle', [0, -4], 6), paddle2: hit('airJ', 'paddle', [0, -4], -10, [1.04, 1]), loafUp: pic('loaf', [0, -8], -14, [0.92, 1.1]), loafDown: hit('airJ2', 'loaf', [0, 4], 6, [1.12, 0.92]), loafSat: pic('loaf', [0, 0], 0, [1.05, 0.94]),
     // chiêu
-    bark0: pic('bark_0', [-4, 0]), bark1: pic('bark_1', [-8, 0], -3), bark2: pic('bark_2', [-2, 0]), bark3: pic('bark_3', [6, 0], 3, [1.06, 1]), bark4: pic('bark_4', [4, 0]), bark5: pic('bark_5', [0, 0]),
     zoom3: pic('pant', [4, 0], 4),
     rocket0: pic('crouch', [0, 0], 0, [1.14, 0.78]), rocket1: pic('rocket', [0, -2], -5, [0.96, 1.08]), rocket2: pic('rocket', [0, -2], 5, [0.95, 1.1]), rocket3: pic('panic', [0, -2], 4),
-    bonk2: pic('bonk', [4, 0], 20, [1.08, 0.94]), bonk3: pic('bonk', [0, 0], 3),
     grab1: hit('throwJ', 'grab'), hug: pic('grab', [-3, 0], -6), lick1: pic('grab', [0, 0], 2, [1.03, 1]), lick2: pic('grab', [-2, 0], -9, [0.98, 1.03]), toss: pic('bowl', [0, 0], -14),
     ...all('zoomies', [0, 1, 2, 3, 4, 5, 6, 7], { 1: [0, -5], 4: [4, -6], 6: [2, -5] }), ...all('decoy', [0, 1, 2, 3, 4, 5, 6, 7], { 3: [0, -4], 4: [0, -10], 5: [0, -6] }), ...all('snack', [0, 1, 2, 3, 4, 5, 6, 7]), ...all('power', [0, 1, 2, 3, 4]),
     shake1: pic('roar', [0, 0], -6, 1.03), shake2: pic('roar', [0, 0], 6, [1.08, 0.98]),
@@ -64,7 +62,7 @@ export const source: PictureSource = {
     leash0: pic('crouch', [-6, 0], -8), leash1: hit('super', 'grab', [0, 0], 4, [1.12, 1], 30),
   },
   actions: {
-    idle: { poses: ['idle1', 'idle2', 'idle3', 'idle2'], each: 6 }, run: { poses: ['run0', 'run1', 'run2', 'run3', 'run4', 'run5'], each: 3 }, dash: ['dash1', 'jumpUp', 'dive'], dizzy: { poses: ['dizzy1', 'dizzy2'], each: 12 },
+    idle: ['idle1'], run: { poses: ['run0', 'run1', 'run2', 'run3', 'run4', 'run5'], each: 3 }, dash: ['dash1', 'jumpUp', 'dive'], dizzy: { poses: ['dizzy1', 'dizzy2'], each: 12 },
     guard: { poses: ['guard', 'guard2'], each: 14 }, prejump: ['crouch'], jump: ['jumpUp', 'jump2', 'jump3', 'jumpDown'], hitstun: ['hurt', 'hurt1', 'hurt3'], blockstun: ['guardLow'], falling: ['fall0', 'fall1', 'fall2', 'fall3', 'fall4'], knockdown: ['down', 'down', 'lie', 'up3', 'up4', 'up5', 'up6'], grabbed: ['held'], ko: ['ko'], win: { poses: ['win1', 'win2', 'win3', 'win4', 'win5', 'win6'], each: 10 },
   },
   moves: {
@@ -75,7 +73,7 @@ export const source: PictureSource = {
     j4: { startup: ['hop0', 'hop1', 'hop1', 'hop2', 'hop2'], active: ['hop3'], recovery: ['hop3', 'jumpDown', 'crouch'] },
     j5: { startup: ['bone0', 'bone1'], active: ['bone3', 'bone3', 'bone2', 'bone2', 'bone3', 'bone3'], recovery: ['bone4', 'bone5', 'bone5', 'idle1'] },
     dashJ: { startup: ['kick0', 'kick1'], active: ['kick3'], recovery: ['kick4', 'kick5', 'getUp'] },
-    launch: { startup: ['bowl0', 'bowl1'], active: ['bowl2'], recovery: ['bowl3', 'hop1'] },
+    launch: { startup: ['bowl0', 'bowl1'], active: ['bowl2'], recovery: ['bowl3', 'bowl5', 'bowl6', 'hop1'] },
     sweep: { startup: ['slide0'], active: ['slide1'], recovery: ['slide1', 'slide1', 'slide2', 'crouch'] },
     airJ: { startup: ['paddle0'], active: ['paddle1', 'paddle2'], recovery: ['paddle1', 'jumpDown'] },
     airJ2: { startup: ['loafUp'], active: ['loafDown'], recovery: ['loafDown', 'loafSat', 'jumpDown'] },
@@ -92,7 +90,7 @@ export const source: PictureSource = {
     throwJ: { startup: ['jab0'], active: ['grab1'], recovery: ['grab1', 'jab2', 'idle1'], hold: ['hug', 'lick1', 'lick2', 'lick1', 'lick2', 'toss'], hit: ['toss', 'win1'],
       victim: [{ x: 30, y: 38, angle: 0 }, { x: 34, y: 38, angle: 8 }, { x: 33, y: 41, angle: 14 }, { x: 34, y: 38, angle: 8 }, { x: 33, y: 41, angle: 14 }, { x: 2, y: 112, angle: 70 }] },
     burst: { startup: ['guardLow'], active: ['shake2', 'shake1'], recovery: ['shake2', 'shake1', 'shake2', 'idle1'] },
-    airS: { startup: ['stomp0'], active: ['stomp1'], recovery: ['stomp2', 'stomp2', 'jumpDown'] },
+    airS: { startup: ['stomp0'], active: ['stomp1'], recovery: ['stomp2', 'stomp3', 'jumpDown'] },
     ult: { startup: ['gong0', 'gong1', 'gong2'], active: ['punch1', 'punch2', 'punch3', 'punch4', 'punch1', 'punch2', 'punch3', 'punch5', 'call', 'mega0', 'mega0', 'mega1', 'mega1'], recovery: ['mega1', 'megaRest', 'gong2', 'gong1', 'deflate', 'deflate', 'idle1'] },
     // mỗi ô 7 khung: năm nhịp xương, gọi khúc khổng lồ, giáng xuống; chạm đất ở khung 82
     airUlt: { startup: ['air0', 'air1', 'air2'], active: ['rain1', 'rain2', 'rain3', 'rain2', 'rain1', 'rainCall', 'rainSlam'], recovery: ['rainHold', 'airFall', 'airFall', 'airFall', 'airLand', 'airLand', 'deflate', 'idle1'] },

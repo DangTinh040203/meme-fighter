@@ -47,14 +47,15 @@ const KIT_KEYS: readonly [move: MoveId, keys: readonly Part[]][] = [
 ];
 const KIT_NOTES: Readonly<Record<CharacterId, Partial<Record<MoveId, string>>>> = {
   doge: {
-    neutralS: 'A flying bark. Hits from anywhere.',
+    neutralS: 'Boomerbone: out and back. Guard the way back too. U again: Fetch!',
     forwardS: 'Runs much faster for 5 seconds.',
-    upS: 'Rocket start. Swats jumpers.',
+    upS: 'Rocket start. U again: Bad Landing.',
     downS: 'A fake Doge that explodes. Same keys again: boom now.',
-    extra: 'After Zoomies: three hits at full speed.',
-    airS: 'Straight down, bat first.',
+    extra: 'Teleports to the bone and bites.',
+    extra2: 'Dives head first. They bounce off the floor.',
+    airS: 'Head Bonk: stomp, bounce off. Twice knocks down.',
     support: 'Eats a snack, heals. Get hit and the snack is gone.',
-    transform: '12 seconds: harder, longer hits and the BONK bat.',
+    transform: '12 seconds: Swole Doge. Slow, huge, shakes the floor.',
   },
   gigachad: {
     neutralS: 'Bass so heavy it walks along the floor.',
@@ -88,6 +89,18 @@ const KIT_NOTES: Readonly<Record<CharacterId, Partial<Record<MoveId, string>>>> 
 };
 /** Câu đùa của từng combo; các bước lấy từ COMBOS của sim nên luôn đúng với trận thật. */
 const COMBO_NOTES: Record<string, string> = {
+  'Fetch!': 'Throw, teleport, bite, regret.',
+  'Such Rocket': 'Much up. Very down.',
+  'Stick, Not Ball': 'He brings it back himself.',
+  'Bone Breaker': 'Corner of the yard.',
+  'Head Pats': 'Pat pat bonk.',
+  'Sky Walkies': 'No leash up here.',
+  'Lick, Yeet, Rocket': 'In that order.',
+  'Go Long': 'Way too long.',
+  'Leg Day Earthquake': 'The neighbors felt it.',
+  'Wave Goodbye': 'BONK goes the floor.',
+  'Moon Slam': 'What goes up is very heavy.',
+  'Protein Snack': 'Chew, then storm.',
   'Bad Dog': 'Boop, slap, wiggle, bone. Wow.',
   'Air Bud': "No rule says a dog can't fly.",
   'Dig Site': 'Found a bone. It was yours.',

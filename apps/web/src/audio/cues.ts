@@ -151,8 +151,8 @@ export function shoutFor(e: GameEvent, char: CharacterId, form: 0 | 1 = 0): Voic
   // mèo vàng: chiêu I là Golden Hour chứ không còn là Double Spin Rush
   if (e.type === 'superFreeze' && char === 'oiia' && form === 1 && e.move === 'ult') return 'sunrise';
   if (e.type === 'superFreeze' && shouted(e.move)) return SHOUT[char][e.move];
-  // S + U chỉ là gậy BONK khi đang là Swole Doge; lúc thường nó là Doge giả
-  return e.type === 'hit' && char === 'doge' && (e.move === 'airS' || (e.move === 'downS' && form === 1)) ? 'bonk' : null;
+  // Head Bonk, và sóng đất BONK của Swole Doge
+  return e.type === 'hit' && char === 'doge' && (e.move === 'airS' || (form === 1 && (e.move === 'downS' || e.move === 'neutralS' || e.move === 'extra'))) ? 'bonk' : null;
 }
 /** Câu của bình luận viên ứng với chữ lớn đang hiện; đổi câu thì mới đọc. */
 export function linesFor(s: Readonly<GameState>): readonly Voice[] {

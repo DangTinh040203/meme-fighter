@@ -8,7 +8,12 @@ import { flat, huge, painted } from './pictures/effects.ts';
 import { measure } from './sheet.ts';
 
 const dir = new URL('../../apps/web/src/art/fx/', import.meta.url), sheet = JSON.parse(readFileSync(new URL('sheet.json', dir), 'utf8')) as { poses: string[]; frames: number[][] };
-test.each([['doge', 'wow'], ['gigachad', 'wave']] as const)('đạn của %s vẽ khớp hitbox', (who, name) => {
+test('xương của doge to bằng hitbox', () => {
+  const { w, h } = characters.doge.moves.neutralS.behaviors.find((b) => b.type === 'projectile')!.box;
+  const b = measure(rig, poses['dogeBone']!);
+  expect(Math.abs(b.right - b.left - w)).toBeLessThanOrEqual(3); expect(Math.abs(b.top - b.bottom - h)).toBeLessThanOrEqual(6);
+});
+test.each([['gigachad', 'wave']] as const)('đạn của %s vẽ khớp hitbox', (who, name) => {
   const { x, y, w, h } = characters[who].moves.neutralS.behaviors.find((b) => b.type === 'projectile')!.box;
   for (const n of [1, 2, 3]) { const b = measure(rig, poses[`${name}${n}`]!); expect(Math.max(...[b.left - x, b.right - x - w, b.bottom - y, b.top - y - h].map(Math.abs)), `${name}${n}`).toBeLessThanOrEqual(3); }
 });
