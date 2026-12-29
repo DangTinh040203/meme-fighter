@@ -33,7 +33,7 @@ const MOVES: readonly [keys: readonly Part[], name: string, note: string][] = [
 /** Câu đùa của từng combo; các bước lấy từ COMBOS của sim nên luôn đúng với trận thật. */
 const COMBO_NOTES: Record<string, string> = {
   'Bad Dog': 'Boop, slap, wiggle, bone. Wow.',
-  'Air Bud': 'No rule says a dog can\'t fly.',
+  'Air Bud': "No rule says a dog can't fly.",
   'Dig Site': 'Found a bone. It was yours.',
   'Gym Membership': 'Cardio first, then gains.',
   'Moon Mission': 'One-way ticket.',
@@ -188,12 +188,7 @@ export function howToScreen(app: App, o: { back(): void }): Screen {
         h(
           'section',
           { className: 'sheet' },
-          h(
-            'header',
-            {},
-            h('div', { className: 'row' }, ...pages.map((x) => x.tab)),
-            h('div', { className: 'row' }, ...tabs),
-          ),
+          h('header', {}, h('div', { className: 'row' }, ...pages.map((x) => x.tab)), h('div', { className: 'row' }, ...tabs)),
           list,
         ),
       ),

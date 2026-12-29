@@ -146,7 +146,8 @@ test('hai nhân vật ngang sức ở mọi mức; Dễ hiếm khi ra combo mẫ
               }
             if (s.fighters[k ? 0 : 1].comboHits > 0 || path[k].length === 0) continue;
             const done = path[k].join();
-            if (COMBOS[s.fighters[k].char].some((c) => c.steps.filter((x) => x !== 'jump' && x !== 'rush').join() === done)) full++;
+            if (COMBOS[s.fighters[k].char].some((c) => c.steps.filter((x) => x !== 'jump' && x !== 'rush').join() === done))
+              full++;
             path[k] = [];
           }
         });
