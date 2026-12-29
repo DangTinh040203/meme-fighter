@@ -52,6 +52,8 @@ export interface MoveDef {
   pushHit: number;
   pushBlock: number;
   hitstop: number;
+  /** đòn nhiều nhịp: nhịp cuối trúng thì khựng lâu chừng này, cho kịp nhìn cú kết */
+  finishStop?: number;
   knockdown: boolean;
   /** ngã từ từ: còn đang bay thì vẫn ăn đòn tiếp được, chạm đất mới tính là ngã */
   juggle?: boolean;

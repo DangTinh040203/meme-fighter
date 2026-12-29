@@ -1,7 +1,9 @@
 /** Nét vẽ dùng chung cho các cảnh. Hàm nào cũng chỉ phụ thuộc thời điểm, nên vẽ ở khung lẻ vẫn trôi đều. */
 import type Phaser from 'phaser';
-import { clamp, lerp, noise, outCubic, smooth, span } from './engine.ts';
-import type { Layer, Pen, Words } from './engine.ts';
+import { clamp, lerp, noise, span } from './engine.ts';
+import { BACKDROPS } from './fxArt.ts';
+import type { FxName } from './fxArt.ts';
+import type { Layer, Pen, Plate, Sprite, Words } from './engine.ts';
 
 export const INK = 0x1b120e;
 export type Point = readonly [x: number, y: number];
@@ -67,32 +69,6 @@ export function wind(g: Pen, f: number, angle: number, speed: number, color: num
     g.lineStyle(1 + noise(i + 5) * 2, color, alpha).lineBetween(x, y, x + c * len, y + s * len);
   }
 }
-export interface Puffs {
-  from: number;
-  x: number;
-  y: number;
-  n: number;
-  /** số khung giữa hai cụm */
-  gap: number;
-  wide: number;
-  life?: number;
-  size?: number;
-  color?: number;
-}
-/** Khói bốc lên từ một điểm rồi toả ra: cụm thứ i sinh ở khung from + i * gap. */
-export function smoke(g: Pen, f: number, o: Puffs): void {
-  for (let i = 0; i < o.n; i++) {
-    const t = (f - o.from - i * o.gap) / (o.life ?? 30);
-    if (t <= 0 || t >= 1) continue;
-    const a = -Math.PI * noise(i + 500),
-      d = outCubic(t) * o.wide * (0.35 + noise(i + 520) * 0.8);
-    g.fillStyle(mixColor(o.color ?? 0xf4ecdf, 0xb9aa9c, (i % 4) / 6 + t * 0.35), 1).fillCircle(
-      o.x + Math.cos(a) * d,
-      o.y + Math.sin(a) * d * 0.4,
-      (o.size ?? 1) * (9 + 22 * outCubic(t)) * clamp(t * 6) * (1 - smooth(span(t, 0.5, 1))), // đặc cho tới lúc teo hết, không trong suốt chồng lên nhau
-    );
-  }
-}
 export interface Shards {
   from: number;
   x: number;
@@ -126,23 +102,6 @@ export function debris(g: Pen, f: number, o: Shards): void {
       true,
     );
   }
-}
-/** Vòng sóng nở ra; `flat` ép dẹt cho sóng trên mặt đất. */
-export function ring(
-  g: Pen,
-  f: number,
-  from: number,
-  x: number,
-  y: number,
-  size: number,
-  color: number,
-  flat = 1,
-  life = 16,
-): void {
-  const t = (f - from) / life;
-  if (t <= 0 || t >= 1) return;
-  const r = outCubic(t) * size;
-  g.lineStyle(Math.min(r * 0.4, 1 + 13 * (1 - t)), color, 1 - t).strokeEllipse(x, y, r * 2, r * 2 * flat);
 }
 /** Dây thừng có viền đậm. */
 export function rope(g: Pen, list: readonly Point[], width: number): void {
@@ -242,3 +201,64 @@ export const say = (
 });
 /** Bảng màu xoay vòng cho chữ của Doge. */
 export const WOW = ['#ff7ae0', '#5fe8ff', '#fff04a', '#8dff7a', '#ffb347'] as const;
+
+/** Một lượt hiệu ứng vẽ tay nổ ra ở (x, y), nở từ cỡ `small` tới cỡ `big`. */
+export const burst = (
+  art: FxName,
+  at: number,
+  life: number,
+  x: number,
+  y: number,
+  small: number,
+  big: number,
+  more: Partial<Sprite> = {},
+): Layer => ({
+  kind: 'fx',
+  id: `${art} ${at} ${x} ${y}`,
+  art,
+  from: at,
+  to: at + life,
+  x,
+  y,
+  scale: [
+    [at, small],
+    [at + life, big, 'out'],
+  ],
+  ...more,
+});
+export interface Billow {
+  from: number;
+  x: number;
+  y: number;
+  n: number;
+  /** số khung giữa hai cụm */
+  gap: number;
+  /** toả ra xa nhất bao nhiêu px mỗi bên */
+  wide: number;
+  size: number;
+  life: number;
+}
+/** Khói cuồn cuộn toả ra hai bên từ một chỗ: nhiều cụm lệch giờ, lệch cỡ. */
+export const billow = (o: Billow): Layer[] =>
+  Array.from({ length: o.n }, (_, i): Layer => {
+    const at = o.from + i * o.gap,
+      far = (i % 2 ? 1 : -1) * o.wide * (0.25 + 0.75 * noise(i + 500)),
+      size = o.size * (0.7 + 0.6 * noise(i + 520));
+    return burst('smoke', at, o.life * (0.8 + 0.4 * noise(i + 540)), o.x, o.y, size * 0.5, size * 1.3, {
+      id: `smoke ${o.from} ${o.x} ${i}`,
+      x: [
+        [at, o.x],
+        [at + o.life, o.x + far, 'out'],
+      ],
+      y: [
+        [at, o.y],
+        [at + o.life, o.y - 14 * noise(i + 560), 'line'],
+      ],
+      angle: far * 0.05,
+    });
+  });
+/** Tranh nền của một cảnh, trôi chậm và lớn dần; chưa có tranh thì dùng nét vẽ `draw`. */
+export const backdrop = (name: keyof typeof BACKDROPS, draw: (g: Pen, f: number) => void, move: Partial<Plate> = {}): Layer => {
+  const image = BACKDROPS[name];
+  return image ? { kind: 'plate', id: name, image, width: 860, x: 320, y: 180, near: 0.35, ...move } : { kind: 'paint', id: name, near: 0, draw };
+};

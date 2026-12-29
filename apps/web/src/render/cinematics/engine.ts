@@ -142,11 +142,16 @@ export interface Actor extends Moves {
 export interface Sprite extends Moves {
   kind: 'fx';
   art: FxName;
+  /** lặp vòng, mỗi hình chừng này khung; bỏ trống = chiếu đúng một lượt trong khoảng from..to */
+  each?: number;
+  /** bắt đầu vòng lặp từ hình thứ mấy, để nhiều lớp không chạy trùng nhau */
+  phase?: number;
 }
 /** Ảnh nguyên tấm (sàn đấu, chân dung), rộng `width` px logic ở scale 1, gốc ở giữa. */
 export interface Plate extends Moves {
   kind: 'plate';
-  image: 'stage' | 'launchpad' | 'gym' | 'me' | 'foe';
+  /** 'stage' = sàn đang đấu, 'me'/'foe' = chân dung, còn lại là ảnh `stage-<tên>` */
+  image: string;
   width: number;
 }
 export interface Words extends Moves {
@@ -196,6 +201,15 @@ export function pictureAt(l: Actor, f: number): { name: string; alpha: number; o
     settle = Math.min(SETTLE, (l.pictures[i + 1]?.[0] ?? Infinity) - from), // xong trước khi đổi tấm kế tiếp
     dip = old === null || f - from >= settle ? 0 : Math.sin(((f - from) / settle) * Math.PI) ** 2;
   return { name, alpha: clamp(k * 2), old: k < 1 ? old : null, oldAlpha: clamp(1.4 - 1.6 * k), dip };
+}
+/** Hình đang chiếu của một hiệu ứng `n` hình, và hình kế tiếp đang hiện dần lên trên nó. Lượt cuối thì tự tan. */
+export function frameAt(l: Sprite, n: number, from: number, to: number, f: number): { now: number; alpha: number; next: number; nextAlpha: number } {
+  if (n === 1) return { now: 0, alpha: 1, next: 0, nextAlpha: 0 };
+  const u = l.each ? Math.max(0, f - from) / l.each + (l.phase ?? 0) : Math.min(n - 0.001, span(f, from, to) * n),
+    now = Math.trunc(u) % n,
+    k = u % 1;
+  if (!l.each && now === n - 1) return { now, alpha: 1 - k, next: now, nextAlpha: 0 };
+  return { now, alpha: clamp(2 - 2 * k), next: (now + 1) % n, nextAlpha: clamp(2 * k) };
 }
 /** Chỗ của một lớp trong thế giới của cảnh, chưa tính máy quay. */
 export function spotOf(shot: Pick<Shot, 'layers'>, l: Layer, f: number): Spot {

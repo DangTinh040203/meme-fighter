@@ -7,12 +7,13 @@ import { lookOf } from '../animation.ts';
 import type { CharacterArt, SheetInfo } from '../animation.ts';
 import dogeCuts from '../../../../../tools/art/pictures/doge.cuts.json' with { type: 'json' };
 import chadCuts from '../../../../../tools/art/pictures/gigachad.cuts.json' with { type: 'json' };
-import { cameraOf, compose, isOn, pictureAt, shotAt, span, spotOf } from './engine.ts';
+import { cameraOf, compose, frameAt, isOn, pictureAt, shotAt, spotOf } from './engine.ts';
 import type { Cast, Layer, Scene, Shot, Spot } from './engine.ts';
 import { FX_ART } from './fxArt.ts';
 import type { MakeCinematic } from './types.ts';
 
-const fx: SheetInfo = fxSheet;
+const fx: SheetInfo = fxSheet,
+  FX = 1 / fxSheet.scale; // không lấy từ fighterView: file đó kéo theo Phaser thật
 /** Tên các tấm ảnh, cùng thứ tự với `frames` của nhân vật (xem buildPictures). */
 export const PICTURES: Readonly<Record<CharacterId, readonly string[]>> = {
   doge: Object.keys(dogeCuts),
@@ -84,13 +85,19 @@ export function play(write: WriteScene): MakeCinematic {
       }
       if (l.kind === 'fx') {
         const names = FX_ART[l.art],
-          img = add(phaser.add.image(0, 0, 'fx').setOrigin(fx.cell.x / fx.cell.w, fx.cell.y / fx.cell.h));
+          image = () => add(phaser.add.image(0, 0, 'fx').setOrigin(fx.cell.x / fx.cell.w, fx.cell.y / fx.cell.h)),
+          img = image(),
+          over = names.length > 1 ? image() : null;
         return (f, sc, shot) => {
-          if (f === null) return void img.setVisible(false);
-          const from = l.from ?? shot.from,
-            i = Math.min(names.length - 1, Math.trunc(span(f, from, l.to ?? shot.to) * names.length));
-          img.setFrame(fx.poses.indexOf(names[i]!), false, false);
-          set(img, at(sc, shot, f), 1 / (fx.scale ?? 2));
+          img.setVisible(false);
+          over?.setVisible(false);
+          if (f === null) return;
+          const t = frameAt(l, names.length, l.from ?? shot.from, l.to ?? shot.to, f),
+            p = at(sc, shot, f);
+          img.setFrame(fx.poses.indexOf(names[t.now]!), false, false);
+          set(img, { ...p, alpha: p.alpha * t.alpha }, FX);
+          over?.setFrame(fx.poses.indexOf(names[t.next]!), false, false);
+          if (over) set(over, { ...p, alpha: p.alpha * t.nextAlpha }, FX);
         };
       }
       if (l.kind === 'plate') {

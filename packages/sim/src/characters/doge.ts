@@ -7,9 +7,9 @@ const own = (m: MoveDef, change: Partial<MoveDef>, box?: HitWindow['box']): Move
   hitboxes: box ? m.hitboxes.map((h) => ({ ...h, box })) : m.hitboxes,
   ...change,
 });
-// GỒNG: tám cú đấm, mỗi cú cách nhau 4 khung, rồi một gậy
+// GỒNG: tám cú đấm, mỗi cú cách nhau 6 khung, rồi một gậy
 const FIST = { x: 8, y: 20, w: 84, h: 88 };
-const PUNCHES: HitWindow[] = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => ({ from: 14 + 4 * k, to: 16 + 4 * k, box: FIST, damage: 11 }));
+const PUNCHES: HitWindow[] = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => ({ from: 14 + 6 * k, to: 16 + 6 * k, box: FIST, damage: 11 }));
 export const doge: CharacterDef = {
   id: 'doge',
   name: 'Doge',
@@ -191,18 +191,19 @@ export const doge: CharacterDef = {
       name: 'SWOLE MODE!!!',
       kind: 'super',
       startup: 13,
-      active: 52,
+      active: 78,
       recovery: 36,
       damage: 92,
       guard: 'mid',
-      hitstun: 22,
-      blockstun: 20,
+      hitstun: 34, // từ cú đấm cuối tới gậy là 24 khung
+      blockstun: 28,
       pushHit: 3,
       pushBlock: 3,
       hitstop: 3,
+      finishStop: 22,
       knockdown: false,
       launch: 980,
-      hitboxes: [...PUNCHES, { from: 58, to: 62, box: FIST, damage: 92 }],
+      hitboxes: [...PUNCHES, { from: 80, to: 84, box: FIST, damage: 92 }],
       behaviors: [
         { type: 'armor', from: 1, to: 20, hits: 2 },
         { type: 'dash', from: 11, to: 22, dx: 7000, dy: 0, stopOnContact: false },
@@ -229,14 +230,14 @@ export const doge: CharacterDef = {
         {
           // các mốc này khớp với cảnh trong apps/web/src/render/cinematics/doge.ts
           type: 'cinematic',
-          duration: 336,
+          duration: 480,
           hits: [
-            { at: 56, damage: 40 },
-            { at: 134, damage: 25 },
-            { at: 176, damage: 25 },
-            { at: 208, damage: 50 },
-            { at: 226, damage: 40 },
-            { at: 300, damage: 160 },
+            { at: 84, damage: 40 },
+            { at: 208, damage: 25 },
+            { at: 266, damage: 25 },
+            { at: 318, damage: 50 },
+            { at: 342, damage: 40 },
+            { at: 426, damage: 160 },
           ],
         },
       ],

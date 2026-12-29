@@ -87,7 +87,7 @@ test('Jawline Slash chịu được đòn nhỏ khi đang chém', () => {
   run(s, 1, SUPER);
   runUntil(s, (q) => q.freeze === 0);
   run(s, 1, 0, UP | ATTACK);
-  expect(types(run(s, 40))).toEqual(expect.arrayContaining(['hit']));
+  expect(types(run(s, 52))).toEqual(expect.arrayContaining(['hit']));
   expect(s.fighters[1].hp).toBeLessThan(900);
 });
 test('đòn nhiều nhịp: mỗi cửa sổ trúng một lần, chỉ nhịp cuối làm ngã', () => {

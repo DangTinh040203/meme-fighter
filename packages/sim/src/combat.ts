@@ -38,7 +38,7 @@ function applyContact(s: GameState, c: Contact, outcome: Outcome): void {
   const d = s.fighters[otherPlayer(c.attacker)];
   const m = c.move;
   const dir: 1 | -1 = d.x === a.x ? a.facing : d.x > a.x ? 1 : -1;
-  s.hitstop = Math.max(s.hitstop, m.hitstop);
+  s.hitstop = Math.max(s.hitstop, c.last && outcome === 'hit' ? (m.finishStop ?? m.hitstop) : m.hitstop);
   if (c.melee) a.hitDone = true;
   if (c.projectileId !== null) s.projectiles = s.projectiles.filter((p) => p.id !== c.projectileId);
   if (outcome === 'counter') {

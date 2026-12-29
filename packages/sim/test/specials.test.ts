@@ -53,12 +53,12 @@ test('giữ W trước rồi mới bấm Chiêu vẫn ra chiêu lên; trên khô
 
 describe('tuyệt chiêu', () => {
   const ready = () => fight('doge', 'gigachad', { gap: 400, meter: [METER_MAX, 0] });
-  test('tiêu hết nộ, dừng hình 30 khung, đồng hồ đứng yên', () => {
+  test('tiêu hết nộ, dừng hình 44 khung, đồng hồ đứng yên', () => {
     const s = ready();
     const events = run(s, 1, SUPER);
     expect(events.map((e) => e.type)).toEqual(['moveStart', 'superFreeze']);
     const { timer, x } = { timer: s.timer, x: s.fighters[1].x };
-    run(s, 30, 0, LEFT);
+    run(s, 44, 0, LEFT);
     expect([s.timer, s.fighters[1].x, s.fighters[0].actionFrame, s.fighters[0].meter]).toEqual([timer, x, 1, 0]);
     run(s, 1, 0, LEFT);
     expect([s.fighters[1].x, s.fighters[0].actionFrame]).toEqual([x - characters.gigachad.run, 2]);

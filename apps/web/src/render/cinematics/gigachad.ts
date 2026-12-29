@@ -1,17 +1,17 @@
 import type { Point } from './brushes.ts';
-import { INK, debris, flash, mixColor, points, rays, ring, say, smoke, whip } from './brushes.ts';
+import { backdrop, billow, burst, debris, flash, mixColor, points, rays, say, whip } from './brushes.ts';
 import { arc, clamp, lerp, noise, outCubic, smooth, span, spring, sum, sway } from './engine.ts';
 import type { Cast, Key, Layer, Pen, Scene, Shot } from './engine.ts';
 
 /** "GIGACHAD MODE". Bốn nhịp gồng rồi một nhát cằm: phải khớp với `hits` của super trong packages/sim/src/characters/gigachad.ts. */
-export const BEATS = [60, 92, 124, 156] as const;
-export const SLASH = 258;
-export const LENGTH = 336;
-const BEAT = 32,
-  CLOSE = 40,
-  QUIET = 186,
-  COIL = 214,
-  SPLAT = 276,
+export const BEATS = [84, 124, 164, 204] as const;
+export const SLASH = 352;
+export const LENGTH = 480;
+const BEAT = 40,
+  CLOSE = 56,
+  QUIET = 244,
+  COIL = 280,
+  SPLAT = 384,
   FLOOR = 322;
 const CAPTIONS = [
   ['goes to the gym', 'the gym comes to him'],
@@ -20,16 +20,20 @@ const CAPTIONS = [
   ['faces his problems', 'his problems face his back'],
 ] as const;
 
-/** cột nhạc phonk dọc đáy màn hình, giật theo nhịp */
-const equalizer = (g: Pen, f: number, color: number): void => {
-  const t = (((f - BEATS[0]) % BEAT) + BEAT) % BEAT,
-    hit = Math.exp(-t / 9) * clamp(t);
-  g.fillStyle(color, 1);
-  for (let i = 0; i < 34; i++) {
-    const wave = 0.5 + 0.5 * Math.sin(i * 1.9 + f * 0.17) * Math.cos(i * 0.7 - f * 0.12);
-    g.fillRect(i * 20 - 18, 360 - (8 + (24 + 96 * hit) * wave), 16, 200);
-  }
-};
+/** Dàn cột nhạc phonk dọc đáy màn hình, chồm lên theo nhịp. */
+const equalizer = (from: number, power: (f: number) => number): Layer[] =>
+  Array.from({ length: 6 }, (_, i) => ({
+    kind: 'fx',
+    id: `bass${i}`,
+    art: 'bass',
+    from,
+    each: 4,
+    phase: (i * 2.3) % 6,
+    x: 32 + i * 116,
+    y: 366,
+    scale: 1.62,
+    sy: (f) => 0.7 + power(f),
+  }));
 const bars = (from: number): Layer => ({
   kind: 'paint',
   id: 'bars',
@@ -66,45 +70,23 @@ const glass = (g: Pen, k: number): void => {
     });
   }
 };
-/** nhát chém: lưỡi liềm trắng quét từ dưới trái lên trên phải */
-const cut = (g: Pen, f: number): void => {
-  const t = f - SLASH,
-    go = outCubic(span(t, 0, 6)),
-    thin = 1 - smooth(span(t, 5, 17));
-  if (thin <= 0) return;
-  const at = (u: number, w: number): Point => [lerp(-60, 720, u) - w * 0.42, lerp(330, 20, u) + 46 * Math.sin(u * Math.PI) - w * 0.9];
-  const edge = (s: 1 | -1, wide: number) =>
-    Array.from({ length: 21 }, (_, i): Point => at((i / 20) * go, s * wide * thin * Math.sin((i / 20) * Math.PI)));
-  for (const [wide, color] of [
-    [34, INK],
-    [27, 0xffffff],
-  ] as const)
-    g.fillStyle(color, 1).fillPoints(points([...edge(1, wide), ...edge(-1, wide).reverse()]), true);
-};
-
 export const gigachadScene = ({ foe, calm }: Cast): Scene => {
   const k = foe === 'doge' ? 1.12 : 0.92,
     panic = foe === 'doge' ? 'panic' : 'fall',
     stand = (z: number) => (foe === 'doge' ? 39 : 48) * z;
 
   // 1. Quay lưng trong phòng gym tối; đèn chớp tắt, đã quay mặt lại
+  const TURN = 38;
   const entrance: Shot = {
     from: 0,
     to: CLOSE,
     cam: {
       x: 320,
-      y: [
-        [0, 196],
-        [CLOSE, 170, 'in'],
-      ],
-      zoom: [
-        [0, 1.08],
-        [30, 1.22],
-        [CLOSE, 1.5, 'in'],
-      ],
+      y: [[0, 200], [CLOSE, 170]],
+      zoom: [[0, 1.02], [TURN, 1.24], [CLOSE - 6, 1.32], [CLOSE, 1.6, 'in']],
     },
     layers: [
-      { kind: 'plate', id: 'gym', image: 'gym', width: 760, x: 320, y: 172, near: 0.5 },
+      backdrop('gym', (g) => g.fillStyle(0x17181d, 1).fillRect(-20, -20, 680, 400), { width: 760, y: 172, near: 0.5 }),
       {
         kind: 'paint',
         id: 'cone',
@@ -112,15 +94,8 @@ export const gigachadScene = ({ foe, calm }: Cast): Scene => {
           g.fillStyle(0x050507, 0.72).fillRect(-80, -80, 800, 520);
           for (let i = 0; i < 6; i++) {
             const w = 14 + i * 9;
-            g.fillStyle(0xffffff, 0.055).fillPoints(
-              points([
-                [320 - w * 0.4, -40],
-                [320 + w * 0.4, -40],
-                [320 + w * 2.6, FLOOR + 8],
-                [320 - w * 2.6, FLOOR + 8],
-              ]),
-              true,
-            );
+            const cone: Point[] = [[320 - w * 0.4, -40], [320 + w * 0.4, -40], [320 + w * 2.6, FLOOR + 8], [320 - w * 2.6, FLOOR + 8]];
+            g.fillStyle(0xffffff, 0.055).fillPoints(points(cone), true);
           }
           g.fillStyle(0xffffff, 0.16).fillEllipse(320, FLOOR + 6, 300, 26);
           for (let i = 0; i < 24; i++)
@@ -131,6 +106,20 @@ export const gigachadScene = ({ foe, calm }: Cast): Scene => {
             );
         },
       },
+      // khí thế bốc lên sau lưng từ lúc quay mặt lại
+      ...[2.5, 1.9].map(
+        (z, i): Layer => ({
+          kind: 'fx',
+          id: `aura${i}`,
+          art: 'aura',
+          each: 4,
+          phase: i * 3,
+          x: 320,
+          y: FLOOR + 8,
+          scale: z,
+          alpha: (f) => 0.75 * span(f, TURN + 2, TURN + 10),
+        }),
+      ),
       {
         kind: 'actor',
         id: 'me',
@@ -140,93 +129,75 @@ export const gigachadScene = ({ foe, calm }: Cast): Scene => {
         x: sum(320, sway(1, 40)),
         y: FLOOR,
         sy: sum(1, sway(0.012, 24)),
-        pictures: [
-          [0, 'back'],
-          [26, 'shades'],
-        ],
+        pictures: [[0, 'back'], [TURN, 'shades']],
       },
+      burst('ground', TURN + 2, 18, 320, FLOOR + 6, 2, 5),
       {
         kind: 'paint',
         id: 'dark',
         near: 0,
-        draw: (g, f) => g.fillStyle(0x000000, Math.max(1 - span(f, 0, 10), span(f, 22, 25) * (1 - span(f, 29, 32)))).fillRect(-10, -10, 660, 380),
+        draw: (g, f) =>
+          g
+            .fillStyle(0x000000, Math.max(1 - span(f, 0, 12), span(f, TURN - 4, TURN - 1) * (1 - span(f, TURN + 2, TURN + 5))))
+            .fillRect(-10, -10, 660, 380),
       },
       bars(0),
-      say('GIGACHAD MODE', 6, CLOSE + 2, 320, 292, 34, '#ffffff', { font: 'block', tilt: 0 }),
+      say('GIGACHAD MODE', 8, CLOSE + 2, 320, 292, 34, '#ffffff', { font: 'block', tilt: 0 }),
     ],
   };
   // cận cảnh quai hàm, ánh kim chạy dọc cằm
+  const SHINE = CLOSE + 6;
   const jaw: Shot = {
     from: CLOSE,
     to: BEATS[0],
-    cam: {
-      x: 320,
-      y: 180,
-      zoom: [
-        [CLOSE, 1],
-        [BEATS[0], 1.16],
-      ],
-    },
+    cam: { x: 320, y: 180, zoom: [[CLOSE, 1], [BEATS[0], 1.18]] },
     layers: [
       { kind: 'paint', id: 'rays', near: 0.4, draw: (g, f) => rays(g, 330, 170, f * 0.008, 0x0b0b0f, 0x24252c, 18) },
+      ...[90, 200, 296].map(
+        (y, i): Layer => ({ kind: 'fx', id: `speed${i}`, art: 'speed', each: 5, phase: i * 2, x: 330 + i * 40, y, scale: 5, alpha: 0.3 }),
+      ),
       {
         kind: 'plate',
         id: 'face',
         image: 'me',
         width: 660,
-        x: [
-          [CLOSE, 270],
-          [50, 300, 'out'],
-          [BEATS[0], 306],
-        ],
+        x: [[CLOSE, 262], [CLOSE + 12, 300, 'out'], [BEATS[0], 308]],
         y: sum(250, sway(1.2, 30)),
       },
       {
         kind: 'fx',
         id: 'glint',
         art: 'glint',
-        from: 43,
-        to: 59,
-        x: [
-          [43, 290],
-          [59, 408],
-        ],
-        y: [
-          [43, 250],
-          [59, 158],
-        ],
-        scale: (f) => 3.2 * Math.sin(span(f, 43, 59) * Math.PI),
-        angle: [
-          [43, 0],
-          [59, 110, 'line'],
-        ],
+        from: SHINE,
+        to: SHINE + 20,
+        x: [[SHINE, 290], [SHINE + 20, 408]],
+        y: [[SHINE, 250], [SHINE + 20, 158]],
+        scale: (f) => 3.4 * Math.sin(span(f, SHINE, SHINE + 20) * Math.PI),
+        angle: [[SHINE, 0], [SHINE + 20, 110, 'line']],
       },
+      burst('ring', SHINE + 8, 18, 350, 205, 0.4, 4),
       bars(-20),
     ],
   };
 
   // 2. Bốn dáng gồng, mỗi nhịp trống một dáng
   const [one, two, three, four] = BEATS;
-  /** nâng tạ người: 0 = duỗi thẳng tay, 1 = hạ xuống */
-  const rep = (f: number) => span(f, three + 4, three + 7) * (1 - span(f, four - 11, four - 8)) * (0.5 - 0.5 * Math.cos((f - three - 4) * 0.52));
+  /** nâng tạ người: 0 = duỗi thẳng tay, 1 = hạ xuống; ba cái, chậm rãi */
+  const rep = (f: number) => span(f, three + 6, three + 9) * (1 - span(f, four - 11, four - 8)) * (0.5 - 0.5 * Math.cos((f - three - 6) * 0.48));
+  const thump = (f: number, fade: number) => BEATS.reduce((n, at) => n + (f >= at ? span(f, at, at + 2) * Math.exp((at - f) / fade) : 0), 0);
   const size = 1.95,
     foeSize = 1.5 * k,
     onFloor = FLOOR - stand(foeSize),
     held = (f: number) => FLOOR - 94 * size * (1 - 0.13 * rep(f)) - 13;
-  const reel = (at: number, x: number): ((f: number) => number) => (f) => x * Math.sin(smooth(span(f, at, at + 19)) * Math.PI);
+  const reel = (at: number, x: number): ((f: number) => number) => (f) => x * Math.sin(smooth(span(f, at, at + 24)) * Math.PI);
   const show: Shot = {
     from: one,
     to: QUIET,
     cam: {
-      x: [
-        [one, 320],
-        [three - 6, 320],
-        [three, 280],
-        [four - 6, 280],
-        [four, 320],
-      ],
+      x: [[one, 320], [three - 8, 320], [three, 280], [four - 8, 280], [four, 320]],
       y: 180,
-      zoom: (f) => 1.02 + (calm ? 0 : BEATS.reduce((n, at) => n + (f >= at ? 0.13 * span(f, at, at + 2) * Math.exp((at - f) / 7) : 0), 0)),
+      // mỗi nhịp dộng một cái rồi vẫn trôi chậm vào
+      zoom: (f) => 1.02 + 0.05 * (((f - one) % BEAT) / BEAT) * (1 - span((f - one) % BEAT, BEAT - 5, BEAT)) + (calm ? 0 : 0.13 * thump(f, 8)),
     },
     layers: [
       {
@@ -234,15 +205,19 @@ export const gigachadScene = ({ foe, calm }: Cast): Scene => {
         id: 'rays',
         draw: (g, f) => {
           const light = BEATS.reduce((n, at, i) => (i ? lerp(n, i % 2, span(f, at, at + 3)) : 0), 0) * (calm ? 0.3 : 1);
-          rays(g, 225, 190, f * 0.01, mixColor(0x0b0b0f, 0xd2d4da, light), mixColor(0x26272e, 0xf6f6f8, light));
-          equalizer(g, f, mixColor(0x5a5d68, 0x8b8e98, light));
-          g.fillStyle(mixColor(0x000000, 0x9a9da6, light), 0.75).fillEllipse(320, FLOOR + 20, 900, 54);
-          BEATS.forEach((at, i) =>
-            [0, 3, 6].forEach((late) => ring(g, f, at + late, 225, 190, 430 - late * 20, i % 2 ? 0x15161b : 0xffffff, 0.62, 17)),
-          );
-          smoke(g, f, { from: four, x: 480, y: FLOOR, n: 16, gap: 0.3, wide: 130 });
+          rays(g, 225, 190, f * 0.01, mixColor(0x0b0b0f, 0xb4b6bd, light), mixColor(0x26272e, 0xd8d9de, light));
+          g.fillStyle(mixColor(0x000000, 0x82858e, light), 0.75).fillEllipse(320, FLOOR + 20, 900, 54);
         },
       },
+      ...equalizer(one, (f) => 1.3 * thump(f, 10)),
+      ...BEATS.flatMap((at, i): Layer[] => [
+        ...[0, 5].map((late) => burst('ring', at + late, 28, 225, 190, 0.8, 8 - late * 0.4)),
+        burst('explosion', at, 26, 225, 190, 1.4, 4.4, { angle: i * 80, alpha: 0.8 }),
+        burst('ground', at, 26, 225, FLOOR + 4, 1.4, 5),
+      ]),
+      ...[2.2, 1.7].map(
+        (z, i): Layer => ({ kind: 'fx', id: `aura${i}`, art: 'aura', each: 4, phase: i * 3, x: 225, y: FLOOR + 6, scale: z, sy: (f) => 0.85 + 0.35 * thump(f, 9), alpha: 0.7 }),
+      ),
       {
         kind: 'actor',
         id: 'foe',
@@ -252,45 +227,31 @@ export const gigachadScene = ({ foe, calm }: Cast): Scene => {
         scale: foeSize,
         pictures: [
           [0, 'hurt'],
-          [one + 17, 'dizzy'],
+          [one + 22, 'dizzy'],
           [two, 'hurt'],
-          [two + 17, 'dizzy'],
+          [two + 20, 'dizzy'],
           [three - 9, panic],
           [three, 'fly'],
           [four, 'lie'],
-          [four + 22, 'getUp'],
+          [four + 27, 'getUp'],
         ],
-        x: sum(
-          [
-            [one, 478],
-            [three - 11, 478],
-            [three, 225, 'line'],
-            [four - 10, 225],
-            [four, 480, 'line'],
-          ],
-          reel(one, 54),
-          reel(two, 62),
-        ),
+        x: sum([[one, 478], [three - 12, 478], [three, 225, 'line'], [four - 10, 225], [four, 480, 'line']], reel(one, 54), reel(two, 62)),
         y: sum(
           (f) => {
-            if (f < three - 11) return onFloor;
-            if (f < three) return lerp(onFloor, held(three), span(f, three - 11, three));
+            if (f < three - 12) return onFloor;
+            if (f < three) return lerp(onFloor, held(three), span(f, three - 12, three));
             if (f < four - 10) return held(f);
-            return lerp(held(four - 10), FLOOR - 14 * foeSize - 24 * smooth(span(f, four + 22, four + 27)), span(f, four - 10, four));
+            return lerp(held(four - 10), FLOOR - 14 * foeSize - 24 * smooth(span(f, four + 27, four + 33)), span(f, four - 10, four));
           },
           reel(one, -56),
           reel(two, -64),
-          arc(three - 11, three, 95),
+          arc(three - 12, three, 95),
           arc(four - 10, four, 80),
-          arc(four, four + 13, 30),
+          arc(four, four + 15, 30),
+          (f) => 0.8 * Math.sin((f - four) * 0.4) * span(f, four + 13, four + 17),
         ),
         angle: sum(
-          [
-            [three - 11, 0],
-            [three, 360, 'line'],
-            [four - 10, 360],
-            [four, 720, 'line'],
-          ],
+          [[three - 12, 0], [three, 360, 'line'], [four - 10, 360], [four, 720, 'line']],
           reel(one, 30),
           reel(two, -34),
           sway(3, 26),
@@ -302,18 +263,18 @@ export const gigachadScene = ({ foe, calm }: Cast): Scene => {
         id: 'me',
         who: 'me',
         pivot: 'feet',
-        scale: (f) => size * (1 + BEATS.reduce((n, at) => n + (f >= at ? 0.09 * span(f, at, at + 2) * Math.exp((at - f) / 6) : 0), 0)),
+        scale: (f) => size * (1 + 0.09 * thump(f, 7)),
         x: sum(225, sway(1.2, BEAT)),
-        y: sum(FLOOR, ...BEATS.map((at) => arc(at - 1, at + 5, 9))),
+        y: sum(FLOOR, ...BEATS.map((at) => arc(at - 1, at + 6, 9))),
         sx: (f) => 1 + 0.05 * rep(f),
         sy: sum((f) => 1 - 0.13 * rep(f), sway(0.022, BEAT / 2)),
         pictures: [
           [0, 'flex'],
-          [two - 8, 'crouch'],
+          [two - 9, 'crouch'],
           [two, 'side'],
-          [three - 8, 'crouch'],
+          [three - 10, 'crouch'],
           [three - 2, 'lift'],
-          [four - 6, 'crouch'],
+          [four - 7, 'crouch'],
           [four, 'back'],
         ],
         trail: [2],
@@ -323,21 +284,24 @@ export const gigachadScene = ({ foe, calm }: Cast): Scene => {
           kind: 'fx',
           id: `glint${i}`,
           art: 'glint',
-          from: at,
-          to: at + 15,
+          from: at + 3,
+          to: at + 25,
           x: 225 + [66, 78, -58, 70][i]!,
           y: [172, 212, 150, 176][i]!,
-          scale: (f) => 1.5 * Math.sin(span(f, at, at + 15) * Math.PI),
-          angle: (f) => (f - at) * 6,
+          scale: (f) => 1.6 * Math.sin(span(f, at + 3, at + 25) * Math.PI),
+          angle: (f) => (f - at) * 5,
         }),
       ),
+      burst('hit', three, 16, 225, held(three) + 6, 0.8, 2.2),
+      burst('crack', four, 40, 480, FLOOR + 4, 1.2, 1.8),
+      ...billow({ from: four, x: 480, y: FLOOR + 6, n: 7, gap: 1, wide: 120, size: 1.3, life: 28 }),
       bars(0),
       ...CAPTIONS.flatMap(([fan, chad], i): Layer[] => {
         const at = BEATS[i]!,
           to = Math.min(QUIET, at + BEAT - 1);
         return [
           say(`FAN: ${fan}`, at + 1, to, 190, 82, 15, '#c9ccd4', { font: 'block', tilt: -1 }),
-          say(`ENJOYER: ${chad}`, at + 6, to, 432, 304, 16, '#ffffff', { font: 'block', tilt: -1 }),
+          say(`ENJOYER: ${chad}`, at + 9, to, 432, 304, 16, '#ffffff', { font: 'block', tilt: -1 }),
         ];
       }),
     ],
@@ -347,14 +311,7 @@ export const gigachadScene = ({ foe, calm }: Cast): Scene => {
   const quiet: Shot = {
     from: QUIET,
     to: COIL,
-    cam: {
-      x: 320,
-      y: 180,
-      zoom: [
-        [QUIET, 1],
-        [COIL, 1.12],
-      ],
-    },
+    cam: { x: 320, y: 180, zoom: [[QUIET, 1], [COIL, 1.14]] },
     layers: [
       { kind: 'paint', id: 'black', near: 0, draw: (g) => g.fillStyle(0x000000, 1).fillRect(-10, -10, 660, 380) },
       {
@@ -367,43 +324,39 @@ export const gigachadScene = ({ foe, calm }: Cast): Scene => {
         y: sum(306, sway(1.5, 28)),
         pictures: [[0, 'sigma']],
       },
-      say('...', QUIET + 2, QUIET + 13, 460, 160, 60, '#8b8e98', { font: 'block', tilt: 0 }),
-      say('YES.', QUIET + 13, COIL + 4, 460, 170, 84, '#ffffff', { font: 'block', tilt: -3, slam: true }),
+      burst('ring', QUIET + 17, 22, 460, 170, 0.6, 5, { alpha: 0.5 }),
+      say('...', QUIET + 2, QUIET + 17, 460, 160, 60, '#8b8e98', { font: 'block', tilt: 0 }),
+      say('YES.', QUIET + 17, COIL + 4, 460, 170, 84, '#ffffff', { font: 'block', tilt: -3, slam: true }),
     ],
   };
 
-  // 4. Mài cằm lấy đà, rồi lao tới
-  const strike = SLASH - 5,
-    late = (f: number) => span(f, COIL, strike);
-  const wind: Shot = {
+  // 4. Mài cằm lấy đà thật lâu, nín một nhịp, rồi lao tới
+  const strike = SLASH - 6,
+    late = (f: number) => span(f, COIL, strike - 8);
+  const windup: Shot = {
     from: COIL,
     to: SLASH,
     cam: {
-      x: [
-        [COIL, 330],
-        [strike, 262],
-        [SLASH, 340, 'in'],
-      ],
-      y: [
-        [COIL, 184],
-        [strike, 206],
-        [SLASH, 184, 'in'],
-      ],
-      zoom: [
-        [COIL, 1],
-        [strike, 1.4],
-        [SLASH, 1.05, 'in'],
-      ],
+      x: [[COIL, 330], [strike, 262], [SLASH, 340, 'in']],
+      y: [[COIL, 184], [strike, 206], [SLASH, 184, 'in']],
+      zoom: [[COIL, 1], [strike, 1.46], [SLASH, 1.05, 'in']],
     },
     layers: [
-      {
-        kind: 'paint',
-        id: 'rays',
-        draw: (g, f) => {
-          rays(g, 304, 210, f * 0.006, 0x050507, mixColor(0x101014, 0x3a3c46, late(f)), 20);
-          g.fillStyle(0x000000, 1).fillEllipse(320, FLOOR + 22, 900, 56);
-        },
-      },
+      backdrop('temple', (g, f) => rays(g, 304, 210, f * 0.006, 0x050507, mixColor(0x101014, 0x3a3c46, late(f)), 20)),
+      { kind: 'paint', id: 'floor', draw: (g) => g.fillStyle(0x000000, 1).fillEllipse(320, FLOOR + 22, 900, 56) },
+      ...[2.3, 1.7].map(
+        (z, i): Layer => ({
+          kind: 'fx',
+          id: `aura${i}`,
+          art: 'aura',
+          on: 'me',
+          each: 4,
+          phase: i * 3,
+          y: 4,
+          scale: (f) => (z / 2) * (0.5 + 0.7 * late(f)),
+          alpha: (f) => 0.8 * late(f),
+        }),
+      ),
       {
         kind: 'actor',
         id: 'foe',
@@ -422,29 +375,11 @@ export const gigachadScene = ({ foe, calm }: Cast): Scene => {
         who: 'me',
         pivot: 'feet',
         scale: 2,
-        x: sum(
-          [
-            [COIL, 236],
-            [strike, 208],
-            [SLASH, 400, 'in'],
-          ],
-          (f) => Math.sin(f * 1.8) * 1.2 * late(f),
-        ),
+        x: sum([[COIL, 236], [strike, 206], [SLASH, 400, 'in']], (f) => Math.sin(f * 1.8) * 1.2 * late(f)),
         y: FLOOR,
-        angle: [
-          [COIL, 2],
-          [strike, -9],
-          [SLASH, 8, 'in'],
-        ],
-        sy: [
-          [COIL, 1],
-          [strike, 0.93],
-          [SLASH, 1],
-        ],
-        pictures: [
-          [0, 'coil'],
-          [strike, 'slash'],
-        ],
+        angle: [[COIL, 2], [strike, -10], [SLASH, 8, 'in']],
+        sy: [[COIL, 1], [strike, 0.92], [SLASH, 1]],
+        pictures: [[0, 'coil'], [strike, 'slash']],
         trail: [1, 2],
       },
       {
@@ -455,141 +390,126 @@ export const gigachadScene = ({ foe, calm }: Cast): Scene => {
             y = FLOOR - 112;
           if (calm || f >= strike) return;
           for (let i = 0; i < 26; i++) {
-            const t = (f * 0.05 + noise(i)) % 1, // vệt sáng bị hút về phía cằm
+            const t = (f * 0.04 + noise(i)) % 1, // vệt sáng bị hút về phía cằm
               a = noise(i + 50) * Math.PI * 2,
               r = 230 * (1 - t) ** 1.4 + 12,
               q = r + 36 * (1 - t);
-            g.lineStyle(2.2, 0xffffff, t * late(f)).lineBetween(x + Math.cos(a) * r, y + Math.sin(a) * r, x + Math.cos(a) * q, y + Math.sin(a) * q);
+            g.lineStyle(2.2, 0xffffff, clamp(t * late(f) * Math.min(1, (1 - t) * 6))).lineBetween(
+              x + Math.cos(a) * r,
+              y + Math.sin(a) * r,
+              x + Math.cos(a) * q,
+              y + Math.sin(a) * q,
+            );
           }
         },
       },
+      ...[14, 32, 50].map((t) => burst('ring', COIL + t, 18, 282, FLOOR - 114, 2.6, 0.3, { alpha: 0.7 })), // vòng sáng co về phía cằm
       {
         kind: 'fx',
         id: 'glint',
         art: 'glint',
         on: 'me',
-        from: COIL + 6,
+        from: COIL + 8,
         to: strike,
         x: 38,
         y: -58,
-        scale: (f) => 1.7 * late(f) * (1 - smooth(span(f, strike - 6, strike))),
-        angle: (f) => f * 7,
+        scale: (f) => 1.8 * late(f) * (1 - smooth(span(f, strike - 6, strike))),
+        angle: (f) => f * 6,
       },
+      burst('speed', strike, 12, 380, FLOOR - 90, 2, 4.6),
       bars(-20),
-      say('sharpening jawline', COIL + 4, strike, 320, 84, 20, '#ffffff', { font: 'block', tilt: 0 }),
+      say('sharpening jawline', COIL + 5, strike - 14, 320, 84, 20, '#ffffff', { font: 'block', tilt: 0 }),
+      say('99%', strike - 26, strike, 320, 122, 30, '#ffffff', { font: 'block', tilt: 0, slam: true }),
     ],
   };
 
-  // 5. Nhát chém: màu trở lại, nạn nhân bay thẳng vào ống kính
+  // 5. Nhát chém: màu trở lại; dính chém khựng một nhịp cho kịp nhìn, rồi bay chậm vào ống kính
+  const GO = SLASH + 11;
   const fly: Shot = {
     from: SLASH,
     to: SPLAT,
-    cam: {
-      x: 320,
-      y: 180,
-      zoom: [
-        [SLASH, 1.12],
-        [SPLAT, 1],
-      ],
-    },
+    cam: { x: 320, y: 180, zoom: [[SLASH, 1.2], [GO, 1.1], [SPLAT, 1]] },
     layers: [
       { kind: 'paint', id: 'rays', draw: (g, f) => rays(g, 420, 180, f * 0.02, 0xff4fa3, 0xffd23f) },
+      ...[90, 200, 290].map(
+        (y, i): Layer => ({ kind: 'fx', id: `speed${i}`, art: 'speed', each: 4, phase: i * 2, x: 330 - i * 30, y, scale: 5.5, alpha: 0.55 }),
+      ),
       {
         kind: 'actor',
         id: 'me',
         who: 'me',
         pivot: 'feet',
         scale: 2,
-        x: [
-          [SLASH, 410],
-          [SLASH + 7, 500, 'out'],
-          [SPLAT, 512],
-        ],
+        x: [[SLASH, 410], [SLASH + 9, 500, 'out'], [SPLAT, 516]],
         y: FLOOR,
-        angle: [
-          [SLASH, 8],
-          [SPLAT, 2, 'out'],
-        ],
+        angle: [[SLASH, 8], [SPLAT, 2, 'out']],
         pictures: [[0, 'slash']],
         trail: [1, 2, 4],
       },
+      burst('explosion', SLASH, 30, 330, FLOOR - 74, 1, 3.6),
       {
         kind: 'actor',
         id: 'foe',
         who: 'foe',
         pivot: 'middle',
         flip: true,
-        // đứng khựng 4 khung lúc dính chém rồi mới văng
-        x: [
-          [SLASH + 4, 330],
-          [SPLAT, 300, 'line'],
-        ],
-        y: sum(
-          [
-            [SLASH + 4, FLOOR - stand(1.6 * k)],
-            [SPLAT, 176, 'line'],
-          ],
-          arc(SLASH + 4, SPLAT, 40),
-        ),
-        scale: [
-          [SLASH + 4, 1.6 * k],
-          [SPLAT, 3.9 * k, 'in'],
-        ],
-        angle: [
-          [SLASH + 4, -8],
-          [SPLAT, 712, 'line'],
-        ],
-        pictures: [
-          [0, 'hurt'],
-          [SLASH + 5, panic],
-        ],
+        // khựng lại rung bần bật lúc dính chém rồi mới văng
+        x: sum([[GO, 330], [SPLAT, 300, 'line']], (f) => 3 * Math.sin(f * 2) * (1 - span(f, GO - 2, GO))),
+        y: sum([[GO, FLOOR - stand(1.6 * k)], [SPLAT, 176, 'line']], arc(GO, SPLAT, 40)),
+        scale: [[GO, 1.6 * k], [SPLAT, 3.9 * k, 'in']],
+        angle: [[GO, -8], [SPLAT, 352, 'line']],
+        pictures: [[0, 'hurt'], [GO, panic]],
         trail: [1, 2],
       },
-      { kind: 'paint', id: 'cut', near: 0, draw: cut },
+      // nhiều lưỡi chém chồng nhau: khác cỡ, khác góc, nổ lệch nhau vài khung
+      ...([[0, 6.4, -18, 1], [3, 5, 24, 0.95], [6, 7.6, -44, 0.85], [10, 4, 60, 0.9]] as const).map(([t, z, turn, alpha]) =>
+        burst('slash', SLASH + t, 22, 330, 178, z * 0.45, z, {
+          angle: [[SLASH + t, turn - 26], [SLASH + t + 22, turn + 16, 'out']],
+          alpha,
+        }),
+      ),
+      ...[0, 4].map((t) => burst('ring', SLASH + t, 26, 330, FLOOR - 74, 0.8, 7)),
+      burst('ground', SLASH, 28, 330, FLOOR + 6, 2, 6.4),
+      ...[4, 9].map((t, i) => burst('hit', SLASH + t, 16, 290 + i * 84, 190 + i * 40, 1, 2.6)),
       say('JAWLINE!!!', SLASH + 2, SPLAT + 2, 216, 96, 48, '#ffffff', { font: 'block', slam: true }),
     ],
   };
 
-  // 6. Dính vào kính màn hình rồi tuột xuống; phía sau có người phủi tay
-  const slide = (from: number): Key[] => [
-    [SPLAT, from],
-    [SPLAT + 12, from + 5],
-    [SPLAT + 56, from + 390, 'in'],
-  ];
+  // 6. Dính vào kính màn hình, ở yên một lúc rồi mới tuột xuống; phía sau có người phủi tay
+  const slide: Key[] = [[SPLAT, 176], [SPLAT + 34, 186], [SPLAT + 84, 580, 'in']],
+    POSE = SPLAT + 46;
   const splat: Shot = {
     from: SPLAT,
     to: LENGTH,
-    cam: {
-      x: 320,
-      y: 180,
-      zoom: [
-        [SPLAT, 1.05],
-        [LENGTH, 1.14],
-      ],
-    },
+    cam: { x: 320, y: 180, zoom: [[SPLAT, 1.03], [LENGTH, 1.16]] },
     layers: [
       { kind: 'plate', id: 'stage', image: 'stage', width: 720, x: 320, y: 180, near: 0.5 },
+      ...[1.9, 1.4].map(
+        (z, i): Layer => ({
+          kind: 'fx',
+          id: `aura${i}`,
+          art: 'aura',
+          on: 'me',
+          each: 4,
+          phase: i * 3,
+          y: 3,
+          scale: z / 1.8,
+          alpha: (f) => 0.85 * span(f, POSE, POSE + 8),
+        }),
+      ),
       {
         kind: 'actor',
         id: 'me',
         who: 'me',
         pivot: 'feet',
         scale: 1.8,
-        x: sum(
-          [
-            [SPLAT, 500],
-            [LENGTH, 486],
-          ],
-          sway(1, 36),
-        ),
+        x: sum([[SPLAT, 500], [LENGTH, 486]], sway(1, 36)),
         y: 312,
-        sy: sum(1, sway(0.012, 22), spring(SPLAT + 27, -0.04)),
-        angle: (f) => 1.8 * Math.sin((f - SPLAT) * 0.62) * (1 - span(f, SPLAT + 20, SPLAT + 26)),
-        pictures: [
-          [0, 'dust'],
-          [SPLAT + 26, 'shades'],
-        ],
+        sy: sum(1, sway(0.012, 22), spring(POSE + 1, -0.04)),
+        angle: (f) => 1.8 * Math.sin((f - SPLAT) * 0.5) * (1 - span(f, POSE - 6, POSE)),
+        pictures: [[0, 'dust'], [POSE, 'shades']],
       },
+      burst('ground', POSE + 1, 22, 492, 314, 0.8, 2.6),
       {
         kind: 'fx',
         id: 'glint',
@@ -597,12 +517,12 @@ export const gigachadScene = ({ foe, calm }: Cast): Scene => {
         on: 'me',
         x: 14,
         y: -82,
-        from: SPLAT + 30,
-        to: SPLAT + 46,
-        scale: (f) => 0.9 * Math.sin(span(f, SPLAT + 30, SPLAT + 46) * Math.PI),
-        angle: (f) => (f - SPLAT) * 6,
+        from: POSE + 6,
+        to: POSE + 28,
+        scale: (f) => Math.sin(span(f, POSE + 6, POSE + 28) * Math.PI),
+        angle: (f) => (f - SPLAT) * 5,
       },
-      { kind: 'paint', id: 'glass', near: 0, x: 262, y: 176, draw: (g, f) => glass(g, outCubic(span(f, SPLAT, SPLAT + 5))) },
+      { kind: 'paint', id: 'glass', near: 0, x: 262, y: 176, draw: (g, f) => glass(g, outCubic(span(f, SPLAT, SPLAT + 7))) },
       {
         kind: 'actor',
         id: 'foe',
@@ -612,51 +532,44 @@ export const gigachadScene = ({ foe, calm }: Cast): Scene => {
         near: 0,
         scale: 3.4 * k,
         x: 262,
-        y: slide(176),
+        y: slide,
         angle: sum(-8, sway(2, 37)),
         sx: sum(1, spring(SPLAT - 1, 0.14, 12, 5)),
         sy: sum(1, spring(SPLAT - 1, -0.12, 12, 5)),
         pictures: [[0, panic]],
       },
+      burst('ring', SPLAT, 26, 262, 176, 1, 7, { near: 0 }),
+      burst('hit', SPLAT, 18, 262, 176, 2, 5, { near: 0 }),
       {
         kind: 'paint',
         id: 'shine',
         near: 0,
         draw: (g, f) => {
           g.fillStyle(0xffffff, 0.1);
-          for (const x of [60, 150])
-            g.fillPoints(
-              points([
-                [x + 120, -10],
-                [x + 170, -10],
-                [x - 30, 370],
-                [x - 80, 370],
-              ]),
-              true,
-            );
-          debris(g, f, { from: SPLAT, x: 262, y: 176, n: 22, power: 11, colors: [0xffffff, 0xcfe8ff], life: 28, pull: 0.45 });
+          for (const x of [60, 150]) g.fillPoints(points([[x + 120, -10], [x + 170, -10], [x - 30, 370], [x - 80, 370]]), true);
+          debris(g, f, { from: SPLAT, x: 262, y: 176, n: 26, power: 9, colors: [0xffffff, 0xcfe8ff], life: 40, pull: 0.3 });
         },
       },
-      say('JUST A LITTLE CHIN', SPLAT + 12, LENGTH + 8, 330, 300, 34, '#ffffff', { font: 'block', tilt: -1 }),
+      say('JUST A LITTLE CHIN', SPLAT + 18, LENGTH + 8, 330, 300, 34, '#ffffff', { font: 'block', tilt: -1 }),
     ],
   };
 
   return {
     length: LENGTH,
     greyUntil: SLASH,
-    shots: [entrance, jaw, show, quiet, wind, fly, splat],
-    quakes: [...BEATS.map((at) => [at, 8] as const), [SLASH, 9], [SPLAT, 14]],
+    shots: [entrance, jaw, show, quiet, windup, fly, splat],
+    quakes: [...BEATS.map((at) => [at, 8] as const), [SLASH, 12], [SPLAT, 14]],
     over: [
       whip(CLOSE, 'x', [0x0b0b0f, 0x3a3c46, 0xe6e7eb], calm),
       flash(one, 3, 8, calm),
-      flash(two, 1, 7, calm, 0.8, 0x000000),
-      flash(three, 1, 7, calm, 0.6),
-      flash(four, 1, 7, calm, 0.8, 0x000000),
-      flash(QUIET, 5, 7, calm, 1, 0x000000),
-      flash(COIL, 5, 8, calm, 1, 0x000000),
-      flash(SLASH, 2, 9, calm),
+      flash(two, 1, 7, calm, 0.7, 0x000000),
+      flash(three, 1, 7, calm, 0.5),
+      flash(four, 1, 7, calm, 0.7, 0x000000),
+      flash(QUIET, 6, 8, calm, 1, 0x000000),
+      flash(COIL, 6, 9, calm, 1, 0x000000),
+      flash(SLASH, 2, 6, calm),
       flash(SPLAT, 2, 9, calm),
-      flash(LENGTH, 6, 1, calm),
+      flash(LENGTH, 7, 1, calm),
     ],
   };
 };

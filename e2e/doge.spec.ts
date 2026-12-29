@@ -67,9 +67,9 @@ test('Doge: mọi chiêu và cảnh cung trăng đủ hình, không lỗi', asyn
   await page.keyboard.up('KeyI');
   await page.evaluate(`(() => { for (let i = 0; i < 80 && !${state}.cinematic; i++) window.__go(1); })()`);
   expect(await page.evaluate(`!!${state}.cinematic`)).toBe(true);
-  for (const at of [6, 24, 57, 75, 104, 124, 136, 171, 180, 210, 224, 236, 255, 280, 296, 306, 322, 334]) {
+  for (const at of [8, 34, 60, 86, 120, 158, 180, 210, 246, 268, 296, 320, 345, 372, 400, 430, 450, 476]) {
     await page.evaluate(
-      `(() => { for (let i = 0; i < 360 && ${state}.cinematic && ${state}.cinematic.frame < ${at}; i++) window.__go(1); })()`,
+      `(() => { for (let i = 0; i < 510 && ${state}.cinematic && ${state}.cinematic.frame < ${at}; i++) window.__go(1); })()`,
     );
     await page.waitForTimeout(90);
     await page.screenshot({ path: `test-results/doge/moon-${String(at).padStart(3, '0')}.png` });

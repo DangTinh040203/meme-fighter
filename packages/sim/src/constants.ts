@@ -18,7 +18,7 @@ export const APPROACH_COST = 300;
 export const BURST_COST = 300;
 /** bật dậy nhanh: chỉ còn nằm thêm chừng này khung */
 export const QUICK_RISE_FRAMES = 6;
-export const ULT_FREEZE_FRAMES = 16;
+export const ULT_FREEZE_FRAMES = 36;
 export const AIR_SKILL_VY = 350;
 export const DIZZY_FRAMES = 75;
 /** đỡ một đòn mất thể lực bằng sát thương nhân số này */
@@ -53,7 +53,7 @@ export const LENIENCY_FRAMES = 2;
 export const CHAIN_FRAMES = 14;
 export const PREJUMP_FRAMES = 4;
 export const KNOCKDOWN_FRAMES = 40;
-export const SUPER_FREEZE_FRAMES = 30;
+export const SUPER_FREEZE_FRAMES = 44;
 export const PUSH_FRAMES = 10;
 export const FALL_VY = 300;
 export const FALL_VX = 250;

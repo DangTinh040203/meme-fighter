@@ -32,7 +32,7 @@ test('Gigachad: mọi chiêu và cả cảnh đại chiêu chạy trọn, đủ 
     await page.waitForFunction(`${state}.fighters[0].move === '${move}'`);
     for (const k of keys) await page.keyboard.up(k);
     if (move !== 'super') continue;
-    for (const at of [20, 100, 200, 290]) {
+    for (const at of [20, 140, 300, 420]) {
       await page.waitForFunction(`${state}.cinematic?.frame >= ${at}`);
       await page.screenshot({ path: `test-results/gigachad-mode-${at}.png` });
     }

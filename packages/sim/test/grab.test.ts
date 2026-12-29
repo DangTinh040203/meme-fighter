@@ -65,14 +65,14 @@ test('cùng khung: đòn đánh thắng túm, hai cú túm thì cùng trượt',
 const mode = (hp = 940, foeInput = 0): GameState => {
   const s = fight('gigachad', 'doge', { gap: 60, meter: [METER_MAX, 0], hp: [1100, hp] });
   run(s, 1, SUPER);
-  run(s, 35, 0, foeInput); // khung 36: vừa túm được
+  run(s, 49, 0, foeInput); // khung 50: vừa túm được
   return s;
 };
-test('Gigachad Mode: đúng 400 máu trong 336 khung, đồng hồ đứng yên', () => {
+test('Gigachad Mode: đúng 400 máu trong 480 khung, đồng hồ đứng yên', () => {
   const s = mode();
   expect(s.cinematic).not.toBeNull();
   const timer = s.timer;
-  const events = run(s, 336);
+  const events = run(s, 480);
   expect(events.filter((e) => e.type === 'cinematicHit')).toHaveLength(5);
   expect([s.cinematic, s.timer, s.fighters[1].hp, s.fighters[1].action]).toEqual([null, timer, 540, 'falling']);
 });
@@ -83,7 +83,7 @@ test('nhảy trong lúc dừng hình thì thoát Gigachad Mode', () => {
 });
 test('hết máu giữa cảnh: chạy hết rồi mới KO', () => {
   const s = mode(150);
-  run(s, 334);
+  run(s, 478);
   expect([s.phase, s.fighters[1].hp]).toEqual(['fight', 0]);
   expect(types(run(s, 3))).toContain('ko');
 });
