@@ -1030,6 +1030,132 @@ Photorealistic black and white studio portrait of exactly the same man as in the
 8. rising from the crouch, rolling one shoulder
 ```
 
+### Khung giữa vẽ thêm (`real/gf-*.png`)
+
+Cùng phần mở đầu chung, bằng `gemini-3-pro-image` (riêng `gf-win` ra từ `gemini-3.1-flash-image`). `gf-haul` đính kèm thêm `real/chad-run.png` để giữ nguyên chân chạy, `gf-mix` đính kèm thêm `real/ck-punch2.png` để giữ khổ cả người.
+
+### real/gf-walk.png: Bước đi của Respectfully, No
+
+Ô dùng được: cả 8.
+
+```text
+1. One full walk cycle, slow, relaxed, arrogant catwalk swagger to the right, seen exactly from the side, calm face, chin up, arms hanging and swinging. Frame 1: heel strike, the leg NEAREST to the camera stretched forward to the right with only its heel on the ground, the FAR leg (behind it, away from the camera) stretched back to the left on its toes
+2. the leg NEAREST to the camera now flat on the ground under the body carrying the weight, knee slightly bent, the FAR leg (behind it, away from the camera) behind, its toes just leaving the ground
+3. passing: standing straight on the leg NEAREST to the camera, the FAR leg (behind it, away from the camera) lifted with a bent knee, passing right beside the standing leg
+4. the leg NEAREST to the camera still standing, slightly behind the body with the heel rising, the FAR leg (behind it, away from the camera) swinging forward to the right, foot in the air
+5. heel strike of the other step: the FAR leg (behind it, away from the camera) stretched forward to the right with its heel on the ground, the leg NEAREST to the camera stretched back to the left on its toes
+6. the FAR leg (behind it, away from the camera) flat on the ground under the body carrying the weight, the leg NEAREST to the camera behind, its toes just leaving the ground
+7. passing: standing straight on the FAR leg (behind it, away from the camera), the leg NEAREST to the camera lifted with a bent knee, passing right in front of the standing leg
+8. the FAR leg (behind it, away from the camera) still standing with the heel rising, the leg NEAREST to the camera swinging forward to the right, foot in the air
+```
+
+### real/gf-haul.png: Bế chạy
+
+Ô dùng được: cả 8.
+
+```text
+The SECOND attached image is a running cycle of the same man. Copy its 8 leg positions exactly, cell by cell, with the same size of the figures and the same layout. Only the ARMS and the face change: in all 8 cells BOTH arms are held out in front of the chest and curved into a tight bear hug around a big invisible barrel, forearms crossed in front, hands closed, elbows out. The arms stay the same in all 8 cells while the legs run. The face is determined, teeth clenched. There is no other person and no object in the picture, only he himself.
+
+1. Same legs and body lean as figure 1 of the second image, arms as described
+2. same legs as figure 2 of the second image
+3. same legs as figure 3 of the second image
+4. same legs as figure 4 of the second image (both feet off the ground)
+5. same legs as figure 5 of the second image
+6. same legs as figure 6 of the second image
+7. same legs as figure 7 of the second image
+8. same legs as figure 8 of the second image (both feet off the ground)
+```
+
+### real/gf-jab.png: Chọc, đấm thẳng
+
+Ô dùng được: 2 3 4 6 7 8.
+
+```text
+1. Lazy poke attack, frame A: bored face, left hand on the hip, leaning back a little, right elbow pulled far back, right hand beside the ear with only the index finger stretched out
+2. the right shoulder rolls forward, right arm half stretched to the right, index finger pointing right, left hand still on the hip
+3. after the poke: right arm completely straight to the right with the index finger out, the whole body leaning forward over the front foot, one eyebrow raised
+4. the right arm folding back, elbow bent, index finger pointing up in front of the mouth, blowing on the fingertip
+5. Big punch, frame A: weight on the back leg, torso twisted away to the left, right fist cocked far back behind the head, left palm stretched toward the right, teeth clenched
+6. the hips turning, stepping forward to the right into a lunge, right elbow bent with the fist passing beside the chest, left hand pulling back
+7. after the punch: very deep lunge, whole body leaning far over the front knee, right arm fully stretched to the right and slightly down, back foot on its toes, roaring
+8. pulling the right arm back while still in the lunge, elbow bent, fist at chest height, proud look
+```
+
+### real/gf-bump.png: Ưỡn ngực bay, dậm sàn
+
+Ô dùng được: cả 8.
+
+```text
+1. Chest bump attack, frame A: knees bent, both arms drawn far back behind the body, chest pulled in, breathing in, chin down
+2. big step forward to the right, front foot in the air, chest starting to lead, arms still behind
+3. flying chest bump: both feet off the ground, jumping to the right, giant chest thrust far forward, arms flung far behind the back, head thrown back
+4. landing on the front foot with a bent knee, chest still pushed out to the right, arms swinging forward
+5. Floor stomp attack, frame A: standing on one leg, the front knee lifted up to the chest, both fists raised high above the head, leaning back, roaring
+6. the lifted foot coming down fast in front, body dropping, both fists swinging down in front of the chest
+7. IMPACT of the stomp: extremely deep and wide squat, both feet flat on the ground far apart, both fists punched down between the knees, neck veins, screaming
+8. bouncing back up from the squat, knees half bent, arms spread slightly to the sides, grinning
+```
+
+### real/gf-curl.png: Nhấc bổng, trúng đòn
+
+Ô dùng được: cả 8.
+
+```text
+1. One-arm lift attack, frame A: very deep crouch, reaching with the right hand low and far to the right close to the ground, palm up, looking to the right
+2. the legs pushing up, body rising, right forearm curling up in front of the belly with a closed fist, veins, teeth clenched
+3. fully stretched upward on the toes, right fist punched straight up high above the head, left arm down behind, looking up
+4. back on flat feet, right arm still up with a flexed biceps, leaning back, looking up to the right with a smile
+5. Getting hit, frame A: a hard blow to the jaw from the right, head snapped far back to the left, mouth open, both arms flying loose, body arched backwards to the left
+6. stumbling backwards to the left, one foot off the ground, arms flailing for balance, eyes shut in pain
+7. hit in the stomach: folded forward, both hands on the belly, knees bent, cheeks puffed
+8. getting over it: standing half upright, one hand rubbing the jaw, annoyed look to the right
+```
+
+### real/gf-slam.png: Quật xuống, ấn vào tường
+
+Ô dùng được: 4 5 7 8 (ô khác có người thứ hai hoặc nét thùng gỗ).
+
+```text
+1. Mid-air wrestling throw, frame A: in the air, both knees pulled up, both hands stretched up to the right, open hands grabbing
+2. in the air, both arms closed in a hug in front of the face around a big invisible barrel, body stretched, legs bent back
+3. in the air, body arched far back, both arms holding the invisible load high above and behind the head, legs bent behind
+4. in the air, folding forward and swinging both arms down in front of him to the right, legs trailing behind, roaring
+5. landed: extremely deep wide squat, both hands slammed flat on the ground in front to the right, head up, roaring
+6. Slamming someone into a wall, frame A: standing in a wide stance, both arms lifting the invisible load to shoulder height on the left side, torso twisted to the left
+7. throwing his whole body weight to the right: deep lunge, shoulder first, both forearms pushing against an invisible wall on the right
+8. after the impact: stepping back, clapping the dust off his hands, satisfied smirk
+```
+
+### real/gf-win.png: Ăn mừng, quỳ dậy
+
+Ô dùng được: 1 2 và hai dáng quỳ (ô khác bị cắt chân).
+
+```text
+1. Victory: combing his hair back with the right hand, chin up, confident smile
+2. pointing at his own chest with the right thumb, chin raised, proud smile
+3. right arm flexed in front of the face, kissing his own biceps
+4. double biceps flex facing three-quarter to the camera, huge smile
+5. most muscular pose: leaning forward, both fists together in front of the belly, all muscles tense, grin
+6. hands on the hips, chest out, laughing loudly with the head thrown back
+7. standing up from a fall: one knee on the ground, one hand on the raised knee, pushing himself up, annoyed look to the right
+8. half risen, knees bent, one fist wiping the chin, looking to the right
+```
+
+### real/gf-mix.png: Khung lẻ còn thiếu
+
+Ô dùng được: 2 3 4 6 7.
+
+```text
+1. Winding up a big punch: weight on the back leg, torso twisted away to the left, right fist pulled back behind the right ear with a high elbow, left fist close to his own chest, teeth clenched. No arm is stretched out
+2. Winding up a lazy finger poke, face in profile looking to the right, bored: leaning back, left hand on the hip, right elbow pulled back behind the body, right hand at shoulder height with only the index finger stretched out to the right
+3. In the air, both feet off the ground, knees bent behind him, body arched far back like a bow, both EMPTY hands stretched high above and behind the head, about to throw downward, teeth clenched
+4. In the air, both feet off the ground, knees pulled up, both arms closed in a tight bear hug around his own chest, looking down to the right
+5. On the ground in a wide stance, torso twisted to the left, both arms bent with EMPTY open hands at the height of his left shoulder, about to hurl something to the right, teeth clenched
+6. Blocking a very heavy blow: crouching a little, both forearms crossed in front of the face, leaning back to the left, front leg stretched and braced against the ground, sliding backwards, back foot on its toes
+7. Laughing victory: standing with legs apart, both hands on the hips, chest out, head thrown back, laughing loudly
+8. Relaxed walk exactly from the side: standing on one straight leg with the heel rising, the other leg swinging forward to the right with a slightly bent knee, its foot in the air just above the ground, arms hanging
+```
+
 ## Safecracker: ảnh thật (8 khung, lưới 4 x 2)
 
 Tạo bằng `gemini-3.1-flash-image` trên Vertex AI, khổ 16:9, 2K, cắt theo lưới 4 cột x 2 hàng. Ảnh gốc của nhân vật không nằm trên GitHub. Mô hình đó hay báo quá tải nên các tấm `jump, pose, grab, key, air, dial` của Day Job đang dùng bản vẽ bằng `gemini-2.5-flash-image` (cùng câu lệnh, lưu thành `real/alt-job-*.png`, thêm bản `-b`, `-c` là vẽ lại lần nữa).

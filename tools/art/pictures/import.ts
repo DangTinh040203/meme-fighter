@@ -44,14 +44,14 @@ function cutAll(id: SetId, look: Look): { poses: Cut[]; face: Pixels | null } {
   return { poses, face: look.portrait ? cut(look.portrait.sheet, look.portrait.piece ?? 0, look.portrait.piece !== undefined).p : null };
 }
 /** Xếp kệ, hình cao trước. Hình của dáng đứng và ăn mừng luôn vào trang đầu. */
-function arrange(id: SetId, poses: readonly Cut[]): { spot: Map<string, readonly [x: number, y: number, page: number]>; heights: number[] } {
+function arrange(id: SetId, poses: readonly Cut[], tall: number): { spot: Map<string, readonly [x: number, y: number, page: number]>; heights: number[] } {
   const spot = new Map<string, readonly [number, number, number]>(), pages: { height: number; shelves: { y: number; h: number; x: number }[] }[] = [], done = new Map<string, readonly [number, number, number]>(), first = (p: Cut) => (FIRST.test(p.name) ? 0 : 1);
   for (const p of [...poses].sort((a, b) => first(a) - first(b) || b.h - a.h)) {
     const twin = done.get(p.same); if (twin) { spot.set(p.name, twin); continue; }
     const w = p.w + 2, h = p.h + 2; if (w > SIDE || h > SIDE) throw new Error(`${id}: ${p.name} to quá, ${w}x${h}`);
     for (let n = 0; ; n++) {
       const page = (pages[n] ??= { height: 0, shelves: [] }); let shelf = page.shelves.filter((s) => s.h >= h && s.x + w <= SIDE).sort((a, b) => a.h - b.h)[0];
-      if (!shelf) { if (page.height + h > SIDE) continue; shelf = { y: page.height, h, x: 0 }; page.shelves.push(shelf); page.height += h; }
+      if (!shelf) { if (page.height + h > tall) continue; shelf = { y: page.height, h, x: 0 }; page.shelves.push(shelf); page.height += h; }
       const at = [shelf.x + 1, shelf.y + 1, n] as const; spot.set(p.name, at); done.set(p.same, at); shelf.x += w; break;
     }
   }
@@ -94,7 +94,7 @@ async function portrait(page: Page, look: Look, face: Pixels, view: NonNullable<
 }
 const browser = await chromium.launch({ channel: 'chrome' });
 for (const id of only.length ? only : setIds) {
-  const look = await loadLook(id), { poses, face } = cutAll(id, look), { spot, heights } = arrange(id, poses), dir = `${root}apps/web/src/art/${id}`, page = await browser.newPage(), sizes: string[] = [];
+  const look = await loadLook(id), { poses, face } = cutAll(id, look), { spot, heights } = arrange(id, poses, look.tall ?? SIDE), dir = `${root}apps/web/src/art/${id}`, page = await browser.newPage(), sizes: string[] = [];
   mkdirSync(dir, { recursive: true }); for (const f of readdirSync(dir)) if (/^page\d+/.test(f)) rmSync(`${dir}/${f}`);
   const save = (name: string, [one, two]: readonly [string, string]) => { writeFileSync(`${dir}/${name}.webp`, Buffer.from(one, 'base64')); writeFileSync(`${dir}/${name}-p2.webp`, Buffer.from(two, 'base64')); sizes.push(`${name} ${Math.round((one.length * 0.75) / 1024)} + ${Math.round((two.length * 0.75) / 1024)} KB`); };
   for (const [n, height] of heights.entries()) save(n ? `page${n}` : 'sprites', await paint(page, look, poses.filter((p) => spot.get(p.name)![2] === n), (p) => [spot.get(p.name)![0], spot.get(p.name)![1]], height));

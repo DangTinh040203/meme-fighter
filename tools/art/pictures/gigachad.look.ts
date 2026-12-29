@@ -8,8 +8,11 @@ const row = (name: string, sheet: string, px: number, pieces: readonly number[],
 const MID: Take = { x: 0.5 }, BACK: Take = { x: 0.5, flip: true }, UP: Take = { x: 0.5, air: true };
 /** tấm vẽ thêm cho bộ đô vật (`ck-`): cùng cỡ các tấm nhỏ */
 const ck = (sheet: string, piece: number, px: number, take?: Take): Row => (take ? [`real/ck-${sheet}`, piece, px, take] : [`real/ck-${sheet}`, piece, px]);
+/** tấm vẽ thêm khung giữa (`gf-`): lấy đà, chạm, theo đà, về thế; đánh số theo ô trên tấm */
+const gf = (name: string, sheet: string, pieces: readonly number[], take: Readonly<Record<number, Take>> = {}): Record<string, Row> => Object.fromEntries(pieces.map((p) => [`${name}_${p}`, take[p] ? [`real/gf-${sheet}`, p, 3.9, take[p]] : [`real/gf-${sheet}`, p, 3.9]]));
+const gfAt = (sheet: string, piece: number, px: number, take?: Take): Row => (take ? [`real/gf-${sheet}`, piece, px, take] : [`real/gf-${sheet}`, piece, px]);
 export const look: Look = {
-  edge: 'grey',
+  edge: 'grey', tall: 3300,
   p1: (r) => { const v = Math.round(255 * (1 - (1 - r / 255) ** 1.6)); return [v, v, v]; }, // ảnh gốc hơi tối, sáng lên cho nổi trên nền đêm
   p2: (r) => { // tượng vàng: nâu sẫm ở chỗ tối, vàng ròng ở da, gần trắng ở chỗ loá
     const stops = [[0, 12, 6, 2], [45, 74, 40, 8], [100, 206, 138, 26], [165, 255, 212, 84], [255, 255, 250, 218]]; let i = 1; while (i < 4 && r > stops[i]![0]!) i++;
@@ -42,6 +45,11 @@ export const look: Look = {
     ...row('pull', 'pull', SMALL, [0, 1, 2, 3, 4, 5, 6, 7]), ...row('chin', 'chin', SMALL, [0, 1]), ...Object.fromEntries([2, 3, 4, 5].map((i) => [`chin_${i}`, at('chin', i, SMALL, MID)])), chin_6: at('chin', 6, SMALL), chin_7: at('chin', 7, SMALL),
     ...row('sigma', 'sigma', SMALL, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]), burst_0: at('misc', 0, SMALL), burst_1: at('misc', 1, SMALL), ...row('pose', 'pose', SMALL, [0, 1, 2, 3, 4]), pose_5: at('pose', 5, 3.45), pose_6: at('pose', 6, SMALL), pose_7: at('pose', 7, SMALL),
     ...row('dive', 'dive', BIG, [4, 5, 6], MID), dive_3: at('dive', 7, BIG),
+    // khung giữa vẽ thêm
+    ...gf('stride', 'walk', [0, 1, 2, 3, 4, 5, 6, 7]), ...gf('haul', 'haul', [0, 1, 2, 3, 4, 5, 6, 7], { 0: MID, 1: MID, 2: MID, 3: UP, 4: MID, 5: MID, 6: MID, 7: UP }),
+    heave_0: gfAt('curl', 0, 4.2), ...gf('heave', 'curl', [1, 2, 3]), ...gf('ouch', 'curl', [4, 5, 6, 7]), ...gf('smash', 'slam', [3, 6, 7], { 3: { x: 0.4, air: true } }), smash_4: gfAt('slam', 4, 4.9),
+    win_6: gfAt('win', 0, 7.8), win_7: gfAt('win', 1, 7.8), win_8: gfAt('mix', 6, 3.9), rise_0: gfAt('win', 7, 10.5), rise_1: gfAt('win', 8, 10.5),
+    ...gf('jab', 'jab', [1, 2, 3, 5, 6, 7]), ...gf('flick', 'mix', [1]), ...gf('loft', 'mix', [2, 3], { 2: UP, 3: UP }), ...gf('brace', 'mix', [5]), ...gf('ram', 'bump', [0, 1, 2, 3], { 2: { x: 0.3, air: true } }), ...gf('quake', 'bump', [4, 5, 6, 7]),
     cut_1: at('slash', 1, SMALL), // cảnh đại chiêu gọi
     ...row('ascend', 'ascend', SMALL, [0, 1, 3, 4, 5, 6, 7, 8]), ...row('grind', 'grind', SMALL, [0, 1, 2, 3, 4, 5]), grind_6: at('grind', 6, 4.6), grind_7: at('grind', 7, SMALL),
   },
