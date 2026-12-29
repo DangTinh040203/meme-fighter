@@ -5,3 +5,7 @@ test-results/
 .env
 .env.*
 .claude/settings.local.json
+
+# ảnh gốc do AI tạo, nặng nên không đưa lên GitHub
+art-input/*
+!art-input/PROMPTS.md
