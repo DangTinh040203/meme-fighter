@@ -11,6 +11,7 @@ test('mở trang, vào trận, đi được, không có lỗi console', async ({
   await page.getByRole('button', { name: '2 Players' }).click();
   await page.keyboard.press('KeyJ');
   await page.keyboard.press('Comma');
+  await page.keyboard.press('KeyJ'); // cả hai đã chốt: vào trận
   await page.waitForFunction(`window.__meme?.match && ${state}.phase === 'fight'`, null, { timeout: 15_000 });
   const x = () => page.evaluate<number[]>(`${state}.fighters.map((f) => f.x)`);
   const [a, b] = await x();

@@ -2,102 +2,135 @@ import type { Action } from '../../input/keyboard.ts';
 import { keyLabel } from '../../settings/keyLabel.ts';
 import { DEFAULTS, rebind } from '../../settings/settings.ts';
 import type { App, Screen } from '../app.ts';
-const ROWS: readonly [Action, string][] = [
-  ['left', 'Left'],
-  ['right', 'Right'],
-  ['up', 'Up'],
-  ['down', 'Guard'],
-  ['attack', 'Attack'],
-  ['jump', 'Jump'],
-  ['dash', 'Dash'],
-  ['skill', 'Skill'],
-  ['super', 'Super'],
-  ['burst', 'Combo escape'],
-];
+import { button, chunky, h, screen } from '../dom.ts';
+import { ACTION_NAMES } from './howTo.ts';
 export function settingsScreen(app: App, o: { back(): void }): Screen {
-  const el = document.createElement('div');
-  el.className = 'menu settings';
   const store = app.settings;
   let waiting: { p: 0 | 1; a: Action } | null = null;
-  const draw = (): void => {
+  const sound = h('div', { className: 'sound' }),
+    keys = h('div', { className: 'keys' });
+  const drawSound = (): void => {
     const s = store.value;
-    el.replaceChildren();
-    const h = document.createElement('h1');
-    h.textContent = 'Settings';
-    el.append(h);
-    for (const [k, name] of [
-      ['master', 'Master volume'],
-      ['music', 'Music'],
-      ['sfx', 'Effects'],
-    ] as const) {
-      const l = document.createElement('label');
-      l.textContent = `${name} `;
-      const i = document.createElement('input');
-      i.type = 'range';
-      i.min = '0';
-      i.max = '100';
-      i.value = String(s.volume[k]);
-      i.oninput = () => store.update({ volume: { ...store.value.volume, [k]: Number(i.value) } });
-      l.append(i);
-      el.append(l);
-    }
-    const mute = document.createElement('label');
-    const c = document.createElement('input');
-    c.type = 'checkbox';
-    c.checked = s.muted;
-    c.onchange = () => store.update({ muted: c.checked });
-    mute.append(c, ' Mute');
-    el.append(mute);
-    const d = document.createElement('label');
-    d.textContent = 'Online input delay ';
-    const sel = document.createElement('select');
-    for (let i = 0; i <= 4; i++) sel.append(new Option(`${i} frames`, String(i), false, i === s.inputDelay));
-    sel.onchange = () => store.update({ inputDelay: Number(sel.value) });
-    d.append(sel);
-    el.append(d);
-    const grid = document.createElement('div');
-    grid.className = 'keys';
-    for (const [a, name] of ROWS) {
-      const t = document.createElement('span');
-      t.textContent = name;
-      grid.append(t);
-      for (const p of [0, 1] as const) {
-        const b = document.createElement('button');
-        const keys = s.keys[p][a].map(keyLabel).join(' or ');
-        const on = waiting?.p === p && waiting.a === a;
-        b.textContent = on ? 'Press a key…' : keys;
-        b.setAttribute('aria-label', `Player ${p + 1}, ${name}: ${on ? 'waiting' : keys}`);
-        b.onclick = () => {
-          waiting = { p, a };
-          draw();
+    sound.replaceChildren(
+      ...(
+        [
+          ['master', 'Master volume'],
+          ['music', 'Music'],
+          ['sfx', 'Effects'],
+        ] as const
+      ).map(([k, name]) => {
+        const out = h('output', {}, String(s.volume[k]));
+        const i = h('input', { type: 'range', min: '0', max: '100', value: String(s.volume[k]) });
+        const fill = () => i.style.setProperty('--fill', `${i.value}%`);
+        fill();
+        i.oninput = () => {
+          out.textContent = i.value;
+          fill();
+          store.update({ volume: { ...store.value.volume, [k]: Number(i.value) } });
         };
-        grid.append(b);
-      }
-    }
-    el.append(grid);
-    const reset = document.createElement('button');
-    reset.textContent = 'Reset to defaults';
-    reset.onclick = () => {
-      store.update(DEFAULTS);
-      draw();
-    };
-    const done = document.createElement('button');
-    done.textContent = 'Done';
-    done.onclick = o.back;
-    el.append(reset, done);
+        return h('label', {}, h('span', {}, name), i, out);
+      }),
+      h(
+        'label',
+        { className: 'check' },
+        h('span', {}, 'Mute'),
+        h('input', {
+          type: 'checkbox',
+          checked: s.muted,
+          onchange: (e: Event) => store.update({ muted: (e.target as HTMLInputElement).checked }),
+        }),
+      ),
+      h('span', { className: 'label' }, 'Online input delay (frames)'),
+      h(
+        'div',
+        { className: 'row', attrs: { role: 'group', 'aria-label': 'Online input delay' } },
+        ...[0, 1, 2, 3, 4].map((n) => {
+          const b = button(
+            String(n),
+            () => {
+              store.update({ inputDelay: n });
+              for (const x of b.parentElement!.children) x.setAttribute('aria-pressed', String(x === b));
+            },
+            'small',
+          );
+          b.setAttribute('aria-pressed', String(n === s.inputDelay));
+          return b;
+        }),
+      ),
+    );
   };
-  draw();
+  const drawKeys = (): void => {
+    const at = [...keys.querySelectorAll('button')].indexOf(document.activeElement as HTMLButtonElement);
+    keys.replaceChildren(
+      h('h2', {}, 'Buttons'),
+      h('b', { className: 'badge red' }, 'Player 1'),
+      h('b', { className: 'badge blue' }, 'Player 2'),
+      ...ACTION_NAMES.flatMap(([a, name]) => [
+        h('span', {}, name),
+        ...([0, 1] as const).map((p) => {
+          const text = store.value.keys[p][a].map(keyLabel).join(' or ');
+          const on = waiting?.p === p && waiting.a === a;
+          return h(
+            'button',
+            {
+              type: 'button',
+              className: `bind p${p + 1}${on ? ' waiting' : ''}`,
+              onclick: () => {
+                waiting = { p, a };
+                drawKeys();
+              },
+              attrs: { 'aria-label': `Player ${p + 1}, ${name}: ${on ? 'waiting' : text}` },
+            },
+            on ? 'Press a key…' : text,
+          );
+        }),
+      ]),
+    );
+    if (at >= 0) keys.querySelectorAll('button')[at]?.focus(); // vẽ lại thì trả ô chọn về chỗ cũ
+  };
+  drawSound();
+  drawKeys();
+  const first = button('Done', o.back, 'primary');
+  first.dataset['first'] = '';
   return {
-    el,
+    el: screen(
+      'settings board',
+      chunky('h1', 'Settings', 'heading'),
+      h(
+        'div',
+        { className: 'columns' },
+        h('section', { className: 'sheet' }, h('h2', {}, 'Sound & stuff'), sound),
+        h(
+          'section',
+          { className: 'sheet' },
+          h('p', { className: 'sub' }, 'Click one, then press the new key. Esc cancels.'),
+          keys,
+        ),
+      ),
+      h(
+        'footer',
+        { className: 'row' },
+        button(
+          'Reset to defaults',
+          () => {
+            waiting = null;
+            store.update(DEFAULTS);
+            drawSound();
+            drawKeys();
+          },
+          'dark',
+        ),
+        first,
+      ),
+    ).el,
+    back: o.back,
     onKey: (code) => {
-      if (!waiting) {
-        if (code === 'Escape') o.back();
-        return;
-      }
+      if (!waiting) return false;
       const w = waiting;
       waiting = null;
       if (code !== 'Escape') store.update({ keys: rebind(store.value.keys, w.p, w.a, code) });
-      draw();
+      drawKeys();
+      return true;
     },
   };
 }

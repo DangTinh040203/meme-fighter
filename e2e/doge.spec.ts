@@ -13,6 +13,7 @@ test('Doge: mọi chiêu và cảnh cung trăng đủ hình, không lỗi', asyn
   await page.getByRole('button', { name: '2 Players' }).click();
   await page.keyboard.press('KeyJ');
   await page.keyboard.press('Comma');
+  await page.keyboard.press('KeyJ'); // cả hai đã chốt: vào trận
   await page.waitForFunction(`window.__meme?.match && ${state}.frame > 5`);
   await page.evaluate('window.__meme.skip(250)');
   // đứng hình đồng hồ thật: từ đây chỉ tiến khi test gọi tick, nên khung chụp luôn đúng mốc

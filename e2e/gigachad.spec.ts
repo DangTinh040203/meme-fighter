@@ -12,6 +12,7 @@ test('Gigachad: mọi chiêu và cả cảnh đại chiêu chạy trọn, đủ 
   await page.keyboard.press('KeyD');
   await page.keyboard.press('KeyJ');
   await page.keyboard.press('Comma');
+  await page.keyboard.press('KeyJ'); // cả hai đã chốt: vào trận
   await page.waitForFunction(`window.__meme?.match && ${state}.frame > 5`);
   await page.evaluate('window.__meme.skip(250)');
   expect(await page.evaluate(`${state}.fighters[0].char`)).toBe('gigachad');

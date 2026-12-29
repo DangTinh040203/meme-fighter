@@ -9,7 +9,9 @@ test('đánh với máy: chọn mức, đánh hết trận, đánh lại', async
   await page.getByRole('button', { name: 'VS CPU' }).click();
   await page.getByRole('button', { name: 'Hard' }).click();
   await page.keyboard.press('KeyJ');
-  await expect(page.getByRole('heading', { name: 'Choose the CPU fighter' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: "Pick the CPU's meme" })).toBeVisible();
+  await page.keyboard.press('KeyJ');
+  await expect(page.getByRole('button', { name: 'Hard' })).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('KeyJ');
   await page.waitForFunction(`${meme}?.match`);
   await expect(page.getByText('CPU: Hard')).toBeVisible();

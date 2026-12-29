@@ -16,6 +16,7 @@ test('tuyệt chiêu của cả hai, KO rồi đánh lại: đủ hình, không 
   await photo('select');
   await page.keyboard.press('KeyJ');
   await page.keyboard.press('Comma');
+  await page.keyboard.press('KeyJ'); // cả hai đã chốt: vào trận
   await page.waitForFunction(`${meme}?.match && ${state}.frame > 5`);
   await page.evaluate(`${meme}.skip(250)`);
   await page.waitForTimeout(100);

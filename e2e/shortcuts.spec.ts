@@ -11,6 +11,7 @@ test('giữa trận: Ctrl+S bị chặn mà vẫn đỡ được, rời trang th
   await page.getByRole('button', { name: '2 Players' }).click();
   await page.keyboard.press('KeyJ');
   await page.keyboard.press('Comma');
+  await page.keyboard.press('KeyJ'); // cả hai đã chốt: vào trận
   await page.waitForFunction('window.__meme?.match');
   await page.evaluate('window.__meme.skip(250)');
   await page.keyboard.down('Control');

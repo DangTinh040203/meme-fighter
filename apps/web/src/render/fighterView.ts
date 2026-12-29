@@ -2,8 +2,8 @@ import Phaser from 'phaser';
 import type { GameState, PlayerIndex } from '@meme/sim';
 import fxSheet from '../art/fx/sheet.json' with { type: 'json' };
 import fxSprites from '../art/fx/sprites.png';
-import stage from '../art/stage.png';
 import { skins } from '../characters/skins.ts';
+import type { Stage } from '../stages.ts';
 import { lookOf, spriteAt } from './animation.ts';
 import type { SheetInfo } from './animation.ts';
 import { VIEW } from './coords.ts';
@@ -22,7 +22,7 @@ const sheet = (scene: Phaser.Scene, key: string, url: string, { cell, frames }: 
 const image = (scene: Phaser.Scene, key: string, url: string) => {
   if (!scene.textures.exists(key)) scene.load.image(key, url);
 };
-export function preloadArt(scene: Phaser.Scene, s: Readonly<GameState>): void {
+export function preloadArt(scene: Phaser.Scene, s: Readonly<GameState>, stage: Stage): void {
   for (const i of [0, 1] as const) {
     const key = lookOf(s, i),
       skin = skins[s.fighters[i].char],
@@ -31,7 +31,7 @@ export function preloadArt(scene: Phaser.Scene, s: Readonly<GameState>): void {
     image(scene, `${key}-portrait`, look.portrait);
   }
   sheet(scene, 'fx', fxSprites, fxSheet);
-  image(scene, 'stage', stage);
+  image(scene, `stage-${stage.id}`, stage.image);
 }
 export function fxFrame(name: string): number {
   const i = fxSheet.poses.indexOf(name);

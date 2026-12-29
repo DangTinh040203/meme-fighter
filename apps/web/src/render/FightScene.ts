@@ -3,6 +3,7 @@ import { characters, hitRect, hurtRect, projectileRect } from '@meme/sim';
 import { skins } from '../characters/skins.ts';
 import { FixedTicker } from '../loop/fixedTicker.ts';
 import type { Match } from '../match/match.ts';
+import type { Stage } from '../stages.ts';
 import { lookOf } from './animation.ts';
 import type { CinematicView } from './cinematics/types.ts';
 import { VIEW } from './coords.ts';
@@ -27,6 +28,7 @@ interface Spot {
 const spot = (f: { x: number; y: number }): Spot => ({ x: f.x / 100, y: f.y / 100 });
 export class FightScene extends Phaser.Scene {
   #match!: Match;
+  #stage!: Stage;
   #ticker = new FixedTicker();
   #views: FighterView[] = [];
   #hud = new HudModel();
@@ -52,7 +54,8 @@ export class FightScene extends Phaser.Scene {
     super('fight');
   }
   /** Phaser dùng lại đúng một scene cho mọi trận, nên trạng thái cũ phải bỏ hết ở đây. */
-  init(d: { match: Match }): void {
+  init(d: { match: Match; stage: Stage }): void {
+    this.#stage = d.stage;
     this.#match = d.match;
     this.#ticker = new FixedTicker();
     this.#hud = new HudModel();
@@ -65,11 +68,11 @@ export class FightScene extends Phaser.Scene {
     this.paused = false;
   }
   preload(): void {
-    preloadArt(this, this.#match.state);
+    preloadArt(this, this.#match.state, this.#stage);
   }
   create(): void {
     this.cameras.main.setZoom(VIEW.zoom).centerOn(320, 180);
-    this.add.image(0, 0, 'stage').setOrigin(0).setScale(0.5).setDepth(0);
+    this.add.image(0, 0, `stage-${this.#stage.id}`).setOrigin(0).setDisplaySize(VIEW.width, VIEW.height).setDepth(0);
     this.#dark = this.add.rectangle(320, 180, 660, 380, 0x000000, 0.6).setDepth(6).setVisible(false);
     this.#cut = this.add.image(0, 0, 'fx').setOrigin(0.5, 1).setDepth(8).setVisible(false);
     this.#views = [new FighterView(this, 0), new FighterView(this, 1)];

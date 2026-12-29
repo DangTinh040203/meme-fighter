@@ -2,15 +2,17 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Meme Fighter</title>
     <link rel="icon" href="data:," />
   </head>
   <body>
-    <main id="stage">
+    <main>
       <div id="game"></div>
       <div id="ui"></div>
+      <div id="wipe" aria-hidden="true"></div>
     </main>
-    <div id="ime" hidden>Vietnamese typing is on. Turn off Unikey (Ctrl+Shift) to keep playing.</div>
+    <div id="ime" role="status" hidden>Vietnamese typing is on. Turn off Unikey (Ctrl+Shift) to keep playing.</div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

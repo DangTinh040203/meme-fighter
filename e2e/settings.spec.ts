@@ -11,6 +11,7 @@ test('đổi phím Đánh của P1 sang P: dùng được ngay và tải lại t
   await page.getByRole('button', { name: '2 Players' }).click();
   await page.keyboard.press('KeyP');
   await page.keyboard.press('Comma'); // màn chọn nhân vật cũng theo phím mới
+  await page.keyboard.press('KeyP');
   await page.waitForFunction('window.__meme?.match');
   await page.evaluate('window.__meme.skip(150)');
   await page.keyboard.press('KeyP');

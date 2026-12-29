@@ -39,10 +39,44 @@ test('combo hiện từ 2 đòn ở phía người đánh và còn 45 khung', ()
   s.fighters[1].comboHits = 1;
   expect(hud.update(at(s, 1)).combo).toBeNull();
   s.fighters[1].comboHits = 3;
-  expect(hud.update(at(s, 2)).combo).toEqual({ side: 0, hits: 3 });
+  expect(hud.update(at(s, 2)).combo).toEqual({ side: 0, hits: 3, damage: 0 });
   s.fighters[1].comboHits = 0;
-  expect(hud.update(at(s, 40)).combo).toEqual({ side: 0, hits: 3 });
+  expect(hud.update(at(s, 40)).combo).toEqual({ side: 0, hits: 3, damage: 0 });
   expect(hud.update(at(s, 60)).combo).toBeNull();
+});
+test('sát thương combo tính từ đòn đầu, kể cả khi nhảy cóc khung, và combo sau tính lại từ đầu', () => {
+  const s = createMatch('doge', 'gigachad'),
+    hud = new HudModel(),
+    foe = s.fighters[1],
+    full = foe.hp;
+  hud.update(at(s, 1));
+  Object.assign(foe, { comboHits: 4, hp: full - 130 });
+  expect(hud.update(at(s, 30)).combo).toEqual({ side: 0, hits: 4, damage: 130 });
+  foe.comboHits = 0;
+  hud.update(at(s, 31));
+  Object.assign(foe, { comboHits: 2, hp: full - 180 });
+  expect(hud.update(at(s, 40)).combo).toMatchObject({ hits: 2, damage: 50 });
+  Object.assign(foe, { comboHits: 0, hp: full - 180 });
+  Object.assign(foe, { comboHits: 1, hp: full - 200 }); // combo mới tới trước khi kịp vẽ lần nào
+  hud.update(at(s, 60));
+  Object.assign(foe, { comboHits: 2, hp: full - 210 });
+  expect(hud.update(at(s, 61)).combo).toMatchObject({ hits: 2, damage: 30 });
+});
+test('vạch nộ, tên hiệp và tuổi của chữ đều suy ra từ trạng thái trận', () => {
+  const s = createMatch('doge', 'gigachad'),
+    show = (change: Partial<GameState>) => new HudModel().update(Object.assign(s, change));
+  s.fighters[0].meter = 799;
+  s.fighters[1].meter = 1200;
+  expect(show({ phaseFrame: 60 })).toMatchObject({ bars: [1, 3], over: 'ROUND 1', bannerAge: 10 });
+  expect(show({ wins: [1, 1], round: 3 }).over).toBe('FINAL ROUND');
+  s.fighters[1].hp = 0;
+  expect(show({ phase: 'roundEnd', roundWinner: 0, phaseFrame: 20 })).toMatchObject({
+    banner: 'K.O.',
+    bannerAge: 20,
+    over: null,
+  });
+  expect(show({ phaseFrame: 50 })).toMatchObject({ banner: 'FLAWLESS. WOW.', bannerAge: 5 });
+  expect(show({ phase: 'matchEnd', winner: 0, phaseFrame: 0 }).bannerAge).toBeGreaterThan(30); // sim đã dừng, chữ không được kẹt giữa chừng
 });
 test('đồng hồ và chữ giữa màn hình', () => {
   const s = createMatch('doge', 'gigachad'),

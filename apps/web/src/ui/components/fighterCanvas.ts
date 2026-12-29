@@ -1,0 +1,87 @@
+import { KNOCKDOWN_FRAMES } from '@meme/sim';
+import type { CharacterId } from '@meme/sim';
+import { skins } from '../../characters/skins.ts';
+import { pick } from '../../render/animation.ts';
+import type { CharacterArt } from '../../render/animation.ts';
+import { calm, h } from '../dom.ts';
+export type Pose = 'idle' | 'win';
+export interface Bounds {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+/** Khung nhỏ nhất (trong ô ảnh) chứa hết các hình của mấy động tác này, để nhân vật lấp đầy chỗ mà không bị giật khi đổi hình. */
+export function boundsOf(art: CharacterArt, poses: readonly Pose[]): Bounds {
+  const all = poses.flatMap((p) => art.actions[p].poses).map((i) => art.frames[i]!);
+  const x = Math.min(...all.map((f) => f[4]!)),
+    y = Math.min(...all.map((f) => f[5]!));
+  return {
+    x,
+    y,
+    w: Math.max(...all.map((f) => f[4]! + f[2]!)) - x,
+    h: Math.max(...all.map((f) => f[5]! + f[3]!)) - y,
+  };
+}
+const sheets = new Map<string, HTMLImageElement>();
+function sheetOf(url: string): HTMLImageElement {
+  let img = sheets.get(url);
+  if (!img) {
+    img = new Image();
+    img.src = url;
+    sheets.set(url, img);
+  }
+  return img;
+}
+export interface FighterCanvas {
+  readonly el: HTMLCanvasElement;
+  /** `look` 1 là bộ màu của người 2 khi đấu gương; `flip` thì quay mặt sang trái */
+  show(char: CharacterId, o?: { look?: 0 | 1; flip?: boolean; pose?: Pose }): void;
+}
+/** Nhân vật cử động trong trang web, vẽ từ đúng bộ ảnh dùng trong trận. Tự dừng khi bị gỡ khỏi trang. */
+export function fighterCanvas(className = ''): FighterCanvas {
+  const el = h('canvas', { className: `fighter ${className}`.trim(), attrs: { 'aria-hidden': 'true' } });
+  const ctx = el.getContext('2d')!;
+  let now: { art: CharacterArt; img: HTMLImageElement; box: Bounds; flip: boolean; pose: Pose } | null = null;
+  let drawn = '';
+  let away = 0;
+  const still = calm();
+  const size = new ResizeObserver(() => {
+    const k = Math.min(2, devicePixelRatio || 1);
+    el.width = Math.round(el.clientWidth * k);
+    el.height = Math.round(el.clientHeight * k);
+    drawn = '';
+  });
+  size.observe(el);
+  const paint = (time: number): void => {
+    away = el.isConnected ? 0 : away + 1;
+    if (away > 60) {
+      size.disconnect();
+      return;
+    }
+    requestAnimationFrame(paint);
+    if (!now?.img.complete || !now.img.naturalWidth || !el.width) return;
+    const { art, img, box, flip, pose } = now;
+    const i = pick(art.actions[pose], still ? 0 : Math.trunc(time / (1000 / 60)), KNOCKDOWN_FRAMES);
+    const key = `${img.src}:${i}:${flip}`;
+    if (key === drawn) return;
+    drawn = key;
+    const [sx, sy, w, height, dx, dy] = art.frames[i]! as [number, number, number, number, number, number];
+    const k = Math.min(el.width / box.w, el.height / box.h);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, el.width, el.height);
+    ctx.imageSmoothingQuality = 'high';
+    // đứng giữa, chân chạm đáy
+    ctx.setTransform(flip ? -k : k, 0, 0, k, el.width / 2, el.height);
+    ctx.drawImage(img, sx, sy, w, height, dx - box.x - box.w / 2, dy - box.y - box.h, w, height);
+  };
+  requestAnimationFrame(paint);
+  return {
+    el,
+    show: (char, { look = 0, flip = false, pose = 'idle' } = {}) => {
+      const { art, looks } = skins[char];
+      now = { art, img: sheetOf(looks[look].sprites), box: boundsOf(art, [pose]), flip, pose };
+      drawn = '';
+    },
+  };
+}

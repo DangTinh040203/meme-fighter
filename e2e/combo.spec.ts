@@ -8,6 +8,7 @@ test('bấm phím thật: J J J J, hất tung rồi đánh trên không, lướt
   await page.getByRole('button', { name: '2 Players' }).click();
   await page.keyboard.press('KeyJ');
   await page.keyboard.press('Comma');
+  await page.keyboard.press('KeyJ'); // cả hai đã chốt: vào trận
   await page.waitForFunction(`window.__meme?.match && ${state}.frame > 5`);
   await page.evaluate('window.__meme.skip(250)');
   const place = (gap: number) =>

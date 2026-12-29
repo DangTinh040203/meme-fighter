@@ -1,3 +1,6 @@
+import '@fontsource/lilita-one/400.css';
+import '@fontsource/nunito/700.css';
+import '@fontsource/nunito/900.css';
 import { watchVietnameseIme } from './input/imeWarning.ts';
 import { guardShortcuts } from './input/shortcuts.ts';
 import { createGameHost } from './render/gameHost.ts';
