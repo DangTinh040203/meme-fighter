@@ -4,6 +4,7 @@ import { createAi } from '../ai/ai.ts';
 import { sound } from '../audio/sound.ts';
 import type { AiLevel } from '../ai/params.ts';
 import { AnySource, GamepadSource, padsForVersus } from '../input/gamepad.ts';
+import { DoubleTapDash } from '../input/doubleTap.ts';
 import { KeyboardSource } from '../input/keyboard.ts';
 import type { InputSource } from '../input/keyboard.ts';
 import { LocalMatch } from '../match/match.ts';
@@ -59,7 +60,7 @@ function matchBar(app: App, text: string | null): HTMLElement {
 export function fight(app: App, setup: Setup): void {
   const { mode, chars, stage, level } = setup;
   const human = (p: 0 | 1, pad: number | null): InputSource =>
-    new AnySource(new KeyboardSource(window, app.settings.value.keys[p]), ...(pad === null ? [] : [new GamepadSource(pad)]));
+    new DoubleTapDash(new AnySource(new KeyboardSource(window, app.settings.value.keys[p]), ...(pad === null ? [] : [new GamepadSource(pad)])));
   const training = mode === 'training';
   const cpu = mode === 'cpu';
   const pads = training || cpu ? ([0, null] as const) : padsForVersus();

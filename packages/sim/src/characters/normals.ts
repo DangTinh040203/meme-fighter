@@ -1,3 +1,4 @@
+import { LAUNCH_LOW } from '../constants.ts';
 import type { Box, MoveDef, NormalId } from '../types.ts';
 type Base = Omit<MoveDef, 'hitboxes' | 'behaviors'> & { box: Box };
 const base: Record<Exclude<NormalId, 'j5'>, Base> = {
@@ -83,7 +84,7 @@ const base: Record<Exclude<NormalId, 'j5'>, Base> = {
     pushBlock: 18,
     hitstop: 9,
     knockdown: false,
-    launch: 860,
+    launch: LAUNCH_LOW,
     box: { x: 0, y: 20, w: 48, h: 76 },
   },
   sweep: {

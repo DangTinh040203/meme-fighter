@@ -194,7 +194,7 @@ describe.each([0, 1] as const)('gồng và vác, người chơi %i ra đòn', (m
       { lost: 60, high: false },
       { lost: 80, high: true },
     ]);
-    expect(damage(60, 'j1').lost).toBe(80);
+    expect(damage(23, 'j1').lost).toBe(80);
   });
   test('bị đánh lúc gồng thì mất, lần sau gồng lại từ đầu', () => {
     make('neutralS', [charge], { hitboxes: near });
@@ -202,9 +202,9 @@ describe.each([0, 1] as const)('gồng và vác, người chơi %i ra đòn', (m
     go(12, Btn.SKILL);
     expect(a.charge).toBeGreaterThan(0);
     Object.assign(a, { action: 'hitstun', stun: 5, move: null });
-    go(10);
+    go(80);
     go(1, Btn.SKILL);
-    expect(a.charge).toBe(0);
+    expect([a.move, a.charge]).toEqual(['neutralS', 0]);
   });
   test('carry: vác đối thủ chạy tới, gặp tường thì đập luôn và đau hơn', () => {
     make('neutralS', [{ type: 'commandGrab', range: 8000, lock: 20, recovery: 10, grabsHitstun: false, carry: 200, wallPct: 150 }]);

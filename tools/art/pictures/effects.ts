@@ -1,6 +1,6 @@
 /** Hiệu ứng vẽ tay: mỗi tấm trong art-input có 6 khung liên tiếp trên nền đen. [tên hình, tấm, bề ngang một ô tính bằng px logic, gốc toạ độ] */
 export type Origin = 'center' | 'bottom' | 'top';
-export type Sheet = readonly [name: string, sheet: string, wide: number, origin: Origin, fix?: { flip?: true; /** bỏ phần dưới ô kể từ tỉ lệ này: tấm gốc có ghi chữ */ until?: number; /** số hàng của tấm gốc, thường là 2 */ rows?: number; /** mờ dần ở hai mép trái phải: khói tràn tới sát mép ô */ fade?: true; /** đổi sang màu vàng kim, cho mèo vàng */ gold?: true; /** bỏ mảng trắng xám mà máy vẽ để sót ở mép ô (lửa thì luôn đậm màu) */ clean?: true }];
+export type Sheet = readonly [name: string, sheet: string, wide: number, origin: Origin, fix?: { flip?: true; /** xanh nhạt thành xanh đậm, chỗ trắng giữ nguyên */ deep?: true; /** mờ dần ra mép ô theo hình tròn: tấm gốc vẽ tràn ô */ round?: true; /** bỏ phần dưới ô kể từ tỉ lệ này: tấm gốc có ghi chữ */ until?: number; /** số hàng của tấm gốc, thường là 2 */ rows?: number; /** mờ dần ở hai mép trái phải: khói tràn tới sát mép ô */ fade?: true; /** đổi sang màu vàng kim, cho mèo vàng */ gold?: true; /** bỏ mảng trắng xám mà máy vẽ để sót ở mép ô (lửa thì luôn đậm màu) */ clean?: true }];
 export const FRAMES = 6;
 export const painted: readonly Sheet[] = [
   ['hit', 'fx-hit', 107, 'center'], ['smash', 'fx-smash', 131, 'center'], ['ring', 'fx-ring', 110, 'center'], ['ground', 'fx-ground', 110, 'center'], ['crack', 'fx-crack', 130, 'center'],
@@ -21,8 +21,11 @@ export const huge: readonly Sheet[] = [
 ];
 /** Hiệu ứng của Spin Cat, nằm ở ảnh thứ ba: quả cầu xoáy, con quay, vòm nổ, tiếng thét, cú đá lửa; bản vàng dành cho lúc biến hình. */
 export const swirls: readonly Sheet[] = [
-  ['orb', 'fx-orb', 110, 'center'], ['spinner', 'fx-spinner', 76, 'center'], ['dome', 'fx-dome', 190, 'bottom'], ['shout', 'fx-shout', 150, 'center'], ['fire', 'fx-fire', 120, 'center'],
-  ['goldOrb', 'fx-orb', 110, 'center', { gold: true }], ['goldSpinner', 'fx-spinner', 76, 'center', { gold: true }], ['goldDome', 'fx-dome', 230, 'bottom', { gold: true }],
+  ['orb', 'fx-rasen-a', 104, 'center', { deep: true }], ['spinner', 'fx-spinner', 76, 'center'], ['dome', 'fx-rasendome', 190, 'bottom'], ['shout', 'fx-shout', 150, 'center'], ['fire', 'fx-fire', 120, 'center'],
+  ['goldOrb', 'fx-rasen-a', 104, 'center', { deep: true, gold: true }], ['goldSpinner', 'fx-spinner', 76, 'center', { gold: true }], ['goldDome', 'fx-rasendome', 230, 'bottom', { gold: true }],
+  // khí xoáy tụ lại thành quả cầu, và quả cầu nổ trên người đối thủ
+  ['gather', 'fx-gather', 150, 'center', { round: true }], ['goldGather', 'fx-gather', 150, 'center', { round: true, gold: true }],
+  ['windHit', 'fx-rasenhit', 130, 'center', { round: true }], ['goldWindHit', 'fx-rasenhit', 130, 'center', { round: true, gold: true }],
 ];
 /** Đồ của riêng các sân, nằm ở ảnh `arena`: cột lửa của căn phòng cháy, xe giao hàng chạy ngang hẻm. */
 export const arenaFx: readonly Sheet[] = [['pillar', 'fx-geyser', 165, 'bottom', { clean: true }]];

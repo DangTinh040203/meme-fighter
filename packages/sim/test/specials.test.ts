@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { Btn, METER_BAR, METER_MAX, characters, forms, isActionable } from '../src/index.ts';
+import { Btn, METER_BAR, METER_MAX, SUPER_COST, characters, forms, isActionable } from '../src/index.ts';
 import type { GameState, MoveId } from '../src/index.ts';
 import { fight, run, runUntil } from './helpers.ts';
 const { LEFT, RIGHT, UP, DOWN, ATTACK, JUMP, SKILL } = Btn;
@@ -53,20 +53,20 @@ test('giữ W trước rồi mới bấm Chiêu vẫn ra chiêu lên; trên khô
 
 describe('tuyệt chiêu', () => {
   const ready = () => fight('doge', 'gigachad', { gap: 400, meter: [METER_MAX, 0] });
-  test('tiêu hết nộ, dừng hình 44 khung, đồng hồ đứng yên', () => {
+  test('tiêu ba trong bốn vạch nộ, dừng hình 44 khung, đồng hồ đứng yên', () => {
     const s = ready();
     const events = run(s, 1, SUPER);
     expect(events.map((e) => e.type)).toEqual(['moveStart', 'superFreeze']);
     const { timer, x } = { timer: s.timer, x: s.fighters[1].x };
     run(s, 44, 0, LEFT);
-    expect([s.timer, s.fighters[1].x, s.fighters[0].actionFrame, s.fighters[0].meter]).toEqual([timer, x, 1, 0]);
+    expect([s.timer, s.fighters[1].x, s.fighters[0].actionFrame, s.fighters[0].meter]).toEqual([timer, x, 1, METER_BAR]);
     run(s, 1, 0, LEFT);
     expect([s.fighters[1].x, s.fighters[0].actionFrame]).toEqual([x - characters.gigachad.run, 2]);
   });
   test('chưa đủ 3 vạch thì S + I ra tuyệt chiêu một vạch, dưới một vạch thì không ra gì', () => {
-    const s = fight('doge', 'gigachad', { gap: 400, meter: [METER_MAX - 1, 0] });
+    const s = fight('doge', 'gigachad', { gap: 400, meter: [SUPER_COST - 1, 0] });
     run(s, 1, SUPER);
-    expect([s.fighters[0].move, s.fighters[0].meter]).toEqual(['ult', METER_MAX - 1 - METER_BAR]);
+    expect([s.fighters[0].move, s.fighters[0].meter]).toEqual(['ult', SUPER_COST - 1 - METER_BAR]);
     const none = fight('doge', 'gigachad', { gap: 400, meter: [METER_BAR - 1, 0] });
     run(none, 1, SUPER);
     expect(none.fighters[0].move).toBeNull();
