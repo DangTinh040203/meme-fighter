@@ -367,6 +367,594 @@ Poses, left to right, top row first:
 6. Calmly dusting off his hands, eyes closed, satisfied smirk.
 ```
 
+## Doge: 6 khung liên tiếp (đính kèm doge-0, doge-1)
+
+### dseq-run.png: Doge chạy
+
+```text
+Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
+Create ONE PHOTOREALISTIC contact sheet: 6 frames from a high-speed video of this exact same real dog, landscape image, 3 columns x 2 rows, one full-body pose per cell.
+It must look like real photography: real fur strands, real satin fabric, natural studio light, exactly like the reference photos. NOT a cartoon, NOT a drawing, NOT an illustration, no outlines.
+In EVERY pose the dog wears the same shiny red satin boxing shorts with the thick white waistband and the same red collar with the gold paw tag. Unless a pose says "all fours", the dog stands upright on two hind legs like a person.
+Rules:
+- Side view, the character always faces RIGHT (toward the opponent).
+- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
+- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
+- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
+- No green anywhere on the character or props.
+- Exaggerated, readable, funny poses with strong facial expressions.
+The 6 cells are 6 CONSECUTIVE ANIMATION FRAMES of ONE single action, evenly spaced in time, in reading order (top row first), so that playing them in order looks smooth. The change between neighbours is small and natural. Same size, same camera and same ground line in all 6 frames. Exactly 6 figures.
+The action: one full running gallop cycle to the RIGHT on all fours: stretched out, front paws landing, body gathering, hind paws swinging under, push off, flying. Frame 6 leads back into frame 1.
+```
+
+### dseq-slap.png: Doge tát
+
+```text
+Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
+Create ONE PHOTOREALISTIC contact sheet: 6 frames from a high-speed video of this exact same real dog, landscape image, 3 columns x 2 rows, one full-body pose per cell.
+It must look like real photography: real fur strands, real satin fabric, natural studio light, exactly like the reference photos. NOT a cartoon, NOT a drawing, NOT an illustration, no outlines.
+In EVERY pose the dog wears the same shiny red satin boxing shorts with the thick white waistband and the same red collar with the gold paw tag. Unless a pose says "all fours", the dog stands upright on two hind legs like a person.
+Rules:
+- Side view, the character always faces RIGHT (toward the opponent).
+- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
+- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
+- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
+- No green anywhere on the character or props.
+- Exaggerated, readable, funny poses with strong facial expressions.
+The 6 cells are 6 CONSECUTIVE ANIMATION FRAMES of ONE single action, evenly spaced in time, in reading order (top row first), so that playing them in order looks smooth. The change between neighbours is small and natural. Same size, same camera and same ground line in all 6 frames. Exactly 6 figures.
+The action: a big slap to the RIGHT, upright on two legs: 1 paw pulled back, 2 swing starts, 3 paw crossing the chest, 4 arm fully stretched right at impact, 5 follow-through past the target, body twisted, 6 returning to boxing stance.
+```
+
+### dseq-jab.png: Doge chọc
+
+```text
+Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
+Create ONE PHOTOREALISTIC contact sheet: 6 frames from a high-speed video of this exact same real dog, landscape image, 3 columns x 2 rows, one full-body pose per cell.
+It must look like real photography: real fur strands, real satin fabric, natural studio light, exactly like the reference photos. NOT a cartoon, NOT a drawing, NOT an illustration, no outlines.
+In EVERY pose the dog wears the same shiny red satin boxing shorts with the thick white waistband and the same red collar with the gold paw tag. Unless a pose says "all fours", the dog stands upright on two hind legs like a person.
+Rules:
+- Side view, the character always faces RIGHT (toward the opponent).
+- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
+- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
+- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
+- No green anywhere on the character or props.
+- Exaggerated, readable, funny poses with strong facial expressions.
+The 6 cells are 6 CONSECUTIVE ANIMATION FRAMES of ONE single action, evenly spaced in time, in reading order (top row first), so that playing them in order looks smooth. The change between neighbours is small and natural. Same size, same camera and same ground line in all 6 frames. Exactly 6 figures.
+The action: a quick polite boop to the RIGHT, upright on two legs: 1 paw at chest, 2 paw half way, 3 arm fully stretched right, 4 holding, 5 pulling back, 6 boxing stance.
+```
+
+### dseq-butt.png: Doge lắc mông
+
+```text
+Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
+Create ONE PHOTOREALISTIC contact sheet: 6 frames from a high-speed video of this exact same real dog, landscape image, 3 columns x 2 rows, one full-body pose per cell.
+It must look like real photography: real fur strands, real satin fabric, natural studio light, exactly like the reference photos. NOT a cartoon, NOT a drawing, NOT an illustration, no outlines.
+In EVERY pose the dog wears the same shiny red satin boxing shorts with the thick white waistband and the same red collar with the gold paw tag. Unless a pose says "all fours", the dog stands upright on two hind legs like a person.
+Rules:
+- Side view, the character always faces RIGHT (toward the opponent).
+- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
+- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
+- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
+- No green anywhere on the character or props.
+- Exaggerated, readable, funny poses with strong facial expressions.
+The 6 cells are 6 CONSECUTIVE ANIMATION FRAMES of ONE single action, evenly spaced in time, in reading order (top row first), so that playing them in order looks smooth. The change between neighbours is small and natural. Same size, same camera and same ground line in all 6 frames. Exactly 6 figures.
+The action: a butt bump toward the RIGHT: 1 upright boxing stance, 2 turning around, 3 back to the right, butt pulled in, 4 butt in red shorts thrust far out to the RIGHT, smug look over the shoulder, 5 wiggle, 6 turning back.
+```
+
+### dseq-bone.png: Doge vung xương
+
+```text
+Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
+Create ONE PHOTOREALISTIC contact sheet: 6 frames from a high-speed video of this exact same real dog, landscape image, 3 columns x 2 rows, one full-body pose per cell.
+It must look like real photography: real fur strands, real satin fabric, natural studio light, exactly like the reference photos. NOT a cartoon, NOT a drawing, NOT an illustration, no outlines.
+In EVERY pose the dog wears the same shiny red satin boxing shorts with the thick white waistband and the same red collar with the gold paw tag. Unless a pose says "all fours", the dog stands upright on two hind legs like a person.
+Rules:
+- Side view, the character always faces RIGHT (toward the opponent).
+- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
+- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
+- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
+- No green anywhere on the character or props.
+- Exaggerated, readable, funny poses with strong facial expressions.
+The 6 cells are 6 CONSECUTIVE ANIMATION FRAMES of ONE single action, evenly spaced in time, in reading order (top row first), so that playing them in order looks smooth. The change between neighbours is small and natural. Same size, same camera and same ground line in all 6 frames. Exactly 6 figures.
+The action: smashing a giant white bone like a bat, upright: 1 bone raised behind the head, 2 swing starts above the head, 3 bone vertical in front, 4 bone pointing horizontally to the RIGHT at impact, 5 bone low in front after impact, 6 leaning on the bone, dizzy.
+```
+
+### dseq-bowl.png: Doge hất tô
+
+```text
+Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
+Create ONE PHOTOREALISTIC contact sheet: 6 frames from a high-speed video of this exact same real dog, landscape image, 3 columns x 2 rows, one full-body pose per cell.
+It must look like real photography: real fur strands, real satin fabric, natural studio light, exactly like the reference photos. NOT a cartoon, NOT a drawing, NOT an illustration, no outlines.
+In EVERY pose the dog wears the same shiny red satin boxing shorts with the thick white waistband and the same red collar with the gold paw tag. Unless a pose says "all fours", the dog stands upright on two hind legs like a person.
+Rules:
+- Side view, the character always faces RIGHT (toward the opponent).
+- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
+- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
+- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
+- No green anywhere on the character or props.
+- Exaggerated, readable, funny poses with strong facial expressions.
+The 6 cells are 6 CONSECUTIVE ANIMATION FRAMES of ONE single action, evenly spaced in time, in reading order (top row first), so that playing them in order looks smooth. The change between neighbours is small and natural. Same size, same camera and same ground line in all 6 frames. Exactly 6 figures.
+The action: an uppercut with a red dog food bowl: 1 crouching with the empty bowl low, 2 rising, 3 bowl at chest level moving up, 4 body fully stretched, bowl thrown high up to the RIGHT, 5 standing on tiptoes looking up, 6 landing back in stance.
+```
+
+### dseq-bat.png: Doge bonk
+
+```text
+Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
+Create ONE PHOTOREALISTIC contact sheet: 6 frames from a high-speed video of this exact same real dog, landscape image, 3 columns x 2 rows, one full-body pose per cell.
+It must look like real photography: real fur strands, real satin fabric, natural studio light, exactly like the reference photos. NOT a cartoon, NOT a drawing, NOT an illustration, no outlines.
+In EVERY pose the dog wears the same shiny red satin boxing shorts with the thick white waistband and the same red collar with the gold paw tag. Unless a pose says "all fours", the dog stands upright on two hind legs like a person.
+Rules:
+- Side view, the character always faces RIGHT (toward the opponent).
+- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
+- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
+- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
+- No green anywhere on the character or props.
+- Exaggerated, readable, funny poses with strong facial expressions.
+The 6 cells are 6 CONSECUTIVE ANIMATION FRAMES of ONE single action, evenly spaced in time, in reading order (top row first), so that playing them in order looks smooth. The change between neighbours is small and natural. Same size, same camera and same ground line in all 6 frames. Exactly 6 figures.
+The action: a baseball bat overhead BONK, upright: 1 bat raised high behind the head, 2 bat straight up, 3 bat coming down in front, 4 bat smashed down pointing horizontally to the RIGHT, big happy face, 5 bounce, bat slightly raised, 6 bat resting on the shoulder.
+```
+
+### dseq-kick.png: Doge đá bay
+
+```text
+Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
+Create ONE PHOTOREALISTIC contact sheet: 6 frames from a high-speed video of this exact same real dog, landscape image, 3 columns x 2 rows, one full-body pose per cell.
+It must look like real photography: real fur strands, real satin fabric, natural studio light, exactly like the reference photos. NOT a cartoon, NOT a drawing, NOT an illustration, no outlines.
+In EVERY pose the dog wears the same shiny red satin boxing shorts with the thick white waistband and the same red collar with the gold paw tag. Unless a pose says "all fours", the dog stands upright on two hind legs like a person.
+Rules:
+- Side view, the character always faces RIGHT (toward the opponent).
+- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
+- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
+- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
+- No green anywhere on the character or props.
+- Exaggerated, readable, funny poses with strong facial expressions.
+The 6 cells are 6 CONSECUTIVE ANIMATION FRAMES of ONE single action, evenly spaced in time, in reading order (top row first), so that playing them in order looks smooth. The change between neighbours is small and natural. Same size, same camera and same ground line in all 6 frames. Exactly 6 figures.
+The action: a flying dropkick to the RIGHT: 1 crouch, 2 leaping, 3 body turning sideways in the air with the head on the LEFT, 4 both hind legs stretched out to the RIGHT at impact, 5 still horizontal, legs folding, 6 dropping on all fours.
+```
+
+### dseq-bark.png: Doge sủa
+
+```text
+Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
+Create ONE PHOTOREALISTIC contact sheet: 6 frames from a high-speed video of this exact same real dog, landscape image, 3 columns x 2 rows, one full-body pose per cell.
+It must look like real photography: real fur strands, real satin fabric, natural studio light, exactly like the reference photos. NOT a cartoon, NOT a drawing, NOT an illustration, no outlines.
+In EVERY pose the dog wears the same shiny red satin boxing shorts with the thick white waistband and the same red collar with the gold paw tag. Unless a pose says "all fours", the dog stands upright on two hind legs like a person.
+Rules:
+- Side view, the character always faces RIGHT (toward the opponent).
+- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
+- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
+- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
+- No green anywhere on the character or props.
+- Exaggerated, readable, funny poses with strong facial expressions.
+The 6 cells are 6 CONSECUTIVE ANIMATION FRAMES of ONE single action, evenly spaced in time, in reading order (top row first), so that playing them in order looks smooth. The change between neighbours is small and natural. Same size, same camera and same ground line in all 6 frames. Exactly 6 figures.
+The action: a huge bark to the RIGHT, upright: 1 calm, 2 deep breath, chest swelling, head back, 3 head moving forward, 4 giant bark with mouth wide open, whole body thrust to the RIGHT, 5 still barking, cheeks shaking, 6 panting, proud.
+```
+
+### dseq-up.png: Doge đứng dậy
+
+```text
+Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
+Create ONE PHOTOREALISTIC contact sheet: 6 frames from a high-speed video of this exact same real dog, landscape image, 3 columns x 2 rows, one full-body pose per cell.
+It must look like real photography: real fur strands, real satin fabric, natural studio light, exactly like the reference photos. NOT a cartoon, NOT a drawing, NOT an illustration, no outlines.
+In EVERY pose the dog wears the same shiny red satin boxing shorts with the thick white waistband and the same red collar with the gold paw tag. Unless a pose says "all fours", the dog stands upright on two hind legs like a person.
+Rules:
+- Side view, the character always faces RIGHT (toward the opponent).
+- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
+- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
+- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
+- No green anywhere on the character or props.
+- Exaggerated, readable, funny poses with strong facial expressions.
+The 6 cells are 6 CONSECUTIVE ANIMATION FRAMES of ONE single action, evenly spaced in time, in reading order (top row first), so that playing them in order looks smooth. The change between neighbours is small and natural. Same size, same camera and same ground line in all 6 frames. Exactly 6 figures.
+The action: getting up from the ground: 1 lying flat on its belly, 2 lifting the head, 3 pushing up on front paws, 4 sitting, shaking the head, 5 standing up on two legs, bent, 6 boxing stance.
+```
+
+### mseq-punch.png: Doge cơ bắp đấm
+
+```text
+Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
+Create ONE PHOTOREALISTIC contact sheet: 6 frames from a high-speed video of this exact same real dog, landscape image, 3 columns x 2 rows, one full-body pose per cell.
+It must look like real photography: real fur strands, real satin fabric, natural studio light, exactly like the reference photos. NOT a cartoon, NOT a drawing, NOT an illustration, no outlines.
+In EVERY pose the dog wears the same shiny red satin boxing shorts with the thick white waistband and the same red collar with the gold paw tag. Unless a pose says "all fours", the dog stands upright on two hind legs like a person.
+Rules:
+- Side view, the character always faces RIGHT (toward the opponent).
+- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
+- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
+- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
+- No green anywhere on the character or props.
+- Exaggerated, readable, funny poses with strong facial expressions.
+The 6 cells are 6 CONSECUTIVE ANIMATION FRAMES of ONE single action, evenly spaced in time, in reading order (top row first), so that playing them in order looks smooth. The change between neighbours is small and natural. Same size, same camera and same ground line in all 6 frames. Exactly 6 figures.
+The action: the giant muscular bodybuilder version of the same dog (red headband, blue gym tank top, red shorts) throwing a one-two combo to the RIGHT: 1 guard, 2 left arm punching straight, 3 left arm fully stretched right, 4 switching, body twisting, 5 other arm fully stretched right in a deep lunge, roaring, 6 back to guard.
+```
+
+## Gigachad: 6 khung liên tiếp (đính kèm chad-0, chad-1)
+
+### cseq-run.png: Gigachad chạy
+
+```text
+Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
+Create ONE sprite sheet for a 2D fighting game: landscape image, 3 columns x 2 rows, 6 separate full-body poses of this same character.
+Rules:
+- Side view, the character always faces RIGHT (toward the opponent).
+- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
+- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
+- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
+- No green anywhere on the character or props.
+- Exaggerated, readable, funny poses with strong facial expressions.
+The 6 cells are 6 CONSECUTIVE ANIMATION FRAMES of ONE single action, evenly spaced in time, in reading order (top row first), so that playing them in order looks smooth. The change between neighbours is small and natural. Same size, same camera and same ground line in all 6 frames. Exactly 6 figures.
+The action: one full heavy running cycle to the RIGHT: 1 right foot contact, 2 body lowest, 3 legs passing, left knee high, 4 left foot contact, 5 body lowest, 6 legs passing, right knee high. The legs clearly alternate.
+```
+
+### cseq-finger.png: Gigachad chọc
+
+```text
+Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
+Create ONE sprite sheet for a 2D fighting game: landscape image, 3 columns x 2 rows, 6 separate full-body poses of this same character.
+Rules:
+- Side view, the character always faces RIGHT (toward the opponent).
+- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
+- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
+- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
+- No green anywhere on the character or props.
+- Exaggerated, readable, funny poses with strong facial expressions.
+The 6 cells are 6 CONSECUTIVE ANIMATION FRAMES of ONE single action, evenly spaced in time, in reading order (top row first), so that playing them in order looks smooth. The change between neighbours is small and natural. Same size, same camera and same ground line in all 6 frames. Exactly 6 figures.
+The action: a lazy one finger poke to the RIGHT while yawning: 1 bored stance, 2 lifting one hand to the yawning mouth, 3 other arm half way with one finger, 4 arm fully stretched right with one finger, 5 holding, 6 lowering the arm.
+```
+
+### cseq-punch.png: Gigachad đấm
+
+```text
+Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
+Create ONE sprite sheet for a 2D fighting game: landscape image, 3 columns x 2 rows, 6 separate full-body poses of this same character.
+Rules:
+- Side view, the character always faces RIGHT (toward the opponent).
+- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
+- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
+- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
+- No green anywhere on the character or props.
+- Exaggerated, readable, funny poses with strong facial expressions.
+The 6 cells are 6 CONSECUTIVE ANIMATION FRAMES of ONE single action, evenly spaced in time, in reading order (top row first), so that playing them in order looks smooth. The change between neighbours is small and natural. Same size, same camera and same ground line in all 6 frames. Exactly 6 figures.
+The action: a heavy straight punch to the RIGHT: 1 fists up, 2 fist pulled far back, body twisted, 3 fist half way, 4 arm fully stretched right in a lunge at impact, 5 follow-through leaning forward, 6 back to stance.
+```
+
+### cseq-chest.png: Gigachad ưỡn ngực
+
+```text
+Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
+Create ONE sprite sheet for a 2D fighting game: landscape image, 3 columns x 2 rows, 6 separate full-body poses of this same character.
+Rules:
+- Side view, the character always faces RIGHT (toward the opponent).
+- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
+- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
+- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
+- No green anywhere on the character or props.
+- Exaggerated, readable, funny poses with strong facial expressions.
+The 6 cells are 6 CONSECUTIVE ANIMATION FRAMES of ONE single action, evenly spaced in time, in reading order (top row first), so that playing them in order looks smooth. The change between neighbours is small and natural. Same size, same camera and same ground line in all 6 frames. Exactly 6 figures.
+The action: a chest bump to the RIGHT: 1 stance, 2 leaning back, breathing in, 3 chest swelling, 4 giant chest thrust far to the RIGHT, arms back, at impact, 5 bouncing back, 6 stance, smirk.
+```
+
+### cseq-hammer.png: Gigachad búa
+
+```text
+Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
+Create ONE sprite sheet for a 2D fighting game: landscape image, 3 columns x 2 rows, 6 separate full-body poses of this same character.
+Rules:
+- Side view, the character always faces RIGHT (toward the opponent).
+- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
+- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
+- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
+- No green anywhere on the character or props.
+- Exaggerated, readable, funny poses with strong facial expressions.
+The 6 cells are 6 CONSECUTIVE ANIMATION FRAMES of ONE single action, evenly spaced in time, in reading order (top row first), so that playing them in order looks smooth. The change between neighbours is small and natural. Same size, same camera and same ground line in all 6 frames. Exactly 6 figures.
+The action: a double fist hammer smash: 1 both fists joined at the waist, 2 fists raised high above the head, body stretched, 3 fists coming down in front, 4 fists smashed on the ground in front to the RIGHT, body bent, 5 rebound, 6 standing up calmly.
+```
+
+### cseq-curl.png: Gigachad cuốn tạ
+
+```text
+Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
+Create ONE sprite sheet for a 2D fighting game: landscape image, 3 columns x 2 rows, 6 separate full-body poses of this same character.
+Rules:
+- Side view, the character always faces RIGHT (toward the opponent).
+- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
+- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
+- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
+- No green anywhere on the character or props.
+- Exaggerated, readable, funny poses with strong facial expressions.
+The 6 cells are 6 CONSECUTIVE ANIMATION FRAMES of ONE single action, evenly spaced in time, in reading order (top row first), so that playing them in order looks smooth. The change between neighbours is small and natural. Same size, same camera and same ground line in all 6 frames. Exactly 6 figures.
+The action: a rising bicep curl uppercut: 1 deep crouch, fist near the floor, 2 rising, fist at the knee, 3 fist at the chest, 4 fully stretched, fist above the head to the RIGHT, 5 flexing the bicep and kissing it, 6 stance.
+```
+
+### cseq-chin.png: Gigachad húc cằm
+
+```text
+Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
+Create ONE sprite sheet for a 2D fighting game: landscape image, 3 columns x 2 rows, 6 separate full-body poses of this same character.
+Rules:
+- Side view, the character always faces RIGHT (toward the opponent).
+- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
+- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
+- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
+- No green anywhere on the character or props.
+- Exaggerated, readable, funny poses with strong facial expressions.
+The 6 cells are 6 CONSECUTIVE ANIMATION FRAMES of ONE single action, evenly spaced in time, in reading order (top row first), so that playing them in order looks smooth. The change between neighbours is small and natural. Same size, same camera and same ground line in all 6 frames. Exactly 6 figures.
+The action: a rising chin uppercut: 1 deep crouch, chin down, 2 springing up, 3 feet leaving the ground, chin leading, 4 fully stretched in the air, giant chin pointing up to the RIGHT, arms along the body, 5 top of the jump, 6 falling back, calm.
+```
+
+### cseq-slash.png: Gigachad chém hàm
+
+```text
+Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
+Create ONE sprite sheet for a 2D fighting game: landscape image, 3 columns x 2 rows, 6 separate full-body poses of this same character.
+Rules:
+- Side view, the character always faces RIGHT (toward the opponent).
+- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
+- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
+- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
+- No green anywhere on the character or props.
+- Exaggerated, readable, funny poses with strong facial expressions.
+The 6 cells are 6 CONSECUTIVE ANIMATION FRAMES of ONE single action, evenly spaced in time, in reading order (top row first), so that playing them in order looks smooth. The change between neighbours is small and natural. Same size, same camera and same ground line in all 6 frames. Exactly 6 figures.
+The action: slicing with his razor sharp jawline: 1 head turned away to the left, body coiled, 2 head starts to whip around, 3 head facing the viewer mid-spin, 4 head fully turned to the RIGHT, jaw thrust far forward at impact, 5 follow-through, body twisted, 6 stroking his chin with a smirk.
+```
+
+### cseq-push.png: Gigachad hít đất
+
+```text
+Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
+Create ONE sprite sheet for a 2D fighting game: landscape image, 3 columns x 2 rows, 6 separate full-body poses of this same character.
+Rules:
+- Side view, the character always faces RIGHT (toward the opponent).
+- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
+- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
+- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
+- No green anywhere on the character or props.
+- Exaggerated, readable, funny poses with strong facial expressions.
+The 6 cells are 6 CONSECUTIVE ANIMATION FRAMES of ONE single action, evenly spaced in time, in reading order (top row first), so that playing them in order looks smooth. The change between neighbours is small and natural. Same size, same camera and same ground line in all 6 frames. Exactly 6 figures.
+The action: a push-up punch along the floor to the RIGHT: 1 crouch, 2 falling forward on both hands, 3 low push-up position, 4 push-up position with one arm punching far to the RIGHT along the floor, 5 pushing up, 6 getting up on one knee.
+```
+
+### cseq-up.png: Gigachad đứng dậy
+
+```text
+Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
+Create ONE sprite sheet for a 2D fighting game: landscape image, 3 columns x 2 rows, 6 separate full-body poses of this same character.
+Rules:
+- Side view, the character always faces RIGHT (toward the opponent).
+- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
+- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
+- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
+- No green anywhere on the character or props.
+- Exaggerated, readable, funny poses with strong facial expressions.
+The 6 cells are 6 CONSECUTIVE ANIMATION FRAMES of ONE single action, evenly spaced in time, in reading order (top row first), so that playing them in order looks smooth. The change between neighbours is small and natural. Same size, same camera and same ground line in all 6 frames. Exactly 6 figures.
+The action: getting up: 1 lying flat on his back, 2 lifting head and shoulders, 3 sitting up, 4 on one knee, 5 rising, 6 standing, dusting off his shoulder.
+```
+
+## Hiệu ứng (không đính kèm)
+
+### fx-hit.png: Trúng đòn
+
+```text
+One sprite sheet of a hand-painted 2D fighting game visual effect, high quality anime / arcade style, crisp painterly shapes with bright glowing cores.
+Landscape image, 3 columns x 2 rows: 6 CONSECUTIVE ANIMATION FRAMES of ONE effect in reading order (top row first), from birth to fading out, smooth change between neighbours. Same scale and same center point in every cell, a wide empty gap between cells, nothing is cropped.
+Background is one perfectly flat solid pure BLACK (#000000). No characters, no ground, no text, no letters, no numbers, no frames, no grid lines.
+The effect: a punch impact: a white-yellow star flash bursting into orange spikes and sparks, then a few fading embers.
+```
+
+### fx-smash.png: Đòn nặng
+
+```text
+One sprite sheet of a hand-painted 2D fighting game visual effect, high quality anime / arcade style, crisp painterly shapes with bright glowing cores.
+Landscape image, 3 columns x 2 rows: 6 CONSECUTIVE ANIMATION FRAMES of ONE effect in reading order (top row first), from birth to fading out, smooth change between neighbours. Same scale and same center point in every cell, a wide empty gap between cells, nothing is cropped.
+Background is one perfectly flat solid pure BLACK (#000000). No characters, no ground, no text, no letters, no numbers, no frames, no grid lines.
+The effect: a massive explosive impact: white core, golden and red-orange jagged burst, flying debris and shock lines, then dark orange smoke wisps.
+```
+
+### fx-ring.png: Sóng xung kích
+
+```text
+One sprite sheet of a hand-painted 2D fighting game visual effect, high quality anime / arcade style, crisp painterly shapes with bright glowing cores.
+Landscape image, 3 columns x 2 rows: 6 CONSECUTIVE ANIMATION FRAMES of ONE effect in reading order (top row first), from birth to fading out, smooth change between neighbours. Same scale and same center point in every cell, a wide empty gap between cells, nothing is cropped.
+Background is one perfectly flat solid pure BLACK (#000000). No characters, no ground, no text, no letters, no numbers, no frames, no grid lines.
+The effect: a circular shockwave ring seen from the front, white-gold, expanding from small to large while getting thinner and breaking apart.
+```
+
+### fx-ground.png: Sóng mặt đất
+
+```text
+One sprite sheet of a hand-painted 2D fighting game visual effect, high quality anime / arcade style, crisp painterly shapes with bright glowing cores.
+Landscape image, 3 columns x 2 rows: 6 CONSECUTIVE ANIMATION FRAMES of ONE effect in reading order (top row first), from birth to fading out, smooth change between neighbours. Same scale and same center point in every cell, a wide empty gap between cells, nothing is cropped.
+Background is one perfectly flat solid pure BLACK (#000000). No characters, no ground, no text, no letters, no numbers, no frames, no grid lines.
+The effect: a shockwave on the ground seen from the side: a very flat wide ellipse of white-golden energy and dust expanding to both sides.
+```
+
+### fx-crack.png: Nứt đất
+
+```text
+One sprite sheet of a hand-painted 2D fighting game visual effect, high quality anime / arcade style, crisp painterly shapes with bright glowing cores.
+Landscape image, 3 columns x 2 rows: 6 CONSECUTIVE ANIMATION FRAMES of ONE effect in reading order (top row first), from birth to fading out, smooth change between neighbours. Same scale and same center point in every cell, a wide empty gap between cells, nothing is cropped.
+Background is one perfectly flat solid pure BLACK (#000000). No characters, no ground, no text, no letters, no numbers, no frames, no grid lines.
+The effect: the ground cracking, seen from the side: glowing orange cracks spreading on a very flat wide horizontal line with small rocks jumping up, then cooling down.
+```
+
+### fx-dust.png: Bụi
+
+```text
+One sprite sheet of a hand-painted 2D fighting game visual effect, high quality anime / arcade style, crisp painterly shapes with bright glowing cores.
+Landscape image, 3 columns x 2 rows: 6 CONSECUTIVE ANIMATION FRAMES of ONE effect in reading order (top row first), from birth to fading out, smooth change between neighbours. Same scale and same center point in every cell, a wide empty gap between cells, nothing is cropped.
+Background is one perfectly flat solid pure BLACK (#000000). No characters, no ground, no text, no letters, no numbers, no frames, no grid lines.
+The effect: a puff of cartoon beige dust cloud kicked up from the ground, growing, curling, then dissolving.
+```
+
+### fx-flame.png: Lửa phụt
+
+```text
+One sprite sheet of a hand-painted 2D fighting game visual effect, high quality anime / arcade style, crisp painterly shapes with bright glowing cores.
+Landscape image, 3 columns x 2 rows: 6 CONSECUTIVE ANIMATION FRAMES of ONE effect in reading order (top row first), from birth to fading out, smooth change between neighbours. Same scale and same center point in every cell, a wide empty gap between cells, nothing is cropped.
+Background is one perfectly flat solid pure BLACK (#000000). No characters, no ground, no text, no letters, no numbers, no frames, no grid lines.
+The effect: a rocket exhaust flame pointing straight DOWN, looping flicker: white-blue core, yellow, orange, with sparks. All 6 frames at the same size and brightness, only the shape flickers.
+```
+
+### fx-slash.png: Nhát chém
+
+```text
+One sprite sheet of a hand-painted 2D fighting game visual effect, high quality anime / arcade style, crisp painterly shapes with bright glowing cores.
+Landscape image, 3 columns x 2 rows: 6 CONSECUTIVE ANIMATION FRAMES of ONE effect in reading order (top row first), from birth to fading out, smooth change between neighbours. Same scale and same center point in every cell, a wide empty gap between cells, nothing is cropped.
+Background is one perfectly flat solid pure BLACK (#000000). No characters, no ground, no text, no letters, no numbers, no frames, no grid lines.
+The effect: one huge crescent blade slash, curved toward the right, icy white with silver-blue edges and sparks: thin line, growing crescent, full bright crescent, splitting, fading streaks.
+```
+
+### fx-bark.png: Sóng âm
+
+```text
+One sprite sheet of a hand-painted 2D fighting game visual effect, high quality anime / arcade style, crisp painterly shapes with bright glowing cores.
+Landscape image, 3 columns x 2 rows: 6 CONSECUTIVE ANIMATION FRAMES of ONE effect in reading order (top row first), from birth to fading out, smooth change between neighbours. Same scale and same center point in every cell, a wide empty gap between cells, nothing is cropped.
+Background is one perfectly flat solid pure BLACK (#000000). No characters, no ground, no text, no letters, no numbers, no frames, no grid lines.
+The effect: a sonic shout wave travelling to the RIGHT: three curved golden-magenta sound arcs with small sparks, growing and fading.
+```
+
+### fx-aura.png: Hào quang
+
+```text
+One sprite sheet of a hand-painted 2D fighting game visual effect, high quality anime / arcade style, crisp painterly shapes with bright glowing cores.
+Landscape image, 3 columns x 2 rows: 6 CONSECUTIVE ANIMATION FRAMES of ONE effect in reading order (top row first), from birth to fading out, smooth change between neighbours. Same scale and same center point in every cell, a wide empty gap between cells, nothing is cropped.
+Background is one perfectly flat solid pure BLACK (#000000). No characters, no ground, no text, no letters, no numbers, no frames, no grid lines.
+The effect: a burning golden power aura shaped like a tall flame surrounding an EMPTY dark center where a character will stand, looping flicker. All 6 frames at the same size and brightness.
+```
+
+### fx-bass.png: Sóng nhạc
+
+```text
+One sprite sheet of a hand-painted 2D fighting game visual effect, high quality anime / arcade style, crisp painterly shapes with bright glowing cores.
+Landscape image, 3 columns x 2 rows: 6 CONSECUTIVE ANIMATION FRAMES of ONE effect in reading order (top row first), from birth to fading out, smooth change between neighbours. Same scale and same center point in every cell, a wide empty gap between cells, nothing is cropped.
+Background is one perfectly flat solid pure BLACK (#000000). No characters, no ground, no text, no letters, no numbers, no frames, no grid lines.
+The effect: a wall of vertical neon equalizer bars (magenta, violet, white) rising out of the ground, seen from the front: low, medium, tall, peak with sparks, falling, low glowing remains.
+```
+
+### fx-shield.png: Đỡ đòn
+
+```text
+One sprite sheet of a hand-painted 2D fighting game visual effect, high quality anime / arcade style, crisp painterly shapes with bright glowing cores.
+Landscape image, 3 columns x 2 rows: 6 CONSECUTIVE ANIMATION FRAMES of ONE effect in reading order (top row first), from birth to fading out, smooth change between neighbours. Same scale and same center point in every cell, a wide empty gap between cells, nothing is cropped.
+Background is one perfectly flat solid pure BLACK (#000000). No characters, no ground, no text, no letters, no numbers, no frames, no grid lines.
+The effect: a curved translucent cyan energy shield facing the RIGHT being hit: flash, full hexagon shield, ripples, cracks of light, dissolving sparks.
+```
+
+### fx-speed.png: Vệt tốc độ
+
+```text
+One sprite sheet of a hand-painted 2D fighting game visual effect, high quality anime / arcade style, crisp painterly shapes with bright glowing cores.
+Landscape image, 3 columns x 2 rows: 6 CONSECUTIVE ANIMATION FRAMES of ONE effect in reading order (top row first), from birth to fading out, smooth change between neighbours. Same scale and same center point in every cell, a wide empty gap between cells, nothing is cropped.
+Background is one perfectly flat solid pure BLACK (#000000). No characters, no ground, no text, no letters, no numbers, no frames, no grid lines.
+The effect: horizontal speed streaks: a bundle of long white and pale blue tapered lines with a soft glow, rushing, getting longer and thinner, fading.
+```
+
+### fx-water.png: Nước văng
+
+```text
+One sprite sheet of a hand-painted 2D fighting game visual effect, high quality anime / arcade style, crisp painterly shapes with bright glowing cores.
+Landscape image, 3 columns x 2 rows: 6 CONSECUTIVE ANIMATION FRAMES of ONE effect in reading order (top row first), from birth to fading out, smooth change between neighbours. Same scale and same center point in every cell, a wide empty gap between cells, nothing is cropped.
+Background is one perfectly flat solid pure BLACK (#000000). No characters, no ground, no text, no letters, no numbers, no frames, no grid lines.
+The effect: a ring of water droplets and splashes flying outward from the center like a wet dog shaking itself, cyan and white, growing and fading.
+```
+
+### fx-nuke.png: Nổ khổng lồ
+
+```text
+One sprite sheet of a hand-painted 2D fighting game visual effect, high quality anime / arcade style, crisp painterly shapes with bright glowing cores.
+Landscape image, 3 columns x 2 rows: 6 CONSECUTIVE ANIMATION FRAMES of ONE effect in reading order (top row first), from birth to fading out, smooth change between neighbours. Same scale and same center point in every cell, a wide empty gap between cells, nothing is cropped.
+Background is one perfectly flat solid pure BLACK (#000000). No characters, no ground, no text, no letters, no numbers, no frames, no grid lines.
+The effect: a colossal cinematic explosion seen from the side: blinding white flash, expanding golden fireball, huge orange-red mushroom blast with shock ring and flying rocks, rolling dark orange smoke, fading embers.
+```
+
+### fx-bolt.png: Sét
+
+```text
+One sprite sheet of a hand-painted 2D fighting game visual effect, high quality anime / arcade style, crisp painterly shapes with bright glowing cores.
+Landscape image, 3 columns x 2 rows: 6 CONSECUTIVE ANIMATION FRAMES of ONE effect in reading order (top row first), from birth to fading out, smooth change between neighbours. Same scale and same center point in every cell, a wide empty gap between cells, nothing is cropped.
+Background is one perfectly flat solid pure BLACK (#000000). No characters, no ground, no text, no letters, no numbers, no frames, no grid lines.
+The effect: a group of thick branching lightning bolts striking straight DOWN from the top edge of the cell to its bottom, electric violet and white with a glowing impact at the bottom: thin leader, full strike, brightest strike, forked afterglow, breaking up, fading sparks.
+```
+
+### fx-rays.png: Tia sáng
+
+```text
+One sprite sheet of a hand-painted 2D fighting game visual effect, high quality anime / arcade style, crisp painterly shapes with bright glowing cores.
+Landscape image, 3 columns x 2 rows: 6 CONSECUTIVE ANIMATION FRAMES of ONE effect in reading order (top row first), from birth to fading out, smooth change between neighbours. Same scale and same center point in every cell, a wide empty gap between cells, nothing is cropped.
+Background is one perfectly flat solid pure BLACK (#000000). No characters, no ground, no text, no letters, no numbers, no frames, no grid lines.
+The effect: dramatic light rays bursting outward in all directions from the center, golden white, alternating long and short beams, slowly rotating, all 6 frames similar in size and brightness as a loop.
+```
+
+### fx-meteor.png: Sao băng rơi
+
+```text
+One sprite sheet of a hand-painted 2D fighting game visual effect, high quality anime / arcade style, crisp painterly shapes with bright glowing cores.
+Landscape image, 3 columns x 2 rows: 6 CONSECUTIVE ANIMATION FRAMES of ONE effect in reading order (top row first), from birth to fading out, smooth change between neighbours. Same scale and same center point in every cell, a wide empty gap between cells, nothing is cropped.
+Background is one perfectly flat solid pure BLACK (#000000). No characters, no ground, no text, no letters, no numbers, no frames, no grid lines.
+The effect: the burning plasma trail around a falling meteor WITHOUT the meteor: a bright white-hot curved bow at the BOTTOM and long orange and red flames streaming UPWARD from it, empty dark middle, flickering loop, same size in all 6 frames.
+```
+
+### fx-launch.png: Cột khói phóng
+
+```text
+One sprite sheet of a hand-painted 2D fighting game visual effect, high quality anime / arcade style, crisp painterly shapes with bright glowing cores.
+Landscape image, 3 columns x 2 rows: 6 CONSECUTIVE ANIMATION FRAMES of ONE effect in reading order (top row first), from birth to fading out, smooth change between neighbours. Same scale and same center point in every cell, a wide empty gap between cells, nothing is cropped.
+Background is one perfectly flat solid pure BLACK (#000000). No characters, no ground, no text, no letters, no numbers, no frames, no grid lines.
+The effect: a rocket exhaust blast hitting the ground WITHOUT any rocket: a white-hot vertical flame jet in the middle hitting the floor, huge cream and orange smoke clouds rolling out to both sides, growing from small to enormous, then fading.
+```
+
+### fx-shatter.png: Kính vỡ
+
+```text
+One sprite sheet of a hand-painted 2D fighting game visual effect, high quality anime / arcade style, crisp painterly shapes with bright glowing cores.
+Landscape image, 3 columns x 2 rows: 6 CONSECUTIVE ANIMATION FRAMES of ONE effect in reading order (top row first), from birth to fading out, smooth change between neighbours. Same scale and same center point in every cell, a wide empty gap between cells, nothing is cropped.
+Background is one perfectly flat solid pure BLACK (#000000). No characters, no ground, no text, no letters, no numbers, no frames, no grid lines.
+The effect: a sheet of glass shattering toward the viewer: small impact star, spreading white cracks, big jagged cyan-white shards flying outward, larger and further apart, last few shards fading.
+```
+
+## Cảnh nền chiêu cuối (không đính kèm)
+
+### sc-sky.png: Trên mây
+
+```text
+Painted background for a dramatic cutscene in a 2D fighting game. Polished hand-painted cartoon style, rich colors, strong depth and cinematic lighting, high detail. No people, no animals, no characters, no text, no letters, no logos, no flags, no frame. The center must stay calm and uncluttered because characters are drawn on top.
+The scene: high above a sea of golden sunset clouds, towering cumulus on both sides, sun rays, deep blue sky fading to stars at the very top. Tall vertical picture.
+```
+
+### sc-space.png: Vũ trụ
+
+```text
+Painted background for a dramatic cutscene in a 2D fighting game. Polished hand-painted cartoon style, rich colors, strong depth and cinematic lighting, high detail. No people, no animals, no characters, no text, no letters, no logos, no flags, no frame. The center must stay calm and uncluttered because characters are drawn on top.
+The scene: outer space just above the glowing curved horizon of the blue Earth at the bottom, colorful violet and teal nebula, dense stars, a big pale moon in the upper right corner.
+```
+
+### sc-moon.png: Mặt trăng
+
+```text
+Painted background for a dramatic cutscene in a 2D fighting game. Polished hand-painted cartoon style, rich colors, strong depth and cinematic lighting, high detail. No people, no animals, no characters, no text, no letters, no logos, no flags, no frame. The center must stay calm and uncluttered because characters are drawn on top.
+The scene: the surface of the Moon: flat pale grey dusty ground across the bottom third with craters and small rocks, rounded hills, black starry sky with the blue Earth hanging large in the upper left.
+```
+
+### sc-gym.png: Phòng gym tối
+
+```text
+Painted background for a dramatic cutscene in a 2D fighting game. Polished hand-painted cartoon style, rich colors, strong depth and cinematic lighting, high detail. No people, no animals, no characters, no text, no letters, no logos, no flags, no frame. The center must stay calm and uncluttered because characters are drawn on top.
+The scene: a pitch dark old gym with one hard white spotlight cone falling onto an empty floor in the center, dust in the light, silhouettes of barbells and racks in the darkness, black and white with faint violet rim light.
+```
+
+### sc-temple.png: Đền cằm
+
+```text
+Painted background for a dramatic cutscene in a 2D fighting game. Polished hand-painted cartoon style, rich colors, strong depth and cinematic lighting, high detail. No people, no animals, no characters, no text, no letters, no logos, no flags, no frame. The center must stay calm and uncluttered because characters are drawn on top.
+The scene: a colossal ancient marble arena at night under a violet thunderstorm: rows of broken marble columns and giant marble dumbbells as monuments, wet stone floor, glowing clouds, dramatic low angle.
+```
+
+### sc-crater.png: Hố thiên thạch
+
+```text
+Painted background for a dramatic cutscene in a 2D fighting game. Polished hand-painted cartoon style, rich colors, strong depth and cinematic lighting, high detail. No people, no animals, no characters, no text, no letters, no logos, no flags, no frame. The center must stay calm and uncluttered because characters are drawn on top.
+The scene: a huge smoking meteor crater in a desert plain at dusk seen from its rim, cracked ground with glowing orange fissures, drifting embers, purple and orange sky.
+```
+
 ## Map (không cần đính kèm ảnh, chọn khổ ngang)
 
 ### map-1.png: Hẻm trà đá
