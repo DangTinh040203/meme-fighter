@@ -3,6 +3,8 @@ import type { CharacterId } from '@meme/sim';
 export interface Take { flip?: true; /** chỗ hai bàn chân, tính theo bề ngang mảnh; không có thì tự tìm */ x?: number }
 export type Row = readonly [sheet: string, piece: number, px: number, take?: Take];
 export interface Look { poses: Readonly<Record<string, Row>>; portrait: { sheet: string; size: number; x: number; y: number }; grey?: true }
+/** Chuỗi khung liên tiếp cắt từ một tấm: tên_số mảnh. */
+const seq = (name: string, sheet: string, px: number, pieces: readonly number[], take: Readonly<Record<number, Take>> = {}): Record<string, Row> => Object.fromEntries(pieces.map((i) => [`${name}_${i}`, [sheet, i, px, take[i] ?? {}] as const]));
 export const looks: Readonly<Record<CharacterId, Look>> = {
   doge: {
     portrait: { sheet: 'doge-0', size: 0.66, x: 0.5, y: 0 },
@@ -16,6 +18,9 @@ export const looks: Readonly<Record<CharacterId, Look>> = {
       lie: ['doge-7', 0, 9.4, { x: 0.5 }], getUp: ['doge-7', 1, 9], crouch: ['doge-7', 2, 9.4], reach: ['doge-7', 3, 9.4], fall: ['doge-7', 4, 9.2], pant: ['doge-7', 5, 9],
       ride: ['doge-8', 0, 8.4, { x: 0.45 }], flag: ['doge-8', 1, 8.4, { x: 0.25 }], roar: ['doge-8', 2, 7.9], upper: ['doge-8', 4, 7.8, { x: 0.3 }], panic: ['doge-8', 6, 8.8, { x: 0.45 }], call: ['doge-10', 3, 7.8, { x: 0.4 }],
       bonk: ['doge-9', 0, 9.4, { x: 0.24 }], bone: ['doge-9', 1, 9.4], megaHit: ['doge-9', 2, 7.8, { x: 0.3 }], punchB: ['doge-9', 3, 7.7, { x: 0.32 }], slapUp: ['doge-9', 5, 9.4],
+      ...seq('run', 'dseq-run', 9.2, [0, 1, 2, 3, 4, 5], { 0: { x: 0.5 }, 1: { x: 0.5 }, 2: { x: 0.5 }, 3: { x: 0.5 }, 4: { x: 0.5 }, 5: { x: 0.5 } }),
+      ...seq('slap', 'dseq-slap', 8.5, [1, 2, 3, 4, 5, 6, 7]), ...seq('bone', 'dseq-bone', 8.8, [0, 1, 2, 3, 4, 5], { 5: { x: 0.35 } }), ...seq('kick', 'dseq-kick', 9.2, [0, 1, 3, 4, 5], { 3: { x: 0.45 }, 4: { x: 0.45 }, 5: { x: 0.5 } }),
+      ...seq('bowl', 'dseq-bowl', 8.7, [0, 1, 2, 3, 5, 6]), ...seq('bat', 'dseq-bat', 8.5, [0, 1, 2, 3, 4, 5]), ...seq('mega', 'mseq-punch', 7.5, [2, 3, 5, 6]),
     },
   },
   gigachad: {
@@ -27,6 +32,8 @@ export const looks: Readonly<Record<CharacterId, Look>> = {
       dunk: ['chad-4', 0, 7.8, { x: 0.5 }], flex: ['chad-4', 1, 7.4], lift: ['chad-4', 2, 7.4], jaw: ['chad-4', 3, 7.6, { x: 0.4 }], sigma: ['chad-4', 4, 7.6], sit: ['chad-4', 5, 7.4, { x: 0.45 }],
       coil: ['chad-5', 0, 7.2], slash: ['chad-5', 1, 7.2], grab: ['chad-5', 2, 7.2, { x: 0.33 }], side: ['chad-5', 3, 7.7], back: ['chad-5', 4, 7.7], shades: ['chad-5', 5, 7.7],
       run2: ['chad-6', 0, 7.2, { x: 0.5 }], crouch: ['chad-6', 1, 7.4], fall: ['chad-6', 2, 7.6, { x: 0.45 }], getUp: ['chad-6', 3, 7.4], big: ['chad-6', 4, 7.2, { x: 0.38 }], dust: ['chad-6', 5, 7.7],
+      ...seq('punch', 'cseq-punch', 7.4, [0, 1, 3, 4, 5]), ...seq('chest', 'cseq-chest', 7.5, [0, 1, 2, 3, 4, 5]), ...seq('hammer', 'cseq-hammer', 7.4, [0, 1, 2, 3, 4, 5]),
+      ...seq('curl', 'cseq-curl', 7.45, [0, 1, 2, 3, 4, 5]), ...seq('chin', 'cseq-chin', 6.7, [0, 1, 2, 3, 4, 5]), ...seq('slash', 'cseq-slash', 7.6, [4, 5]),
     },
   },
 };

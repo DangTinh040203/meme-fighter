@@ -36,10 +36,10 @@ describe.each(characterIds)('%s', (id) => {
       expect(a.victim?.length, m).toBe(a.hold?.poses.length);
     }
   });
-  test('mỗi dáng trỏ tới một ảnh có thật; ảnh không quá 4096 px và không quá 1,5 MB; bản đã commit khớp nguồn', () => {
+  test('mỗi dáng trỏ tới một ảnh có thật; ảnh không quá 4096 px và không quá 3 MB; bản đã commit khớp nguồn', () => {
     expect(art.turns!.length).toBe(art.poses.length); for (const [f] of art.turns!) expect(art.frames[f!]).toBeDefined();
     for (const [x, y, w, h] of art.frames) expect(Math.max(x! + w!, y! + h!)).toBeLessThanOrEqual(4096);
-    const dir = new URL(`../../../apps/web/src/art/${id}/`, import.meta.url); for (const f of ['sprites.webp', 'sprites-p2.webp']) expect(readFileSync(new URL(f, dir)).length).toBeLessThan(1_500_000);
+    const dir = new URL(`../../../apps/web/src/art/${id}/`, import.meta.url); for (const f of ['sprites.webp', 'sprites-p2.webp']) expect(readFileSync(new URL(f, dir)).length).toBeLessThan(3_000_000);
     expect(JSON.parse(readFileSync(new URL('animations.json', dir), 'utf8'))).toEqual(JSON.parse(JSON.stringify(art)));
   });
 });

@@ -11,6 +11,8 @@ const vec = (a: Vec, b: Vec, t: number): Vec => [lerp(a[0], b[0], t), lerp(a[1],
 const both = (s: PartPose['scale'] = 1): Vec => (typeof s === 'number' ? [s, s] : s);
 const hidden = (rig: Rig, k: string, q: Any | undefined) => q?.hide ?? (!!rig.parts[k]?.hidden && !q);
 const torso = (rig: Rig, p: Pose) => p.body?.art ?? Object.keys(rig.parts.body?.art ?? {})[0];
+/** `bat_2`, `bat_3`: hai khung liền nhau của cùng một động tác vẽ sẵn */
+const kin = (rig: Rig, a: Pose, b: Pose) => { const f = (p: Pose) => /^(.+)_\d+$/.exec(torso(rig, p) ?? '')?.[1]; return f(a) !== undefined && f(a) === f(b); };
 const flips = (a: Pose, b: Pose) => both(a.root?.scale)[0] * both(b.root?.scale)[0] < 0;
 
 /** Dáng ở `t` giữa a (0) và b (1); t > 1 là vung quá đà. Số thì nội suy; mặt, thứ tự lớp, khớp gập thì đổi ở giữa đường. */
@@ -21,7 +23,7 @@ export function between(rig: Rig, a: Pose, b: Pose, t: number): Pose {
   }
   if (torso(rig, a) !== torso(rig, b)) { // hai kiểu thân khác nhau (đứng, bốn chân, ngồi): trộn khớp sẽ rời đầu, lệch vai, nên đổi hẳn dáng ở giữa đường
     const p = t < 0.5 ? a : b, r = a.root ?? {}, s = b.root ?? {}, z = vec(both(r.scale), both(s.scale), t);
-    const k = rig.picture ? Math.sin(Math.PI * t) : 0; // ảnh không trộn được: giãn ngang một chút lúc đổi tấm, mắt sẽ thấy là vung nhanh chứ không phải nhảy hình
+    const k = rig.picture && !kin(rig, a, b) ? Math.sin(Math.PI * t) : 0; // ảnh không trộn được: giãn ngang một chút lúc đổi tấm, mắt sẽ thấy là vung nhanh chứ không phải nhảy hình; khung vẽ sẵn liền nhau thì không cần
     return { ...p, root: { move: vec(r.move ?? [0, 0], s.move ?? [0, 0], t), rot: lerp(r.rot ?? 0, s.rot ?? 0, t), scale: [z[0] * (1 + 0.09 * k), z[1] * (1 - 0.06 * k)] } };
   }
   const out: Record<string, Any> = {};
