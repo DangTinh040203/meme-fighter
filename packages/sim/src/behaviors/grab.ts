@@ -1,4 +1,4 @@
-import { knockDown } from '../actions.ts';
+import { knockDown, toAir, toNeutral } from '../actions.ts';
 import { AIR_GRAB_HEIGHT, PX } from '../constants.ts';
 import { dealDamage } from '../damage.ts';
 import { isGrabbable } from '../input.ts';
@@ -67,6 +67,15 @@ function release(s: GameState, i: PlayerIndex): void {
   d.action = 'hitstun'; // vật nhẹ: tung lên cho đánh tiếp
   d.vx = a.facing * 60;
   d.vy = m.launch;
+}
+/** Người ôm bị bẫy, mồi nhử hay đạn đánh bật ra thì người bị ôm được thả, đánh tiếp được ngay. */
+export function freeHeld(s: GameState): void {
+  for (const i of [0, 1] as const) {
+    const d = s.fighters[otherPlayer(i)];
+    if (d.action !== 'grabbed' || s.fighters[i].holdLeft > 0 || s.cinematic?.attacker === i) continue;
+    if (d.y > 0) toAir(d);
+    else toNeutral(d);
+  }
 }
 export function stepHolds(s: GameState): void {
   for (const i of [0, 1] as const) {

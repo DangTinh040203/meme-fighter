@@ -1,4 +1,5 @@
-/** Ba tấm ảnh chứa mọi hiệu ứng: `fx` cho trận đấu, `fx-super` cho các hiệu ứng khổng lồ, `fx-more` cho Spin Cat. Không đụng tới Phaser. */
+/** Bốn tấm ảnh chứa mọi hiệu ứng: `fx` cho trận đấu, `fx-super` cho các hiệu ứng khổng lồ, `fx-more` cho Spin Cat, `fx-arena` cho các sân. Không đụng tới Phaser. */
+import arenaSheet from '../art/fx/arena.json' with { type: 'json' };
 import fxSheet from '../art/fx/sheet.json' with { type: 'json' };
 import moreSheet from '../art/fx/more.json' with { type: 'json' };
 import superSheet from '../art/fx/super.json' with { type: 'json' };
@@ -18,6 +19,7 @@ const SHEETS: readonly (readonly [FxLook['texture'], SheetInfo & { scale: number
   ['fx', fxSheet],
   ['fx-super', superSheet],
   ['fx-more', moreSheet],
+  ['fx-arena', arenaSheet],
 ];
 const looks = new Map<string, FxLook>();
 for (const [texture, { poses, scale, cell }] of SHEETS)

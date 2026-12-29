@@ -8,6 +8,7 @@ import { DoubleTapDash } from '../input/doubleTap.ts';
 import { KeyboardSource } from '../input/keyboard.ts';
 import type { InputSource } from '../input/keyboard.ts';
 import { LocalMatch } from '../match/match.ts';
+import { rulesFor } from '../stages.ts';
 import type { Stage } from '../stages.ts';
 import { DummySource } from '../training/dummy.ts';
 import type { App } from './app.ts';
@@ -76,7 +77,7 @@ export function fight(app: App, setup: Setup): void {
               ? createAi({ level, seed: Math.floor(Math.random() * 2 ** 32), me: 1 })
               : human(1, pads[1]),
         ],
-        ...(training ? { rules: { infiniteTime: true, autoRefill: true } } : {}),
+        rules: rulesFor(mode, stage),
       }),
     panel: matchBar(app, cpu ? `CPU: ${LEVEL_NAMES[level]}` : training ? 'Training' : null),
     onQuit: () => home(app),

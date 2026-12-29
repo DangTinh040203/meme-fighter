@@ -3,6 +3,7 @@ const meme = 'window.__meme';
 const state = `${meme}.match.state`;
 
 test('tuyệt chiêu của cả hai, KO rồi đánh lại: đủ hình, không lỗi', async ({ page }) => {
+  test.setTimeout(90_000); // nhiều cảnh, bình thường đã mất gần 30 giây
   const problems: string[] = [];
   page.on('pageerror', (e) => problems.push(String(e)));
   // tên khung sai thì Phaser chỉ cảnh báo, nên bắt cả cảnh báo

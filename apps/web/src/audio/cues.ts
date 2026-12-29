@@ -1,5 +1,5 @@
 /** Lúc nào thì kêu gì. Chỉ đọc trạng thái trận, không đụng tới loa, nên test được. */
-import type { CharacterId, GameEvent, GameState } from '@meme/sim';
+import type { ArenaId, CharacterId, GameEvent, GameState } from '@meme/sim';
 import { bannerFor, overFor } from '../render/hudModel.ts';
 import type { Sfx } from './synth.ts';
 export const VOICES = [
@@ -87,7 +87,7 @@ const shouted = (move: GameEvent['move']): move is Shouted =>
   move === 'ult' || move === 'airUlt' || move === 'super' || move === 'support' || move === 'transform';
 /** hồi máu chạy từng khung, mỗi chừng này khung mới kêu một lần */
 const MUNCH_EVERY = 16;
-export function cuesFor(e: GameEvent, strength: 1 | 2 | 3): Cue[] {
+export function cuesFor(e: GameEvent, strength: 1 | 2 | 3, arena: ArenaId | null = null): Cue[] {
   const rate = 0.92 + ((e.frame * 37) % 17) / 100, // mỗi cú một cao độ cho đỡ lặp
     one = (sfx: Sfx, gain = 1): Cue[] => [{ sfx, gain, rate }];
   switch (e.type) {
@@ -106,11 +106,17 @@ export function cuesFor(e: GameEvent, strength: 1 | 2 | 3): Cue[] {
     case 'projectileClash':
       return one('crack', 0.7);
     case 'dash':
-      return one('whoosh', 0.8);
+      return arena === 'flood' ? one('splash', 0.6) : one('whoosh', 0.8);
     case 'airJump':
       return one('hop', 0.7);
     case 'land':
-      return one('land', 0.6);
+      return arena === 'flood' ? one('splash', 0.7) : one('land', 0.6);
+    case 'hazardWarn':
+      return [{ sfx: arena === 'alley' ? 'horn' : 'flare', gain: 0.6, rate: 1 }];
+    case 'hazardHit':
+      return one('heavy');
+    case 'hazardBlock':
+      return one('block');
     case 'grab':
       return one('medium', 0.6);
     case 'knockdown':
@@ -151,8 +157,8 @@ export function shoutFor(e: GameEvent, char: CharacterId, form: 0 | 1 = 0): Voic
   // mèo vàng: chiêu I là Golden Hour chứ không còn là Double Spin Rush
   if (e.type === 'superFreeze' && char === 'oiia' && form === 1 && e.move === 'ult') return 'sunrise';
   if (e.type === 'superFreeze' && shouted(e.move)) return SHOUT[char][e.move];
-  // S + U chỉ là gậy BONK khi đang là Swole Doge; lúc thường nó là Doge giả
-  return e.type === 'hit' && char === 'doge' && (e.move === 'airS' || (e.move === 'downS' && form === 1)) ? 'bonk' : null;
+  // Head Bonk, và sóng đất BONK của Swole Doge
+  return e.type === 'hit' && char === 'doge' && (e.move === 'airS' || (form === 1 && (e.move === 'downS' || e.move === 'neutralS' || e.move === 'extra'))) ? 'bonk' : null;
 }
 /** Câu của bình luận viên ứng với chữ lớn đang hiện; đổi câu thì mới đọc. */
 export function linesFor(s: Readonly<GameState>): readonly Voice[] {

@@ -1,6 +1,6 @@
 import { advanceFighter, isActionable, jumpInstead } from './actions.ts';
 import { stepArena } from './arena.ts';
-import { stepCinematic, stepHolds } from './behaviors/grab.ts';
+import { freeHeld, stepCinematic, stepHolds } from './behaviors/grab.ts';
 import { stepProjectiles } from './behaviors/projectile.ts';
 import { resolveContacts } from './combat.ts';
 import { METER_MAX, STAMINA_MAX } from './constants.ts';
@@ -61,6 +61,7 @@ export function step(s: GameState, p1: InputFrame, p2: InputFrame): void {
     stepObjects(s);
     stepArena(s);
     resolveContacts(s);
+    freeHeld(s);
   }
   if (s.rules.autoRefill)
     for (const f of s.fighters)

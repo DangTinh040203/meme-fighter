@@ -221,11 +221,12 @@ describe.each([0, 1] as const)('người chơi %i', (me) => {
     const k = setup(me, 180, METER_BAR);
     const x = k.g.x;
     k.go(1, SUPER);
-    let armored = 0;
-    for (let i = 0; i < 12; i++) armored += of([...k.go(3, 0, ATTACK), ...k.go(5)], 'armor', me).length;
-    expect(armored).toBeGreaterThan(1);
-    expect(k.g.move).toBe('ult');
-    const events = k.go(60);
+    const events: GameEvent[] = [];
+    // chỉ bấm khi hắn đã tới tầm, đủ hai nhát thì thôi: chuỗi dài của Doge sẽ nhảy qua đầu hắn
+    for (let i = 0; i < 100 && of(events, 'armor', me).length < 2; i++)
+      events.push(...k.go(1, 0, k.px() < 75 && i % 8 < 3 ? ATTACK : 0));
+    expect(of(events, 'armor', me).length).toBeGreaterThan(1);
+    events.push(...k.go(130));
     expect(of(events, 'hit', me)).toHaveLength(1);
     expect(Math.abs(k.g.x - x) / 100).toBeGreaterThan(120);
     expect(k.foe.hp).toBe(characters.doge.maxHp - 190);
@@ -240,5 +241,23 @@ describe.each([0, 1] as const)('người chơi %i', (me) => {
     far.go(1, SUPER);
     expect(of(far.go(200), 'hit', me)).toEqual([]);
     expect(far.g.action).toBe('idle');
+  });
+
+  test('đang bế hay đang giữ trên không mà bị đánh bật ra: người bị ôm được thả, không kẹt ở grabbed', () => {
+    for (const [keys, gap, jump] of [
+      [RIGHT | SKILL, 55, false],
+      [UP | SKILL, 70, true],
+    ] as const) {
+      const k = setup(me, gap);
+      if (jump) k.go(8, 0, JUMP);
+      k.go(1, keys);
+      runUntil(k.s, (q) => q.fighters[me ? 0 : 1].action === 'grabbed');
+      // bẫy, mồi nhử hay đạn đánh bật người ôm ra giữa lúc đang giữ
+      Object.assign(k.g, { action: 'hitstun', move: null, actionFrame: 0, stun: 20, holdLeft: 0 });
+      k.go(1);
+      expect(k.foe.action).not.toBe('grabbed');
+      k.go(120);
+      expect(['idle', 'air', 'jump']).toContain(k.foe.action);
+    }
   });
 });

@@ -127,7 +127,7 @@ export const gigachadFx: MoveFxTable = {
     { at: 11, frames: 9, sprites: ['gigachadPing'], x: 58, y: 72, scale: 0.8, scaleTo: 1.4, fade: true },
   ],
   j3: [
-    { at: 13, frames: 10, sprites: ['gigachadPing'], x: 54, y: 62, scale: 0.8, scaleTo: 1.8, angle: 90, fade: true, shake: 2 },
+    { at: 13, frames: 10, sprites: ['gigachadPing'], x: 54, y: 62, scale: 0.8, scaleTo: 1.8, angle: 90, fade: true },
     puff(13, -14),
   ],
   j4: [ring(12, 60, 0.8, 3), ring(20, 58, 1.7, 9), crack(20, 58, 1), puff(20, 40, 1.8), puff(20, 78, 1.8)],
@@ -215,7 +215,7 @@ export const gigachadFx: MoveFxTable = {
       [13, 210, 76, 1],
       [14, 190, 42, 0.9],
     ].map(([at, x, y, scale]) => drag(at!, x!, y!, scale!)),
-    { ...inward(10, 170, 56, 1.8), vx: -9, shake: 5, sfx: 'whoosh' },
+    { ...inward(10, 170, 56, 1.8), vx: -9, sfx: 'whoosh' },
     { ...inward(13, 130, 56, 1.4), vx: -7 },
     ...[232, 176, 120].map((x, i): MoveFx => ({ ...puff(10 + i * 2, x, 1.2), vx: -6 })),
     gleam(12, 20, 80, 1.5),
@@ -350,7 +350,7 @@ export const gigachadFx: MoveFxTable = {
   ult: [
     gleam(4, 8, 80, 1.3),
     { at: 1, frames: 66, sprites: frames('aura').slice(1, 4), each: 6, x: 0, y: -10, scale: 0.85, follow: true, behind: true, fade: true },
-    ...[8, 22, 36, 50, 64].map((at, i): MoveFx => ({ ...puff(at, i % 2 ? 12 : -12, 1), shake: 2 })),
+    ...[8, 22, 36, 50, 64].map((at, i): MoveFx => puff(at, i % 2 ? 12 : -12, 1)), // bước đi không rung màn hình
     gleam(56, -36, 80, 1.6),
     { at: 69, frames: 18, sprites: frames('smash').slice(1), x: 82, y: 62, scale: 0.9, scaleTo: 1.9, fade: true, shake: 14, sfx: 'boom' },
     { ...slash(69, 40, 66, 80, 1.9, 6, 0) },

@@ -27,11 +27,14 @@ test('Doge: mọi chiêu và cảnh cung trăng đủ hình, không lỗi', asyn
     ['j4', 48, [11, 16, 19, 28]],
     ['launch', 42, [9, 20]],
     ['sweep', 60, [9, 16]],
+    ['j5', 55, [8, 15, 22]],
     ['dashJ', 60, [8, 16]],
     ['airJ2', 20, [5, 9], 6000],
     ['neutralS', 200, [11, 17, 26]],
-    ['forwardS', 100, [5, 11, 18, 26]],
+    ['forwardS', 100, [3, 8]],
+    ['extra', 40, [2, 5]],
     ['upS', 40, [6, 12, 20]],
+    ['extra2', 40, [6, 16, 21]],
     ['downS', 52, [16, 22, 34]],
     ['airS', 60, [6, 14], 11000],
     ['burst', 50, [4, 10]],
@@ -44,7 +47,7 @@ test('Doge: mọi chiêu và cảnh cung trăng đủ hình, không lỗi', asyn
       s.hitstop = 0; s.freeze = 0; s.projectiles.length = 0; s.timer = 5000;
       for (const f of [a, b]) Object.assign(f, { action: 'idle', actionFrame: 1, move: null, y: 0, vx: 0, vy: 0, stun: 0, pushLeft: 0, dashLeft: 0, holdLeft: 0, hitDone: false, contact: 'none', comboHits: 0, comboMoves: 0, hp: 900, chainFrom: null });
       a.x = 24000; b.x = 24000 + ${gap * 100}; a.facing = 1; b.facing = -1;
-      const m = { j3: 45, j4: 44, launch: 33, sweep: 28, dashJ: 24, airJ2: 26, neutralS: 38, forwardS: 42, upS: 43, downS: 37, airS: 46, burst: 24, ult: 101 };
+      const m = { j3: 16, j4: 22, j5: 37, launch: 15, sweep: 31, dashJ: 24, airJ2: 26, neutralS: 38, forwardS: 14, extra: 10, upS: 43, extra2: 44, downS: 24, airS: 34, burst: 24, ult: 128 };
       Object.assign(a, { action: 'move', move: '${move}', actionFrame: 1, moveEnd: m['${move}'], y: ${y ?? 0}, vy: 0 });
     })()`);
     for (const at of frames) {

@@ -224,7 +224,7 @@ describe('vật trên sàn', () => {
     const shot = (char: 'doge' | 'gigachad' | 'locksmith', form: 0 | 1) =>
       shotSprites(fight(char), { id: 1, owner: 0, move: 'neutralS', x: 0, y: 0, dir: 1, traveled: 0, age: 0, struck: 0, wait: 0, back: false, form, lead: true })[0];
     expect([shot('doge', 0), shot('gigachad', 0), shot('locksmith', 0), shot('locksmith', 1)]).toEqual([
-      'wow1',
+      'dogeBone',
       'wave1',
       'locksmithLock1',
       'blueprint1',
