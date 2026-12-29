@@ -1,8 +1,8 @@
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { Btn, characters, projectileRect } from '../src/index.ts';
 import type { GameState, MoveDef } from '../src/index.ts';
-import { advantage, fight, run, runUntil } from './helpers.ts';
-const { LEFT, RIGHT, UP, DOWN, JUMP, SKILL } = Btn;
+import { fight, run, runUntil } from './helpers.ts';
+const { LEFT, UP, DOWN, JUMP, SKILL } = Btn;
 const types = (events: { type: string }[]) => events.map((e) => e.type);
 const touched = (type: string) => (s: GameState) => s.events.some((e) => e.type === type);
 

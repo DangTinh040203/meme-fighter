@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { Btn, METER_BAR, METER_MAX, characters } from '../src/index.ts';
 import { fight, run } from './helpers.ts';
-const { RIGHT, UP, DOWN, SKILL, SUPER } = Btn;
+const { UP, DOWN, SKILL, SUPER } = Btn;
 const count = (events: { type: string }[], type: string) => events.filter((e) => e.type === type).length;
 
 test('GỒNG: tám cú đấm rồi BONK, đủ 180 máu, hất bay cao', () => {
