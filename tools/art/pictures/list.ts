@@ -5,6 +5,8 @@ export type Row = readonly [sheet: string, piece: number, px: number, take?: Tak
 export interface Look { poses: Readonly<Record<string, Row>>; portrait: { sheet: string; size: number; x: number; y: number } }
 /** Chuỗi khung liên tiếp cắt từ một tấm: tên_số mảnh. */
 const seq = (name: string, sheet: string, px: number, pieces: readonly number[], take: Readonly<Record<number, Take>> = {}): Record<string, Row> => Object.fromEntries(pieces.map((i) => [`${name}_${i}`, [sheet, i, px, take[i] ?? {}] as const]));
+/** Gigachad bay: tấm vẽ dư một hình cuộn người nên bỏ mảnh 3; hình rơi lấy từ tấm nhảy. */
+const air: Record<string, Row> = Object.fromEntries([0, 1, 2, 4, 5].map((p, i) => [`air_${i}`, ['cseq-air', p, 8.4, { x: 0.5 }]]));
 export const looks: Readonly<Record<CharacterId, Look>> = {
   doge: {
     portrait: { sheet: 'doge-0', size: 0.66, x: 0.5, y: 0 },
@@ -22,7 +24,7 @@ export const looks: Readonly<Record<CharacterId, Look>> = {
       ...seq('slap', 'dseq-slap', 8.5, [1, 2, 3, 4, 5, 6, 7]), ...seq('bone', 'dseq-bone', 8.8, [0, 1, 2, 3, 4, 5], { 5: { x: 0.35 } }), ...seq('kick', 'dseq-kick', 9.2, [0, 1, 3, 4, 5], { 3: { x: 0.45 }, 4: { x: 0.45 }, 5: { x: 0.5 } }),
       ...seq('bowl', 'dseq-bowl', 8.7, [0, 1, 2, 3, 5, 6]), ...seq('bat', 'dseq-bat', 8.5, [0, 1, 2, 3, 4, 5]), ...seq('mega', 'mseq-punch', 7.5, [2, 3, 5, 6]),
       ...seq('butt', 'dseq-butt', 8.7, [1, 2, 3, 4], { 2: { flip: true }, 3: { flip: true }, 4: { flip: true } }), ...seq('bark', 'dseq-bark', 9.3, [0, 1, 2, 3, 4, 5]), ...seq('up', 'dseq-up', 8, [3, 4, 5, 6]),
-      ...seq('hurt', 'dseq-hurt', 8.6, [1, 2, 4]), ...seq('jump', 'dseq-jump', 8.6, [0, 1, 2, 3, 4, 5]), ...seq('guard', 'dseq-guard', 8.5, [2, 3, 4, 5]), ...seq('win', 'dseq-win', 8.6, [0, 1, 2, 3, 4, 5]), ...seq('fly', 'dseq-fly', 9.2, [0, 1, 2, 3, 4, 5], { 0: { x: 0.5 }, 1: { x: 0.5 }, 2: { x: 0.5 }, 3: { x: 0.5 }, 4: { x: 0.5 }, 5: { x: 0.5 } }),
+      ...seq('air', 'dseq-air', 8.6, [0, 1, 2, 3, 4, 5], { 0: { x: 0.5 }, 1: { x: 0.5 }, 2: { x: 0.5 }, 3: { x: 0.5 }, 4: { x: 0.5 }, 5: { x: 0.5 } }), ...seq('hurt', 'dseq-hurt', 8.6, [1, 2, 4]), ...seq('jump', 'dseq-jump', 8.6, [0, 1, 2, 3, 4, 5]), ...seq('guard', 'dseq-guard', 8.5, [2, 3, 4, 5]), ...seq('win', 'dseq-win', 8.6, [0, 1, 2, 3, 4, 5]), ...seq('fly', 'dseq-fly', 9.2, [0, 1, 2, 3, 4, 5], { 0: { x: 0.5 }, 1: { x: 0.5 }, 2: { x: 0.5 }, 3: { x: 0.5 }, 4: { x: 0.5 }, 5: { x: 0.5 } }),
     },
   },
   gigachad: {
@@ -30,14 +32,14 @@ export const looks: Readonly<Record<CharacterId, Look>> = {
     poses: {
       idle: ['chad-1', 0, 7.5], run1: ['chad-1', 1, 7.3, { x: 0.5 }], step: ['chad-1', 3, 7.4], jump: ['chad-1', 4, 7.2, { x: 0.5 }], guard: ['chad-1', 5, 7.3], stance: ['chad-1', 6, 7.1], hurt: ['chad-1', 7, 7.3],
       fly: ['chad-2', 0, 7.8, { x: 0.5 }], lie: ['chad-2', 1, 8.6, { x: 0.5 }], dizzy: ['chad-2', 2, 7.3], win: ['chad-2', 3, 8.6], finger: ['chad-2', 4, 8.2], punch: ['chad-2', 5, 7.9],
-      chest: ['chad-3', 0, 9], hammer: ['chad-3', 1, 8.6, { x: 0.4 }], curl: ['chad-3', 2, 8.6], push: ['chad-3', 3, 8.4, { x: 0.4 }], comb: ['chad-3', 4, 7.7], lounge: ['chad-3', 5, 8.6, { x: 0.45 }],
+      chest: ['chad-3', 0, 9], hammer: ['chad-3', 1, 8.6, { x: 0.36 }], curl: ['chad-3', 2, 8.6], push: ['chad-3', 3, 8.4, { x: 0.4 }], comb: ['chad-3', 4, 7.7], lounge: ['chad-3', 5, 8.6, { x: 0.45 }],
       dunk: ['chad-4', 0, 7.8, { x: 0.5 }], flex: ['chad-4', 1, 7.4], lift: ['chad-4', 2, 7.4], jaw: ['chad-4', 3, 7.6, { x: 0.4 }], sigma: ['chad-4', 4, 7.6], sit: ['chad-4', 5, 7.4, { x: 0.45 }],
       coil: ['chad-5', 0, 7.2], slash: ['chad-5', 1, 7.2], grab: ['chad-5', 2, 7.2, { x: 0.33 }], side: ['chad-5', 3, 7.7], back: ['chad-5', 4, 7.7], shades: ['chad-5', 5, 7.7],
       run2: ['chad-6', 0, 7.2, { x: 0.5 }], crouch: ['chad-6', 1, 7.4], fall: ['chad-6', 2, 7.6, { x: 0.45 }], getUp: ['chad-6', 3, 7.4], big: ['chad-6', 4, 7.2, { x: 0.38 }], dust: ['chad-6', 5, 7.7],
       ...seq('punch', 'cseq-punch', 7.4, [0, 1, 3, 4, 5]), ...seq('chest', 'cseq-chest', 7.5, [0, 1, 2, 3, 4, 5]), ...seq('hammer', 'cseq-hammer', 7.4, [0, 1, 2, 3, 4, 5]),
       ...seq('curl', 'cseq-curl', 7.45, [0, 1, 2, 3, 4, 5]), ...seq('chin', 'cseq-chin', 6.7, [0, 1, 2, 3, 4, 5]), ...seq('slash', 'cseq-slash', 7.6, [4, 5]),
       ...seq('run', 'cseq-run', 7.2, [0, 1, 2, 4, 5, 6], { 0: { x: 0.5 }, 1: { x: 0.5 }, 2: { x: 0.45 }, 4: { x: 0.5 }, 5: { x: 0.45 }, 6: { x: 0.5 } }), ...seq('finger', 'cseq-finger', 7.4, [0, 1, 2, 3, 4, 5]), ...seq('push', 'cseq-push', 7.8, [0, 1, 2, 3, 4, 5], { 1: { x: 0.45 }, 2: { x: 0.45 }, 3: { x: 0.4 } }), ...seq('up', 'cseq-up', 9, [0, 1, 2, 3, 4, 5], { 0: { x: 0.5 }, 1: { x: 0.5 }, 2: { x: 0.5 } }),
-      ...seq('jump', 'cseq-jump', 6.9, [0, 1, 2, 3, 4, 5], { 2: { x: 0.5 }, 3: { x: 0.5 }, 4: { x: 0.5 } }), ...seq('hurt', 'cseq-hurt', 7.4, [1, 2, 3]), ...seq('guard', 'cseq-guard', 7.4, [1, 2, 3, 4]), ...seq('win', 'cseq-win', 7.45, [0, 1, 4, 5, 7]), ...seq('fly', 'cseq-fly', 7.6, [1, 2, 3, 4, 5], { 1: { x: 0.5 }, 2: { x: 0.5 }, 3: { x: 0.5 }, 4: { x: 0.5 }, 5: { x: 0.5 } }),
+      ...seq('jump', 'cseq-jump', 6.9, [0, 1, 2, 3, 4, 5], { 2: { x: 0.5 }, 3: { x: 0.5 }, 4: { x: 0.5 } }), ...air, air_5: ['cseq-jump', 4, 6.9, { x: 0.5 }], ...seq('hurt', 'cseq-hurt', 7.4, [1, 2, 3]), ...seq('guard', 'cseq-guard', 7.4, [1, 2, 3, 4]), ...seq('win', 'cseq-win', 7.45, [0, 1, 4, 5, 7]), ...seq('fly', 'cseq-fly', 7.6, [1, 2, 3, 4, 5], { 1: { x: 0.5 }, 2: { x: 0.5 }, 3: { x: 0.5 }, 4: { x: 0.5 }, 5: { x: 0.5 } }),
     },
   },
 };
