@@ -1,5 +1,6 @@
 import { describe, expect, test, vi } from 'vitest';
 import { characterIds, characters, findBehavior } from '@meme/sim';
+import type { CharacterId } from '@meme/sim';
 import { HITS, dogeScene } from '../src/render/cinematics/doge.ts';
 import { BEATS, SLASH, gigachadScene } from '../src/render/cinematics/gigachad.ts';
 import { HITS as CAT_HITS, oiiaScene } from '../src/render/cinematics/oiia.ts';
@@ -41,6 +42,23 @@ const stars = characterIds;
 test('ai có đại chiêu dạng cảnh phim thì có cảnh, ai không thì thôi', () => {
   expect(characterIds.filter((id) => findBehavior(characters[id].moves.super, 'cinematic'))).toEqual(stars);
   expect(characterIds.filter((id) => skins[id].cinematic)).toEqual(stars);
+});
+/** Phim nào làm xong bản êm thì ghi tên vào đây. */
+const CALM_FILMS: readonly CharacterId[] = [
+  'oiia',
+];
+test.each(CALM_FILMS)('phim của %s xem không chóng mặt: đoạn nào cũng đủ dài, máy quay lướt êm, nền là tranh vẽ', (me) => {
+  const { shots } = scenes[me]({ me, foe: 'doge', calm: false });
+  const pictures = new Set(shots.flatMap((s) => s.layers.flatMap((l) => (l.kind === 'plate' ? [l.image] : []))));
+  expect([...pictures].filter((n) => n.startsWith('scene-')).length).toBeGreaterThanOrEqual(4);
+  for (const { from, to, cam } of shots) {
+    expect(to - from, `đoạn từ ${from}`).toBeGreaterThanOrEqual(30);
+    for (let f = from; f < to - 1; f++) {
+      const pan = Math.hypot(read(cam.x, f + 1) - read(cam.x, f), read(cam.y, f + 1) - read(cam.y, f));
+      expect(pan, `máy quay lia ở khung ${f}`).toBeLessThan(20); // mức của phim Spin Cat
+      expect(Math.abs(read(cam.zoom, f + 1) - read(cam.zoom, f)), `máy quay phóng ở khung ${f}`).toBeLessThan(0.08);
+    }
+  }
 });
 describe.each(stars.flatMap((me) => characterIds.map((foe) => [me, foe] as const)))('%s tung đại chiêu vào %s', (me, foe) => {
   const scene: Scene = scenes[me]({ me, foe, calm: false }),

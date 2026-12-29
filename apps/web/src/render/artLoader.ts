@@ -3,6 +3,14 @@ import Phaser from 'phaser';
 import type { CharacterId } from '@meme/sim';
 import arenaSheet from '../art/fx/arena.json' with { type: 'json' };
 import arenaSprites from '../art/fx/arena.webp';
+import dogeFxSheet from '../art/fx/doge.json' with { type: 'json' };
+import dogeFx from '../art/fx/doge.webp';
+import chadFxSheet from '../art/fx/gigachad.json' with { type: 'json' };
+import chadFx from '../art/fx/gigachad.webp';
+import lockFxSheet from '../art/fx/locksmith.json' with { type: 'json' };
+import lockFx from '../art/fx/locksmith.webp';
+import catFxSheet from '../art/fx/oiia.json' with { type: 'json' };
+import catFx from '../art/fx/oiia.webp';
 import fxSheet from '../art/fx/sheet.json' with { type: 'json' };
 import fxSprites from '../art/fx/sprites.webp';
 import moreSheet from '../art/fx/more.json' with { type: 'json' };
@@ -12,6 +20,12 @@ import superSprites from '../art/fx/super.webp';
 import { skins } from '../characters/skins.ts';
 import type { Stage } from '../stages.ts';
 import type { SheetInfo } from './animation.ts';
+const ownFx: Record<CharacterId, { url: string; sheet: SheetInfo }> = {
+  doge: { url: dogeFx, sheet: dogeFxSheet },
+  gigachad: { url: chadFx, sheet: chadFxSheet },
+  locksmith: { url: lockFx, sheet: lockFxSheet },
+  oiia: { url: catFx, sheet: catFxSheet },
+};
 interface Art {
   key: string;
   url: string;
@@ -40,6 +54,7 @@ export function artFor(chars: readonly [CharacterId, CharacterId], stage: Stage)
     all.push(
       { key, url: look.sprites, more: morePages(char, mirror), sheet: skin.art },
       { key: `${key}-portrait`, url: look.portrait },
+      { key: `fx-${char}`, ...ownFx[char] },
     );
     const form = skin.form;
     if (form?.art && form.sprites)

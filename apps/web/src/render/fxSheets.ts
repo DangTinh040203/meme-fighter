@@ -1,5 +1,9 @@
-/** Bốn tấm ảnh chứa mọi hiệu ứng: `fx` cho trận đấu, `fx-super` cho các hiệu ứng khổng lồ, `fx-more` cho Spin Cat, `fx-arena` cho các sân. Không đụng tới Phaser. */
+/** Các tấm ảnh chứa mọi hiệu ứng; mỗi nhân vật còn có tấm riêng `fx-<tên>`, chỉ tải khi vào trận: `fx` cho trận đấu, `fx-super` cho các hiệu ứng khổng lồ, `fx-more` cho Spin Cat, `fx-arena` cho các sân. Không đụng tới Phaser. */
 import arenaSheet from '../art/fx/arena.json' with { type: 'json' };
+import dogeSheet from '../art/fx/doge.json' with { type: 'json' };
+import chadSheet from '../art/fx/gigachad.json' with { type: 'json' };
+import lockSheet from '../art/fx/locksmith.json' with { type: 'json' };
+import catSheet from '../art/fx/oiia.json' with { type: 'json' };
 import fxSheet from '../art/fx/sheet.json' with { type: 'json' };
 import moreSheet from '../art/fx/more.json' with { type: 'json' };
 import superSheet from '../art/fx/super.json' with { type: 'json' };
@@ -20,6 +24,10 @@ const SHEETS: readonly (readonly [FxLook['texture'], SheetInfo & { scale: number
   ['fx-super', superSheet],
   ['fx-more', moreSheet],
   ['fx-arena', arenaSheet],
+  ['fx-doge', dogeSheet],
+  ['fx-gigachad', chadSheet],
+  ['fx-locksmith', lockSheet],
+  ['fx-oiia', catSheet],
 ];
 const looks = new Map<string, FxLook>();
 for (const [texture, { poses, scale, cell }] of SHEETS)
