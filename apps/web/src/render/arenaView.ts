@@ -265,7 +265,7 @@ export class ArenaView {
     const pillar = this.#props[i]!;
     pillar
       .setVisible(true)
-      .setPosition(x, floor + 3)
+      .setPosition(x, floor + 8)
       .setAlpha(0.92);
     show(pillar, pillarAt(t, h.life), i ? -1 : 1);
     pillar.scaleX *= 0.8; // tranh vẽ chân lửa rộng hơn vùng trúng
