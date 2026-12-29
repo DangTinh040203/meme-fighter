@@ -65,7 +65,13 @@ function bone(g: Pen, x: number, y: number, size: number, turn: number, alpha: n
     const w = 0.105 + grow;
     // nửa khúc thì đầu kia là vết gãy răng cưa
     const rest = half
-      ? [at(-grow, w + up), at(0.07 - grow, w * 0.4 + up), at(-0.05 - grow, up), at(0.05 - grow, -w * 0.5 + up), at(-0.03 - grow, -w + up)]
+      ? [
+          at(-grow, w + up),
+          at(0.07 - grow, w * 0.4 + up),
+          at(-0.05 - grow, up),
+          at(0.05 - grow, -w * 0.5 + up),
+          at(-0.03 - grow, -w + up),
+        ]
       : [at(-0.4, w + up), at(-0.4, -w + up)];
     g.fillStyle(color, alpha * k).fillPoints(points([at(0.4, -w + up), at(0.4, w + up), ...rest]), true);
     for (const u of half ? [0.4] : [-0.4, 0.4])
@@ -75,7 +81,13 @@ function bone(g: Pen, x: number, y: number, size: number, turn: number, alpha: n
       }
   };
   const ink = Math.min(0.09, 1.7 / size); // viền dày như nhau dù xương to nhỏ
-  if (glow) for (const [grow, k] of [[0.1, 0.12], [0.065, 0.16], [0.035, 0.22]] as const) body(0xffb52e, ink + grow, 0, k);
+  if (glow)
+    for (const [grow, k] of [
+      [0.1, 0.12],
+      [0.065, 0.16],
+      [0.035, 0.22],
+    ] as const)
+      body(0xffb52e, ink + grow, 0, k);
   body(INK, ink, 0, 1);
   body(0xd8bf94, 0, 0, 1);
   body(0xfff6e0, -0.03, -0.022, 1);
@@ -124,10 +136,19 @@ function landed(g: Pen, b: Bone, f: number, x: number, floor: number, facing: nu
   if (t < 0 || t > 15) return;
   const k = t / 15,
     X = x + facing * b.x;
-  g.lineStyle(1.6, 0xffe9b8, 0.8 * (1 - k)).strokeEllipse(X, floor + 2, b.size * (0.8 + 2.4 * outCubic(k)), b.size * (0.2 + 0.5 * k));
+  g.lineStyle(1.6, 0xffe9b8, 0.8 * (1 - k)).strokeEllipse(
+    X,
+    floor + 2,
+    b.size * (0.8 + 2.4 * outCubic(k)),
+    b.size * (0.2 + 0.5 * k),
+  );
   for (let i = 0; i < 4; i++) {
     const way = (noise(i + b.x) - 0.5) * 5;
-    g.fillStyle(i % 2 ? 0x8a6a4a : 0xe9d9b8, 1 - k).fillCircle(X + way * t, floor - (2.6 + noise(i + b.size)) * t + 0.26 * t * t, 1.7);
+    g.fillStyle(i % 2 ? 0x8a6a4a : 0xe9d9b8, 1 - k).fillCircle(
+      X + way * t,
+      floor - (2.6 + noise(i + b.size)) * t + 0.26 * t * t,
+      1.7,
+    );
   }
   if (b.size < 40)
     bone(
@@ -162,7 +183,8 @@ export const boneRain: MovePaint = (back, front, { f, x, y, floor, facing, calm 
     // cắm lại trên sàn tới lúc khúc khổng lồ thổi bay tất cả
     const gone = f - SLAM,
       wobble = f < SLAM ? 9 * Math.sin((f - b.land) * 1.3) * Math.exp((b.land - f) / 5) : 0;
-    if (gone < 1) planted(back, x + facing * b.x, floor, b.size, facing * (b.tilt + wobble) * rad + (facing < 0 ? Math.PI : 0), 1);
+    if (gone < 1)
+      planted(back, x + facing * b.x, floor, b.size, facing * (b.tilt + wobble) * rad + (facing < 0 ? Math.PI : 0), 1);
     else if (gone < 24) {
       const way = Math.sign(b.x - SLAM_X + 1) * facing;
       bone(
@@ -214,7 +236,16 @@ export const boneRain: MovePaint = (back, front, { f, x, y, floor, facing, calm 
         true,
       );
   // xương vỡ và đất đá văng ra
-  debris(front, f, { from: SLAM + 1, x: sx, y: floor - 24, n: calm ? 14 : 34, power: 8.5, colors: [0xfff6e0, 0xe9d9b8, 0x8a6a4a, 0xffb52e], life: 30, pull: 0.3 });
+  debris(front, f, {
+    from: SLAM + 1,
+    x: sx,
+    y: floor - 24,
+    n: calm ? 14 : 34,
+    power: 8.5,
+    colors: [0xfff6e0, 0xe9d9b8, 0x8a6a4a, 0xffb52e],
+    life: 30,
+    pull: 0.3,
+  });
   shock(back, front, f - SLAM, sx, floor, calm);
   // luồng gió nâng dưới chân lúc lơ lửng
   const lift = span(f, 3, 8) * (1 - span(f, 60, 66));

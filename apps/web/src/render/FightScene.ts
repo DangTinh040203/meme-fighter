@@ -122,7 +122,11 @@ export class FightScene extends Phaser.Scene {
     this.#ticker.pump(time, () => {
       if (this.paused) return;
       const s = this.#match.state;
-      this.#before = { frame: s.frame, at: [spot(s.fighters[0]), spot(s.fighters[1])], moves: [s.fighters[0].actionFrame, s.fighters[1].actionFrame] };
+      this.#before = {
+        frame: s.frame,
+        at: [spot(s.fighters[0]), spot(s.fighters[1])],
+        moves: [s.fighters[0].actionFrame, s.fighters[1].actionFrame],
+      };
       this.#match.tick();
     });
     const s = this.#match.state;
@@ -304,7 +308,10 @@ export class FightScene extends Phaser.Scene {
           .setTexture(look.texture)
           .setFrame(look.frame, false, false)
           .setOrigin(look.ox, look.oy)
-          .setPosition(from.x + from.facing * (x.x + (x.vx ?? 0) * t), VIEW.floorY - (x.ground ? 0 : from.y) - x.y - (x.vy ?? 0) * t)
+          .setPosition(
+            from.x + from.facing * (x.x + (x.vx ?? 0) * t),
+            VIEW.floorY - (x.ground ? 0 : from.y) - x.y - (x.vy ?? 0) * t,
+          )
           .setScale(flip * look.px * z, look.px * z)
           .setAngle(flip * ((x.angle ?? 0) + (x.spin ?? 0) * t))
           .setAlpha(x.fade ? 1 - p : 1)

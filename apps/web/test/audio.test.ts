@@ -38,7 +38,9 @@ test('đánh càng nặng tiếng càng khác; đỡ và ngã có tiếng riêng
   expect(cuesFor(event('roundStart'), 1)).toEqual([]);
 });
 test('mỗi nhân vật hô câu riêng khi ra tuyệt chiêu', () => {
-  const said = characterIds.flatMap((c) => (['ult', 'airUlt', 'super'] as const).map((m) => shoutFor(event('superFreeze', m), c)));
+  const said = characterIds.flatMap((c) =>
+    (['ult', 'airUlt', 'super'] as const).map((m) => shoutFor(event('superFreeze', m), c)),
+  );
   expect(new Set(said).size).toBe(said.length);
   expect(said).not.toContain(null);
   expect(shoutFor(event('hit', 'downS'), 'doge')).toBe('bonk');

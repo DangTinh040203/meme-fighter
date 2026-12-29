@@ -50,7 +50,8 @@ test.each(characterIds)('%s: tuyệt chiêu trên không có hình, có tiếng,
 });
 test('hiệu ứng của mọi chiêu đều trỏ tới hình có thật và không quá dài so với chiêu', () => {
   for (const c of characterIds)
-    for (const [m, list] of Object.entries(skins[c].fx)) for (const x of list) for (const n of x.sprites) expect(() => fxAt(n), `${c} ${m}`).not.toThrow();
+    for (const [m, list] of Object.entries(skins[c].fx))
+      for (const x of list) for (const n of x.sprites) expect(() => fxAt(n), `${c} ${m}`).not.toThrow();
 });
 test('nét vẽ chỉ phụ thuộc thời điểm, không số nào hỏng, không phủ màu cả màn hình quá lâu', () => {
   for (const c of characterIds) {

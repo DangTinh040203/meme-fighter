@@ -124,7 +124,16 @@ export const sigmaMeteor: MovePaint = (back, front, { f, x, y, floor, facing, ca
     for (const [j, color] of FIRE.entries())
       pillar(back.fillStyle(color, 0.62), f, X, floor, (22 - j * 5) * (1 - p / 26), tall * (1 - j * 0.19), k * 2);
   }
-  debris(front, f, { from: CRASH, x, y: floor - 8, n: calm ? 14 : 36, power: 8, colors: [0x4a3a30, 0x8a6a4a, 0xff9a2b, 0x2b201a], life: 32, pull: 0.32 });
+  debris(front, f, {
+    from: CRASH,
+    x,
+    y: floor - 8,
+    n: calm ? 14 : 36,
+    power: 8,
+    colors: [0x4a3a30, 0x8a6a4a, 0xff9a2b, 0x2b201a],
+    life: 32,
+    pull: 0.32,
+  });
   // đất hai bên bị hất lên thành từng tảng rồi rơi lại
   for (let i = 0; i < 10; i++) {
     const way = i % 2 ? 1 : -1,
@@ -136,9 +145,16 @@ export const sigmaMeteor: MovePaint = (back, front, { f, x, y, floor, facing, ca
       X = x + way * far,
       Y = floor + 4 - up,
       a = way * p * 0.09,
-      at = (u: number, w: number): Point => [X + (Math.cos(a) * u - Math.sin(a) * w) * s, Y + (Math.sin(a) * u + Math.cos(a) * w) * s];
-    front.fillStyle(INK, clamp((22 - p) / 5)).fillPoints(points([at(-1.25, -0.6), at(-0.2, -1.3), at(1.25, -0.7), at(1.1, 1), at(-1, 1.1)]), true);
-    front.fillStyle(0x9a7a58, clamp((22 - p) / 5)).fillPoints(points([at(-0.95, -0.42), at(-0.15, -1), at(0.95, -0.5), at(0.8, 0.72), at(-0.75, 0.8)]), true);
+      at = (u: number, w: number): Point => [
+        X + (Math.cos(a) * u - Math.sin(a) * w) * s,
+        Y + (Math.sin(a) * u + Math.cos(a) * w) * s,
+      ];
+    front
+      .fillStyle(INK, clamp((22 - p) / 5))
+      .fillPoints(points([at(-1.25, -0.6), at(-0.2, -1.3), at(1.25, -0.7), at(1.1, 1), at(-1, 1.1)]), true);
+    front
+      .fillStyle(0x9a7a58, clamp((22 - p) / 5))
+      .fillPoints(points([at(-0.95, -0.42), at(-0.15, -1), at(0.95, -0.5), at(0.8, 0.72), at(-0.75, 0.8)]), true);
   }
   shock(back, front, t, x, floor, calm);
 };

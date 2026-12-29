@@ -10,17 +10,15 @@ const hit = (m: MoveId, art: string, move: Vec = [0, 0], rot = 0, scale: number 
 const six = <K extends string>(m: MoveId, art: K, frames: readonly number[], peak: number, most?: number) => sequence(cuts, characters.doge, m, art, frames, peak, most);
 /**
  * ===== TRANH CỦA TUYỆT CHIÊU TRÊN KHÔNG (airUlt) =====
- * Đang dùng tạm tranh có sẵn. Khi đã có `air_0`..`air_5` thì chỉ cần sửa đúng bảng này:
- * thay bằng 0: ['air_0'], 1: ['air_1'], ... 5: ['air_5'], bỏ các số dời, nghiêng đi kèm (chúng chỉ để nắn tranh tạm).
  * Mỗi dòng: [tên tranh, dời, nghiêng, giãn].
  */
 const AIR: readonly (readonly [art: string, move?: Vec, rot?: number, scale?: number | Vec])[] = [
-  ['jump_1', [0, 0], -10], // 0 bật lên
-  ['win'], // 1 lơ lửng, vênh mặt
-  ['win_4'], // 2 giơ hai tay, hú gọi xương
-  ['slap_4', [-6, -4], 24], // 3 chỉ chéo xuống
-  ['slap_5', [-6, -4], 19], // 4 giữ thế chỉ
-  ['jump_4'], // 5 rơi xuống
+  ['air_0'], // 0 bật lên
+  ['air_1'], // 1 lơ lửng, vênh mặt
+  ['air_2'], // 2 giơ hai tay, hú gọi xương
+  ['air_3', [0, 0], 14], // 3 chỉ chéo xuống
+  ['air_4', [0, 0], 12], // 4 giữ thế chỉ
+  ['air_5'], // 5 rơi xuống
 ];
 /** tranh thứ `i` của chuỗi, nắn thêm một chút cho các khung khác nhau */
 const air = (i: number, move: Vec = [0, 0], rot = 0) => { const [art, at = [0, 0], turn = 0, scale = 1] = AIR[i]!; return pic(art, [at[0] + move[0], at[1] + move[1]], turn + rot, scale); };

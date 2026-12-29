@@ -75,22 +75,26 @@ test('contactFrame của tuyệt chiêu trên không khớp với luật thật 
             if (i === 1) s.freeze = 0;
             if (s.events.some((e) => e.type === 'hit' && e.move === 'airUlt')) real = i;
           }
-          if (contactFrame(characters[a], 'airUlt', characters[d], gap * 100, height) !== real) wrong.push(`${a} ${d} ${at} ${gap}`);
+          if (contactFrame(characters[a], 'airUlt', characters[d], gap * 100, height) !== real)
+            wrong.push(`${a} ${d} ${at} ${gap}`);
         }
   expect(wrong).toEqual([]);
 });
-test.each(['doge', 'gigachad'] as const)('predict: %s đang ra tuyệt chiêu trên không, đoán đúng chỗ lơ lửng và chỗ rơi', (who) => {
-  for (const wait of [2, 30, 58]) {
-    const s = fight(who, 'doge', { gap: 500, meter: [METER_BAR, 0] });
-    for (let i = 0; i < 16; i++) step(s, JUMP, 0);
-    step(s, SUPER, 0);
-    s.freeze = 0;
-    for (let i = 0; i < wait; i++) step(s, 0, 0);
-    const path = predict(new Memory(1, 0).look(s).seen, characters[who], 40),
-      c = cloneState(s);
-    for (let k = 1; k <= 40 && c.fighters[0].action === 'move'; k++) {
-      step(c, 0, 0);
-      expect(Math.abs(path[k]!.x - c.fighters[0].x) + Math.abs(path[k]!.y - c.fighters[0].y)).toBeLessThanOrEqual(30);
+test.each(['doge', 'gigachad'] as const)(
+  'predict: %s đang ra tuyệt chiêu trên không, đoán đúng chỗ lơ lửng và chỗ rơi',
+  (who) => {
+    for (const wait of [2, 30, 58]) {
+      const s = fight(who, 'doge', { gap: 500, meter: [METER_BAR, 0] });
+      for (let i = 0; i < 16; i++) step(s, JUMP, 0);
+      step(s, SUPER, 0);
+      s.freeze = 0;
+      for (let i = 0; i < wait; i++) step(s, 0, 0);
+      const path = predict(new Memory(1, 0).look(s).seen, characters[who], 40),
+        c = cloneState(s);
+      for (let k = 1; k <= 40 && c.fighters[0].action === 'move'; k++) {
+        step(c, 0, 0);
+        expect(Math.abs(path[k]!.x - c.fighters[0].x) + Math.abs(path[k]!.y - c.fighters[0].y)).toBeLessThanOrEqual(30);
+      }
     }
-  }
-});
+  },
+);

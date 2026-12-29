@@ -160,7 +160,9 @@ export function howToScreen(app: App, o: { back(): void }): Screen {
           h(
             'span',
             { className: 'caps' },
-            ...parts.flatMap((x, i) => (i && !x.startsWith('×') && x !== 'then' && parts[i - 1] !== 'then' ? [h('small', {}, '+'), one(x)] : [one(x)])),
+            ...parts.flatMap((x, i) =>
+              i && !x.startsWith('×') && x !== 'then' && parts[i - 1] !== 'then' ? [h('small', {}, '+'), one(x)] : [one(x)],
+            ),
           ),
           h('b', {}, name),
           h('p', {}, note),

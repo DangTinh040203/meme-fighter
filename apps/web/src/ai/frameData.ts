@@ -7,7 +7,14 @@ export interface Spot {
 } // subpixel; gap > 0 là ở phía trước mặt
 
 /** Đòn phải chạm đất mới xong (tuyệt chiêu trên không): số khung kể từ lúc ra đòn ở độ cao `height` tới khi chạm; 0 = không chạm. */
-function fallingContact(attacker: CharacterDef, m: MoveDef, landing: number, defender: CharacterDef, spot: (n: number) => Spot, height: number): number {
+function fallingContact(
+  attacker: CharacterDef,
+  m: MoveDef,
+  landing: number,
+  defender: CharacterDef,
+  spot: (n: number) => Spot,
+  height: number,
+): number {
   const hover = findBehavior(m, 'hover'),
     dash = findBehavior(m, 'dash'),
     n = dash ? dash.to - dash.from + 1 : 1,
