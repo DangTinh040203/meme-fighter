@@ -40,6 +40,12 @@ export function outfitOf(s: Readonly<GameState>, i: PlayerIndex, has: (key: stri
     aura: form?.aura ?? null,
   };
 }
+/** Tên texture của chân dung trượt vào khi tung tuyệt chiêu: đang biến hình thì là mặt của dạng đó, nếu có. */
+export function cutInOf(s: Readonly<GameState>, i: PlayerIndex, has: (key: string) => boolean): string {
+  const base = lookOf(s, i),
+    own = `${base}-form-portrait`;
+  return s.fighters[i].form && has(own) ? own : `${base}-portrait`;
+}
 const LOUD: readonly MoveId[] = ['ult', 'airUlt', 'super', 'transform'];
 const quieted = new WeakMap<readonly MoveFx[], readonly MoveFx[]>();
 /** Chữ vẽ sẵn (wow, such...) chỉ giữ ở chiêu tốn nộ, chỗ khác bỏ hết cho đỡ rối mắt. */

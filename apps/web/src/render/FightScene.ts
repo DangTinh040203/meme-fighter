@@ -13,7 +13,7 @@ import { VIEW } from './coords.ts';
 import { SPRITES, effectsFor, impactOf } from './effects.ts';
 import type { EffectSpec } from './effects.ts';
 import { FighterView, fxFrame, FX, fxImage } from './fighterView.ts';
-import { fxOf, wordsOf } from './forms.ts';
+import { cutInOf, fxOf, wordsOf } from './forms.ts';
 import { starts } from './moveFx.ts';
 import type { Showing } from './moveFx.ts';
 import { fxAt, hasFx } from './fxSheets.ts';
@@ -443,7 +443,7 @@ export class FightScene extends Phaser.Scene {
     g.fillStyle(0x241712, 0.9).fillPoints(this.#band(x, side, w + 12), true);
     g.fillStyle(look.color, 1).fillPoints(this.#band(x, side, w), true);
     this.#cut
-      .setTexture(`${lookOf(s, on.who)}-portrait`)
+      .setTexture(cutInOf(s, on.who, (key) => this.textures.exists(key)))
       .setPosition(320 - side * (480 - 280 * slide - on.t * 0.8 + 260 * out), 362)
       .setScale(side * (0.43 + 0.0018 * on.t), 0.43 + 0.0018 * on.t);
   }

@@ -3,7 +3,7 @@ import { BUFFS, characterIds, characters, createMatch, findBehavior, forms, step
 import type { CharacterId, FighterState, GameEvent, GameState, MoveId, StageObject } from '@meme/sim';
 import { skins } from '../src/characters/skins.ts';
 import { effectsFor, impactOf } from '../src/render/effects.ts';
-import { formLength, fxOf, growth, nameOf, outfitOf, wordsOf } from '../src/render/forms.ts';
+import { cutInOf, formLength, fxOf, growth, nameOf, outfitOf, wordsOf } from '../src/render/forms.ts';
 import { hasFx } from '../src/render/fxSheets.ts';
 import { activation, warpAt } from '../src/render/motion.ts';
 import { starts } from '../src/render/moveFx.ts';
@@ -163,6 +163,14 @@ describe('dạng biến hình', () => {
     expect(outfitOf(s, 0, () => true)).toMatchObject({ key: 'doge', scale: 1, aura: null });
     expect(growth(0)).toBeCloseTo(0);
     expect(Math.max(...Array.from({ length: 16 }, (_, k) => growth(k)))).toBeGreaterThan(1.05);
+  });
+  test('chân dung trượt vào: đang biến hình thì là mặt của dạng đó, chưa tải được hoặc hết biến hình thì là mặt thường', () => {
+    const s = fight('locksmith', { form: 1, formLeft: 300 });
+    expect(skins.locksmith.form!.portraits).toHaveLength(2);
+    expect(cutInOf(s, 0, () => true)).toBe('locksmith-form-portrait');
+    expect(cutInOf(s, 0, () => false)).toBe('locksmith-portrait');
+    s.fighters[0].form = 0;
+    expect(cutInOf(s, 0, () => true)).toBe('locksmith-portrait');
   });
   test('ai cũng có hào quang, có tên dạng, và mọi chiêu của dạng đều tra được hiệu ứng', () => {
     for (const id of characterIds) {

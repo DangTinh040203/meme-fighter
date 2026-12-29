@@ -49,6 +49,7 @@ export function artFor(chars: readonly [CharacterId, CharacterId], stage: Stage)
         more: morePages(`${char}-form`, mirror),
         sheet: form.art,
       });
+    if (form?.portraits) all.push({ key: `${key}-form-portrait`, url: form.portraits[mirror ? 1 : 0] });
     for (const [name, url] of Object.entries(skin.scenery)) all.push({ key: name, url });
   });
   all.push(
