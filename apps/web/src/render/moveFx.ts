@@ -35,4 +35,8 @@ export interface MoveFx {
 }
 /** Các khung liên tiếp của một hiệu ứng vẽ tay: tên1, tên2... */
 export const frames = (name: string, n = 6): string[] => Array.from({ length: n }, (_, i) => `${name}${i + 1}`);
+/** Hình đang vẽ hiệu ứng nào, tới khung thứ mấy; null = đang ẩn. */
+export type Showing = { fx: MoveFx; t: number } | null;
+/** Lần đầu hình này vẽ hiệu ứng `fx`? Đừng đòi t = 0: máy khựng thì khung đầu có thể không bao giờ được vẽ. */
+export const starts = (last: Showing, fx: MoveFx, t: number): boolean => !last || last.fx !== fx || t < last.t;
 export type MoveFxTable = Partial<Record<MoveId, readonly MoveFx[]>>;

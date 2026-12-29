@@ -13,6 +13,8 @@ import { SPRITES, effectsFor, impactOf } from './effects.ts';
 import type { EffectSpec } from './effects.ts';
 import { FighterView, fxFrame, FX, fxImage } from './fighterView.ts';
 import { fxOf, wordsOf } from './forms.ts';
+import { starts } from './moveFx.ts';
+import type { Showing } from './moveFx.ts';
 import { fxAt, hasFx } from './fxSheets.ts';
 import { HudModel } from './hudModel.ts';
 import { HudDraw } from './hudView.ts';
@@ -331,10 +333,12 @@ export class FightScene extends Phaser.Scene {
           t = x ? f.actionFrame - x.at : -1;
         // tên hình sai thì bộ test báo; trong trận chỉ bỏ qua hình đó chứ không làm đứng cả game
         if (!x || t < 0 || t >= x.frames || !x.sprites.every(hasFx)) {
-          img.setVisible(false);
+          img.setVisible(false).setData('showing', null);
           return;
         }
-        if (t === 0 || !img.visible) img.setData({ x: f.x / 100, y: f.y / 100, facing: f.facing });
+        const fresh = starts((img.getData('showing') as Showing | undefined) ?? null, x, t);
+        if (fresh) img.setData({ x: f.x / 100, y: f.y / 100, facing: f.facing });
+        img.setData('showing', { fx: x, t } satisfies Showing);
         const from = x.follow
           ? { x: f.x / 100 + this.#slip(i as 0 | 1).x, y: f.y / 100 + this.#slip(i as 0 | 1).y, facing: f.facing }
           : { x: img.getData('x') as number, y: img.getData('y') as number, facing: img.getData('facing') as number };
@@ -343,7 +347,8 @@ export class FightScene extends Phaser.Scene {
           p = t / x.frames,
           flip = x.text ? 1 : from.facing,
           z = big * ((x.scale ?? 1) + ((x.scaleTo ?? x.scale ?? 1) - (x.scale ?? 1)) * p);
-        if (t === 0 && !img.visible) {
+        // trễ vài khung thì vẫn kêu và rung, trễ quá thì thôi
+        if (fresh && t < 5) {
           if (x.shake) this.cameras.main.shake(150, (x.shake / 4000) * (calm() ? 0.3 : 1), true);
           if (x.sfx) sound.play(x.sfx, 0.8);
           if (x.voice) void sound.say(x.voice, true);

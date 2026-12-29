@@ -6,6 +6,8 @@ import { effectsFor, impactOf } from '../src/render/effects.ts';
 import { formLength, fxOf, growth, nameOf, outfitOf, wordsOf } from '../src/render/forms.ts';
 import { hasFx } from '../src/render/fxSheets.ts';
 import { activation, warpAt } from '../src/render/motion.ts';
+import { starts } from '../src/render/moveFx.ts';
+import type { MoveFx } from '../src/render/moveFx.ts';
 import { PROP_SPRITES, propLook, shotSprites, trapped } from '../src/render/objects.ts';
 import {
   HealMeter,
@@ -225,6 +227,16 @@ describe('vật trên sàn', () => {
   });
 });
 
+describe('hiệu ứng gắn với chiêu', () => {
+  const a: MoveFx = { at: 1, frames: 9, sprites: ['hit1'], x: 0, y: 0 },
+    b: MoveFx = { ...a, at: 2 };
+  test('bắt đầu đúng một lần, kể cả khi khung đầu không được vẽ', () => {
+    expect([starts(null, a, 0), starts(null, a, 3)]).toEqual([true, true]);
+    expect([starts({ fx: a, t: 0 }, a, 0), starts({ fx: a, t: 3 }, a, 4)]).toEqual([false, false]); // khựng hình rồi chạy tiếp
+    expect(starts({ fx: a, t: 6 }, a, 1)).toBe(true); // ra lại đúng chiêu đó
+    expect(starts({ fx: a, t: 1 }, b, 2)).toBe(true); // hình được dùng lại cho hiệu ứng khác
+  });
+});
 describe('hiệu ứng của các sự kiện mới', () => {
   const pair = [skins.locksmith, skins.doge] as const,
     event = (e: Partial<GameEvent>): GameEvent => ({ frame: 7, type: 'hit', fighter: 0, move: 'downS', x: 0, y: 0, value: 0, ...e });

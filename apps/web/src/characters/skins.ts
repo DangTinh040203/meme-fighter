@@ -82,7 +82,7 @@ export const skins: Record<CharacterId, Skin> = {
       extra: 'much zoom',
       downS: 'such copy, wow',
       support: 'very snack',
-      transform: 'MUCH SWOLE!!!',
+      transform: '', // đã có hình chữ SWOLE! trong swoleFx
     },
     winQuote: 'such win. very fighter. wow.',
     art: dogeArt,
