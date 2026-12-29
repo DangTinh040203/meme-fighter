@@ -169,8 +169,8 @@ export const dogeFx: MoveFxTable = {
   ],
   airJ: [pow(5, 32, 22, 0.6), say('dogeFast', 6, 26, 64, 0.2, 0.9, 10)],
   airJ2: [
-    { at: 8, frames: 10, sprites: FLAME, each: 2, x: -14, y: 62, angle: 180, scale: 0.7, follow: true, behind: true },
-    { at: 8, frames: 10, sprites: FLAME, each: 2, x: 16, y: 62, angle: 180, scale: 0.7, follow: true, behind: true },
+    { at: 8, frames: 10, sprites: FLAME, each: 2, x: -14, y: 35, angle: 180, scale: 0.7, follow: true, behind: true },
+    { at: 8, frames: 10, sprites: FLAME, each: 2, x: 16, y: 35, angle: 180, scale: 0.7, follow: true, behind: true },
     say('dogeOuch', 9, 10, 84, 0, 1, 14),
   ],
   // Boomerbone: vung tay, xương rời tay ở khung 13 (bản thân khúc xương là vật bay)
