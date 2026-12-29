@@ -127,6 +127,7 @@ test('Safecracker bấm phím thật: Back Door, két khoá người, Nobody Hom
   page,
 }) => {
   const g = await enter(page, 2);
+  await page.evaluate(`${state}.rules.arena = null`); // bài dài: xe giao hàng của sân chạy ngang là hỏng nhịp
   await g.place(200);
   await g.chord('KeyD', 'KeyU');
   await g.until('me.x > foe.x');
