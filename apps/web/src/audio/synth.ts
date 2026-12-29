@@ -14,6 +14,17 @@ export const SFX = [
   'crack',
   'click',
   'pick',
+  'zoom',
+  'power',
+  'hush',
+  'munch',
+  'heal',
+  'poof',
+  'squeak',
+  'clank',
+  'snap',
+  'rise',
+  'fizzle',
 ] as const;
 export type Sfx = (typeof SFX)[number];
 /** ồn trắng nhưng lần nào chạy cũng ra đúng dãy số đó */
@@ -83,6 +94,68 @@ const RECIPES: Record<Sfx, readonly Layer[]> = {
   pick: [
     { long: 0.08, gain: 0.45, tone: [520, 540] },
     { at: 0.07, long: 0.16, gain: 0.45, tone: [780, 800] },
+  ],
+  // Zoomies: hai cú vút lên nối nhau, như xe đồ chơi tăng số
+  zoom: [
+    { long: 0.2, gain: 0.4, tone: [320, 980], rise: 0.05 },
+    { at: 0.16, long: 0.3, gain: 0.45, tone: [420, 1650], rise: 0.05 },
+    { at: 0.05, long: 0.4, gain: 0.35, cut: [0.08, 0.6], rise: 0.2 },
+  ],
+  // Sigma Grindset: tiếng gầm trầm dồn lên rồi nện một cái
+  power: [
+    { long: 0.45, gain: 0.5, tone: [55, 120], rise: 0.35, square: true },
+    { at: 0.38, long: 0.4, gain: 0.9, tone: [140, 42] },
+    { at: 0.38, long: 0.2, gain: 0.6, cut: [0.5, 0.05] },
+  ],
+  // Nobody Home: hơi gió hút vào rồi tắt
+  hush: [
+    { long: 0.5, gain: 0.45, cut: [0.5, 0.03], rise: 0.12 },
+    { long: 0.45, gain: 0.22, tone: [900, 210], rise: 0.08 },
+  ],
+  // một miếng bánh quy
+  munch: [
+    { long: 0.07, gain: 0.7, cut: [0.8, 0.25] },
+    { at: 0.09, long: 0.06, gain: 0.5, cut: [0.6, 0.2] },
+    { long: 0.08, gain: 0.3, tone: [210, 150] },
+  ],
+  heal: [
+    { long: 0.18, gain: 0.3, tone: [660, 670] },
+    { at: 0.08, long: 0.26, gain: 0.3, tone: [990, 1000] },
+  ],
+  poof: [
+    { long: 0.26, gain: 0.7, cut: [0.5, 0.05], rise: 0.02 },
+    { long: 0.16, gain: 0.35, tone: [520, 140] },
+  ],
+  // đồ chơi cao su bị bóp: Doge giả
+  squeak: [
+    { long: 0.1, gain: 0.35, tone: [900, 1500], square: true },
+    { at: 0.1, long: 0.14, gain: 0.35, tone: [1450, 820], square: true },
+  ],
+  // két đặt xuống sàn
+  clank: [
+    { long: 0.2, gain: 0.7, tone: [130, 60] },
+    { long: 0.26, gain: 0.25, tone: [740, 700], square: true },
+    { long: 0.08, gain: 0.5, cut: [0.8, 0.3] },
+  ],
+  // cửa két sập, rồi chốt gài
+  snap: [
+    { long: 0.06, gain: 0.9, cut: [1, 0.6] },
+    { long: 0.3, gain: 0.9, tone: [180, 50] },
+    { long: 0.35, gain: 0.3, tone: [980, 930], square: true },
+    { at: 0.16, long: 0.09, gain: 0.45, tone: [1500, 1350], square: true },
+  ],
+  // biến hình: dồn lực, nổ, rồi ngân
+  rise: [
+    { long: 0.55, gain: 0.45, tone: [90, 720], rise: 0.45 },
+    { long: 0.55, gain: 0.4, cut: [0.02, 0.8], rise: 0.5 },
+    { at: 0.55, long: 0.9, gain: 0.9, tone: [130, 30] },
+    { at: 0.55, long: 0.6, gain: 0.8, cut: [0.8, 0.02] },
+    { at: 0.57, long: 0.8, gain: 0.25, tone: [523, 526] },
+    { at: 0.57, long: 0.8, gain: 0.2, tone: [784, 788] },
+  ],
+  fizzle: [
+    { long: 0.45, gain: 0.35, tone: [620, 90] },
+    { long: 0.35, gain: 0.35, cut: [0.4, 0.03] },
   ],
 };
 export function synth(name: Sfx): Float32Array<ArrayBuffer> {

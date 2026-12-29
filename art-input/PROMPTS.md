@@ -4,7 +4,7 @@ Dán vào ChatGPT (hoặc Gemini), tải ảnh về, đặt đúng tên file r�
 
 1. **Làm `doge-0.png` trước.** Tạo lại vài lần tới khi ưng cái mặt, vì mọi hình sau đều dựa vào nó.
 2. Vẫn trong đoạn chat đó, **đính kèm `doge-0.png`** rồi dán lệnh `doge-1`. Xong thì báo mình thử trước, đừng làm hết ngay.
-3. Các tấm còn lại làm y như vậy; Gigachad thì mở đoạn chat mới và đính kèm `chad-0.png`.
+3. Các tấm còn lại làm y như vậy.
 
 Tấm hỏng thì tạo lại: hai dáng dính nhau, nền không phải xanh lá trơn, bị cắt mất tay chân, hoặc nhân vật quay mặt sang trái.
 Ảnh nên là bản gốc tải về (PNG), đừng chụp màn hình.
@@ -228,143 +228,1343 @@ Poses, left to right, top row first:
 6. Upright on two legs, body twisted, one front paw pulled far back to the LEFT behind the body, ready to slap, mischievous grin.
 ```
 
-## Gigachad
+<!-- doge-8:start -->
+## Doge: chiêu mới, Swole Doge, đồ vật (8 khung, lưới 4 x 2)
 
-### chad-0.png: Hình gốc của Gigachad (làm đầu tiên)
+Tạo bằng `gemini-3.1-flash-image` trên Vertex AI, khổ 16:9, 2K. Tấm trong `real/` và tấm `swole-*` được cắt theo lưới 4 cột x 2 hàng. Mỗi nhóm có phần mở đầu chung, rồi tới tám khung của từng tấm.
+
+Mở đầu chung cho các tấm dưới đây (đính kèm: ref-doge.png):
 
 ```text
-Highly detailed digital comic illustration of a completely fictional, exaggerated parody character for a 2D fighting game. He must not resemble any real person.
-An absurdly over-muscled man: enormous square jaw and chin much wider than his forehead, thick short dark beard, small calm confident smirk, heavy brows, slicked-back dark hair, huge neck, gigantic shoulders and arms, narrow waist.
-He wears a fitted black tank top, dark grey training trousers with a belt, and white sneakers.
-Skin, hair and clothes in dramatic greyscale, like a black and white photo, with crisp rim light and painterly shading. Bold clean silhouette. Soft painterly shading with realistic skin and fabric detail, not flat cel shading. The chin is comically gigantic, like a brick. No pouches or gear on the belt.
-Relaxed fighting stance, three-quarter side view facing RIGHT, full body from hair to shoes, centered.
-Background is one perfectly flat solid pure green (#00FF00). No shadow, no floor, no text, no green on the character. Square image.
+The attached image is the exact character reference: a real, slightly chubby Shiba Inu dog standing upright on two hind legs like a person, shiny red satin boxing shorts with a thick white waistband, red collar with a round gold tag, curled tail, no shirt, no headband.
+Create ONE PHOTOREALISTIC contact sheet: 8 real studio photographs of this exact same dog, landscape image, 4 columns x 2 rows, one full-body pose per cell. Same face, body, clothes and colours in every photo.
+It must look like real photography: real fur strands, real satin fabric, natural studio light, exactly like the reference photos. NOT a cartoon, NOT a drawing, NOT a 3D render, no outlines.
+Rules:
+- Side view, the character always faces RIGHT (toward the opponent) in every cell, also in the last column.
+- Same scale in every cell: the standing body fills about 70% of the cell height. Feet on the same ground line within each row, unless the pose is in the air.
+- A wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped at the edges.
+- Background is one perfectly flat, evenly lit, solid pure green (#00FF00) everywhere. No shadows, no floor, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines, no effects.
+- No green anywhere on the character or props.
+- Anatomy is always correct: exactly one head, two arms, two legs, one curled tail.
+- Exaggerated, readable, funny poses with strong facial expressions.
+The 8 cells are consecutive animation frames in reading order (top row left to right, then bottom row left to right). Neighbouring frames differ by a clear step, so that playing them in order looks like smooth animation. Exactly 8 figures.
+Frames:
 ```
 
-### chad-1.png: Đứng, chạy, nhảy, đỡ, trúng đòn
+### real/doge-zoomies.png: Zoomies
 
 ```text
-Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
-Create ONE sprite sheet for a 2D fighting game: landscape image, 3 columns x 2 rows, 6 separate full-body poses of this same character.
-Rules:
-- Side view, the character always faces RIGHT (toward the opponent).
-- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
-- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
-- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
-- No green anywhere on the character or props.
-- Exaggerated, readable, funny poses with strong facial expressions.
-Poses, left to right, top row first:
-1. Idle: relaxed stance, arms slightly out because of the huge muscles, tiny confident smirk.
-2. Heavy confident jog to the right, left leg forward.
-3. Heavy confident jog to the right, right leg forward.
-4. Jumping upright, knees bent, arms out, calm face.
-5. Guarding: both giant forearms raised in front of the face, calm eyes above them.
-6. Hit in the jaw: head turned back to the left, teeth clenched, surprised eyebrows.
+1. Play bow on all fours: front low, rear up, tail wagging, tongue out, crazy happy eyes
+2. running in a tight circle on all fours, body bent, chasing its own tail
+3. the same tight circle seen from behind, tail in front
+4. the same tight circle, body bent the other way, tongue flying
+5. the same tight circle, front half coming toward the right again, tongue flying
+6. leaping up with joy, all four legs off the ground, tongue out
+7. landing on two hind legs, crazy wide eyes, tongue out, shaking with energy
+8. standing on two legs leaning forward to the right, ready to sprint, tongue out
 ```
 
-### chad-2.png: Bay, nằm, chóng mặt, thắng, chọc, gồng
+### real/doge-decoy.png: Much Decoy
 
 ```text
-Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
-Create ONE sprite sheet for a 2D fighting game: landscape image, 3 columns x 2 rows, 6 separate full-body poses of this same character.
-Rules:
-- Side view, the character always faces RIGHT (toward the opponent).
-- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
-- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
-- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
-- No green anywhere on the character or props.
-- Exaggerated, readable, funny poses with strong facial expressions.
-Poses, left to right, top row first:
-1. Knocked flying backwards in the air, body horizontal, arms and legs trailing, shocked face.
-2. Lying flat on his back on the ground, knocked out, jaw pointing to the sky.
-3. Dizzy: standing with knees buckling, eyes rolling, one hand on the forehead.
-4. Victory: arms crossed over the giant chest, chin raised, eyebrows up, very proud.
-5. Lazy attack: poking toward the right with one single extended finger, yawning, other hand covering the mouth.
-6. Attack: thrusting a flexed giant bicep forward to the right, looking at the camera.
+1. Standing on two legs, holding a flat life-size cardboard cutout of itself under one arm, sneaky side-eye
+2. putting the flat cardboard cutout of itself on the ground in front, to the right
+3. empty paws: both front paws letting go of something invisible in front, prop gone, one paw on the mouth: shhh
+4. crouching, about to hop backwards, looking right
+5. hopping backwards to the LEFT while still looking to the RIGHT, both hind feet off the ground, arms forward
+6. highest point of the backwards hop, knees tucked, still looking right, smug
+7. landing on two bent hind legs, still looking right
+8. giggling with both paws in front of the mouth, eyes closed
 ```
 
-### chad-3.png: Các đòn đánh thường
+### real/doge-snack.png: Snack Break
 
 ```text
-Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
-Create ONE sprite sheet for a 2D fighting game: landscape image, 3 columns x 2 rows, 6 separate full-body poses of this same character.
-Rules:
-- Side view, the character always faces RIGHT (toward the opponent).
-- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
-- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
-- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
-- No green anywhere on the character or props.
-- Exaggerated, readable, funny poses with strong facial expressions.
-Poses, left to right, top row first:
-1. Chest bump: huge chest thrust forward to the right, arms pulled back, head high.
-2. Double hammer: both fists clasped together, smashing down in front of him to the right.
-3. Curling upward: one giant arm swinging up in an uppercut-like bicep curl, looking at the arm.
-4. Push-up position on the ground facing right, one arm punching forward along the floor.
-5. Shoulder charge to the right while calmly combing his hair back with one hand.
-6. Reclining sideways in the air as if on a sofa, one leg kicking to the right, head resting on a hand, bored.
+1. Sitting on the ground, a red metal dog food bowl full of brown kibble on the ground between its legs, happy face
+2. bending down, snout deep in the bowl
+3. lifting the head, cheeks full, chewing, crumbs on the snout
+4. bending down again, snout in the bowl, eyes closed with joy
+5. lifting the head, chewing on the other side, looking around nervously
+6. lifting the bowl to the mouth with both front paws
+7. licking the empty bowl
+8. sitting, patting its round belly, licking its lips, very satisfied
 ```
 
-### chad-4.png: Các chiêu
+Mở đầu chung cho các tấm dưới đây (đính kèm: ref-doge.png, ref-swole.png, ref-flex.png):
 
 ```text
-Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
-Create ONE sprite sheet for a 2D fighting game: landscape image, 3 columns x 2 rows, 6 separate full-body poses of this same character.
+The attached images show the same Shiba Inu dog in two versions. First image: the normal, slightly chubby dog with red satin boxing shorts and red collar, no shirt. Second and third image: his transformed, hugely muscular version with a red headband and a blue gym tank top, same shorts and collar.
+Create ONE PHOTOREALISTIC contact sheet: 8 real studio photographs that show the TRANSFORMATION from the first version into the second, landscape image, 4 columns x 2 rows, one full-body pose per cell.
+It must look like real photography: real fur strands, real satin fabric, natural studio light, exactly like the reference photos. NOT a cartoon, NOT a drawing, NOT a 3D render, no outlines.
 Rules:
-- Side view, the character always faces RIGHT (toward the opponent).
-- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
-- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
-- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
+- Side view, the character always faces RIGHT (toward the opponent) in every cell, also in the last column.
+- Same scale in every cell: the standing body fills about 70% of the cell height. Feet on the same ground line within each row, unless the pose is in the air.
+- A wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped at the edges.
+- Background is one perfectly flat, evenly lit, solid pure green (#00FF00) everywhere. No shadows, no floor, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines, no effects.
 - No green anywhere on the character or props.
+- Anatomy is always correct: exactly one head, two arms, two legs, one curled tail.
 - Exaggerated, readable, funny poses with strong facial expressions.
-Poses, left to right, top row first:
-1. Slam dunk in the air: one arm raised high smashing down to the right, legs bent.
-2. Front double biceps flex, facing the camera, maximum effort, veins visible.
-3. Holding both arms straight up overhead with open hands as if lifting a heavy person, legs braced.
-4. Rising chin uppercut: leaping upward, giant chin pointing up to the right, arms down along the body.
-5. Calm counter stance: standing straight, eyes closed, one finger raised, other hand behind the back.
-6. Sitting in the air on an invisible chair, one leg crossed over the other, arms relaxed, elegant.
+The 8 cells are consecutive animation frames in reading order (top row left to right, then bottom row left to right). Neighbouring frames differ by a clear step, so that playing them in order looks like smooth animation. Exactly 8 figures.
+Frames:
 ```
 
-### chad-5.png: Tuyệt chiêu và tạo dáng
+### real/doge-power.png: Biến thành Swole Doge
 
 ```text
-Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
-Create ONE sprite sheet for a 2D fighting game: landscape image, 3 columns x 2 rows, 6 separate full-body poses of this same character.
-Rules:
-- Side view, the character always faces RIGHT (toward the opponent).
-- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
-- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
-- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
-- No green anywhere on the character or props.
-- Exaggerated, readable, funny poses with strong facial expressions.
-Poses, left to right, top row first:
-1. Head turned in sharp profile to the right, the jaw edge shining like a blade, body coiled.
-2. Whipping the head around so the jaw slices to the right, body twisting, hair moving.
-3. Grabbing: one giant arm reaching far forward to the right with an open hand.
-4. Side chest bodybuilder pose, proud smile.
-5. Back double biceps pose seen from behind, head turned to look to the right.
-6. Wearing black sunglasses, one arm forward to the right, flicking with thumb and middle finger, tiny smirk.
+1. Normal dog, standing, eyes closed, calm, fists at the hips
+2. normal dog, knees bending, fists clenched, teeth clenched
+3. normal dog, crouched, arms crossed in front of the chest, fur standing up
+4. the arms and shoulders start to swell, muscles growing under the fur, still no shirt, straining face
+5. much bigger, giant arms, chest swelling, still no shirt, eyes wide
+6. full muscular version, now with the red headband and the blue tank top, arms crossed in front of the chest, head down
+7. full muscular version, both arms thrown down and back, chest out, roaring at the sky
+8. full muscular version, double biceps flex, calm smug smile
 ```
 
-### chad-6.png: Dáng nối cho mượt
+Mở đầu chung cho các tấm dưới đây (đính kèm: ref-doge.png):
 
 ```text
-Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
-Create ONE sprite sheet for a 2D fighting game: landscape image, 3 columns x 2 rows, 6 separate full-body poses of this same character.
+ONE PHOTOREALISTIC contact sheet: 8 real studio photographs of the exact same prop, landscape image, 4 columns x 2 rows, one per cell. The prop: a cheap life-size FLAT CARDBOARD CUTOUT standee with a printed photo of the attached dog on the front, visible raw brown cardboard edge, held up by a small cardboard foot, one ear fixed with silver tape, slightly crooked, obviously fake and funny. It faces RIGHT.
+Real product photography with natural studio light. NOT a cartoon, NOT a drawing, no outlines.
+Rules: the same camera, straight side-front view, the same scale and the same ground line in every cell. A wide empty gap between cells, nothing touches or crosses into another cell, nothing is cropped. Background is one perfectly flat, evenly lit, solid pure green (#00FF00) everywhere: no shadows, no floor, no lines, no text outside the prop, no numbers, no effects. No green on the prop. Exactly 8 objects.
+The 8 cells are animation frames in reading order (top row first):
+```
+
+### obj-decoy.png: Doge bìa cứng
+
+```text
+1. standing straight
+2. wobbling, tilted a little to the left
+3. standing straight again
+4. wobbling, tilted a little to the right
+5. starting to swell like a balloon, the cardboard bulging, faint red glow from inside
+6. swollen more, bright red glow through the cracks in the cardboard
+7. very swollen and round, orange-red hot, the cardboard tearing, about to burst
+8. the torn, burnt flat remains: a scorched piece of cardboard bent over on its small foot
+```
+
+Mở đầu chung cho các tấm dưới đây (đính kèm: không):
+
+```text
+ONE PHOTOREALISTIC contact sheet: 8 real studio photographs of the exact same prop, landscape image, 4 columns x 2 rows, one per cell. The prop: a small heavy black steel safe, about knee-high, with a round silver dial and a thick door. The safe lies on its back so that its thick door opens UPWARD like the jaws of a bear trap; the inner edges of the box and of the door have a row of short blunt steel teeth. The silver dial is on the front side of the box.
+Real product photography with natural studio light. NOT a cartoon, NOT a drawing, no outlines.
+Rules: the same camera, straight side-front view, the same scale and the same ground line in every cell. A wide empty gap between cells, nothing touches or crosses into another cell, nothing is cropped. Background is one perfectly flat, evenly lit, solid pure green (#00FF00) everywhere: no shadows, no floor, no lines, no text outside the prop, no numbers, no effects. No green on the prop. Exactly 8 objects.
+The 8 cells are animation frames in reading order (top row first):
+```
+
+### obj-trap.png: Két bẫy
+
+```text
+1. closed, door shut, dial glinting
+2. the door opening a little, a dark gap
+3. the door wide open upward like open jaws, teeth visible, waiting
+4. the same wide open jaws, the door a tiny bit lower, like breathing
+5. the door snapping shut, halfway
+6. slammed shut, box squashed a little lower, the door bulging
+7. shut and shaking, tilted to the left, one corner off the ground
+8. the door flung wide open again, the box jumping up a little, tilted to the right, empty
+```
+
+### fx-boom.png: Doge giả nổ
+
+```text
+One sprite sheet of a hand-painted 2D fighting game visual effect, high quality anime / arcade style, crisp painterly shapes with bright glowing cores.
+Landscape image, 3 columns x 2 rows: 6 CONSECUTIVE ANIMATION FRAMES of ONE effect in reading order (top row first), smooth change between neighbours. Same scale and same center point in every cell, a wide empty gap between cells, nothing is cropped or crosses into another cell.
+Background is one perfectly flat solid pure BLACK (#000000). No characters, no ground, no text, no letters, no numbers, no captions, no frames, no grid lines.
+The effect: a big funny COMIC BOOK explosion: a white flash, then a huge spiky orange, yellow and red star burst, scraps of brown cardboard flying outwards, then round cartoon smoke clouds that open up and fade out. No letters.
+```
+
+### fx-heal.png: Hồi máu
+
+```text
+One sprite sheet of a hand-painted 2D fighting game visual effect, high quality anime / arcade style, crisp painterly shapes with bright glowing cores.
+Landscape image, 3 columns x 2 rows: 6 CONSECUTIVE ANIMATION FRAMES of ONE effect in reading order (top row first), smooth change between neighbours. Same scale and same center point in every cell, a wide empty gap between cells, nothing is cropped or crosses into another cell.
+Background is one perfectly flat solid pure BLACK (#000000). No characters, no ground, no text, no letters, no numbers, no captions, no frames, no grid lines.
+The effect: a healing effect: small glowing pink hearts, bright mint-green plus signs and golden sparkles rising upward in a loose column around an EMPTY dark center, starting near the bottom, spreading in the middle frames and fading out at the top in the last frames.
+```
+
+### fx-blaze.png: Hào quang biến hình
+
+```text
+One sprite sheet of a hand-painted 2D fighting game visual effect, high quality anime / arcade style, crisp painterly shapes with bright glowing cores.
+Landscape image, 3 columns x 2 rows: 6 CONSECUTIVE ANIMATION FRAMES of ONE effect in reading order (top row first), smooth change between neighbours. Same scale and same center point in every cell, a wide empty gap between cells, nothing is cropped or crosses into another cell.
+Background is one perfectly flat solid pure BLACK (#000000). No characters, no ground, no text, no letters, no numbers, no captions, no frames, no grid lines.
+The effect: a LOOPING burning golden power aura shaped like a tall flame around an EMPTY dark center where a character will stand, open at the bottom. All 6 frames have the same size and the same brightness, only the flame tongues move upward from frame to frame, so that frame 6 leads back into frame 1.
+```
+
+### fx-smoke.png: Khói dịch chuyển
+
+```text
+One sprite sheet of a hand-painted 2D fighting game visual effect, high quality anime / arcade style, crisp painterly shapes with bright glowing cores.
+Landscape image, 3 columns x 2 rows: 6 CONSECUTIVE ANIMATION FRAMES of ONE effect in reading order (top row first), smooth change between neighbours. Same scale and same center point in every cell, a wide empty gap between cells, nothing is cropped or crosses into another cell.
+Background is one perfectly flat solid pure BLACK (#000000). No characters, no ground, no text, no letters, no numbers, no captions, no frames, no grid lines.
+The effect: a ninja style teleport smoke puff: a small dark grey and violet swirl appears, bursts into a round puffy cloud of dark grey smoke with light rims and a few violet sparks, then opens in the middle into thin rings of smoke and fades out. The smoke is clearly visible against the black background: mid grey with bright edges.
+```
+
+### fx-step.png: Bụi chân
+
+```text
+One sprite sheet of a hand-painted 2D fighting game visual effect, high quality anime / arcade style, crisp painterly shapes with bright glowing cores.
+Landscape image, 3 columns x 2 rows: 6 CONSECUTIVE ANIMATION FRAMES of ONE effect in reading order (top row first), smooth change between neighbours. Same scale and same center point in every cell, a wide empty gap between cells, nothing is cropped or crosses into another cell.
+Background is one perfectly flat solid pure BLACK (#000000). No characters, no ground, no text, no letters, no numbers, no captions, no frames, no grid lines.
+The effect: a small footstep dust puff on the ground, seen from the side: a low flat beige dust cloud pops up, rolls to the left and right, thins out and vanishes. Low and wide, the bottom is flat.
+```
+
+### fx-streak.png: Vệt chạy nhanh
+
+```text
+One sprite sheet of a hand-painted 2D fighting game visual effect, high quality anime / arcade style, crisp painterly shapes with bright glowing cores.
+Landscape image, 3 columns x 2 rows: 6 CONSECUTIVE ANIMATION FRAMES of ONE effect in reading order (top row first), smooth change between neighbours. Same scale and same center point in every cell, a wide empty gap between cells, nothing is cropped or crosses into another cell.
+Background is one perfectly flat solid pure BLACK (#000000). No characters, no ground, no text, no letters, no numbers, no captions, no frames, no grid lines.
+The effect: horizontal golden-orange speed streaks behind a very fast runner who moves to the RIGHT: thin long glowing lines of different lengths with a few sparks, stretching to the left, strongest in frames 2 to 4, then thinning out and fading. The streaks fill the height of a standing figure.
+```
+
+Mở đầu chung cho các tấm dưới đây (đính kèm: ref-swole.png, ref-flex.png):
+
+```text
+The attached images show the exact character: a hugely muscular bodybuilder Shiba Inu dog standing upright on two legs, giant fur-covered arms and chest, small dog face, red headband, blue gym tank top, shiny red satin boxing shorts with a thick white waistband, red collar with a round gold tag, curled tail.
+Create ONE PHOTOREALISTIC contact sheet: 8 real studio photographs of this exact same muscular dog, landscape image, 4 columns x 2 rows, one full-body pose per cell. In EVERY pose he is the MUSCULAR version and wears the headband, the blue tank top, the red shorts and the collar, exactly like the reference.
+It must look like real photography: real fur strands, real satin fabric, natural studio light, exactly like the reference photos. NOT a cartoon, NOT a drawing, NOT a 3D render, no outlines.
 Rules:
-- Side view, the character always faces RIGHT (toward the opponent).
-- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
-- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
-- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
+- Side view, the character always faces RIGHT (toward the opponent) in every cell, also in the last column.
+- Same scale in every cell: the standing body fills about 70% of the cell height. Feet on the same ground line within each row, unless the pose is in the air.
+- A wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped at the edges.
+- Background is one perfectly flat, evenly lit, solid pure green (#00FF00) everywhere. No shadows, no floor, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines, no effects.
 - No green anywhere on the character or props.
+- Anatomy is always correct: exactly one head, two arms, two legs, one curled tail.
 - Exaggerated, readable, funny poses with strong facial expressions.
-Poses, left to right, top row first:
-1. Running to the right, mid-stride passing pose: the far leg planted straight under the body, the near knee lifted high in front, opposite arm forward.
-2. Crouching low, knees bent, fists down, about to jump.
-3. Falling through the air upright, arms up, knees slightly bent, looking down.
-4. Getting up: on one knee, one fist on the ground, looking to the right, annoyed.
-5. Wind-up: body leaning back to the left, one giant fist pulled far back behind the head, ready to punch.
-6. Calmly dusting off his hands, eyes closed, satisfied smirk.
+The 8 cells are consecutive animation frames in reading order (top row left to right, then bottom row left to right). Neighbouring frames differ by a clear step, so that playing them in order looks like smooth animation. Exactly 8 figures.
+Frames:
+```
+
+### swole-idle.png: Đứng, đỡ
+
+```text
+1. Fighting stance, breathing in, chest rising
+2. fighting stance, chest at its fullest, smug side-eye
+3. fighting stance, breathing out
+4. fighting stance, shoulders low, fists bouncing
+5. raising both giant forearms to block
+6. both giant forearms crossed in front of the face, eyes squeezed shut
+7. blocking and pushed back, leaning into it, feet braced
+8. peeking over the crossed forearms
+```
+
+### swole-run.png: Chạy
+
+```text
+1. Heavy sprint on two legs to the right: right foot lands in front, left arm forward
+2. weight over the right foot
+3. pushing off, left knee driving forward
+4. both feet off the ground, long stride, tongue out
+5. left foot lands in front, right arm forward
+6. weight over the left foot
+7. pushing off, right knee driving forward
+8. both feet off the ground, long stride, tongue out
+```
+
+### swole-jump.png: Nhảy
+
+```text
+1. Deep squat, arms back, about to jump
+2. exploding upward, arms swinging up, feet leaving the ground
+3. rising, body stretched, one knee up
+4. top of the jump, knees tucked, arms wide
+5. starting to fall, arms up, ears up
+6. falling, legs reaching for the ground, looking down
+7. landing in a deep squat, one fist on the ground
+8. rising back to the fighting stance
+```
+
+### swole-hurt.png: Trúng đòn, choáng, bị túm
+
+```text
+1. Hit in the face: head snapped back to the left, cheeks wobbling, one eye closed
+2. hit in the stomach: folded forward, eyes wide, tongue out
+3. staggering backwards to the left, arms loose
+4. shaking the head, annoyed
+5. standing dizzy: knees buckling, crossed eyes, tongue out
+6. standing dizzy, swaying the other way
+7. being held up by the collar by someone invisible: feet off the ground, arms hanging, worried
+8. being held upside down in the air, arms hanging, confused
+```
+
+### swole-fly.png: Bay ngã
+
+```text
+1. Hit hard: lifted off his feet, body bent, flying backwards to the left, arms and legs trailing to the right
+2. body horizontal in the air, belly up, screaming
+3. tumbling in the air, legs above the head
+4. falling, back toward the ground
+5. back hitting the ground, legs up in the air
+6. lying on his back, legs coming down
+7. lying flat on his back, knocked out, arms spread, tongue out
+8. lying flat on his belly like a pancake, tongue out
+```
+
+### swole-up.png: Đứng dậy, ăn mừng
+
+```text
+1. Lying on his back, lifting the head
+2. rolling onto one elbow, grumpy
+3. pushing up with both arms, one knee under the body
+4. kneeling on one knee, fist on the ground
+5. rising with bent knees
+6. proud victory pose: hands on hips, chest out
+7. double biceps flex, big happy open mouth
+8. kissing his own biceps
+```
+
+### swole-jab.png: Chọc, tát
+
+```text
+1. Winding up a small jab, near fist at the chest, polite face
+2. the jab halfway
+3. jab fully stretched to the RIGHT, giant arm straight, leaning in
+4. pulling the jab back
+5. winding up a giant slap, open paw far behind the head, body twisted left
+6. the slap halfway, body turning
+7. giant open-paw slap fully swung to the RIGHT, deep lunge, laughing
+8. follow-through of the slap, body twisted
+```
+
+### swole-heavy.png: Lắc mông, vung xương
+
+```text
+1. Turning around, looking back over the shoulder to the right, smug
+2. butt bump: back turned, the rear covered by the red shorts thrust far toward the RIGHT, looking back over the shoulder
+3. butt bump held, tail wagging
+4. turning forward again
+5. pulling a giant oversized white bone, as long as his body, from behind his back with both paws
+6. the giant bone raised high behind the head with both paws
+7. the giant bone swung horizontally, pointing to the RIGHT at chest height, arms stretched, deep lunge
+8. follow-through, the giant bone low on the right
+```
+
+### swole-lift.png: Hất tô, bới đất
+
+```text
+1. Crouched low, holding a red metal dog food bowl near the ground
+2. rising, the bowl swinging up in front to the right
+3. uppercut with the red bowl: one arm fully stretched above the head on the right side, body stretched on the toes
+4. holding the bowl high, happy
+5. dropping down on all fours, front paws together
+6. digging: crouched low, front paws scooping forward along the floor to the RIGHT, fierce
+7. digging: the other paw scooping far forward along the floor to the RIGHT
+8. rising from the crouch, shaking dirt off the paws
+```
+
+### swole-rush.png: Đá bay, lướt
+
+```text
+1. Leaning forward, starting a sprint
+2. leaping, both knees pulled up, body turning sideways in the air
+3. flying dropkick: body horizontal in the air, head on the LEFT, both feet kicking out to the RIGHT
+4. dropkick held at full stretch
+5. landing in a crouch
+6. fast low dash to the right, body almost horizontal, one giant arm forward
+7. fast low dash, the other arm forward, ears pinned back
+8. braking, leaning back, feet sliding
+```
+
+### swole-air.png: Đòn trên không
+
+```text
+1. In the air: knees up, fist pulled back
+2. in the air: giant punch straight to the RIGHT, body leaning forward
+3. in the air: punch held at full stretch
+4. in the air: folding the arm back
+5. in the air: curling up into a ball, all limbs tucked in like a loaf of bread, blank calm face
+6. in the air: belly flop: body horizontal and flat, belly down, arms and legs spread, falling
+7. lying on the belly after the belly flop, chin on the ground, proud
+8. in the air: upright, falling, arms out
+```
+
+### swole-bonk.png: BONK
+
+```text
+1. Pulling a big wooden baseball bat from behind his back, evil smile
+2. raising the bat over the shoulder with both paws
+3. the bat raised as high as possible behind the head, on the toes, body arched back
+4. the bat coming down, halfway, pointing up right, deep lunge
+5. BONK: the bat smashed down in front to the RIGHT at waist height, both paws on it, knees bent, eyes closed happily
+6. the bat held down on the right, leaning on it
+7. the bat resting on the shoulder, smug side-eye
+8. fighting stance, holding the bat low behind him with one paw
+```
+
+### swole-smash.png: BONK trên không, bung thoát
+
+```text
+1. In the air: the bat raised high behind the head with both paws, knees up
+2. in the air: swinging the bat down to the RIGHT, body folding forward
+3. in the air: the bat smashed all the way down to the lower RIGHT, fierce
+4. landed in a deep crouch, the bat on the ground on the right
+5. empty paws: crouched, arms crossed in front of the chest, eyes shut, gathering power
+6. empty paws: jumping open, arms and legs spread wide, roaring
+7. empty paws: landing wide, arms out, roaring
+8. empty paws: shaking the whole body like a wet dog
+```
+
+### swole-bark.png: Sủa, vật
+
+```text
+1. Taking a deep breath, chest huge, head back
+2. leaning forward, mouth opening
+3. barking a giant shout to the RIGHT: mouth wide open, arms pulled back, chest forward
+4. closing the mouth, satisfied
+5. lunging to grab to the RIGHT: both giant arms reaching forward, happy
+6. hugging someone invisible tight against the chest, eyes closed
+7. the same hug, tongue stretched out licking to the right
+8. throwing the invisible person up and over with both arms, arms high
+```
+
+### swole-rocket.png: Tên lửa, húc
+
+```text
+1. Crouched low, holding a small red and white toy rocket upright between the knees
+2. riding the small red and white toy rocket that points straight UP, hugging it with arms and legs, thrilled
+3. the same, one arm in the air like a cowboy
+4. empty paws: falling through the air upright, both arms up, worried
+5. dropping onto all fours like a bull, one paw scraping the ground, head low
+6. charging on all fours to the RIGHT, muscular body stretched long, head first, crazy wide eyes, tongue flying
+7. charging on all fours to the RIGHT, legs gathered under the body, head first
+8. stopping the charge, sitting down on his rear, dizzy happy face
+```
+
+### swole-snack.png: Ăn
+
+```text
+1. Sitting on the ground, a big red metal dog food bowl full of brown kibble on the ground between his legs, happy face
+2. bending down, his snout deep in the bowl
+3. lifting the head, cheeks full, chewing, crumbs on the snout
+4. bending down again, snout in the bowl, eyes closed with joy
+5. lifting the whole bowl to the mouth with both giant paws, drinking from it
+6. licking the empty bowl
+7. putting the bowl down, patting his belly
+8. standing up, licking his lips, thumbs up
+```
+
+### swole-storm.png: Mưa xương
+
+```text
+1. Jumping up, both fists pulled down at the hips
+2. floating in the air, arms crossed, very proud
+3. floating, both giant arms thrown up to the sky, howling with the head up
+4. floating, arms up even wider, howling louder
+5. floating, both arms swinging down in front of him
+6. floating, one giant arm pointing down to the lower RIGHT, commanding face
+7. floating, the same pointing pose held, laughing
+8. falling upright, arms out
+```
+
+### swole-spin.png: Zoomies
+
+```text
+1. Play bow on all fours: front low, rear up, tail wagging, tongue out, crazy happy eyes
+2. running in a tight circle on all fours, body bent, chasing his own tail
+3. the same tight circle seen from behind
+4. the same tight circle, body bent the other way, tongue flying
+5. jumping up with joy on two legs, arms up
+6. running on the spot on two legs, knees high, tongue out
+7. running on the spot, other knee high
+8. fighting stance, panting happily, tongue out
+```
+
+<!-- doge-8:end -->
+
+## Gigachad: ảnh thật (8 khung, lưới 4 x 2)
+
+Tạo bằng `gemini-3.1-flash-image` và `gemini-3-pro-image` trên Vertex AI, khổ 16:9, 2K, đính kèm `real/chad-base.png` (ảnh gốc không nằm trên GitHub). Tấm nào ra nhiều hơn 8 người vẫn dùng được: số mảnh đếm từ trái sang ở nửa trên rồi tới nửa dưới. Tấm nào vẽ cận nửa người thì đính kèm thêm một tấm đã đạt và mở đầu bằng câu này:
+
+```text
+Second reference image: copy ONLY its framing. Eight small full-body figures in two rows of four, every figure as small as in that image, with both black sneakers visible and green space below them. Never a close-up, never cut at the waist.
+```
+
+### Phần mở đầu chung
+
+```text
+The attached image is the exact character reference: the black-and-white "Gigachad" meme character.
+Create ONE PHOTOREALISTIC contact sheet: 8 real studio photographs of this exact same character, landscape image, 4 columns x 2 rows, one full-body pose per cell. Same face, same hair, same body proportions, same clothes and same colours in every photo, exactly like the reference. He is black-and-white photography (greyscale skin, hair, clothes) and only the background is green. Bare chest, dark grey training trousers, black trainers, bare hands, no gloves.
+It must look like real photography. NOT a cartoon, NOT a drawing, NOT a 3D render, no outlines.
+The 8 photos are consecutive frames of a movement, in reading order: top row left to right, then bottom row left to right. Neighbouring frames differ by a clear step, so that playing them in order looks like smooth animation.
+Rules:
+- Side view. The character always faces and attacks toward the RIGHT (the opponent is on the right), also in the last column.
+- Same scale in every cell: the standing body fills about 70% of the cell height. Feet on the same ground line within a row, unless the pose is in the air.
+- A wide empty gap between poses. Nothing touches or crosses into another cell, nothing is cropped at the edges.
+- Background: one perfectly flat, evenly lit, solid bright green (#00FF00) chroma key colour everywhere. No shadows on it, no floor, no text, no numbers, no motion lines, no effects.
+- Bold, readable, funny, exaggerated action poses with strong expressions.
+- FULL BODY in every one of the 8 cells: the whole head, both arms, both legs and BOTH FEET are completely visible, with green margin above the head and below the feet. Never crop at the waist or knees. Zoom out if needed.
+- Exactly 8 figures, exactly one per cell. Every figure has exactly two arms and two legs. Heavy bodybuilder build: huge shoulders, huge chest, strong square jaw.
+Frames:
+```
+
+### real/chad-face.png: Chân dung (khổ vuông)
+
+```text
+Photorealistic black and white studio portrait of exactly the same man as in the reference image: same face, same slicked-back dark hair, same short full beard, same giant square jaw, bare muscular shoulders. Bust framing from the top of the head to the upper chest, centered, with green margin above the hair. Three-quarter view turned to the RIGHT, chin raised, proud calm closed-mouth smile, eyes looking to the right, dramatic side light on the jawline. Greyscale skin, hair and beard. Background: one perfectly flat, evenly lit, solid bright green (#00FF00) chroma key colour, no shadows, no text, no other people.
+```
+
+### real/chad-run.png: Chạy
+
+```text
+1. Heavy powerful sprint to the right: right foot lands in front, left arm forward
+2. weight over the right foot
+3. pushing off, left knee driving forward
+4. both feet off the ground, long stride
+5. left foot lands in front, right arm forward
+6. weight over the left foot
+7. pushing off, right knee driving forward
+8. both feet off the ground, long stride
+```
+
+### real/chad-jump.png: Nhảy
+
+```text
+1. Deep squat, arms back, about to jump
+2. exploding upward, legs just straight, arms swinging up, feet leaving the ground
+3. rising, body stretched, one knee up
+4. top of the jump, both knees tucked, arms wide
+5. starting to fall, legs opening, arms up
+6. falling, legs reaching for the ground, looking down
+7. landing in a deep squat, one fist on the ground
+8. rising back to the fighting stance
+```
+
+### real/chad-guard.png: Đỡ, trúng đòn
+
+```text
+1. Raising both forearms to block
+2. both giant forearms crossed in front of the face, calm eyes above them
+3. blocking and pushed back, leaning into it, feet braced
+4. lowering the forearms with a smirk
+5. hit in the jaw: head snapped back to the left
+6. hit in the stomach: folded forward, eyes wide
+7. staggering backwards to the left, arms loose
+8. shaking it off, hand on the jaw, annoyed
+```
+
+### real/chad-fly.png: Bay ngã
+
+```text
+1. Hit hard: lifted off his feet, body bent, flying backwards to the left, arms and legs trailing to the right
+2. body horizontal in the air, face up
+3. tumbling in the air, legs above the head
+4. falling, back toward the ground
+5. back hitting the ground, legs up in the air
+6. bouncing slightly, lying on his back, legs down
+7. lying flat on his back, knocked out, arms spread, huge chin pointing up
+8. lying flat on his side, eyes closed
+```
+
+### real/chad-up.png: Đứng dậy, choáng
+
+```text
+1. Lying on his back, lifting the head
+2. rolling onto one elbow
+3. pushing up with both hands, one knee under the body
+4. kneeling on one knee, fist on the ground
+5. rising with bent knees
+6. standing dizzy: knees buckling, one hand on the forehead, eyes unfocused
+7. standing dizzy, swaying the other way, mouth open
+8. back in the fighting stance, determined
+```
+
+### real/chad-win.png: Ăn mừng
+
+```text
+1. Standing relaxed, brushing dust off his shoulder
+2. rolling his shoulders, smiling
+3. crossing the arms over the giant chest
+4. arms crossed, chin raised, very proud smile (the meme look)
+5. slowly turning the face to three-quarter view, smile wider
+6. one hand stroking the beard
+7. double biceps flex, calm smile
+8. pointing at himself with a thumb, chin raised
+```
+
+### real/chad-poke.png: Chọc, đấm
+
+```text
+1. Lazy attack: bored face, one hand on the hip, right arm drawn back with one finger out
+2. the finger moving forward
+3. arm fully stretched to the right, poking with ONE single extended finger, bored
+4. pulling the finger back
+5. winding up a big right punch, body twisted left
+6. the punch halfway
+7. huge straight punch fully stretched to the right, biceps bulging, deep lunge
+8. recovering from the punch, looking at his own biceps with approval
+```
+
+### real/chad-chest.png: Ưỡn ngực
+
+```text
+1. Leaning back, arms pulled back, chest filling with air
+2. stepping forward with the chest leading
+3. chest bump: giant chest thrust far forward to the right, arms far back, head high
+4. chest still forward, up on the toes
+5. settling back, smirk
+6. both fists clasped together high above the head, leaning back
+7. the clasped fists swinging down in front
+8. double hammer landed: clasped fists smashed down low in front to the right, knees bent, fierce
+```
+
+### real/chad-curl.png: Cuốn tạ
+
+```text
+1. Crouched low, right fist near the knee, palm up
+2. starting to rise, arm curling up
+3. giant uppercut-like biceps curl halfway, body rising
+4. arm at the top, fist above the head, body fully stretched on the toes
+5. holding the flexed arm up, looking at the biceps
+6. kissing the biceps
+7. lowering the arm
+8. back to the fighting stance
+```
+
+### real/chad-push.png: Hít đất
+
+```text
+1. Dropping forward toward the ground, hands reaching down
+2. push-up position facing right, arms straight
+3. push-up down, chest near the floor, legs straight to the left
+4. exploding up from the push-up, one fist punching forward along the floor to the right
+5. one-arm push-up, fist fully stretched along the floor to the right
+6. pulling the fist back
+7. jumping the feet in, crouched
+8. rising with a smirk
+```
+
+### real/chad-charge.png: Húc vai, lướt
+
+```text
+1. Leaning back, combing his hair back with one hand
+2. stepping in, shoulder dropping
+3. shoulder charge: whole body leaning far forward to the right, shoulder first, still combing the hair with the other hand
+4. shoulder charge at full stretch, feet pushing
+5. braking, leaning back, hair perfect
+6. fast low dash to the right, body almost horizontal, one arm forward
+7. fast low dash, other leg forward
+8. stopping the dash, feet sliding
+```
+
+### real/chad-air.png: Đòn trên không
+
+```text
+1. In the air: pulling the knees up
+2. in the air: reclining sideways as if on a sofa, head resting on one hand, one leg kicking to the right, bored
+3. same air recline, leg fully stretched to the right
+4. in the air: folding the leg back
+5. in the air: both arms raised high like holding a basketball above the head, body arched back
+6. in the air: dunking downward to the right with both hands, fierce
+7. in the air: arms all the way down after the dunk, body folded
+8. falling upright, arms out
+```
+
+### real/chad-stomp.png: Phonk Drop
+
+```text
+1. Standing tall, closing the eyes, feeling the music, one finger on the ear
+2. lifting one knee very high
+3. knee at the highest point, fists clenched
+4. stomping the foot down hard, knees bent, fists low, roaring
+5. most-muscular flex: leaning forward, fists together in front of the belly, neck veins
+6. double biceps flex, leaning back
+7. nodding the head down to the beat, one arm swinging
+8. relaxing back to the stance
+```
+
+### real/chad-grab.png: Tạ người
+
+```text
+1. Both arms opening wide, stepping in to the right
+2. lunging and grabbing something invisible in front, hands closed at waist height
+3. pulling it to the chest
+4. lifting the invisible person overhead with both arms like a barbell, legs bent
+5. standing tall, both arms locked straight overhead, holding the invisible barbell
+6. lowering it to the chest, knees bent
+7. throwing it down to the right with both arms
+8. dusting off the hands
+```
+
+### real/chad-pull.png: Gravity of the Jawline
+
+```text
+1. Raising one open hand toward the right, calm
+2. arm fully stretched to the right, palm open, fingers spread, eyes half closed
+3. the hand closing into a fist, forearm tensing
+4. pulling the fist back hard toward his chest, leaning back, as if pulling a rope
+5. the elbow far behind the body, chest open, intense look
+6. beckoning with two fingers, smirk
+7. the other fist getting ready at the hip
+8. back to the fighting stance
+```
+
+### real/chad-chin.png: Jawline Uppercut
+
+```text
+1. Crouching low, chin tucked to the chest, fists at the hips
+2. starting to spring up, chin leading
+3. jumping up: the giant chin thrust upward to the right like an uppercut, neck stretched, arms back
+4. highest point: body one straight line in the air, chin pointing at the sky, arms down
+5. hanging in the air, relaxed smile
+6. falling, arms out
+7. landing in a squat
+8. stroking the chin, satisfied
+```
+
+### real/chad-sigma.png: Sigma Stance
+
+```text
+1. Turning the head slowly to the camera, arms down, no fear
+2. sigma stance: hands behind the back, chest out, one eyebrow raised, calm stare
+3. same sigma stance, chin a little higher, small smirk
+4. catching something invisible with one open hand in front of the face, not even looking
+5. pushing it away with one finger
+6. putting on black sunglasses with one hand
+7. wearing black sunglasses, arms crossed, chin up
+8. wearing black sunglasses, pointing to the right with one finger
+```
+
+### real/chad-dive.png: Falling Like GDP, Sigma Meteor
+
+```text
+1. In the air: sitting on an invisible chair, legs crossed, relaxed, hand on the chin
+2. in the air: same invisible chair, falling, hair moving up
+3. landing seated: knees bent deep, still sitting on nothing, arms crossed
+4. standing up from the invisible chair
+5. in the air: arms spread wide, face up, power gathering
+6. in the air: curled up, both fists pulled in
+7. in the air: diving diagonally down to the right headfirst, one fist forward, body one straight line
+8. crouched after a massive landing, fist in the ground, looking up at the right
+```
+
+### real/chad-slash.png: Jawline Slash
+
+```text
+1. Chin tucked to the left shoulder, body coiled like a spring, fists at the hips
+2. head starting to whip to the right, chin leading
+3. JAW SLASH: head whipped fully to the right, giant jaw cutting through the air, neck stretched, body lunging
+4. follow-through, body twisted, hair flying
+5. coiled the other way, chin at the right shoulder
+6. jaw slash upward: chin cutting up to the right, on the toes
+7. final slash: deepest lunge, chin stretched as far to the right as possible, arms far back
+8. standing up calmly after the slash, eyes closed, perfect smile
+```
+
+### real/chad-pose.png: Tạo dáng
+
+```text
+1. Seen from far away, standing on both sneakers, legs apart: front double biceps pose, calm smile
+2. Seen from far away, standing on both sneakers, knees slightly bent: side chest pose, body turned to the RIGHT
+3. Seen from far away, from behind, standing on both sneakers, legs apart: back double biceps, face looking back over the shoulder to the right
+4. Seen from far away, standing with one sneaker in front: most muscular pose, leaning forward
+5. Seen from far away, standing on both sneakers: arms crossed, head slightly lowered, looking up with intense eyes
+6. Seen from far away, standing on both sneakers: pointing at the sky with one arm
+7. Seen from far away, standing in profile to the RIGHT on both sneakers: one hand holding his own chin, thinking
+8. Seen from far away, standing on both sneakers, legs apart like a statue: hands on hips, chest out, chin raised
+```
+
+### real/chad-grind.png: Sigma Grindset
+
+```text
+1. Seen from far away, whole body from hair to sneakers: standing on both sneakers, holding white earbuds in one hand
+2. Seen from far away, whole body from hair to sneakers: standing on both sneakers, putting an earbud into the ear, eyes closed
+3. Seen from far away, whole body from hair to sneakers: standing on both sneakers, nodding to the music, serious
+4. Seen from far away, whole body from hair to sneakers: standing on both sneakers, drinking from a black shaker bottle, head tilted back
+5. Seen from far away, whole body from hair to sneakers: standing on both sneakers, crushing the empty shaker bottle in one hand
+6. Seen from far away, whole body from hair to sneakers: standing on both sneakers, inhaling deeply, chest rising, fists clenching
+7. Seen from far away, whole body from hair to sneakers: wide half squat on both sneakers, flexing both arms down, veins, teeth clenched
+8. Seen from far away, whole body from hair to sneakers: fighting stance on both sneakers, both fists up, intense eyes, wearing earbuds
+```
+
+### real/chad-ascend.png: Ascended
+
+```text
+1. Seen from far away, whole body from hair to sneakers: standing on both sneakers, head down, fists clenched at the sides, muscles tensing
+2. Seen from far away, whole body from hair to sneakers: half squat on both sneakers, both forearms crossed in front of the chest
+3. Seen from far away, whole body from hair to sneakers: wide half squat on both sneakers, both fists clenched beside the hips, teeth clenched, veins
+4. Seen from far away, whole body from hair to sneakers: wide half squat on both sneakers, both arms thrown down and back, chest out, roaring at the sky
+5. Seen from far away, whole body from hair to sneakers: standing on the toes of both sneakers, body arched back, arms spread down, roaring, even bigger muscles
+6. Seen from far away, whole body from hair to sneakers: standing on both sneakers, legs apart, arms slowly opening wide, head up, calm face, even bigger muscles
+7. Seen from far away, whole body from hair to sneakers: standing huge and calm on both sneakers, legs apart, arms slightly out, chin raised
+8. Seen from far away, whole body from hair to sneakers: huge fighting stance on both sneakers, both fists up, calm smile
+```
+
+### real/chad-misc.png: Bung thoát, bị túm, đứng thở
+
+```text
+1. Burst: crouched, arms crossed in front of the chest
+2. burst: jumping open, arms and legs spread wide, roaring
+3. burst: landing wide, arms out
+4. being held up by the neck by someone invisible: feet off the ground, hands at the throat, surprised
+5. being held upside down in the air, arms hanging, confused
+6. sitting on the ground defeated, head down
+7. standing idle, arms relaxed, breathing in, chest up
+8. standing idle, arms relaxed, breathing out, small smile
+```
+
+### real/chad-hammer.png: Hai búa
+
+```text
+1. Standing, clasping both fists together in front of the chest, fierce
+2. raising the clasped fists, leaning back
+3. clasped fists raised high above and behind the head, body arched back, up on the toes
+4. the clasped fists swinging down in front of the face, stepping forward
+5. double hammer hits waist height: both arms stretched to the RIGHT, clasped fists in front, knees bending
+6. the clasped fists smashed all the way down to the ground in front on the RIGHT, very deep crouch, roaring
+7. still crouched, fists on the ground, looking up to the right
+8. rising from the crouch, rolling one shoulder
+```
+
+## Safecracker: ảnh thật (8 khung, lưới 4 x 2)
+
+Tạo bằng `gemini-3.1-flash-image` trên Vertex AI, khổ 16:9, 2K, cắt theo lưới 4 cột x 2 hàng. Ảnh gốc của nhân vật không nằm trên GitHub.
+
+Mở đầu chung cho bộ đeo mặt nạ (đính kèm: real/lock-base.png):
+
+```text
+The attached image is the exact character reference: a man in a black stretch balaclava with one eye opening, bare chest, black sport shorts, bare feet.
+Create ONE PHOTOREALISTIC contact sheet: 8 real studio photographs of this exact same character, landscape image, 4 columns x 2 rows, one full-body pose per cell. Same face, same hair, same body proportions, same clothes and same colours in every photo, exactly like the reference. He ALWAYS wears the balaclava, the mouth and nose are always covered. Same natural slim-average build. Props appear only when a frame names them. No weapons.
+It must look like real photography. NOT a cartoon, NOT a drawing, NOT a 3D render, no outlines.
+The 8 photos are consecutive frames of a movement, in reading order: top row left to right, then bottom row left to right. Neighbouring frames differ by a clear step, so that playing them in order looks like smooth animation.
+THE MASK: the balaclava has ONE single horizontal slot, for the eyes only. There is NO mouth hole. Nose, mouth and chin are completely covered with black fabric in all 8 photos, also when he shouts, looks at the camera or is hit; the mask is never pulled down or open.
+Rules:
+- Side view. The character always faces and attacks toward the RIGHT (the opponent is on the right), also in the last column.
+- Same scale in every cell: the standing body fills about 75% of the cell height. Feet on the same ground line within a row, unless the pose is in the air.
+- A wide empty gap between poses. Nothing touches or crosses into another cell, nothing is cropped at the edges.
+- Background: one perfectly flat, evenly lit, solid bright green (#00FF00) chroma key colour everywhere. No shadows on it, no floor, no text, no numbers, no motion lines, no effects.
+- Bold, readable, funny, exaggerated action poses with strong expressions.
+- FULL BODY in every one of the 8 cells: the whole head, both arms, both legs and BOTH FEET are completely visible, with green margin above the head and below the feet. Never crop at the waist or knees. Zoom out if needed.
+- One continuous green background: NO dividing lines, NO borders and NO frames between the cells.
+- Exactly 8 figures, exactly one per cell. Every figure has exactly two arms and two legs.
+Frames:
+```
+
+### real/lock-run.png: Chạy
+
+```text
+1. Sneaky fast run to the right: right foot lands in front, left arm forward
+2. weight over the right foot
+3. pushing off, left knee driving forward
+4. both feet off the ground, long stride
+5. left foot lands in front, right arm forward
+6. weight over the left foot
+7. pushing off, right knee driving forward
+8. both feet off the ground, long stride
+```
+
+### real/lock-jump.png: Nhảy
+
+```text
+1. Deep squat, arms back, about to jump
+2. springing upward, arms swinging up, feet leaving the ground
+3. rising, body stretched, one knee up
+4. top of the jump, both knees tucked, arms wide
+5. starting to fall, legs opening, arms up
+6. falling, legs reaching for the ground, looking down
+7. landing in a deep squat, one hand on the ground
+8. rising back to the fighting stance
+```
+
+### real/lock-guard.png: Đỡ, trúng đòn
+
+```text
+1. Raising both forearms to block
+2. both forearms crossed in front of the masked face, eyes peeking above them
+3. blocking and pushed back, one leg braced behind
+4. lowering the arms, peeking
+5. hit in the face: head snapped back to the left, eyes shut
+6. hit in the stomach: folded forward, eyes wide
+7. staggering backwards to the left, arms flailing
+8. shaking it off, hand on the mask
+```
+
+### real/lock-fly.png: Bay ngã
+
+```text
+1. Hit hard: lifted off his feet, body bent, flying backwards to the left, arms and legs trailing to the right
+2. body horizontal in the air, face up
+3. tumbling in the air, legs above the head
+4. falling, back toward the ground
+5. back hitting the ground, legs up in the air
+6. lying on his back, legs coming down
+7. lying flat on his back, arms spread, exhausted
+8. lying flat on his side, eyes closed
+```
+
+### real/lock-up.png: Đứng dậy, choáng
+
+```text
+1. Lying on his back, lifting the head
+2. rolling onto one elbow
+3. pushing up with both hands, one knee under the body
+4. kneeling on one knee, hand on the ground
+5. rising with bent knees
+6. standing dizzy: knees buckling, one hand on the head, eyes unfocused
+7. standing dizzy, swaying the other way
+8. back in the fighting stance, determined
+```
+
+### real/lock-win.png: Ăn mừng
+
+```text
+1. Looking left and right, checking that nobody is watching
+2. happy dance: knees bent, both arms pumping up
+3. happy dance: hips to the other side, arms down
+4. jumping for joy, both fists up
+5. hugging a small black steel safe with a round silver dial with love, cheek on it
+6. standing proudly with one foot on a small black steel safe with a round silver dial, hands on hips
+7. same, one foot on a small black steel safe with a round silver dial, thumbs up
+8. finger on the mouth of the mask: shhh, winking
+```
+
+### real/lock-punch.png: Đấm, móc
+
+```text
+1. Quick jab: left fist pulled back
+2. jab halfway
+3. jab fully stretched to the right, leaning in
+4. pulling the jab back
+5. winding up a right hook, body twisted left
+6. the hook halfway, hips turning
+7. big right hook fully stretched to the right, deep lunge
+8. recovering, both fists up
+```
+
+### real/lock-key.png: Chìa khoá vàng 1
+
+```text
+1. Holding a giant golden novelty key as long as his arm over the left shoulder with both hands, ready to swing
+2. swinging the golden key forward, halfway
+3. the golden key fully swung, pointing to the RIGHT at chest height, arms stretched, lunge
+4. follow-through, the key low on the right
+5. the key pulled back at the hip like a spear, crouching
+6. thrusting the golden key straight to the RIGHT at full stretch, deep lunge
+7. twisting the key with both hands like turning it in a giant lock, whole body twisting
+8. yanking the key up and back, leaning back, triumphant
+```
+
+### real/lock-lift.png: Nhấc nắp két
+
+```text
+1. Crouched low, both hands under something invisible, back straight
+2. starting to lift, knees straightening
+3. both hands pushing up at chest height, on the toes
+4. both arms thrown all the way up like popping a heavy lid open, body fully stretched
+5. arms up, looking up, surprised
+6. arms coming down
+7. knees bent, recovering
+8. back to the fighting stance
+```
+
+### real/lock-sweep.png: Quét chân, mò chìa
+
+```text
+1. Suddenly looking at the floor, patting his shorts: lost his keys
+2. dropping down on one hand
+3. crouched low, one leg starting to sweep
+4. low sweep kick: one leg fully stretched along the floor to the RIGHT, both hands on the floor
+5. the leg sweeping past, body turning
+6. crouched, searching the floor with one hand
+7. picking up a small key, happy
+8. rising from the crouch
+```
+
+### real/lock-charge.png: Húc cửa, lướt
+
+```text
+1. Leaning back, shoulder ready
+2. stepping in, shoulder dropping
+3. shoulder charge: whole body leaning far forward to the right like breaking a door, right shoulder leading, BOTH ARMS FOLDED tight against the chest
+4. shoulder charge at the deepest lean, shoulder leading, arms still folded tight against the chest, feet pushing
+5. braking upright, one hand rubbing the shoulder, mask fully covering the face
+6. fast low dash to the right, body almost horizontal, one arm forward
+7. fast low dash, other leg forward
+8. stopping the dash, feet sliding
+```
+
+### real/lock-air.png: Đòn trên không
+
+```text
+1. In the air: knees up, ready to kick
+2. in the air: flying side kick to the right, one bare foot fully stretched
+3. in the air: kick held, body leaning back
+4. in the air: folding the leg back
+5. in the air: both fists raised high above the head, body arched back
+6. in the air: smashing both fists down to the right
+7. in the air: arms all the way down, body folded
+8. falling upright, arms out
+```
+
+### real/lock-throw.png: Ném ổ khoá
+
+```text
+1. Holding a big silver padlock in the right hand, looking at it
+2. winding up like a baseball pitcher, one knee up, padlock behind the head
+3. striding forward, arm coming over
+4. throwing: arm fully stretched to the right, hand open and EMPTY, padlock gone
+5. follow-through, body folded forward, hand empty
+6. watching it fly, hand above the eyes
+7. fist pump
+8. back to the fighting stance
+```
+
+### real/lock-rise.png: Bật nắp két
+
+```text
+1. Crouched very low, hands on the ground
+2. exploding upward, one fist leading
+3. jumping uppercut: one fist fully stretched above the head, body one straight line, in the air
+4. highest point, still stretched, spinning
+5. hanging in the air, arms opening
+6. falling, arms out
+7. landing in a squat
+8. standing up, brushing dust off
+```
+
+### real/lock-sneak.png: Back Door
+
+```text
+1. Tiptoeing to the right, finger on the mouth: shhh
+2. crouching low, arms wrapped around himself, about to vanish
+3. curled up small, eyes closed
+4. springing out of the crouch, arms opening, hands like claws: surprise!
+5. standing on tiptoes right behind someone invisible, both hands raised, eyes wide
+6. tapping an invisible shoulder with one finger to the right
+7. tiptoeing backwards, looking around
+8. peeking, one hand shading the eyes
+```
+
+### real/lock-dial.png: Invisible Dial
+
+```text
+1. Reaching out with one hand to the right, fingers around an invisible dial
+2. turning the invisible dial, ear leaning close, listening
+3. turning it the other way, eyes narrowed, listening
+4. one finger up: got it!
+5. pulling both hands back
+6. slamming both open palms forward to the RIGHT at full stretch, deep lunge
+7. holding the palm strike, leaning in
+8. recovering, wiggling the fingers
+```
+
+### real/lock-trap.png: Safe Trap
+
+```text
+1. Carrying a small black steel safe with a round silver dial in both arms, looking around
+2. bending down with a small black steel safe with a round silver dial
+3. placing a small black steel safe with a round silver dial on the ground on the right, crouched
+4. crouched, hands leaving the ground, prop gone
+5. crouched, turning an invisible dial low in front of him, like cracking a safe
+6. crouched, holding both hands over his ears, eyes shut
+7. tiptoeing back to the left, looking back at the right
+8. back to the fighting stance, giggling, shoulders up
+```
+
+### real/lock-grab.png: Vật
+
+```text
+1. Both arms opening wide, stepping in to the right
+2. lunging and grabbing something invisible in front, hands closed at chest height
+3. hugging it tight to the chest
+4. lifting it over the shoulder, knees bent
+5. carrying something heavy on the right shoulder, one hand on the hip
+6. heaving it forward to the right with both arms
+7. kicking it forward to the right with the sole of the bare foot, leg stretched
+8. dusting off the hands
+```
+
+### real/lock-drop.png: Cưỡi két, mưa vàng
+
+```text
+1. In the air: hugging a small black steel safe with a round silver dial under his belly with arms and legs
+2. in the air: riding a small black steel safe with a round silver dial downward like a horse, one arm up
+3. in the air: falling fast on a small black steel safe with a round silver dial, both hands holding it
+4. landed: sitting on a small black steel safe with a round silver dial, legs spread, proud
+5. in the air: both arms thrown up to the sky, face up, chest out
+6. in the air: arms crossed over the chest, hovering
+7. in the air: throwing both arms down in front of him, commanding
+8. in the air: pointing down to the right with one arm
+```
+
+### real/lock-ult.png: Phá khoá
+
+```text
+1. Kneeling, pulling a giant golden novelty key as long as his arm out of an invisible lock
+2. holding the golden key high to the sky with both hands, legs apart
+3. spinning slash with the golden key to the right, body twisted
+4. overhead chop with the golden key to the right
+5. rising slash with the golden key, key pointing up right
+6. spinning on one leg, golden key sweeping low
+7. lifting a small black steel safe with a round silver dial above the head with both hands, legs apart, straining
+8. slamming a small black steel safe with a round silver dial down to the ground on the right, bent over it
+```
+
+### real/lock-vanish.png: Nobody Home, bung thoát
+
+```text
+1. Holding an open black cloak edge in front of him with one hand
+2. wrapping himself in a black cloak, only the eyes visible
+3. fully wrapped in the black cloak, crouched
+4. throwing the cloak open, arms wide
+5. burst: crouched, both hands over the ears, screaming inside the mask
+6. burst: jumping open, arms and legs spread wide
+7. burst: landing wide, arms out
+8. cool pose: arms crossed, leaning back, looking sideways to the right
+```
+
+### real/lock-unmask.png: Biến hình, bị túm
+
+```text
+1. Both hands on the bottom of the balaclava, about to pull it, face still fully covered
+2. pulling the balaclava up a little, only the chin visible
+3. arms crossed in front of the covered face, knees bent, gathering power
+4. throwing both arms down, chest out, head up, face covered by the balaclava
+5. being held up by the neck by someone invisible: feet off the ground, hands at the throat
+6. being held upside down in the air, arms hanging, confused
+7. standing idle, arms relaxed, breathing in
+8. standing idle, arms relaxed, breathing out
+```
+
+### real/lock-idle.png: Đứng
+
+```text
+1. Fighting stance: both fists up, weight in the middle, chest slightly up
+2. same stance, breathing in, chest a little higher
+3. same stance, weight slightly on the back foot, fists a little higher
+4. same stance, knees bending a little
+5. same stance, lowest point of a small bounce, knees bent
+6. same stance, weight slightly on the front foot
+7. same stance, rising from the bounce
+8. same stance, almost back to the first frame
+```
+
+### real/lock-cine.png: Dáng cho đại chiêu
+
+```text
+1. Leaning to the right with a black doctor stethoscope in the ears, holding the round end out to the right, listening carefully
+2. both hands turning a big invisible wheel to the right, body twisted, straining
+3. both arms thrown wide open in total joy, leaning back, one foot up
+4. holding a giant golden novelty key as long as his arm high above the head with one hand, victorious
+5. panicking: both hands on the head, knees together, eyes wide
+6. running away to the left on tiptoe, looking back to the right
+7. standing cool: arms crossed, wearing black sunglasses over the balaclava
+8. sneaking to the right on tiptoe, holding a small flashlight pointed to the right
+```
+
+### real/lock-dash.png: Lướt
+
+```text
+1. Pushing off hard to the right, body leaning
+2. fast dash to the right: body leaning far forward, one leg far behind
+3. fast dash, almost flying above the ground
+4. fast dash, arms trailing behind
+5. braking, feet forward, leaning back
+6. stopping, one hand on the ground
+7. in the air: diving diagonally down to the right, feet first
+8. in the air: dashing horizontally to the right, body flat, one arm forward
+```
+
+### real/lock-key2.png: Chìa khoá vàng 2
+
+```text
+1. Standing, a giant golden novelty key as long as his arm resting on the shoulder like a baseball bat
+2. the golden key swung low from left to right, near the knees
+3. the golden key rising up to the right, body stretched
+4. overhead with both hands, body arched back, about to chop
+5. chop landed: the golden key pointing down to the right, deep lunge
+6. spinning with the golden key held out horizontally to the right
+7. golden key thrust to the right with one hand, like a fencer, long lunge
+8. holding the golden key vertical in front of the face like a knight, proud
+```
+
+Mở đầu chung cho bộ Day Job (đính kèm: real/job-base.png, ảnh khuôn mặt):
+
+```text
+Image 1 is the exact character reference; image 2 is a close-up of the same man's face, keep this face recognisable: a cheerful civil engineer in a white shirt with rolled-up sleeves, black trousers, black leather shoes, a yellow measuring tape on the belt.
+Create ONE PHOTOREALISTIC contact sheet: 8 real studio photographs of this exact same character, landscape image, 4 columns x 2 rows, one full-body pose per cell. Same face, same hair, same body proportions, same clothes and same colours in every photo, exactly like the reference. Props appear only when a frame names them. No weapons.
+It must look like real photography. NOT a cartoon, NOT a drawing, NOT a 3D render, no outlines.
+The 8 photos are consecutive frames of a movement, in reading order: top row left to right, then bottom row left to right. Neighbouring frames differ by a clear step, so that playing them in order looks like smooth animation.
+Rules:
+- Side view. The character always faces and attacks toward the RIGHT (the opponent is on the right), also in the last column.
+- Same scale in every cell: the standing body fills about 75% of the cell height. Feet on the same ground line within a row, unless the pose is in the air.
+- A wide empty gap between poses. Nothing touches or crosses into another cell, nothing is cropped at the edges.
+- Background: one perfectly flat, evenly lit, solid bright green (#00FF00) chroma key colour everywhere. No shadows on it, no floor, no text, no numbers, no motion lines, no effects.
+- Bold, readable, funny, exaggerated action poses with strong expressions.
+- FULL BODY in every one of the 8 cells: the whole head, both arms, both legs and BOTH FEET are completely visible, with green margin above the head and below the feet. Never crop at the waist or knees. Zoom out if needed.
+- One continuous green background: NO dividing lines, NO borders and NO frames between the cells.
+- Exactly 8 figures, exactly one per cell. Every figure has exactly two arms and two legs.
+Frames:
+```
+
+### real/job-run.png: Chạy
+
+```text
+1. Energetic run to the right: right foot lands in front, left arm forward
+2. weight over the right foot
+3. pushing off, left knee driving forward
+4. both feet off the ground, long stride
+5. left foot lands in front, right arm forward
+6. weight over the left foot
+7. pushing off, right knee driving forward
+8. both feet off the ground, long stride
+```
+
+### real/job-jump.png: Nhảy
+
+```text
+1. Deep squat, arms back, about to jump
+2. springing upward, arms swinging up, feet leaving the ground
+3. rising, one knee up
+4. top of the jump, both knees tucked, arms wide
+5. starting to fall, legs opening, arms up
+6. falling, legs reaching for the ground
+7. landing in a deep squat, one hand on the ground
+8. rising back to the fighting stance
+```
+
+### real/job-hurt.png: Đỡ, trúng đòn, choáng
+
+```text
+1. Both forearms raised in front of the face, blocking
+2. blocking and pushed back
+3. hit in the face: head snapped back to the left
+4. hit in the stomach: folded forward, eyes wide
+5. staggering backwards to the left, arms flailing
+6. standing dizzy: knees buckling, one hand on the forehead
+7. standing dizzy, swaying the other way
+8. being held up by someone invisible: feet off the ground, hands at the collar
+```
+
+### real/job-fly.png: Bay ngã
+
+```text
+1. Hit hard: lifted off his feet, body bent, flying backwards to the left, arms and legs trailing to the right
+2. body horizontal in the air, face up
+3. falling, back toward the ground
+4. back hitting the ground, legs up in the air
+5. lying flat on his back, arms spread, eyes closed
+6. rolling onto one elbow
+7. kneeling on one knee, hand on the ground
+8. rising with bent knees
+```
+
+### real/job-punch.png: Đấm, móc
+
+```text
+1. Quick jab: left fist pulled back
+2. jab halfway
+3. jab fully stretched to the right, leaning in
+4. winding up a right hook, body twisted left
+5. big right hook fully stretched to the right, deep lunge
+6. holding a yellow measuring tape case, arm pulled back
+7. whipping out the steel measuring tape: a long straight yellow tape blade shooting to the RIGHT from the case in his hand
+8. letting the tape snap back into the case, leaning back
+```
+
+### real/job-kick.png: Hất, quét, đá
+
+```text
+1. Crouched low, one hand up
+2. rising uppercut with one open palm, body stretched, on the toes
+3. crouched low, one leg starting to sweep
+4. low sweep kick: one leg fully stretched along the floor to the RIGHT
+5. shoulder charge: whole body leaning far forward to the right
+6. in the air: flying side kick to the right, leg fully stretched
+7. in the air: both arms raised above the head, body arched back
+8. in the air: smashing both fists down to the right
+```
+
+### real/job-plan.png: Three Revisions
+
+```text
+1. Holding three rolled-up white blueprints under one arm
+2. pulling one rolled blueprint back behind the head
+3. throwing it to the right, arm fully stretched, hand empty
+4. pulling the second one back
+5. throwing it to the right, other arm stretched, hand empty
+6. snapping the fingers of one raised hand, smiling
+7. crouching and slapping the ground on the right with one palm
+8. jumping uppercut: one fist fully stretched above the head, in the air
+```
+
+### real/job-pose.png: Ra mắt, ăn mừng
+
+```text
+1. Heroic entrance: white shirt, arms crossed, chin up, confident smile
+2. throwing both arms open wide, chest out, laughing
+3. putting on a white construction helmet with both hands
+4. wearing the white construction helmet, thumbs up, big smile
+5. adjusting the rolled-up sleeve, looking to the right
+6. pointing to the right with one finger, confident
+7. standing idle, arms relaxed, breathing in
+8. standing idle, arms relaxed, breathing out
+```
+
+### real/job-idle.png: Đứng
+
+```text
+1. Fighting stance: both fists up, weight in the middle, chest slightly up
+2. same stance, breathing in, chest a little higher
+3. same stance, weight slightly on the back foot, fists a little higher
+4. same stance, knees bending a little
+5. same stance, lowest point of a small bounce, knees bent
+6. same stance, weight slightly on the front foot
+7. same stance, rising from the bounce
+8. same stance, almost back to the first frame
+```
+
+### real/job-grab.png: Vật
+
+```text
+1. Both arms opening wide, stepping in to the right
+2. lunging and grabbing something invisible in front, hands closed at chest height
+3. hugging it tight to the chest, laughing
+4. lifting it over the shoulder, knees bent
+5. carrying something heavy on the right shoulder, one hand on the hip
+6. heaving it forward to the right with both arms
+7. kicking it forward to the right with the sole of the shoe, leg stretched
+8. dusting off the hands, satisfied
+```
+
+### real/job-key.png: Chìa khoá vàng 1
+
+```text
+1. Holding a giant golden novelty key as long as his arm over the left shoulder with both hands, ready to swing
+2. the golden key fully swung, pointing to the RIGHT at chest height, arms stretched, lunge
+3. spinning slash with the golden key to the right
+4. overhead chop with the golden key to the right
+5. rising slash with the golden key, key pointing up right
+6. thrusting the golden key straight to the RIGHT, deep lunge
+7. lifting a small black steel safe with a round silver dial above the head with both hands, legs apart, straining
+8. slamming a small black steel safe with a round silver dial down to the ground on the right, bent over it
+```
+
+### real/job-air.png: Đòn trên không
+
+```text
+1. In the air: knees up, arms ready
+2. in the air: riding a small black steel safe with a round silver dial downward like a horse, one arm up, laughing
+3. in the air: falling fast on a small black steel safe with a round silver dial, both hands holding it
+4. landed: sitting on a small black steel safe with a round silver dial, legs spread, proud
+5. in the air: both arms thrown up to the sky, face up, chest out
+6. in the air: throwing both arms down in front of him, commanding
+7. in the air: fast dash to the right, body flat, one arm forward
+8. fast dash on the ground to the right: body leaning far forward, one leg far behind
+```
+
+### real/job-dial.png: Invisible Dial
+
+```text
+1. Reaching out with one hand to the right, fingers around an invisible dial
+2. turning the invisible dial, ear leaning close, listening
+3. slamming both open palms forward to the RIGHT at full stretch, deep lunge
+4. recovering, wiggling the fingers
+5. crouching low with both arms wrapped around himself, about to vanish
+6. springing up with open arms: surprise!
+7. pushing a small black steel safe with a round silver dial down onto the ground on the right with both hands, crouched
+8. burst: jumping open, arms and legs spread wide, shouting
 ```
 
 ## Doge: 6 khung liên tiếp (đính kèm doge-0, doge-1)
@@ -655,248 +1855,6 @@ Rules:
 - Exaggerated, readable, funny poses with strong facial expressions.
 The 6 cells are 6 CONSECUTIVE ANIMATION FRAMES of ONE single action, evenly spaced in time, in reading order (top row first), so that playing them in order looks smooth. The change between neighbours is small and natural. Same size, same camera and same ground line in all 6 frames. Exactly 6 figures.
 The action: the giant muscular bodybuilder version of the same dog (red headband, blue gym tank top, red shorts) throwing a one-two combo to the RIGHT: 1 guard, 2 left arm punching straight, 3 left arm fully stretched right, 4 switching, body twisting, 5 other arm fully stretched right in a deep lunge, roaring, 6 back to guard.
-```
-
-## Gigachad: 6 khung liên tiếp (đính kèm chad-0, chad-1)
-
-### cseq-run.png: Gigachad chạy
-
-```text
-Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
-Create ONE sprite sheet for a 2D fighting game: landscape image, 3 columns x 2 rows, 6 separate full-body poses of this same character.
-Rules:
-- Side view, the character always faces RIGHT (toward the opponent).
-- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
-- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
-- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
-- No green anywhere on the character or props.
-- Exaggerated, readable, funny poses with strong facial expressions.
-The 6 cells are 6 CONSECUTIVE ANIMATION FRAMES of ONE single action, evenly spaced in time, in reading order (top row first), so that playing them in order looks smooth. The change between neighbours is small and natural. Same size, same camera and same ground line in all 6 frames. Exactly 6 figures.
-The action: one full heavy running cycle to the RIGHT: 1 right foot contact, 2 body lowest, 3 legs passing, left knee high, 4 left foot contact, 5 body lowest, 6 legs passing, right knee high. The legs clearly alternate.
-```
-
-### cseq-finger.png: Gigachad chọc
-
-```text
-Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
-Create ONE sprite sheet for a 2D fighting game: landscape image, 3 columns x 2 rows, 6 separate full-body poses of this same character.
-Rules:
-- Side view, the character always faces RIGHT (toward the opponent).
-- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
-- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
-- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
-- No green anywhere on the character or props.
-- Exaggerated, readable, funny poses with strong facial expressions.
-The 6 cells are 6 CONSECUTIVE ANIMATION FRAMES of ONE single action, evenly spaced in time, in reading order (top row first), so that playing them in order looks smooth. The change between neighbours is small and natural. Same size, same camera and same ground line in all 6 frames. Exactly 6 figures.
-The action: a lazy one finger poke to the RIGHT while yawning: 1 bored stance, 2 lifting one hand to the yawning mouth, 3 other arm half way with one finger, 4 arm fully stretched right with one finger, 5 holding, 6 lowering the arm.
-```
-
-### cseq-punch.png: Gigachad đấm
-
-```text
-Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
-Create ONE sprite sheet for a 2D fighting game: landscape image, 3 columns x 2 rows, 6 separate full-body poses of this same character.
-Rules:
-- Side view, the character always faces RIGHT (toward the opponent).
-- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
-- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
-- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
-- No green anywhere on the character or props.
-- Exaggerated, readable, funny poses with strong facial expressions.
-The 6 cells are 6 CONSECUTIVE ANIMATION FRAMES of ONE single action, evenly spaced in time, in reading order (top row first), so that playing them in order looks smooth. The change between neighbours is small and natural. Same size, same camera and same ground line in all 6 frames. Exactly 6 figures.
-The action: a heavy straight punch to the RIGHT: 1 fists up, 2 fist pulled far back, body twisted, 3 fist half way, 4 arm fully stretched right in a lunge at impact, 5 follow-through leaning forward, 6 back to stance.
-```
-
-### cseq-chest.png: Gigachad ưỡn ngực
-
-```text
-Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
-Create ONE sprite sheet for a 2D fighting game: landscape image, 3 columns x 2 rows, 6 separate full-body poses of this same character.
-Rules:
-- Side view, the character always faces RIGHT (toward the opponent).
-- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
-- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
-- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
-- No green anywhere on the character or props.
-- Exaggerated, readable, funny poses with strong facial expressions.
-The 6 cells are 6 CONSECUTIVE ANIMATION FRAMES of ONE single action, evenly spaced in time, in reading order (top row first), so that playing them in order looks smooth. The change between neighbours is small and natural. Same size, same camera and same ground line in all 6 frames. Exactly 6 figures.
-The action: a chest bump to the RIGHT: 1 stance, 2 leaning back, breathing in, 3 chest swelling, 4 giant chest thrust far to the RIGHT, arms back, at impact, 5 bouncing back, 6 stance, smirk.
-```
-
-### cseq-hammer.png: Gigachad búa
-
-```text
-Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
-Create ONE sprite sheet for a 2D fighting game: landscape image, 3 columns x 2 rows, 6 separate full-body poses of this same character.
-Rules:
-- Side view, the character always faces RIGHT (toward the opponent).
-- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
-- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
-- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
-- No green anywhere on the character or props.
-- Exaggerated, readable, funny poses with strong facial expressions.
-The 6 cells are 6 CONSECUTIVE ANIMATION FRAMES of ONE single action, evenly spaced in time, in reading order (top row first), so that playing them in order looks smooth. The change between neighbours is small and natural. Same size, same camera and same ground line in all 6 frames. Exactly 6 figures.
-The action: a double fist hammer smash: 1 both fists joined at the waist, 2 fists raised high above the head, body stretched, 3 fists coming down in front, 4 fists smashed on the ground in front to the RIGHT, body bent, 5 rebound, 6 standing up calmly.
-```
-
-### cseq-curl.png: Gigachad cuốn tạ
-
-```text
-Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
-Create ONE sprite sheet for a 2D fighting game: landscape image, 3 columns x 2 rows, 6 separate full-body poses of this same character.
-Rules:
-- Side view, the character always faces RIGHT (toward the opponent).
-- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
-- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
-- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
-- No green anywhere on the character or props.
-- Exaggerated, readable, funny poses with strong facial expressions.
-The 6 cells are 6 CONSECUTIVE ANIMATION FRAMES of ONE single action, evenly spaced in time, in reading order (top row first), so that playing them in order looks smooth. The change between neighbours is small and natural. Same size, same camera and same ground line in all 6 frames. Exactly 6 figures.
-The action: a rising bicep curl uppercut: 1 deep crouch, fist near the floor, 2 rising, fist at the knee, 3 fist at the chest, 4 fully stretched, fist above the head to the RIGHT, 5 flexing the bicep and kissing it, 6 stance.
-```
-
-### cseq-chin.png: Gigachad húc cằm
-
-```text
-Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
-Create ONE sprite sheet for a 2D fighting game: landscape image, 3 columns x 2 rows, 6 separate full-body poses of this same character.
-Rules:
-- Side view, the character always faces RIGHT (toward the opponent).
-- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
-- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
-- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
-- No green anywhere on the character or props.
-- Exaggerated, readable, funny poses with strong facial expressions.
-The 6 cells are 6 CONSECUTIVE ANIMATION FRAMES of ONE single action, evenly spaced in time, in reading order (top row first), so that playing them in order looks smooth. The change between neighbours is small and natural. Same size, same camera and same ground line in all 6 frames. Exactly 6 figures.
-The action: a rising chin uppercut: 1 deep crouch, chin down, 2 springing up, 3 feet leaving the ground, chin leading, 4 fully stretched in the air, giant chin pointing up to the RIGHT, arms along the body, 5 top of the jump, 6 falling back, calm.
-```
-
-### cseq-slash.png: Gigachad chém hàm
-
-```text
-Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
-Create ONE sprite sheet for a 2D fighting game: landscape image, 3 columns x 2 rows, 6 separate full-body poses of this same character.
-Rules:
-- Side view, the character always faces RIGHT (toward the opponent).
-- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
-- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
-- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
-- No green anywhere on the character or props.
-- Exaggerated, readable, funny poses with strong facial expressions.
-The 6 cells are 6 CONSECUTIVE ANIMATION FRAMES of ONE single action, evenly spaced in time, in reading order (top row first), so that playing them in order looks smooth. The change between neighbours is small and natural. Same size, same camera and same ground line in all 6 frames. Exactly 6 figures.
-The action: slicing with his razor sharp jawline: 1 head turned away to the left, body coiled, 2 head starts to whip around, 3 head facing the viewer mid-spin, 4 head fully turned to the RIGHT, jaw thrust far forward at impact, 5 follow-through, body twisted, 6 stroking his chin with a smirk.
-```
-
-### cseq-push.png: Gigachad hít đất
-
-```text
-Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
-Create ONE sprite sheet for a 2D fighting game: landscape image, 3 columns x 2 rows, 6 separate full-body poses of this same character.
-Rules:
-- Side view, the character always faces RIGHT (toward the opponent).
-- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
-- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
-- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
-- No green anywhere on the character or props.
-- Exaggerated, readable, funny poses with strong facial expressions.
-The 6 cells are 6 CONSECUTIVE ANIMATION FRAMES of ONE single action, evenly spaced in time, in reading order (top row first), so that playing them in order looks smooth. The change between neighbours is small and natural. Same size, same camera and same ground line in all 6 frames. Exactly 6 figures.
-The action: a push-up punch along the floor to the RIGHT: 1 crouch, 2 falling forward on both hands, 3 low push-up position, 4 push-up position with one arm punching far to the RIGHT along the floor, 5 pushing up, 6 getting up on one knee.
-```
-
-### cseq-up.png: Gigachad đứng dậy
-
-```text
-Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
-Create ONE sprite sheet for a 2D fighting game: landscape image, 3 columns x 2 rows, 6 separate full-body poses of this same character.
-Rules:
-- Side view, the character always faces RIGHT (toward the opponent).
-- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
-- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
-- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
-- No green anywhere on the character or props.
-- Exaggerated, readable, funny poses with strong facial expressions.
-The 6 cells are 6 CONSECUTIVE ANIMATION FRAMES of ONE single action, evenly spaced in time, in reading order (top row first), so that playing them in order looks smooth. The change between neighbours is small and natural. Same size, same camera and same ground line in all 6 frames. Exactly 6 figures.
-The action: getting up: 1 lying flat on his back, 2 lifting head and shoulders, 3 sitting up, 4 on one knee, 5 rising, 6 standing, dusting off his shoulder.
-```
-
-### cseq-jump.png: Nhảy
-
-```text
-Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
-Create ONE sprite sheet for a 2D fighting game: landscape image, 3 columns x 2 rows, 6 separate full-body poses of this same character.
-Rules:
-- Side view, the character always faces RIGHT (toward the opponent).
-- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
-- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
-- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
-- No green anywhere on the character or props.
-- Exaggerated, readable, funny poses with strong facial expressions.
-The 6 cells are 6 CONSECUTIVE ANIMATION FRAMES of ONE single action, evenly spaced in time, in reading order (top row first), so that playing them in order looks smooth. The change between neighbours is small and natural. Same size, same camera and same ground line in all 6 frames. Exactly 6 figures.
-The action: jumping straight up: deep crouch, pushing off with arms swinging up, rising with one knee up, floating at the top calm with a raised eyebrow, falling with arms out, landing in a crouch. Feet are off the ground in frames 2 to 5.
-```
-
-### cseq-hurt.png: Trúng đòn
-
-```text
-Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
-Create ONE sprite sheet for a 2D fighting game: landscape image, 3 columns x 2 rows, 6 separate full-body poses of this same character.
-Rules:
-- Side view, the character always faces RIGHT (toward the opponent).
-- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
-- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
-- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
-- No green anywhere on the character or props.
-- Exaggerated, readable, funny poses with strong facial expressions.
-The 6 cells are 6 CONSECUTIVE ANIMATION FRAMES of ONE single action, evenly spaced in time, in reading order (top row first), so that playing them in order looks smooth. The change between neighbours is small and natural. Same size, same camera and same ground line in all 6 frames. Exactly 6 figures.
-The action: standing and getting punched in the face by nobody visible: normal stance, head snapping back, upper body bent backward with arms loose, stumbling back a step, holding his chin with an offended look, back to the stance. No injuries, no blood.
-```
-
-### cseq-guard.png: Đỡ
-
-```text
-Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
-Create ONE sprite sheet for a 2D fighting game: landscape image, 3 columns x 2 rows, 6 separate full-body poses of this same character.
-Rules:
-- Side view, the character always faces RIGHT (toward the opponent).
-- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
-- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
-- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
-- No green anywhere on the character or props.
-- Exaggerated, readable, funny poses with strong facial expressions.
-The 6 cells are 6 CONSECUTIVE ANIMATION FRAMES of ONE single action, evenly spaced in time, in reading order (top row first), so that playing them in order looks smooth. The change between neighbours is small and natural. Same size, same camera and same ground line in all 6 frames. Exactly 6 figures.
-The action: blocking: arms rising, forearms crossed in front of the face, braced low behind the forearms, pushed back leaning, bored look over the crossed forearms, arms lowering.
-```
-
-### cseq-win.png: Ăn mừng
-
-```text
-Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
-Create ONE sprite sheet for a 2D fighting game: landscape image, 3 columns x 2 rows, 6 separate full-body poses of this same character.
-Rules:
-- Side view, the character always faces RIGHT (toward the opponent).
-- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
-- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
-- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
-- No green anywhere on the character or props.
-- Exaggerated, readable, funny poses with strong facial expressions.
-The 6 cells are 6 CONSECUTIVE ANIMATION FRAMES of ONE single action, evenly spaced in time, in reading order (top row first), so that playing them in order looks smooth. The change between neighbours is small and natural. Same size, same camera and same ground line in all 6 frames. Exactly 6 figures.
-The action: a slow confident victory: arms crossed nodding, stroking his beard, slowly flexing one arm, kissing his biceps, double biceps flex, pointing at the viewer with a smirk.
-```
-
-### cseq-fly.png: Bay ngã
-
-```text
-Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
-Create ONE sprite sheet for a 2D fighting game: landscape image, 3 columns x 2 rows, 6 separate full-body poses of this same character.
-Rules:
-- Side view, the character always faces RIGHT (toward the opponent).
-- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
-- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
-- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
-- No green anywhere on the character or props.
-- Exaggerated, readable, funny poses with strong facial expressions.
-The 6 cells are 6 CONSECUTIVE ANIMATION FRAMES of ONE single action, evenly spaced in time, in reading order (top row first), so that playing them in order looks smooth. The change between neighbours is small and natural. Same size, same camera and same ground line in all 6 frames. Exactly 6 figures.
-The action: knocked away and tumbling through the air toward the LEFT while still facing right: folded at the belly, flying backward with arms forward, upside down, rolling over with legs up, falling on his back, bouncing off the ground on his back. No blood.
 ```
 
 ## Hiệu ứng (không đính kèm)

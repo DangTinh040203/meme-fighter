@@ -6,10 +6,20 @@ export const painted: readonly Sheet[] = [
   ['hit', 'fx-hit', 107, 'center'], ['smash', 'fx-smash', 131, 'center'], ['ring', 'fx-ring', 110, 'center'], ['ground', 'fx-ground', 110, 'center'], ['crack', 'fx-crack', 130, 'center'],
   ['dust', 'fx-dust', 62, 'bottom', { until: 0.84 }], ['flame', 'fx-flame', 80, 'top'], ['slash', 'fx-slash', 160, 'center', { flip: true }], ['bark', 'fx-bark', 96, 'center'], ['aura', 'fx-aura', 185, 'bottom'],
   ['bass', 'fx-bass', 100, 'bottom'], ['shield', 'fx-shield', 92, 'center'], ['speed', 'fx-speed', 116, 'center', { rows: 3 }], ['water', 'fx-water', 140, 'center'],
+  // Doge giả nổ, hồi máu, hào quang lặp vòng khi biến hình, khói dịch chuyển, bụi chân, vệt chạy nhanh
+  ['boom', 'fx-boom', 150, 'center'], ['heal', 'fx-heal', 90, 'bottom'], ['blaze', 'fx-blaze', 120, 'bottom'], ['smoke', 'fx-smoke', 100, 'bottom'], ['step', 'fx-step', 46, 'bottom'], ['streak', 'fx-streak', 110, 'center'],
+];
+/** Đồ vật chụp trên nền xanh, tấm 4 x 2 ô, đứng trên gốc toạ độ. `px`: px ảnh gốc cho 1 px logic; `take`: [tên hình, ô thứ mấy]. */
+export interface Prop { sheet: string; px: number; take: readonly (readonly [name: string, cell: number])[] }
+export const props: readonly Prop[] = [
+  { sheet: 'obj-decoy', px: 4.27, take: [['decoy1', 0], ['decoy2', 1], ['decoy3', 3], ['decoy4', 2], ['decoyLit1', 5], ['decoyLit2', 6]] },
+  { sheet: 'obj-trap', px: 8.95, take: [['trapOpen1', 0], ['trapOpen2', 1], ['trapOpen3', 4], ['trapOpen4', 2], ['trapShut1', 5], ['trapShut2', 0], ['trapSpit1', 6], ['trapSpit2', 7], ['trapSpit3', 1]] },
 ];
 /** Hiệu ứng khổng lồ, chỉ dùng trong cảnh tuyệt chiêu nên nằm ở ảnh riêng. */
 export const huge: readonly Sheet[] = [
   ['nuke', 'fx-nuke', 380, 'bottom'], ['launch', 'fx-launch', 400, 'bottom', { fade: true }], ['bolt', 'fx-bolt', 300, 'bottom'], ['rays', 'fx-rays', 380, 'center', { fade: true }], ['meteor', 'fx-meteor', 280, 'bottom'], ['shatter', 'fx-shatter', 400, 'center'],
 ];
 /** Hình phẳng vẫn vẽ bằng fx.ts: chữ và đồ vật nhỏ. */
-export const flat = ['wow1', 'wow2', 'wow3', 'wave1', 'wave2', 'wave3', 'dogeWow', 'dogeFight', 'dogeSkill', 'dogeOuch', 'dogeFast', 'dogeYum', 'dogeBoop', 'dogeBonk', 'dogeBall', 'dogeKibble', 'dogeDirt', 'dogeHeart', 'gigachadStar1', 'gigachadStar2', 'gigachadChart1', 'gigachadChart2', 'gigachadChart3', 'gigachadZzz1', 'gigachadZzz2', 'gigachadPing', 'gigachadNote', 'coin1', 'coin2', 'coin3', 'coin4', 'chip1', 'chip2', 'chip3', 'locksmithLock1', 'locksmithLock2', 'locksmithLock3', 'locksmithPad', 'locksmithDial', 'locksmithKey', 'locksmithClick', 'locksmithTick', 'locksmithClank', 'locksmithKnock', 'locksmithWeee', 'locksmithOooo'] as const;
+export const drawn = ['wow1', 'wow2', 'wow3', 'wave1', 'wave2', 'wave3', 'dogeWow', 'dogeFight', 'dogeSkill', 'dogeOuch', 'dogeFast', 'dogeYum', 'dogeBoop', 'dogeZoomies', 'dogeFake', 'dogeHehe', 'dogeNom', 'dogeNom2', 'dogeHeal', 'dogePower', 'dogeStrong', 'dogeSwole', 'dogeKaboom', 'dogeBonk', 'dogeBall', 'dogeKibble', 'dogeDirt', 'dogeHeart', 'gigachadStar1', 'gigachadStar2', 'gigachadChart1', 'gigachadChart2', 'gigachadChart3', 'gigachadZzz1', 'gigachadZzz2', 'gigachadPing', 'gigachadNote', 'coin1', 'coin2', 'coin3', 'coin4', 'chip1', 'chip2', 'chip3', 'locksmithLock1', 'locksmithLock2', 'locksmithLock3', 'locksmithPad', 'locksmithDial', 'locksmithKey', 'locksmithClick', 'locksmithTick', 'locksmithClank', 'locksmithKnock', 'locksmithWeee', 'locksmithOooo', 'blueprint1', 'blueprint2', 'blueprint3', 'paper1', 'paper2', 'paper3', 'locksmithTape', 'locksmithWhat', 'locksmithSnap', 'locksmithPoof', 'locksmithShh', 'locksmithHired', 'locksmithSwish'] as const;
+/** mọi hình nằm sau các khung vẽ tay trong sheet.json */
+export const flat: readonly string[] = [...drawn, ...props.flatMap((p) => p.take.map(([name]) => name))];

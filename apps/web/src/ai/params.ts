@@ -15,6 +15,7 @@ export interface LevelParams {
   think: readonly [number, number];
   combo: number; // % mỗi lần quyết định; khung giữa hai lần; số đòn tối đa một chuỗi
   route: number; // % mỗi lần mở màn: theo một combo mẫu của sim (COMBOS) nếu đòn đầu trúng
+  tricks: number; // % mỗi lần nghĩ: xét tới các chiêu không đánh thẳng (hồi máu, tàng hình, đặt bẫy, biến hình...)
 }
 export const LEVELS: Readonly<Record<AiLevel, LevelParams>> = {
   easy: {
@@ -30,6 +31,7 @@ export const LEVELS: Readonly<Record<AiLevel, LevelParams>> = {
     think: [26, 48],
     combo: 1,
     route: 6,
+    tricks: 6,
   },
   normal: {
     delay: 15,
@@ -44,6 +46,7 @@ export const LEVELS: Readonly<Record<AiLevel, LevelParams>> = {
     think: [26, 48],
     combo: 3,
     route: 35,
+    tricks: 40,
   },
   hard: {
     delay: 8,
@@ -58,16 +61,39 @@ export const LEVELS: Readonly<Record<AiLevel, LevelParams>> = {
     think: [8, 18],
     combo: 6,
     route: 60,
+    tricks: 55,
   },
 };
 
 export type OpenerMove = MoveId | 'jump' | 'dash' | 'wait';
+/** Những gì máy cân nhắc trước khi dùng một chiêu không đánh thẳng. Khoảng cách tính bằng px, `foe` theo hình ảnh đã trễ. */
+export interface View {
+  gap: number;
+  /** % máu còn lại của mình */
+  hp: number;
+  bars: number;
+  /** đối thủ đang ngã, đang nằm hoặc đang bay: chưa làm gì được */
+  down: boolean;
+  /** đối thủ đang tiến lại */
+  coming: boolean;
+  form: boolean;
+  haste: boolean;
+  power: boolean;
+  stealth: boolean;
+  /** vật của mình còn trên sàn */
+  placed: boolean;
+}
+export type Trick = readonly [move: MoveId, percent: number, when: (v: View) => boolean];
+/** Biến hình lúc không ai với tới. */
+const TRANSFORM: Trick = ['transform', 75, (v) => !v.form && v.bars >= 3 && (v.down || v.gap > 200)];
 export interface CharParams {
   near: number;
   far: number; // px
   openers: readonly (readonly [move: OpenerMove, from: number, to: number, weight: number])[];
   punish: readonly MoveId[];
   follow: Partial<Record<MoveId, readonly MoveId[]>>;
+  /** xét lần lượt, cái nào hợp lúc và trúng % thì dùng */
+  tricks: readonly Trick[];
   /** nhân % ra đòn ở từng mức, để hai nhân vật ngang sức nhau */
   zeal?: Partial<Record<AiLevel, number>>;
 }
@@ -75,34 +101,41 @@ export const CHARS: Readonly<Record<CharacterId, CharParams>> = {
   doge: {
     near: 90,
     far: 280,
-    zeal: { normal: 86, hard: 90 },
+    zeal: { normal: 86 },
     openers: [
       ['neutralS', 100, 600, 9],
       ['dash', 100, 330, 5],
       ['jump', 90, 170, 2],
-      ['forwardS', 82, 180, 3],
+      ['extra', 82, 190, 3],
       ['wait', 82, 600, 5],
       ['j1', 0, 60, 10],
       ['throwJ', 0, 42, 4],
       ['launch', 0, 56, 4],
       ['sweep', 0, 74, 4],
-      ['downS', 0, 76, 1],
+      ['downS', 0, 76, 2],
     ],
-    punish: ['launch', 'j1', 'upS', 'forwardS', 'neutralS'],
+    punish: ['launch', 'j1', 'upS', 'extra', 'neutralS'],
     follow: {
       j1: ['j2'],
       j2: ['j3'],
-      j3: ['super', 'ult', 'launch', 'j4'],
-      dashJ: ['j2', 'forwardS'],
-      sweep: [],
-      forwardS: ['super'],
-      downS: ['super'],
+      j3: ['super', 'ult', 'launch', 'downS', 'j4'],
+      dashJ: ['j2', 'extra'],
+      sweep: ['downS', 'neutralS'],
+      extra: ['super', 'downS', 'upS'],
+      neutralS: ['super', 'extra'],
+      downS: ['super', 'upS'],
     },
+    tricks: [
+      TRANSFORM,
+      ['support', 80, (v) => v.hp < 62 && v.bars >= 1 && (v.gap > 280 || (v.down && v.gap > 90))],
+      ['forwardS', 45, (v) => !v.haste && (v.gap > 150 || v.down)],
+      ['downS', 35, (v) => !v.form && !v.placed && v.gap < 150 && (v.coming || v.down)],
+    ],
   },
   gigachad: {
     near: 0,
     far: 52,
-    zeal: { easy: 85 },
+    zeal: { easy: 78 },
     openers: [
       ['neutralS', 90, 250, 4],
       ['dash', 90, 330, 6],
@@ -111,38 +144,53 @@ export const CHARS: Readonly<Record<CharacterId, CharParams>> = {
       ['j1', 0, 72, 9],
       ['throwJ', 0, 48, 3],
       ['forwardS', 0, 57, 7],
+      ['upS', 80, 250, 6],
       ['launch', 0, 66, 4],
       ['sweep', 0, 92, 4],
       ['downS', 0, 80, 1],
     ],
     punish: ['super', 'launch', 'j1', 'forwardS', 'upS', 'neutralS'],
-    follow: { j1: ['j2'], j2: ['j3'], j3: ['super', 'ult', 'launch', 'j4'], dashJ: ['j2', 'neutralS'] },
+    follow: {
+      j1: ['j2'],
+      j2: ['j3'],
+      j3: ['super', 'ult', 'launch', 'j4'],
+      dashJ: ['j2', 'neutralS'],
+      upS: ['super', 'forwardS', 'extra'],
+      neutralS: ['upS'],
+      sweep: ['neutralS'],
+    },
+    tricks: [TRANSFORM, ['support', 45, (v) => !v.power && v.bars >= 1 && (v.down || v.gap > 230)]],
   },
   locksmith: {
     near: 80,
     far: 260,
-    zeal: { easy: 88, normal: 70 },
+    zeal: { easy: 92, normal: 60, hard: 78 },
     openers: [
       ['neutralS', 100, 600, 11],
       ['dash', 90, 300, 6],
       ['jump', 85, 165, 2],
-      ['forwardS', 80, 175, 4],
+      ['forwardS', 100, 420, 3],
       ['wait', 80, 500, 5],
       ['j1', 0, 64, 10],
       ['throwJ', 0, 44, 4],
       ['launch', 0, 58, 4],
       ['sweep', 0, 78, 2],
-      ['downS', 0, 66, 3],
+      ['downS', 40, 110, 3],
     ],
-    punish: ['super', 'launch', 'j1', 'upS', 'downS', 'forwardS'],
+    punish: ['super', 'launch', 'j1', 'upS', 'downS'],
     follow: {
       j1: ['j2'],
       j2: ['j3'],
       j3: ['super', 'ult', 'launch', 'j4', 'downS'],
-      dashJ: ['j2', 'forwardS'],
-      sweep: ['downS'],
-      forwardS: ['super'],
+      dashJ: ['j2'],
+      sweep: ['downS', 'neutralS'],
+      extra: ['super', 'downS', 'upS'],
       downS: ['super'],
     },
+    tricks: [
+      TRANSFORM,
+      ['support', 45, (v) => !v.stealth && v.bars >= 1 && !v.down && v.gap > 130],
+      ['downS', 30, (v) => !v.placed && (v.down ? v.gap < 220 : v.gap > 110 && v.gap < 340)],
+    ],
   },
 };

@@ -1,3 +1,4 @@
+import { characters } from '@meme/sim';
 import { expect, test } from 'vitest';
 import { ai, play } from './bots.ts';
 import type { AiLevel } from '../src/ai/params.ts';
@@ -22,6 +23,8 @@ export function balance(level: AiLevel): void {
     expect((100 * won) / 48).toBeLessThanOrEqual(70);
   });
   test(`${level}: Safecracker dùng đủ bộ đòn`, () => {
-    expect(used.size).toBe(19);
+    // Dễ hiếm khi để dành được nộ và gần như không biết thoát combo, nên không bắt phải thấy ba đòn này
+    const rare = level === 'easy' ? ['transform', 'support', 'burst'] : [];
+    expect(Object.keys(characters.locksmith.moves).filter((m) => !used.has(m) && !rare.includes(m))).toEqual([]);
   });
 }

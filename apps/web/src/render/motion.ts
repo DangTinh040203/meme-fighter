@@ -4,6 +4,7 @@ import {
   STAGE_LEFT,
   STAGE_RIGHT,
   SUPER_FREEZE_FRAMES,
+  SUPPORT_FREEZE_FRAMES,
   ULT_FREEZE_FRAMES,
   findBehavior,
   moveOf,
@@ -15,6 +16,8 @@ import { VIEW } from './coords.ts';
 export const spring = (t: number): number => (t < 0 || t > 16 ? 0 : Math.cos((t * Math.PI) / 5) * Math.exp(-t / 4));
 export const easeOut = (t: number): number => 1 - (1 - Math.min(1, Math.max(0, t))) ** 3;
 
+/** số khung gồng trước khi biến hình */
+const CHARGE = 12;
 export interface Warp {
   /** lệch ngang, px logic */
   dx: number;
@@ -36,7 +39,11 @@ export function warpAt(s: Readonly<GameState>, i: PlayerIndex, landed: number): 
   else if (f.action === 'blockstun') squash = 0.06 * spring(f.actionFrame);
   else if (f.action === 'knockdown' || (f.action === 'ko' && f.y === 0))
     squash = f.actionFrame <= KNOCKDOWN_FRAMES ? 0.16 * spring(f.actionFrame - 1) : 0;
-  else if (f.action === 'jump') squash = -0.1 * Math.min(1, Math.abs(f.vy) / 1000);
+  else if (f.action === 'move' && f.move === 'transform' && f.actionFrame <= CHARGE) {
+    // gồng: người run lên rồi lún xuống trước khi bung ra
+    dx = f.actionFrame % 4 < 2 ? 1.6 : -1.6;
+    squash = (0.1 * f.actionFrame) / CHARGE;
+  } else if (f.action === 'jump') squash = -0.1 * Math.min(1, Math.abs(f.vy) / 1000);
   else if (f.action === 'prejump') squash = 0.08;
   else if (f.move === 'ult' && f.action === 'move') {
     // tuyệt chiêu: mỗi cú trong chuỗi nhoài người tới rồi rụt lại
@@ -176,13 +183,17 @@ export function join(a: Shot, b: Shot): Shot {
   return { zoom, x: fit(a.x + b.x - REST.x, VIEW.width), y: fit(a.y + b.y - REST.y, VIEW.height) };
 }
 
-/** Đứng hình để tung tuyệt chiêu: ai ra đòn, đã qua mấy khung trên tổng bao nhiêu. */
-export function activation(s: Readonly<GameState>): { who: PlayerIndex; t: number; n: number } | null {
+/** Đứng hình để tung tuyệt chiêu, chiêu trợ lực hay biến hình: ai ra đòn, đã qua mấy khung trên tổng bao nhiêu.
+ * `portrait`: có chân dung trượt vào không; chiêu trợ lực chỉ có vạch tốc độ và tên chiêu cho gọn. */
+export function activation(s: Readonly<GameState>): { who: PlayerIndex; t: number; n: number; portrait: boolean } | null {
   if (s.cinematic || s.freeze <= 0) return null;
-  const who = ([0, 1] as const).find((k) => moveOf(s.fighters[k])?.kind === 'super' && s.fighters[k].actionFrame === 1);
+  const kind = (k: PlayerIndex) => (s.fighters[k].action === 'move' && s.fighters[k].actionFrame === 1 ? moveOf(s.fighters[k])?.kind : null);
+  // hai người bấm cùng lúc: tuyệt chiêu được lên hình trước
+  const who = ([0, 1] as const).find((k) => kind(k) === 'super') ?? ([0, 1] as const).find((k) => kind(k) === 'support');
   if (who === undefined) return null;
-  const n = s.fighters[who].move === 'super' ? SUPER_FREEZE_FRAMES : ULT_FREEZE_FRAMES;
-  return { who, t: Math.max(0, n - s.freeze), n };
+  const { move } = s.fighters[who],
+    n = kind(who) === 'support' ? SUPPORT_FREEZE_FRAMES : move === 'super' ? SUPER_FREEZE_FRAMES : ULT_FREEZE_FRAMES;
+  return { who, t: Math.max(0, n - s.freeze), n, portrait: kind(who) === 'super' || move === 'transform' };
 }
 /** Vạch tốc độ toả ra quanh một điểm: mỗi vạch là một tam giác [x, y] x 3, phóng dần ra ngoài. `t` có thể lẻ. */
 export function speedLines(cx: number, cy: number, t: number): (readonly [number, number, number, number, number, number])[] {

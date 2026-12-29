@@ -1,19 +1,25 @@
-import sheet from '../art/fx/sheet.json' with { type: 'json' };
-import { HEROES, SLAM as DROP, SLAM_X } from '../render/airUlts/boneRain.ts';
-import { frames } from '../render/moveFx.ts';
-import type { MoveFx, MoveFxTable } from '../render/moveFx.ts';
-const HIT = frames('hit', 5),
-  DUST = frames('dust'),
-  CRACK = frames('crack'),
-  GROUND = frames('ground'),
-  SPEED = frames('speed', 5),
-  SLASH = frames('slash'),
-  SCREAM = frames('bark'),
-  AURA = frames('aura'),
-  COIN = ['coin1', 'coin2', 'coin3', 'coin4'],
-  STAR = ['gigachadStar2', 'gigachadStar1', 'gigachadStar2'];
+import sheet from "../art/fx/sheet.json" with { type: "json" };
+import { HEROES, SLAM as DROP, SLAM_X } from "../render/airUlts/boneRain.ts";
+import { frames } from "../render/moveFx.ts";
+import type { MoveFx, MoveFxTable } from "../render/moveFx.ts";
+const HIT = frames("hit", 5),
+  DUST = frames("dust"),
+  CRACK = frames("crack"),
+  GROUND = frames("ground"),
+  SPEED = frames("speed", 5),
+  SLASH = frames("slash"),
+  SCREAM = frames("bark"),
+  AURA = frames("aura"),
+  COIN = ["coin1", "coin2", "coin3", "coin4"],
+  STAR = ["gigachadStar2", "gigachadStar1", "gigachadStar2"];
 
-const pow = (at: number, x: number, y: number, scale = 1, shake = 0): MoveFx => ({
+const pow = (
+  at: number,
+  x: number,
+  y: number,
+  scale = 1,
+  shake = 0,
+): MoveFx => ({
   at,
   frames: 14,
   sprites: HIT,
@@ -24,7 +30,13 @@ const pow = (at: number, x: number, y: number, scale = 1, shake = 0): MoveFx => 
   follow: true,
   shake,
 });
-const puff = (at: number, x: number, vx: number, scale = 0.8, y = 5): MoveFx => ({
+const puff = (
+  at: number,
+  x: number,
+  vx: number,
+  scale = 0.8,
+  y = 5,
+): MoveFx => ({
   at,
   frames: 16,
   sprites: DUST,
@@ -48,10 +60,16 @@ const ring = (at: number, x: number, scale: number, shake = 0): MoveFx => ({
   fade: true,
   shake,
 });
-const wave = (at: number, x: number, y: number, scale: number, shake = 0): MoveFx => ({
+const wave = (
+  at: number,
+  x: number,
+  y: number,
+  scale: number,
+  shake = 0,
+): MoveFx => ({
   at,
   frames: 14,
-  sprites: frames('ring', 5),
+  sprites: frames("ring", 5),
   x,
   y,
   scale: scale * 0.4,
@@ -80,8 +98,15 @@ const gleam = (at: number, x: number, y: number, scale = 0.7): MoveFx => ({
   spin: 8,
   follow: true,
 });
-/** vệt xà beng quét */
-const swing = (at: number, x: number, y: number, scale: number, angle: number, vx = 1.5): MoveFx => ({
+/** vệt chìa khoá vàng quét */
+const swing = (
+  at: number,
+  x: number,
+  y: number,
+  scale: number,
+  angle: number,
+  vx = 1.5,
+): MoveFx => ({
   at,
   frames: 11,
   sprites: SLASH,
@@ -93,7 +118,13 @@ const swing = (at: number, x: number, y: number, scale: number, angle: number, v
   angle,
   fade: true,
 });
-const rush = (at: number, x: number, y: number, frames = 10, angle = 0): MoveFx => ({
+const rush = (
+  at: number,
+  x: number,
+  y: number,
+  frames = 10,
+  angle = 0,
+): MoveFx => ({
   at,
   frames,
   sprites: SPEED,
@@ -105,7 +136,14 @@ const rush = (at: number, x: number, y: number, frames = 10, angle = 0): MoveFx 
   fade: true,
 });
 /** xu văng ra, vừa bay vừa lật */
-const coin = (at: number, x: number, y: number, vx: number, vy: number, life = 20): MoveFx => ({
+const coin = (
+  at: number,
+  x: number,
+  y: number,
+  vx: number,
+  vy: number,
+  life = 20,
+): MoveFx => ({
   at,
   frames: life,
   sprites: COIN,
@@ -117,7 +155,14 @@ const coin = (at: number, x: number, y: number, vx: number, vy: number, life = 2
   scale: 0.7,
   fade: true,
 });
-const alarm = (at: number, x: number, y: number, vx: number, angle: number, scale: number): MoveFx => ({
+const alarm = (
+  at: number,
+  x: number,
+  y: number,
+  vx: number,
+  angle: number,
+  scale: number,
+): MoveFx => ({
   at,
   frames: 13,
   sprites: SCREAM,
@@ -130,26 +175,155 @@ const alarm = (at: number, x: number, y: number, vx: number, angle: number, scal
   fade: true,
 });
 /** Hình riêng (chữ, ổ khoá, núm xoay, chìa khoá); chưa được đóng vào sheet fx thì bỏ qua, không làm hỏng trận đấu. */
-const own = (name: string, more: Omit<MoveFx, 'sprites'>): MoveFx[] =>
-  sheet.poses.includes(`locksmith${name}`) ? [{ sprites: [`locksmith${name}`], ...more }] : [];
+const own = (name: string, more: Omit<MoveFx, "sprites">): MoveFx[] =>
+  sheet.poses.includes(`locksmith${name}`)
+    ? [{ sprites: [`locksmith${name}`], ...more }]
+    : [];
 /** chữ nảy ra rồi trôi lên */
-const say = (name: string, at: number, x: number, y: number, life = 18, scale = 1): MoveFx[] =>
-  own(name, { at, frames: life, x, y, vx: 0.3, vy: 0.8, scale: scale * 0.7, scaleTo: scale * 1.1, fade: true, text: true });
+const say = (
+  name: string,
+  at: number,
+  x: number,
+  y: number,
+  life = 18,
+  scale = 1,
+): MoveFx[] =>
+  own(name, {
+    at,
+    frames: life,
+    x,
+    y,
+    vx: 0.3,
+    vy: 0.8,
+    scale: scale * 0.7,
+    scaleTo: scale * 1.1,
+    fade: true,
+    text: true,
+  });
+
+/** Hình trong sheet chung; tấm nào chưa có thì bỏ qua. */
+const art = (
+  sprites: readonly string[],
+  more: Omit<MoveFx, "sprites">,
+): MoveFx[] =>
+  sprites.every((s) => sheet.poses.includes(s)) ? [{ sprites, ...more }] : [];
+/** cụm khói tím xám của kẻ trộm */
+const smoke = (
+  at: number,
+  x: number,
+  scale = 0.8,
+  more: Partial<MoveFx> = {},
+): MoveFx[] =>
+  art(frames("smoke"), {
+    at,
+    frames: 24,
+    x,
+    y: 0,
+    scale: scale * 0.7,
+    scaleTo: scale * 1.3,
+    fade: true,
+    ...more,
+  });
+/** bụi nhỏ ở bàn chân lúc rón rén */
+const step = (at: number, x: number, scale = 0.7): MoveFx[] =>
+  art(frames("step"), {
+    at,
+    frames: 14,
+    x,
+    y: 0,
+    vx: -0.5,
+    scale,
+    fade: true,
+    behind: true,
+  });
+/** vệt vàng lao vun vút */
+const streak = (
+  at: number,
+  x: number,
+  y: number,
+  angle = 0,
+  scale = 0.7,
+): MoveFx[] =>
+  art(frames("streak"), {
+    at,
+    frames: 12,
+    x,
+    y,
+    angle,
+    scale: scale * 0.8,
+    scaleTo: scale * 1.2,
+    follow: true,
+    behind: true,
+    fade: true,
+  });
+/** dấu hỏi nảy lên trên đầu đối thủ */
+const what = (
+  at: number,
+  x: number,
+  y: number,
+  scale: number,
+  tilt: number,
+): MoveFx[] =>
+  own("What", {
+    at,
+    frames: 26,
+    x,
+    y,
+    vx: tilt / 40,
+    vy: 0.9,
+    angle: tilt,
+    scale: scale * 0.5,
+    scaleTo: scale,
+    fade: true,
+    text: true,
+  });
+/** giấy bản vẽ bay tứ tung */
+const sheetFly = (
+  at: number,
+  x: number,
+  y: number,
+  vx: number,
+  vy: number,
+  spin: number,
+  scale = 0.9,
+): MoveFx[] =>
+  art(["paper1", "paper2", "paper3", "paper2"], {
+    at,
+    frames: 34,
+    each: 4,
+    x,
+    y,
+    vx,
+    vy,
+    spin,
+    scale,
+    scaleTo: scale * 0.8,
+    fade: true,
+  });
 
 const FLURRY = [15, 20, 25, 30, 35] as const;
 const SLAM = 43;
 /** Hiệu ứng riêng của từng chiêu của Safecracker. Mốc khung khớp với packages/sim/src/characters/locksmith.ts. */
 export const locksmithFx: MoveFxTable = {
   // ổ khoá đấm như quả đấm sắt
-  j1: [pow(6, 48, 50, 0.6), gleam(6, 44, 56, 0.5), ...say('Tick', 6, 52, 74, 12, 0.8)],
-  j2: [swing(6, 30, 50, 0.45, -20), pow(7, 50, 50, 0.8), gleam(8, 48, 58, 0.6), ...say('Tick', 8, 54, 76, 14)],
-  // xà beng vung ngang
+  j1: [
+    pow(6, 48, 50, 0.6),
+    gleam(6, 44, 56, 0.5),
+    ...say("Tick", 6, 52, 74, 12, 0.8),
+  ],
+  j2: [
+    swing(6, 30, 50, 0.45, -20),
+    pow(7, 50, 50, 0.8),
+    gleam(8, 48, 58, 0.6),
+    ...say("Tick", 8, 54, 76, 14),
+  ],
+  // chìa khoá vàng to bằng cánh tay vung ngang
   j3: [
     swing(8, 30, 44, 0.6, 8),
     pow(8, 56, 42, 0.8),
     gleam(8, 58, 48, 0.7),
     puff(8, -12, -1, 0.6),
-    ...say('Clank', 9, 50, 78, 16, 0.8),
+    ...say("Clank", 9, 50, 78, 16, 0.8),
   ],
   // cạy hai nhịp: nhịp đầu cắm vào, nhịp sau bật tung ra xu
   j4: [
@@ -163,9 +337,9 @@ export const locksmithFx: MoveFxTable = {
     coin(19, 58, 48, 1.8, 4.4),
     coin(20, 54, 46, -1, 5, 22),
     coin(21, 60, 44, 3, 3.2, 18),
-    ...say('Clank', 19, 62, 88, 20),
+    ...say("Clank", 19, 62, 88, 20),
   ],
-  // xà beng móc từ dưới lên
+  // hất tung nắp két
   launch: [
     puff(7, 14, -1.1),
     swing(9, 22, 58, 0.8, -66, 0.6),
@@ -182,7 +356,16 @@ export const locksmithFx: MoveFxTable = {
     puff(13, 18, -1.2, 0.6),
     ring(9, 46, 0.9, 3),
     gleam(9, 66, 12, 0.6),
-    ...own('Key', { at: 9, frames: 20, x: 58, y: 8, vx: 3.2, vy: 1.6, spin: 22, fade: true }),
+    ...own("Key", {
+      at: 9,
+      frames: 20,
+      x: 58,
+      y: 8,
+      vx: 3.2,
+      vy: 1.6,
+      spin: 22,
+      fade: true,
+    }),
   ],
   // hích vai phá cửa
   dashJ: [
@@ -191,34 +374,73 @@ export const locksmithFx: MoveFxTable = {
     puff(7, -16, -1.4, 0.7),
     pow(7, 52, 44, 1, 5),
     wave(7, 54, 44, 0.8),
-    ...say('Knock', 8, 50, 86, 16),
+    ...say("Knock", 8, 50, 86, 16),
   ],
-  // đá bay cả dép
+  // đá bay chân đất
   airJ: [rush(4, 2, 28, 10, 20), pow(6, 34, 20, 0.7), gleam(7, 38, 24, 0.5)],
-  airJ2: [rush(7, 16, 52, 11, 90), pow(9, 22, 8, 0.8, 4), wave(9, 22, 6, 0.7), ...say('Knock', 9, 26, 82, 14)],
+  airJ2: [
+    rush(7, 16, 52, 11, 90),
+    pow(9, 22, 8, 0.8, 4),
+    wave(9, 22, 6, 0.7),
+    ...say("Knock", 9, 26, 82, 14),
+  ],
   // ném ổ khoá: viên đạn vẽ riêng, ở đây chỉ có luồng gió lúc vung tay
   neutralS: [
     gleam(4, -16, 72, 0.6),
     rush(12, 22, 44, 9),
     wave(14, 40, 38, 0.6),
-    { at: 14, frames: 12, sprites: SPEED, x: 34, y: 37, vx: 4, scale: 0.7, fade: true },
+    {
+      at: 14,
+      frames: 12,
+      sprites: SPEED,
+      x: 34,
+      y: 37,
+      vx: 4,
+      scale: 0.7,
+      fade: true,
+    },
     puff(14, 6, -1, 0.6),
-    ...say('Clank', 15, 36, 80, 16, 0.8),
+    ...say("Clank", 15, 36, 80, 16, 0.8),
   ],
-  // đẩy két như đẩy xe hàng: bụi và tia lửa kéo dài phía sau
+  // cuộn người biến vào khói, hiện ra ngay sau lưng: đối thủ ngơ ngác
   forwardS: [
-    puff(3, -16, -0.8, 0.6),
-    rush(9, -26, 40, 14),
-    ...[9, 13, 17, 21].map((at, i) => puff(at, -20, -1.4, 0.7 + i * 0.1)),
-    pow(9, 38, 34, 0.7),
-    pow(14, 42, 40, 0.8, 2),
-    pow(19, 46, 32, 1.1, 6),
-    gleam(12, 24, 6, 0.5),
-    gleam(17, 28, 6, 0.6),
-    coin(14, 20, 58, -1.4, 3.8),
-    coin(19, 24, 60, -2.2, 4.4),
-    coin(20, 28, 60, 0.8, 5, 22),
-    ...say('Clank', 19, 46, 84, 18),
+    ...say("Shh", 1, 14, 100, 12, 0.9),
+    ...step(1, -6),
+    ...step(4, 8, 0.6),
+    {
+      at: 2,
+      frames: 8,
+      sprites: frames("ring", 5),
+      x: 0,
+      y: 40,
+      scale: 1.2,
+      scaleTo: 0.2,
+      follow: true,
+      fade: true,
+    },
+    ...smoke(4, 0, 0.7, { follow: true }),
+    {
+      at: 6,
+      frames: 10,
+      sprites: SPEED,
+      x: 0,
+      y: 70,
+      vy: 3,
+      angle: 90,
+      scale: 0.9,
+      fade: true,
+      behind: true,
+    },
+    ...smoke(9, 0, 1),
+    ...smoke(10, -16, 0.6, { behind: true, vx: -0.8 }),
+    wave(9, 0, 44, 1.2, 3),
+    puff(9, -10, -1.8, 0.8),
+    puff(9, 12, 1.6, 0.7),
+    gleam(10, 8, 72, 0.7),
+    ...what(10, 40, 98, 1.1, -14),
+    ...what(13, 54, 104, 0.8, 16),
+    ...what(16, 30, 106, 0.65, -30),
+    ...say("Poof", 9, -18, 104, 18),
   ],
   // vọt lên phá cửa
   upS: [
@@ -232,30 +454,278 @@ export const locksmithFx: MoveFxTable = {
     gleam(10, 24, 116, 1.1),
     coin(9, 20, 96, 1.6, 4.2, 22),
     coin(10, 14, 92, -1.8, 4, 22),
-    ...say('Clank', 10, 44, 120, 20),
+    ...say("Clank", 10, 44, 120, 20),
   ],
-  // vặn núm vô hình rồi TÁCH một cái
+  // rón rén đặt két xuống sàn; lúc két bập thì vẽ theo sự kiện, không phải ở đây
   downS: [
-    ...own('Dial', { at: 2, frames: 11, x: 34, y: 38, spin: 14, scale: 0.7, scaleTo: 1.2, follow: true }),
-    gleam(4, 34, 38, 0.4),
-    gleam(8, 34, 38, 0.6),
-    ...say('Tick', 4, 18, 74, 9, 0.8),
-    ...say('Tick', 8, 46, 78, 9, 0.9),
-    pow(13, 38, 36, 1.1, 6),
-    wave(13, 36, 36, 1.2),
-    wave(16, 36, 36, 0.8),
-    ring(13, 34, 1),
-    puff(13, 20, -1.6),
-    puff(13, 52, 1.6),
-    ...own('Dial', { at: 13, frames: 16, x: 36, y: 38, vy: 1, spin: 34, scale: 1.2, scaleTo: 1.8, fade: true }),
-    ...say('Click', 13, 44, 82, 22, 1.1),
+    ...say("Shh", 1, 12, 98, 14, 0.9),
+    ...step(2, 6),
+    ...step(5, 20, 0.6),
+    puff(8, 54, -1.2, 0.7),
+    puff(8, 88, 1.3, 0.7),
+    ring(8, 70, 0.9, 3),
+    crack(8, 70, 0.5),
+    gleam(9, 64, 22, 0.8),
+    ...own("Dial", {
+      at: 9,
+      frames: 14,
+      x: 70,
+      y: 16,
+      spin: 26,
+      scale: 0.35,
+      scaleTo: 0.8,
+      fade: true,
+    }),
+    ...say("Clank", 8, 74, 56, 16, 0.9),
+    ...say("Tick", 14, 60, 44, 12, 0.8),
+    ...say("Tick", 19, 84, 50, 12, 0.9),
+  ],
+  // vặn núm vô hình rồi TÁCH một cái, ngay sau lưng người ta
+  extra: [
+    ...own("Dial", {
+      at: 1,
+      frames: 7,
+      x: 34,
+      y: 38,
+      spin: 22,
+      scale: 0.7,
+      scaleTo: 1.2,
+      follow: true,
+    }),
+    gleam(2, 34, 38, 0.4),
+    gleam(5, 34, 38, 0.6),
+    ...say("Tick", 2, 18, 74, 8, 0.8),
+    ...say("Tick", 5, 46, 78, 8, 0.9),
+    ...streak(6, 14, 38),
+    pow(8, 38, 36, 1.1, 6),
+    wave(8, 36, 36, 1.2),
+    wave(11, 36, 36, 0.8),
+    ring(8, 34, 1),
+    puff(8, 20, -1.6),
+    puff(8, 52, 1.6),
+    coin(8, 38, 44, 2, 4.2),
+    coin(9, 34, 44, -1, 4.8, 22),
+    ...own("Dial", {
+      at: 8,
+      frames: 16,
+      x: 36,
+      y: 38,
+      vy: 1,
+      spin: 34,
+      scale: 1.2,
+      scaleTo: 1.8,
+      fade: true,
+    }),
+    ...say("Click", 8, 44, 82, 22, 1.1),
+  ],
+  // trùm áo choàng đen: khói cuộn vào người, tách một cái là không còn ai ở nhà
+  support: [
+    ...say("Shh", 1, 16, 102, 16),
+    {
+      at: 2,
+      frames: 14,
+      sprites: AURA,
+      each: 3,
+      x: 0,
+      y: 0,
+      scale: 1,
+      scaleTo: 0.5,
+      follow: true,
+      behind: true,
+      fade: true,
+    },
+    ...[0, 1, 2, 3].map((k): MoveFx => ({
+      at: 2 + k * 2,
+      frames: 12,
+      sprites: frames("ring", 5),
+      x: 0,
+      y: 40,
+      scale: 1.5 - k * 0.2,
+      scaleTo: 0.2,
+      follow: true,
+      fade: true,
+    })),
+    ...smoke(5, -14, 0.8),
+    ...smoke(7, 14, 0.8),
+    ...smoke(11, 0, 1.3, { frames: 34 }),
+    ...smoke(13, 0, 1, { behind: true, frames: 40, vy: 0.5 }),
+    wave(13, 0, 42, 1.6, 4),
+    puff(13, -20, -2, 0.9),
+    puff(13, 20, 2, 0.9),
+    gleam(13, 6, 70, 1),
+    {
+      at: 14,
+      frames: 24,
+      sprites: STAR,
+      each: 3,
+      x: -18,
+      y: 30,
+      vx: -0.6,
+      vy: 1.2,
+      scale: 0.5,
+      spin: 9,
+      fade: true,
+    },
+    {
+      at: 15,
+      frames: 24,
+      sprites: STAR,
+      each: 3,
+      x: 22,
+      y: 48,
+      vx: 0.7,
+      vy: 1,
+      scale: 0.4,
+      spin: -9,
+      fade: true,
+    },
+    ...say("Poof", 13, 26, 98, 22, 1.2),
+  ],
+  // giật mặt nạ: chớp sáng, giấy tờ bay kín trời, kỹ sư bước ra
+  transform: [
+    {
+      at: 1,
+      frames: 46,
+      sprites: AURA,
+      each: 3,
+      x: 0,
+      y: 0,
+      scale: 0.9,
+      scaleTo: 1.25,
+      follow: true,
+      behind: true,
+      fade: true,
+    },
+    ...[2, 5, 8].map((at): MoveFx => ({
+      at,
+      frames: 11,
+      sprites: frames("ring", 5),
+      x: 0,
+      y: 44,
+      scale: 2.2,
+      scaleTo: 0.2,
+      follow: true,
+      fade: true,
+      sfx: "whoosh",
+    })),
+    {
+      at: 3,
+      frames: 12,
+      sprites: SPEED,
+      x: -34,
+      y: 40,
+      vx: 2,
+      scale: 0.9,
+      fade: true,
+    },
+    {
+      at: 3,
+      frames: 12,
+      sprites: SPEED,
+      x: 34,
+      y: 40,
+      vx: -2,
+      angle: 180,
+      scale: 0.9,
+      fade: true,
+    },
+    {
+      at: 13,
+      frames: 34,
+      sprites: ["rays2", "rays3", "rays4", "rays5"],
+      x: 0,
+      y: 44,
+      scale: 0.3,
+      scaleTo: 0.95,
+      spin: 1,
+      follow: true,
+      behind: true,
+      fade: true,
+    },
+    {
+      at: 13,
+      frames: 22,
+      sprites: frames("smash"),
+      x: 0,
+      y: 44,
+      scale: 0.8,
+      scaleTo: 2.1,
+      fade: true,
+      shake: 14,
+      sfx: "boom",
+    },
+    wave(13, 0, 44, 2.4),
+    wave(18, 0, 44, 1.8),
+    ring(13, 0, 2.2),
+    ring(18, 0, 1.6),
+    crack(13, 0, 1.3),
+    ...smoke(13, -22, 1, { behind: true, vx: -1 }),
+    ...smoke(13, 22, 1, { behind: true, vx: 1 }),
+    puff(13, -30, -2.6, 1.1),
+    puff(13, 30, 2.6, 1.1),
+    ...[
+      [-3.2, 3.4],
+      [-2.2, 5],
+      [-1, 5.8],
+      [0.4, 6.2],
+      [1.4, 5.4],
+      [2.4, 4.6],
+      [3.4, 3],
+      [-3.6, 1.8],
+      [3.8, 1.6],
+    ].flatMap(([vx, vy], k) =>
+      sheetFly(
+        13 + (k % 3),
+        0,
+        46 + (k % 4) * 8,
+        vx!,
+        vy!,
+        (k % 2 ? 1 : -1) * (7 + k),
+        0.9 + (k % 3) * 0.2,
+      ),
+    ),
+    ...art(["blueprint1", "blueprint2", "blueprint3"], {
+      at: 14,
+      frames: 30,
+      each: 3,
+      x: -46,
+      y: 40,
+      vx: -1.6,
+      vy: 3.4,
+      fade: true,
+    }),
+    ...art(["blueprint2", "blueprint3", "blueprint1"], {
+      at: 15,
+      frames: 30,
+      each: 3,
+      x: 0,
+      y: 44,
+      vx: 1.7,
+      vy: 3.8,
+      fade: true,
+    }),
+    ...streak(16, 0, 66, 90, 1),
+    gleam(22, 16, 74, 1.4),
+    gleam(28, -12, 56, 0.9),
+    ...say("Hired", 15, 0, 118, 32, 1.4),
   ],
   // lúc giữ người actionFrame đứng yên, nên hiệu ứng nằm ở khung buông tay
   throwJ: [
     puff(7, 20, -1.4),
     puff(7, 44, 1.6),
     ring(7, 34, 0.9, 4),
-    ...own('Pad', { at: 7, frames: 20, x: 34, y: 60, vx: 0.8, vy: 1.4, spin: 6, scale: 0.8, scaleTo: 1.3, fade: true }),
+    ...own("Pad", {
+      at: 7,
+      frames: 20,
+      x: 34,
+      y: 60,
+      vx: 0.8,
+      vy: 1.4,
+      spin: 6,
+      scale: 0.8,
+      scaleTo: 1.3,
+      fade: true,
+    }),
   ],
   // chuông báo động réo ra bốn phía
   burst: [
@@ -269,8 +739,8 @@ export const locksmithFx: MoveFxTable = {
     alarm(9, -26, 84, -2.6, 174, 0.9),
     puff(3, -36, -1.8, 1),
     puff(3, 36, 1.8, 1),
-    ...say('Weee', 3, -36, 118, 20),
-    ...say('Oooo', 7, 38, 124, 16),
+    ...say("Weee", 3, -36, 118, 20),
+    ...say("Oooo", 7, 38, 124, 16),
   ],
   // cưỡi két rơi: xu bay ngược lên trong lúc rơi, chạm đất thì nứt sàn
   airS: [
@@ -286,9 +756,9 @@ export const locksmithFx: MoveFxTable = {
     puff(31, 46, 2.2, 1),
     coin(31, 12, 24, -2, 4.6, 14),
     coin(31, 32, 24, 2, 5, 14),
-    ...say('Clank', 31, 24, 84, 15, 1.3),
+    ...say("Clank", 31, 24, 84, 15, 1.3),
   ],
-  // năm nhát xà beng rồi giáng cả cái két
+  // năm nhát chìa khoá vàng rồi giáng cả cái két
   ult: [
     {
       at: 2,
@@ -310,17 +780,38 @@ export const locksmithFx: MoveFxTable = {
       pow(at, 60 + (k % 2) * 10, [44, 66, 38, 72, 52][k]!, 0.8 + k * 0.06, 3),
       coin(at + 1, 58, 60, [2, -1, 3, -2, 1][k]!, 4 + (k % 3) * 0.6, 18),
     ]),
-    { at: 38, frames: 10, sprites: SPEED, x: 52, y: 104, angle: 90, scale: 1.2, fade: true },
-    { at: SLAM, frames: 30, sprites: frames('smash'), x: 56, y: 40, scale: 0.7, scaleTo: 1.7, fade: true, shake: 18 },
+    {
+      at: 38,
+      frames: 10,
+      sprites: SPEED,
+      x: 52,
+      y: 104,
+      angle: 90,
+      scale: 1.2,
+      fade: true,
+    },
+    {
+      at: SLAM,
+      frames: 30,
+      sprites: frames("smash"),
+      x: 56,
+      y: 40,
+      scale: 0.7,
+      scaleTo: 1.7,
+      fade: true,
+      shake: 18,
+    },
     ring(SLAM, 54, 2.4),
     ring(SLAM + 5, 54, 1.6),
     crack(SLAM, 54, 1.5),
     wave(SLAM, 54, 34, 2),
     puff(SLAM, 26, -2.6, 1.2),
     puff(SLAM, 84, 2.6, 1.2),
-    ...[-3, -1.6, 0.4, 2, 3.4].map((vx, k) => coin(SLAM + 1, 54, 46, vx, 5.4 + (k % 2) * 1.2, 28)),
+    ...[-3, -1.6, 0.4, 2, 3.4].map((vx, k) =>
+      coin(SLAM + 1, 54, 46, vx, 5.4 + (k % 2) * 1.2, 28),
+    ),
     gleam(62, 20, 76, 1.1),
-    ...say('Click', SLAM + 2, 66, 122, 28, 1.6),
+    ...say("Click", SLAM + 2, 66, 122, 28, 1.6),
   ],
   // vàng và két vẽ ở render/airUlts/makeItRain.ts
   airUlt: [
@@ -339,7 +830,7 @@ export const locksmithFx: MoveFxTable = {
     {
       at: 2,
       frames: 20,
-      sprites: ['rays2', 'rays3', 'rays4', 'rays5'],
+      sprites: ["rays2", "rays3", "rays4", "rays5"],
       x: 0,
       y: 48,
       scale: 0.35,
@@ -348,9 +839,32 @@ export const locksmithFx: MoveFxTable = {
       follow: true,
       behind: true,
     },
-    { at: 9, frames: 12, sprites: SCREAM, x: 10, y: 92, vy: 2.5, angle: -80, scale: 0.8, scaleTo: 1.9, fade: true, shake: 4 },
+    {
+      at: 9,
+      frames: 12,
+      sprites: SCREAM,
+      x: 10,
+      y: 92,
+      vy: 2.5,
+      angle: -80,
+      scale: 0.8,
+      scaleTo: 1.9,
+      fade: true,
+      shake: 4,
+    },
     ...HEROES.flatMap((b, k): MoveFx[] => [
-      { at: b.land, frames: 11, sprites: HIT, x: b.x, y: 12, ground: true, scale: 0.8, scaleTo: 1.3, shake: 4, sfx: 'thud' },
+      {
+        at: b.land,
+        frames: 11,
+        sprites: HIT,
+        x: b.x,
+        y: 12,
+        ground: true,
+        scale: 0.8,
+        scaleTo: 1.3,
+        shake: 4,
+        sfx: "thud",
+      },
       {
         at: b.land,
         frames: 26,
@@ -363,23 +877,41 @@ export const locksmithFx: MoveFxTable = {
         fade: true,
         behind: true,
       },
-      { ...puff(b.land, b.x - 8, -1.3, 0.6, 2), ground: true, behind: k % 2 === 0 },
-      { ...puff(b.land + 1, b.x + 10, 1.5, 0.65, 2), ground: true, behind: k % 2 === 1 },
+      {
+        ...puff(b.land, b.x - 8, -1.3, 0.6, 2),
+        ground: true,
+        behind: k % 2 === 0,
+      },
+      {
+        ...puff(b.land + 1, b.x + 10, 1.5, 0.65, 2),
+        ground: true,
+        behind: k % 2 === 1,
+      },
     ]),
     {
       at: 44,
       frames: 8,
-      sprites: ['gigachadStar1'],
+      sprites: ["gigachadStar1"],
       x: 24,
       y: 70,
       spin: 14,
       scale: 0.3,
       scaleTo: 1.2,
       follow: true,
-      sfx: 'whoosh',
+      sfx: "whoosh",
     },
     // khúc khổng lồ: khựng ở khung va, buông ra mới nổ thành nấm
-    { at: DROP, frames: 6, sprites: ['smash2', 'smash3'], x: SLAM_X, y: 16, ground: true, scale: 1.2, scaleTo: 2, behind: true },
+    {
+      at: DROP,
+      frames: 6,
+      sprites: ["smash2", "smash3"],
+      x: SLAM_X,
+      y: 16,
+      ground: true,
+      scale: 1.2,
+      scaleTo: 2,
+      behind: true,
+    },
     {
       at: DROP,
       frames: 40,
@@ -392,11 +924,21 @@ export const locksmithFx: MoveFxTable = {
       fade: true,
       behind: true,
     },
-    { at: DROP, frames: 24, sprites: frames('ground'), x: SLAM_X, y: 2, ground: true, scale: 1.4, scaleTo: 3, fade: true },
+    {
+      at: DROP,
+      frames: 24,
+      sprites: frames("ground"),
+      x: SLAM_X,
+      y: 2,
+      ground: true,
+      scale: 1.4,
+      scaleTo: 3,
+      fade: true,
+    },
     {
       at: DROP + 2,
       frames: 38,
-      sprites: frames('nuke'),
+      sprites: frames("nuke"),
       x: SLAM_X,
       y: -6,
       ground: true,
@@ -407,7 +949,7 @@ export const locksmithFx: MoveFxTable = {
     {
       at: DROP,
       frames: 24,
-      sprites: ['locksmithClank'],
+      sprites: ["locksmithClank"],
       text: true,
       x: SLAM_X + 62,
       y: 186,
@@ -416,14 +958,192 @@ export const locksmithFx: MoveFxTable = {
       scale: 1.2,
       scaleTo: 1.6,
       shake: 22,
-      sfx: 'boom',
+      sfx: "boom",
     },
     ...[-1, 1].flatMap((way): MoveFx[] => [
-      { ...puff(DROP, SLAM_X + way * 30, way * 2.6, 1.1, 2), ground: true, behind: false, frames: 24 },
-      { ...puff(DROP + 5, SLAM_X + way * 50, way * 2, 0.9, 2), ground: true, frames: 26 },
+      {
+        ...puff(DROP, SLAM_X + way * 30, way * 2.6, 1.1, 2),
+        ground: true,
+        behind: false,
+        frames: 24,
+      },
+      {
+        ...puff(DROP + 5, SLAM_X + way * 50, way * 2, 0.9, 2),
+        ground: true,
+        frames: 26,
+      },
     ]),
     puff(82, -8, -1.4),
     puff(82, 8, 1.4),
   ],
-  super: [ring(5, 0, 1.4, 4), rush(5, 0, 46, 10), gleam(5, 34, 60, 1), ...say('Click', 6, 40, 92, 14, 0.9)],
+  super: [
+    ring(5, 0, 1.4, 4),
+    rush(5, 0, 46, 10),
+    gleam(5, 34, 60, 1),
+    ...say("Click", 6, 40, 92, 14, 0.9),
+  ],
+};
+
+/** Thước dây phóng thẳng ra rồi thu về. */
+const tape = (
+  at: number,
+  x: number,
+  y: number,
+  long: number,
+  angle = 0,
+  life = 9,
+): MoveFx[] => [
+  ...own("Tape", {
+    at: at - 1,
+    frames: 3,
+    x,
+    y,
+    angle,
+    scale: long * 0.45,
+    scaleTo: long,
+    follow: true,
+  }),
+  ...own("Tape", {
+    at: at + 2,
+    frames: life - 3,
+    x,
+    y,
+    angle,
+    scale: long,
+    scaleTo: long * 0.5,
+    follow: true,
+    fade: true,
+  }),
+];
+/** Day Job: tháo mặt nạ, thước dây vàng trên từng cú đánh, bản vẽ và giấy tờ bay khắp nơi. Đòn nào không có ở đây thì dùng hiệu ứng thường. */
+export const dayJobFx: Partial<MoveFxTable> = {
+  j1: [
+    ...tape(6, 24, 52, 0.75),
+    pow(6, 62, 52, 0.6),
+    gleam(7, 66, 54, 0.5),
+    ...say("Swish", 6, 48, 76, 13, 0.9),
+  ],
+  j2: [
+    ...tape(7, 22, 50, 0.85, -6),
+    swing(7, 34, 50, 0.55, -20),
+    pow(7, 66, 54, 0.8, 2),
+    gleam(8, 70, 58, 0.6),
+    ...sheetFly(8, 50, 54, 1.4, 3, 9, 0.6),
+  ],
+  j3: [
+    ...tape(8, 22, 44, 0.95, 4, 11),
+    swing(8, 40, 44, 0.7, 8),
+    pow(8, 72, 42, 0.9, 3),
+    puff(8, -12, -1, 0.6),
+    ...sheetFly(9, 60, 46, 2, 3.4, -10, 0.7),
+    ...say("Swish", 8, 56, 80, 15),
+  ],
+  j4: [
+    ...tape(11, 22, 40, 0.95, 0, 8),
+    pow(11, 72, 40, 0.8),
+    ring(11, 56, 0.7, 3),
+    ...tape(19, 22, 38, 1.05, 10, 12),
+    swing(18, 46, 46, 0.85, -48, 1),
+    pow(19, 78, 42, 1.3, 8),
+    crack(19, 66, 0.8),
+    puff(19, 44, -1.6),
+    puff(19, 82, 1.8),
+    ...sheetFly(19, 66, 48, 2, 4.2, 8),
+    ...sheetFly(20, 62, 46, -1.2, 4.8, -9),
+    ...sheetFly(21, 70, 44, 3, 3, 11, 0.7),
+    ...say("Swish", 19, 66, 88, 20, 1.3),
+  ],
+  launch: [
+    puff(7, 14, -1.1),
+    ...tape(9, 20, 44, 0.95, -72, 13),
+    swing(9, 26, 58, 0.85, -66, 0.6),
+    pow(9, 40, 74, 0.9, 4),
+    rush(9, 28, 66, 10, -90),
+    gleam(10, 36, 110, 1),
+    ...sheetFly(10, 32, 84, 1, 4.6, 9),
+    ...sheetFly(11, 28, 80, -1.2, 4, -9, 0.7),
+  ],
+  sweep: [
+    ...tape(9, 16, 8, 1.1, 0, 12),
+    puff(9, 40, 2),
+    puff(11, 64, 1.6, 0.7),
+    puff(13, 18, -1.2, 0.6),
+    ring(9, 56, 0.9, 3),
+    gleam(9, 80, 12, 0.6),
+  ],
+  dashJ: [
+    puff(3, -12, -1.6),
+    rush(4, -22, 46, 12),
+    ...streak(5, -10, 44),
+    puff(7, -16, -1.4, 0.7),
+    pow(7, 64, 44, 1, 5),
+    wave(7, 60, 44, 0.8),
+    ...sheetFly(7, 40, 50, -1.6, 3.6, 8),
+    ...sheetFly(8, 44, 46, -2.2, 2.6, -8, 0.7),
+    ...say("Knock", 8, 56, 86, 16),
+  ],
+  airJ: [
+    rush(4, 2, 28, 10, 20),
+    ...tape(6, 16, 26, 0.7, 24),
+    pow(6, 44, 18, 0.7),
+    gleam(7, 48, 22, 0.5),
+  ],
+  airJ2: [
+    rush(7, 16, 52, 11, 90),
+    ...tape(9, 16, 34, 0.8, 62, 11),
+    pow(9, 28, 4, 0.9, 4),
+    wave(9, 28, 4, 0.8),
+    ...sheetFly(10, 22, 20, 1.4, 3, 9, 0.7),
+  ],
+  // ba bản vẽ quăng liền tay, bản nào cũng "bản cuối cùng"
+  neutralS: [
+    gleam(4, -16, 72, 0.6),
+    ...[14, 21, 28].flatMap((at, k) => [
+      rush(at - 2, 22, 40 + k * 4, 8),
+      wave(at, 40, 38, 0.6),
+      {
+        at,
+        frames: 12,
+        sprites: SPEED,
+        x: 34,
+        y: 37,
+        vx: 4,
+        scale: 0.7,
+        fade: true,
+      } satisfies MoveFx,
+      ...sheetFly(
+        at,
+        30,
+        46,
+        -0.8 + k * 0.7,
+        3.4 + k * 0.4,
+        k % 2 ? 9 : -9,
+        0.7,
+      ),
+      puff(at, 4 - k * 4, -1, 0.55),
+      ...say("Swish", at, 34 + k * 8, 78 + k * 7, 12, 0.8 + k * 0.12),
+    ]),
+  ],
+  // vỗ tay một cái, két mọc lên khỏi sàn và bập luôn
+  downS: [
+    ...art(["blueprint1", "blueprint2", "blueprint3"], {
+      at: 2,
+      frames: 7,
+      each: 2,
+      x: 0,
+      y: 40,
+      vx: 3,
+      vy: -3,
+      fade: true,
+    }),
+    ring(8, 60, 1.3, 6),
+    crack(8, 60, 0.9),
+    puff(8, 40, -2, 0.9),
+    puff(8, 82, 2, 0.9),
+    ...streak(8, 60, 50, 90, 0.8),
+    gleam(9, 56, 24, 1),
+    ...sheetFly(8, 56, 30, -1.6, 4.4, 9),
+    ...sheetFly(9, 64, 30, 1.8, 4.8, -8),
+    ...say("Snap", 9, 66, 66, 20, 1.1),
+  ],
 };

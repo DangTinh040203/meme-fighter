@@ -1,5 +1,5 @@
-import { DASH_FRAMES, HOVER_RISE, STAGE_LEFT, STAGE_RIGHT, characters, findBehavior } from '@meme/sim';
-import type { ActionId, CharacterDef, GameState, MoveId, PlayerIndex } from '@meme/sim';
+import { DASH_FRAMES, HOVER_RISE, STAGE_LEFT, STAGE_RIGHT, defFor, findBehavior } from '@meme/sim';
+import type { ActionId, CharacterDef, FighterState, GameState, MoveId, ObjectKind, PlayerIndex } from '@meme/sim';
 
 export interface SeenShot {
   id: number;
@@ -8,6 +8,12 @@ export interface SeenShot {
   dir: 1 | -1;
   left: number;
 } // left: còn bay được bao xa
+export interface SeenObject {
+  kind: ObjectKind;
+  x: number;
+  /** két đã sập, hoặc Doge giả sắp nổ */
+  busy: boolean;
+}
 export interface Seen {
   clock: number;
   x: number;
@@ -20,8 +26,28 @@ export interface Seen {
   move: MoveId | null;
   moveEnd: number;
   stun: number;
+  form: 0 | 1;
+  haste: boolean;
+  /** đang tàng hình: mọi thứ khác là hình ảnh cuối cùng còn thấy được */
+  hidden: boolean;
   shots: readonly SeenShot[];
+  objects: readonly SeenObject[];
 }
+type Look = Omit<Seen, 'clock' | 'hidden' | 'shots' | 'objects'>;
+const lookAt = (f: Readonly<FighterState>): Look => ({
+  x: f.x,
+  y: f.y,
+  vx: f.vx,
+  vy: f.vy,
+  facing: f.facing,
+  action: f.action,
+  actionFrame: f.actionFrame,
+  move: f.move,
+  moveEnd: f.moveEnd,
+  stun: f.stun,
+  form: f.form,
+  haste: f.haste > 0,
+});
 /** Trí nhớ về đối thủ: mỗi khung ghi một bản rút gọn, chỉ đưa ra bản cũ `delay` khung. */
 export class Memory {
   #foe: PlayerIndex;
@@ -29,6 +55,8 @@ export class Memory {
   #past: Seen[] = [];
   #clock = 0;
   #moving = false;
+  /** chỗ đứng cuối cùng trước khi họ tàng hình */
+  #lastSeen: Look | null = null;
   constructor(me: PlayerIndex, delay: number) {
     this.#foe = me === 0 ? 1 : 0;
     this.#delay = delay;
@@ -38,19 +66,25 @@ export class Memory {
     if (this.#moving) this.#clock++; // không đếm lúc hai bên đứng hình
     this.#moving = s.phase === 'fight' && s.hitstop === 0 && s.freeze === 0 && s.cinematic === null;
     const f = s.fighters[this.#foe],
-      moves = characters[f.char].moves;
+      hidden = f.stealth > 0;
+    // không gian lận: người tàng hình thì chỉ còn nhớ chỗ thấy họ lần cuối, coi như đang đứng yên ở đó
+    if (!hidden) this.#lastSeen = lookAt(f);
+    else if (this.#lastSeen?.action !== 'idle')
+      this.#lastSeen = {
+        ...(this.#lastSeen ?? lookAt(f)),
+        y: 0,
+        vx: 0,
+        vy: 0,
+        action: 'idle',
+        actionFrame: 0,
+        move: null,
+        moveEnd: 0,
+        stun: 0,
+      };
     this.#past.push({
       clock: this.#clock,
-      x: f.x,
-      y: f.y,
-      vx: f.vx,
-      vy: f.vy,
-      facing: f.facing,
-      action: f.action,
-      actionFrame: f.actionFrame,
-      move: f.move,
-      moveEnd: f.moveEnd,
-      stun: f.stun,
+      ...this.#lastSeen!,
+      hidden,
       shots: s.projectiles
         .filter((q) => q.owner === this.#foe)
         .map((q) => ({
@@ -58,8 +92,9 @@ export class Memory {
           move: q.move,
           x: q.x,
           dir: q.dir,
-          left: (findBehavior(moves[q.move], 'projectile')?.range ?? Infinity) - q.traveled,
+          left: (findBehavior(defFor(f.char, q.form).moves[q.move], 'projectile')?.range ?? Infinity) - q.traveled,
         })),
+      objects: s.objects.filter((o) => o.owner === this.#foe).map((o) => ({ kind: o.kind, x: o.x, busy: o.fuse > 0 })),
     });
     if (this.#past.length > this.#delay + 1) this.#past.shift();
     const seen = this.#past[0]!;

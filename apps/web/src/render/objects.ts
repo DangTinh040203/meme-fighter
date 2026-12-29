@@ -1,0 +1,93 @@
+/** Doge giả và cái két trên sàn: lúc nào vẽ hình nào. Không đụng tới Phaser. */
+import { defFor, findBehavior } from '@meme/sim';
+import type { GameState, StageObject } from '@meme/sim';
+
+export type PropPose = 'decoy' | 'decoyLit' | 'trapOpen' | 'trapShut';
+export interface PropLook {
+  pose: PropPose;
+  /** 0..1: đang ở đâu trong dãy hình của tư thế đó */
+  at: number;
+  /** px logic, y lên trên */
+  x: number;
+  y: number;
+  sx: number;
+  sy: number;
+  angle: number;
+  /** nháy trắng, sắp nổ */
+  flash: boolean;
+  alpha: number;
+  /** két ngậm người thì nằm trước mặt nhân vật */
+  front: boolean;
+  /** đụng vào là dính: răng và mắt sáng lên */
+  armed: boolean;
+}
+const DROP = 8,
+  WARN = 40;
+const outBack = (t: number): number => 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2;
+/** Số khung từ lúc đặt tới lúc vật đó nguy hiểm với người đang rảnh tay. */
+export const waryOf = (s: Readonly<GameState>, o: Readonly<StageObject>): number =>
+  findBehavior(defFor(s.fighters[o.owner].char, o.form).moves[o.move], 'object')?.wary ?? 1;
+
+export function propLook(s: Readonly<GameState>, o: Readonly<StageObject>, calm: boolean): PropLook {
+  const born = outBack(Math.min(1, (o.age + 1) / DROP)),
+    fading = o.left < WARN && !o.fuse && Math.trunc(o.left / 5) % 2 ? 0.45 : 1, // sắp hết giờ thì chập chờn
+    base = { x: o.x / 100, y: 0, sx: 1, sy: 1, angle: 0, flash: false, alpha: fading, front: false, armed: false };
+  if (o.kind === 'decoy') {
+    const lit = o.fuse > 0,
+      sway = calm ? 0 : Math.sin(s.frame / 7);
+    return {
+      ...base,
+      pose: lit ? 'decoyLit' : 'decoy',
+      at: lit ? (o.fuse % 4 < 2 ? 0 : 0.99) : (s.frame / 32) % 1,
+      sx: born * (lit ? 1.12 : 1 + 0.02 * sway),
+      sy: born * (lit ? 1.12 : 1 - 0.03 * sway),
+      angle: lit ? (o.fuse % 2 ? 4 : -4) : 3 * sway,
+      flash: lit && o.fuse % 4 < 2,
+    };
+  }
+  if (o.fuse) {
+    // ngậm chặt người bên trong: lắc mạnh dần tới lúc phun ra
+    const wild = calm ? 0 : o.fuse < 14 ? 3 : 1.5;
+    return {
+      ...base,
+      pose: 'trapShut',
+      at: (o.fuse % 8) / 8,
+      x: base.x + (o.fuse % 4 < 2 ? wild : -wild),
+      angle: o.fuse % 6 < 3 ? wild : -wild,
+      sx: 1.15,
+      sy: 1.15 + 0.05 * Math.sin(o.fuse / 2),
+      front: true,
+    };
+  }
+  // nắp chỉ mở hết cỡ đúng lúc két bắt đầu ngậm được người, rồi nhai nhai chờ mồi
+  const ready = o.age >= waryOf(s, o),
+    chew = !ready || calm ? 0 : Math.max(0, Math.sin((o.age - waryOf(s, o)) / 9)) * 0.1;
+  return {
+    ...base,
+    pose: 'trapOpen',
+    at: ready ? 0.99 - chew : (0.85 * o.age) / waryOf(s, o),
+    armed: ready,
+    y: 26 * Math.max(0, 1 - o.age / 5), // rơi cái phịch xuống sàn
+    sy: o.age < 5 ? 1 : 1 + 0.12 * Math.cos((o.age - 5) / 1.8) * Math.exp(-(o.age - 5) / 5),
+  };
+}
+/** Người đang bị két ngậm rung theo cái két, px. */
+export function trapped(s: Readonly<GameState>, i: 0 | 1): number {
+  const o = s.objects.find((x) => x.owner !== i && x.kind === 'trap' && x.fuse > 0);
+  return o ? (o.fuse % 4 < 2 ? 2 : -2) : 0;
+}
+/** Tên các hình vẽ sẵn của mỗi tư thế; thiếu thì vẽ tạm bằng nét. */
+export const PROP_SPRITES: Readonly<Record<PropPose, readonly string[]>> = {
+  decoy: ['decoy1', 'decoy2', 'decoy3', 'decoy4'],
+  decoyLit: ['decoyLit1', 'decoyLit2'],
+  trapOpen: ['trapOpen1', 'trapOpen2', 'trapOpen3', 'trapOpen4'],
+  trapShut: ['trapShut1', 'trapShut2'],
+};
+/** Hình của viên đạn: theo người bắn và dạng của họ lúc bắn. */
+export function shotSprites(s: Readonly<GameState>, p: Readonly<GameState['projectiles'][number]>): readonly string[] {
+  const { char } = s.fighters[p.owner],
+    three = (n: string) => [1, 2, 3].map((k) => `${n}${k}`);
+  if (char === 'locksmith') return three(p.form ? 'blueprint' : 'locksmithLock');
+  const data = findBehavior(defFor(char, p.form).moves[p.move], 'projectile');
+  return three(data?.range === null ? 'wow' : 'wave');
+}

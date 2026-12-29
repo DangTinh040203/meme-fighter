@@ -53,7 +53,7 @@ test('hiệu ứng của mọi chiêu đều trỏ tới hình có thật và kh
     for (const [m, list] of Object.entries(skins[c].fx))
       for (const x of list) for (const n of x.sprites) expect(() => fxAt(n), `${c} ${m}`).not.toThrow();
 });
-test('nét vẽ chỉ phụ thuộc thời điểm, không số nào hỏng, không phủ màu cả màn hình quá lâu', () => {
+test('nét vẽ chỉ phụ thuộc thời điểm, không số nào hỏng, không phủ màu cả màn hình quá lâu', { timeout: 30_000 }, () => {
   for (const c of characterIds) {
     const paint = skins[c].paint?.airUlt,
       d = characters[c].moves.airUlt;

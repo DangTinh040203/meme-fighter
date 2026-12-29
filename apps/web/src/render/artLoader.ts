@@ -11,7 +11,19 @@ import type { SheetInfo } from './animation.ts';
 interface Art {
   key: string;
   url: string;
+  /** các trang sau của bộ hình; mọi trang nằm chung một texture, khung nào ở trang nào ghi trong `sheet.frames` */
+  more?: readonly string[];
   sheet?: SheetInfo;
+}
+const extra = import.meta.glob<string>('../art/*/page*.webp', { eager: true, query: '?url', import: 'default' });
+/** Trang thứ hai trở đi của một bộ hình: `art/<bộ>/page1.webp`, bản người 2 là `page1-p2.webp`. */
+export function morePages(set: string, mirror: boolean): string[] {
+  const list: string[] = [];
+  for (let n = 1; ; n++) {
+    const url = extra[`../art/${set}/page${n}${mirror ? '-p2' : ''}.webp`];
+    if (!url) return list;
+    list.push(url);
+  }
 }
 /** Mọi hình một trận cần, không trùng tên. */
 export function artFor(chars: readonly [CharacterId, CharacterId], stage: Stage): Art[] {
@@ -21,7 +33,13 @@ export function artFor(chars: readonly [CharacterId, CharacterId], stage: Stage)
       key = mirror ? `${char}-p2` : char,
       skin = skins[char],
       look = skin.looks[mirror ? 1 : 0];
-    all.push({ key, url: look.sprites, sheet: skin.art }, { key: `${key}-portrait`, url: look.portrait });
+    all.push(
+      { key, url: look.sprites, more: morePages(char, mirror), sheet: skin.art },
+      { key: `${key}-portrait`, url: look.portrait },
+    );
+    const form = skin.form;
+    if (form?.art && form.sprites)
+      all.push({ key: `${key}-form`, url: form.sprites[mirror ? 1 : 0], more: morePages(`${char}-form`, mirror), sheet: form.art });
     for (const [name, url] of Object.entries(skin.scenery)) all.push({ key: name, url });
   });
   all.push({ key: 'fx', url: fxSprites, sheet: fxSheet }, { key: 'fx-super', url: superSprites, sheet: superSheet });
@@ -43,22 +61,25 @@ function bitmapOf(url: string, webgl: boolean): Promise<ImageBitmap> {
 const isWebgl = (game: Phaser.Game): boolean => game.renderer.type === Phaser.WEBGL;
 /** Bắt đầu giải nén từ lúc hiện thẻ VS. */
 export function warmArt(game: Phaser.Game, list: readonly Art[]): void {
-  for (const a of list) if (!game.textures.exists(a.key)) void bitmapOf(a.url, isWebgl(game)).catch(() => undefined);
+  for (const a of list)
+    if (!game.textures.exists(a.key))
+      for (const url of [a.url, ...(a.more ?? [])]) void bitmapOf(url, isWebgl(game)).catch(() => undefined);
 }
 const nextFrame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
-/** Đưa hình lên card đồ hoạ, mỗi khung một tấm. */
+/** Đưa hình lên card đồ hoạ, mỗi khung một tấm. Bộ hình nhiều trang vẫn là một texture, nên nơi vẽ chỉ cần `setFrame`. */
 export async function installArt(game: Phaser.Game, list: readonly Art[]): Promise<void> {
   warmArt(game, list);
-  for (const { key, url, sheet } of list) {
+  for (const { key, url, more = [], sheet } of list) {
     if (game.textures.exists(key)) continue;
-    const bitmap = await bitmapOf(url, isWebgl(game));
+    const urls = [url, ...more],
+      pages = await Promise.all(urls.map((u) => bitmapOf(u, isWebgl(game))));
     await nextFrame();
     if (game.textures.exists(key)) continue;
-    const texture = game.textures.addImage(key, bitmap as unknown as HTMLImageElement);
-    bitmaps.delete(url);
+    const texture = game.textures.addImage(key, pages as unknown as HTMLImageElement);
+    for (const u of urls) bitmaps.delete(u);
     /** Ảnh đã xếp sát nhau: khai lại từng hình kèm lề đã cắt, để mọi hình vẫn chung một gốc toạ độ là chân nhân vật. */
-    sheet?.frames.forEach(([x, y, w, h, dx, dy], i) =>
-      texture?.add(i, 0, x!, y!, w!, h!)?.setTrim(sheet.cell.w, sheet.cell.h, dx!, dy!, w!, h!),
+    sheet?.frames.forEach(([x, y, w, h, dx, dy, page = 0], i) =>
+      texture?.add(i, page, x!, y!, w!, h!)?.setTrim(sheet.cell.w, sheet.cell.h, dx!, dy!, w!, h!),
     );
   }
 }

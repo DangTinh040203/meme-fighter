@@ -1,6 +1,6 @@
 import { characters } from '@meme/sim';
 import type { MoveId } from '@meme/sim';
-import type { Vec } from '../rig.ts';
+import type { Pose, Vec } from '../rig.ts';
 import { pic, sequence, strike } from './art.ts';
 import type { Cuts, PictureSource } from './art.ts';
 import data from './doge.cuts.json' with { type: 'json' };
@@ -22,6 +22,8 @@ const AIR: readonly (readonly [art: string, move?: Vec, rot?: number, scale?: nu
 ];
 /** tranh thứ `i` của chuỗi, nắn thêm một chút cho các khung khác nhau */
 const air = (i: number, move: Vec = [0, 0], rot = 0) => { const [art, at = [0, 0], turn = 0, scale = 1] = AIR[i]!; return pic(art, [at[0] + move[0], at[1] + move[1]], turn + rot, scale); };
+/** cả chuỗi vẽ sẵn, giữ nguyên hình; `lift`: khung nào đang nhún thì nhấc khỏi sàn */
+const all = <K extends string>(art: K, frames: readonly number[], lift: Readonly<Record<number, Vec>> = {}) => Object.fromEntries(frames.map((i) => [`${art}${i}`, pic(`${art}_${i}`, lift[i])])) as Record<`${K}${number}`, Pose>;
 export const source: PictureSource = {
   rig: { ink: '', line: 0, picture: true, limbs: {}, parts: { body: { at: [0, 0], z: 0, art: Object.fromEntries(Object.keys(cuts).map((k) => [k, { shape: '' }])) } } },
   poses: {
@@ -44,8 +46,9 @@ export const source: PictureSource = {
     bark0: pic('bark_0', [-4, 0]), bark1: pic('bark_1', [-8, 0], -3), bark2: pic('bark_2', [-2, 0]), bark3: pic('bark_3', [6, 0], 3, [1.06, 1]), bark4: pic('bark_4', [4, 0]), bark5: pic('bark_5', [0, 0]),
     zoom0: pic('dig', [-10, 0], 0, [0.9, 1.02]), zoom1: pic('zoom', [2, -7], -2, [1.14, 0.93]), zoom2: pic('run2', [2, -3], 5, [1.08, 0.97]), zoom3: pic('pant', [4, 0], 4),
     rocket0: pic('crouch', [0, 0], 0, [1.14, 0.78]), rocket1: pic('rocket', [0, -2], -5, [0.96, 1.08]), rocket2: pic('rocket', [0, -2], 5, [0.95, 1.1]), rocket3: pic('panic', [0, -2], 4),
-    ...six('downS', 'bat', [0, 1, 2, 3, 4, 5], 3, 26), swing: pic('batUp', [-6, 0], -14, [0.98, 1.05]), bonk2: pic('bonk', [4, 0], 20, [1.08, 0.94]), bonk3: pic('bonk', [0, 0], 3), bonkAir: hit('airS', 'bonk', [0, -2], 26),
+    swing: pic('batUp', [-6, 0], -14, [0.98, 1.05]), bonk2: pic('bonk', [4, 0], 20, [1.08, 0.94]), bonk3: pic('bonk', [0, 0], 3), bonkAir: hit('airS', 'bonk', [0, -2], 26),
     grab1: hit('throwJ', 'grab'), hug: pic('grab', [-3, 0], -6), lick1: pic('grab', [0, 0], 2, [1.03, 1]), lick2: pic('grab', [-2, 0], -9, [0.98, 1.03]), toss: pic('bowl', [0, 0], -14),
+    ...all('zoomies', [0, 1, 2, 3, 4, 5, 6, 7], { 1: [0, -5], 4: [4, -6], 6: [2, -5] }), ...all('decoy', [0, 1, 2, 3, 4, 5, 6, 7], { 3: [0, -4], 4: [0, -10], 5: [0, -6] }), ...all('snack', [0, 1, 2, 3, 4, 5, 6, 7]), ...all('power', [0, 1, 2, 3, 4]),
     shake1: pic('roar', [0, 0], -6, 1.03), shake2: pic('roar', [0, 0], 6, [1.08, 0.98]),
     // GỒNG
     gong0: pic('pant', [0, 0], 6), gong1: pic('flex', [0, 0], 0, [0.8, 0.86]), gong2: pic('flex', [0, 0], 0, [1.1, 1.06]),
@@ -69,9 +72,13 @@ export const source: PictureSource = {
     airJ: { startup: ['paddle0'], active: ['paddle1', 'paddle2'], recovery: ['paddle1', 'jumpDown'] },
     airJ2: { startup: ['loafUp'], active: ['loafDown'], recovery: ['loafDown', 'loafSat', 'jumpDown'] },
     neutralS: { startup: ['bark0', 'bark1', 'bark1', 'bark2'], active: ['bark3'], recovery: ['bark3', 'bark4', 'bark5', 'idle1'] },
-    forwardS: { startup: ['zoom0'], active: { poses: ['zoom1', 'zoom2'], each: 3 }, recovery: ['zoom3', 'zoom3', 'dizzy1', 'idle1'] },
+    forwardS: { startup: ['zoomies0', 'zoomies1', 'zoomies2'], active: ['zoomies3'], recovery: ['zoomies4', 'zoomies5', 'zoomies6', 'zoomies7'] },
+    extra: { startup: ['zoom0'], active: { poses: ['zoom1', 'zoom2'], each: 3 }, recovery: ['zoom3', 'zoom3', 'dizzy1', 'idle1'] },
     upS: { startup: ['rocket0'], active: { poses: ['rocket1', 'rocket2'], each: 2 }, recovery: ['rocket3', 'jumpDown', 'getUp'] },
-    downS: { startup: ['bat0', 'bat1', 'bat2'], active: ['bat3'], recovery: ['bat3', 'bat4', 'bat5', 'idle1'] },
+    downS: { startup: ['decoy0'], active: ['decoy1'], recovery: ['decoy3', 'decoy4', 'decoy5', 'decoy6', 'decoy7', 'decoy2'] },
+    support: { startup: ['snack0'], active: ['snack1'], recovery: ['snack2', 'snack1', 'snack3', 'snack2', 'snack3', 'snack4', 'snack5', 'snack6', 'snack7'] },
+    // từ khung 13 trở đi là hình của dạng cơ bắp (doge-form.ts)
+    transform: { startup: ['power0', 'power1', 'power2', 'power3'], active: ['power4'], recovery: ['power4'] },
     throwJ: { startup: ['jab0'], active: ['grab1'], recovery: ['grab1', 'jab2', 'idle1'], hold: ['hug', 'lick1', 'lick2', 'lick1', 'lick2', 'toss'], hit: ['toss', 'win1'],
       victim: [{ x: 30, y: 38, angle: 0 }, { x: 34, y: 38, angle: 8 }, { x: 33, y: 41, angle: 14 }, { x: 34, y: 38, angle: 8 }, { x: 33, y: 41, angle: 14 }, { x: 2, y: 112, angle: 70 }] },
     burst: { startup: ['guardLow'], active: ['shake2', 'shake1'], recovery: ['shake2', 'shake1', 'shake2', 'idle1'] },

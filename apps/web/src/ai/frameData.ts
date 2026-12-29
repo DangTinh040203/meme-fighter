@@ -1,4 +1,4 @@
-import { HOVER_RISE, PREJUMP_FRAMES, PX, findBehavior } from '@meme/sim';
+import { DECOY_FUSE, HOVER_RISE, PREJUMP_FRAMES, PX, findBehavior } from '@meme/sim';
 import type { CharacterDef, MoveDef, MoveId } from '@meme/sim';
 
 export interface Spot {
@@ -51,13 +51,14 @@ function fallingContact(
   }
   return 0;
 }
-/** actionFrame đầu tiên mà đòn chạm được người đứng ở `at` (khoảng cách cố định, hoặc vị trí theo khung); 0 = không chạm. `height`: người đánh đang cao chừng nào, chỉ dùng cho tuyệt chiêu trên không. */
+/** actionFrame đầu tiên mà đòn chạm được người đứng ở `at` (khoảng cách cố định, hoặc vị trí theo khung); 0 = không chạm. `height`: người đánh đang cao chừng nào, chỉ dùng cho tuyệt chiêu trên không. `caught`: người kia đang khựng vì trúng đòn, két bập họ ngay. */
 export function contactFrame(
   attacker: CharacterDef,
   id: MoveId,
   defender: CharacterDef,
   at: number | ((frame: number) => Spot),
   height = 0,
+  caught = false,
 ): number {
   const m = attacker.moves[id],
     half = (defender.stand.w * PX) / 2;
@@ -65,12 +66,25 @@ export function contactFrame(
   const grab = findBehavior(m, 'commandGrab'),
     field = findBehavior(m, 'multiHitField'),
     shot = findBehavior(m, 'projectile'),
-    dash = findBehavior(m, 'dash');
+    dash = findBehavior(m, 'dash'),
+    object = findBehavior(m, 'object');
   if (grab) {
     const o = spot(m.startup + 1);
     return o.y === 0 && o.gap >= 0 && o.gap <= grab.range ? m.startup + 1 : 0;
   }
   if (field) return field.from;
+  if (object) {
+    // vật đặt xuống ngay chỗ này: Doge giả bị chạm thì châm ngòi, két thì sập luôn
+    const lit = object.frame + (caught ? object.arm : object.wary) - 1,
+      hit = object.kind === 'decoy' ? lit + DECOY_FUSE : lit;
+    const inside = (n: number, zone: typeof object.touch): boolean => {
+      const o = spot(n),
+        x = (object.x + zone.x) * PX;
+      return x < o.gap + half && x + zone.w * PX > o.gap - half && o.y < (zone.y + zone.h) * PX;
+    };
+    if (object.kind === 'trap') return spot(lit).y === 0 && inside(lit, object.touch) ? lit : 0;
+    return inside(lit, object.touch) && inside(hit, object.blast) ? hit : 0;
+  }
   const landing = findBehavior(m, 'landing');
   if (landing) return fallingContact(attacker, m, landing.frame, defender, spot, height);
   if (shot) {

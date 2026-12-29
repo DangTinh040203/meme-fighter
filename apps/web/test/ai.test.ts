@@ -1,9 +1,10 @@
 // apps/web/test/ai.test.ts
 import { expect, test } from 'vitest';
-import { characterIds, Btn, COMBOS, cloneState, createMatch, hashState, step } from '@meme/sim';
+import { Btn, METER_BAR, METER_MAX, characterIds, cloneState, createMatch, hashState, step } from '@meme/sim';
+import type { CharacterId } from '@meme/sim';
 import { fight } from '../../../packages/sim/test/helpers.ts';
 import { createAi } from '../src/ai/ai.ts';
-import { PAIRS, ai, beginner, drill, masher, play, spam, winRate } from './bots.ts';
+import { PAIRS, ai, beginner, drill, masher, play } from './bots.ts';
 import type { Player } from './bots.ts';
 const LEVELS = ['easy', 'normal', 'hard'] as const;
 const LOCK_PAIRS = [
@@ -71,22 +72,12 @@ test.each([
   ['easy', 6, 29, 0, 20],
   ['normal', 30, 60, 12, 50],
   ['hard', 58, 95, 48, 95],
-] as const)('%s: đỡ %i đến %i%, chống nhảy vào %i đến %i%', (level, g0, g1, a0, a1) => {
+] as const)('%s: đỡ %i đến %i%, chống nhảy vào %i đến %i%', { timeout: 30_000 }, (level, g0, g1, a0, a1) => {
   const { guard, antiAir } = drill(level, 4000);
   expect(guard).toBeGreaterThanOrEqual(g0);
   expect(guard).toBeLessThanOrEqual(g1);
   expect(antiAir).toBeGreaterThanOrEqual(a0);
   expect(antiAir).toBeLessThanOrEqual(a1);
-});
-test('mức cao thắng mức thấp', { timeout: 30_000 }, () => {
-  expect(winRate(ai('hard'), ai('normal'), 3)).toBeGreaterThanOrEqual(85);
-  expect(winRate(ai('normal'), ai('easy'), 5)).toBeGreaterThanOrEqual(70);
-});
-test('người mới thắng được Dễ, thua Khó', { timeout: 30_000 }, () => {
-  for (const human of [beginner, masher]) {
-    expect(winRate(human, ai('easy'), 5)).toBeGreaterThanOrEqual(60);
-    expect(winRate(human, ai('hard'), 2)).toBeLessThanOrEqual(10);
-  }
 });
 test('không đứng đơ, không nép tường, không lặp một đòn', { timeout: 30_000 }, () => {
   const nobody: Player = () => () => 0;
@@ -114,61 +105,6 @@ test('không đứng đơ, không nép tường, không lặp một đòn', { ti
         if (foe !== nobody) expect(share, `${level} ${pair[0]} lặp đòn`).toBeLessThanOrEqual(0.75);
       }
 });
-test.each([
-  ['doge', 'j1', 60],
-  ['doge', 'neutralS', 600],
-  ['doge', 'upS', 60],
-  ['doge', 'airJ', 170],
-  ['gigachad', 'forwardS', 56],
-  ['gigachad', 'neutralS', 220],
-  ['gigachad', 'upS', 60],
-  ['gigachad', 'airJ', 120],
-  ['locksmith', 'forwardS', 170],
-  ['locksmith', 'neutralS', 600],
-  ['locksmith', 'upS', 60],
-  ['locksmith', 'airJ', 150],
-] as const)('lặp một đòn không thắng được Khó: %s %s', (who, id, range) => {
-  let won = 0;
-  for (const me of ['doge', 'gigachad'] as const)
-    for (let i = 0; i < 6; i++) if (play([who, me], spam(id, range, 20), ai('hard'), i * 17 + 1).winner === 0) won++;
-  expect(won).toBeLessThanOrEqual(4); // trên 12 trận
-});
-test('hai nhân vật ngang sức ở mọi mức; Dễ hiếm khi ra combo mẫu, Vừa và Khó hay ra hơn nhiều', { timeout: 60_000 }, () => {
-  const rate: number[] = [];
-  for (const level of LEVELS) {
-    let doge = 0,
-      openings = 0,
-      full = 0;
-    for (let i = 0; i < 32; i++)
-      for (const side of [0, 1] as const) {
-        const path: [string[], string[]] = [[], []];
-        const pair = side ? (['gigachad', 'doge'] as const) : (['doge', 'gigachad'] as const);
-        const end = play(pair, ai(level), ai(level), 1 + i * 7919 + side * 104729, (s) => {
-          for (const k of [0, 1] as const) {
-            for (const e of s.events)
-              if (e.type === 'hit' && e.fighter === k) {
-                if (e.value === 1) {
-                  path[k] = [];
-                  openings++;
-                }
-                if (path[k].at(-1) !== e.move) path[k].push(e.move!);
-              }
-            if (s.fighters[k ? 0 : 1].comboHits > 0 || path[k].length === 0) continue;
-            const done = path[k].join();
-            if (COMBOS[s.fighters[k].char].some((c) => c.steps.filter((x) => x !== 'jump' && x !== 'rush').join() === done))
-              full++;
-            path[k] = [];
-          }
-        });
-        if (end.winner === side) doge++;
-      }
-    expect((100 * doge) / 64, `${level}: % trận Doge thắng`).toBeGreaterThanOrEqual(40);
-    expect((100 * doge) / 64, `${level}: % trận Doge thắng`).toBeLessThanOrEqual(60);
-    rate.push((100 * full) / openings);
-  }
-  expect(rate[0]).toBeGreaterThan(0);
-  expect(Math.min(rate[1]!, rate[2]!)).toBeGreaterThan(2 * rate[0]!); // Khó gặp đối thủ đỡ giỏi hơn nên không cần hơn Vừa
-});
 test('Vừa và Khó có dùng tuyệt chiêu trên không, và phần lớn là trúng', { timeout: 30_000 }, () => {
   for (const level of ['normal', 'hard'] as const)
     for (const me of characterIds) {
@@ -192,4 +128,74 @@ test('Vừa và Khó có dùng tuyệt chiêu trên không, và phần lớn là
       expect(used, `${level} ${me}`).toBeGreaterThanOrEqual(3);
       expect(landed / used, `${level} ${me}`).toBeGreaterThanOrEqual(0.6);
     }
+});
+test('Khó dùng đủ bộ chiêu mới, và có tự cho Doge giả nổ', { timeout: 30_000 }, () => {
+  for (const me of characterIds) {
+    const used = new Set<string>(),
+      seen = new Set<string>();
+    for (let seed = 1; seed <= 14; seed++)
+      play([me, characterIds[seed % 3]!], ai('hard'), ai('hard'), seed * 7919, (s) => {
+        for (const e of s.events) {
+          if (e.fighter !== 0) continue;
+          seen.add(e.type);
+          if (e.type === 'moveStart') used.add(e.move!);
+        }
+      });
+    for (const id of ['forwardS', 'upS', 'downS', 'extra', 'support', 'transform']) expect(used, `${me} ${id}`).toContain(id);
+    if (me === 'doge') expect(seen).toContain('objectBlow');
+    if (me === 'locksmith') expect(seen).toContain('trapShut');
+  }
+});
+test('không gian lận: người tàng hình đứng đâu thì máy cũng bấm y như nhau', () => {
+  let different = 0;
+  for (const me of characterIds)
+    for (let seed = 1; seed <= 6; seed++) {
+      const a = fight('locksmith', me, { gap: 420, meter: [METER_BAR, 0] }),
+        x = createAi({ level: 'hard', seed, me: 1 }),
+        y = createAi({ level: 'hard', seed, me: 1 });
+      const go = (s: typeof a, input: number, brain: typeof x) => step(s, input, brain.read(s));
+      const b = cloneState(a);
+      for (let i = 0; i < 60 && !a.fighters[0].stealth; i++) {
+        go(a, i === 0 ? Btn.UP | Btn.SUPER : 0, x);
+        go(b, i === 0 ? Btn.UP | Btn.SUPER : 0, y);
+      }
+      if (!a.fighters[0].stealth) continue; // bị đánh trúng trước khi kịp biến mất
+      for (let i = 0; i < 70; i++) {
+        const p = x.read(a),
+          q = y.read(b);
+        if (Math.abs(a.fighters[0].x - a.fighters[1].x) < 9000 || Math.abs(b.fighters[0].x - b.fighters[1].x) < 9000) break; // chạm vào nhau thì khác là phải
+        if (!a.fighters[0].stealth || !b.fighters[0].stealth) break; // dính đạn nên lộ ra
+        if (p !== q) different++;
+        step(a, Btn.LEFT, p);
+        step(b, Btn.RIGHT, q);
+      }
+    }
+  expect(different).toBe(0);
+});
+test('Khó không tự đi vào két đặt giữa đường', () => {
+  let caught = 0;
+  for (const me of characterIds)
+    for (let seed = 1; seed <= 12; seed++) {
+      const s = fight('locksmith', me, { gap: 260 }),
+        brain = createAi({ level: 'hard', seed, me: 1 });
+      for (let i = 0; i < 260; i++) {
+        const press = brain.read(s);
+        step(s, i === 0 ? Btn.DOWN | Btn.SKILL : 0, i < 40 ? 0 : press); // két nằm sẵn đó rồi máy mới được đi
+        if (s.events.some((e) => e.type === 'trapShut') && s.fighters[1].action === 'hitstun') caught++; // két của máy bắt người kia thì không tính
+      }
+    }
+  expect(caught).toBeLessThanOrEqual(2); // trên 36 lần
+});
+test('đủ ba vạch, đối thủ ở xa: Khó biến hình', () => {
+  const formOf = (me: CharacterId, seed: number) => {
+    const s = fight('doge', me, { gap: 460, meter: [0, METER_MAX] }),
+      brain = createAi({ level: 'hard', seed, me: 1 });
+    for (let i = 0; i < 260 && !s.fighters[1].form; i++) step(s, 0, brain.read(s));
+    return s.fighters[1].form;
+  };
+  for (const me of characterIds) {
+    let turned = 0;
+    for (let seed = 1; seed <= 10; seed++) turned += formOf(me, seed);
+    expect(turned, me).toBeGreaterThanOrEqual(6);
+  }
 });

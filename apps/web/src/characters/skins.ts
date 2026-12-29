@@ -1,4 +1,5 @@
 import type { CharacterId, MoveId } from '@meme/sim';
+import { formArt } from './formArt.ts';
 import dogeArt from '../art/doge/animations.json' with { type: 'json' };
 import dogePortraitP2 from '../art/doge/portrait-p2.webp';
 import dogePortrait from '../art/doge/portrait.webp';
@@ -32,9 +33,9 @@ import { locksmithScene } from '../render/cinematics/locksmith.ts';
 import type { MakeCinematic } from '../render/cinematics/types.ts';
 import type { MoveFxTable } from '../render/moveFx.ts';
 import type { MovePaintTable } from '../render/movePaint.ts';
-import { dogeFx } from './dogeFx.ts';
+import { dogeFx, swoleFx } from './dogeFx.ts';
 import { gigachadFx } from './gigachadFx.ts';
-import { locksmithFx } from './locksmithFx.ts';
+import { dayJobFx, locksmithFx } from './locksmithFx.ts';
 export interface Look {
   color: number;
   sprites: string;
@@ -53,12 +54,34 @@ export interface Skin {
   /** tranh nền của cảnh đại chiêu: tên texture -> ảnh */
   scenery: Readonly<Record<string, string>>;
   looks: readonly [normal: Look, mirror: Look];
+  /** dạng biến hình (J + K); bỏ trống thì dùng lại hình thường */
+  form?: FormSkin;
+}
+/** Hình của dạng biến hình. `scale`: vẽ to hơn hình thường bao nhiêu lần. */
+export interface FormSkin {
+  art?: CharacterArt;
+  sprites?: readonly [normal: string, mirror: string];
+  fx?: Partial<MoveFxTable>;
+  scale?: number;
+  /** màu hào quang quanh người */
+  aura: number;
 }
 export const skins: Record<CharacterId, Skin> = {
   doge: {
     color: 0xe8a33d,
     hitWords: ['wow', 'such fight', 'very skill', 'much ouch', 'so rekt'],
-    moveWords: { airS: 'BONK!', airUlt: 'BONE RAIN!', j4: 'such bone', upS: 'much toasty', throwJ: 'very lick' },
+    moveWords: {
+      airS: 'BONK!',
+      airUlt: 'BONE RAIN!',
+      j4: 'such bone',
+      upS: 'much toasty',
+      throwJ: 'very lick',
+      forwardS: 'ZOOMIES!!!',
+      extra: 'much zoom',
+      downS: 'such copy, wow',
+      support: 'very snack',
+      transform: 'MUCH SWOLE!!!',
+    },
     winQuote: 'such win. very fighter. wow.',
     art: dogeArt,
     fx: dogeFx,
@@ -69,6 +92,7 @@ export const skins: Record<CharacterId, Skin> = {
       { color: 0xffc46b, sprites: dogeSprites, portrait: dogePortrait },
       { color: 0xb7aac9, sprites: dogeSpritesP2, portrait: dogePortraitP2 },
     ],
+    form: { ...formArt('doge'), fx: swoleFx, aura: 0xffb52e },
   },
   gigachad: {
     color: 0x9aa0a6,
@@ -81,7 +105,10 @@ export const skins: Record<CharacterId, Skin> = {
       airJ2: 'SLAM DUNK!',
       neutralS: 'BASS DROP!',
       forwardS: '3 SETS DONE',
-      upS: 'CHIN!!!',
+      upS: 'COME HERE.',
+      extra: 'CHIN!!!',
+      support: 'ON MY GRIND',
+      transform: 'ASCENDED!!!',
       airS: 'MARKET CRASH!',
       airUlt: 'SIGMA METEOR!',
       throwJ: 'LIGHT WEIGHT',
@@ -97,6 +124,7 @@ export const skins: Record<CharacterId, Skin> = {
       { color: 0x3f86e0, sprites: chadSprites, portrait: chadPortrait },
       { color: 0xe0483f, sprites: chadSpritesP2, portrait: chadPortraitP2 },
     ],
+    form: { ...formArt('gigachad'), scale: 1.25, aura: 0xfff1b8 },
   },
   locksmith: {
     color: 0xd13a40,
@@ -107,9 +135,12 @@ export const skins: Record<CharacterId, Skin> = {
       sweep: 'LOST MY KEY!',
       airJ2: 'KNOCK KNOCK!',
       neutralS: 'LOCKED!',
-      forwardS: 'SPECIAL DELIVERY!',
+      forwardS: 'BEHIND YOU!',
+      extra: 'CLICK!',
       upS: 'BREAK OUT!',
-      downS: 'CLICK!',
+      downS: 'GOTCHA!',
+      support: 'NOBODY HOME',
+      transform: 'CLOCKING IN!!!',
       throwJ: 'IN YOU GO!',
       airS: '200 KG!',
       ult: 'CRACKED IT!',
@@ -125,5 +156,6 @@ export const skins: Record<CharacterId, Skin> = {
       { color: 0xd13a40, sprites: lockSprites, portrait: lockPortrait },
       { color: 0x2563eb, sprites: lockSpritesP2, portrait: lockPortraitP2 },
     ],
+    form: { ...formArt('locksmith'), fx: dayJobFx, aura: 0x7fd4ff },
   },
 };

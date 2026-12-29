@@ -5,8 +5,9 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { poses, rig } from '../fx.ts';
 import { drawPose } from '../rig.ts';
+import { grid, keyGreen, lift } from '../cutout.ts';
 import { decode, measure, render } from '../sheet.ts';
-import { FRAMES, flat, huge, painted } from './effects.ts';
+import { FRAMES, drawn, huge, painted, props } from './effects.ts';
 
 const big = process.argv[2] === 'super', PX = big ? 2 : 3, root = fileURLToPath(new URL('../../../', import.meta.url)), from = process.env.ART_INPUT ?? `${root}art-input`, b64 = (p: Uint8Array) => Buffer.from(p.buffer, p.byteOffset, p.byteLength).toString('base64');
 /** l, t: mép trái, mép trên so với gốc toạ độ, px ảnh */
@@ -30,10 +31,17 @@ for (const [name, sheet, wide, origin, fix] of big ? huge : painted) {
     items.push({ name: `${name}${i + 1}`, data: b64(data), W, H, w: Math.ceil(W * k), h: Math.ceil(H * k), l: Math.round((c.l - cw / 2) * k), t: Math.round((c.t - oy) * k) });
   });
 }
-for (const name of big ? [] : flat) {
+for (const name of big ? [] : drawn) {
   const b = measure(rig, poses[name]!), l = Math.floor(b.left) - 1, t = Math.floor(-b.top) - 1, w = Math.ceil(b.right) + 1 - l, h = Math.ceil(-b.bottom) + 1 - t, img = render(drawPose(rig, poses[name]!), w * PX, h * PX, `${l} ${t} ${w} ${h}`), p = decode(img.asPng());
   const px = new Uint8Array(p.pixels); for (let i = 0; i < px.length; i += 4) { const a = px[i + 3]!; if (a && a < 255) for (const c of [0, 1, 2]) px[i + c] = Math.min(255, Math.round((px[i + c]! * 255) / a)); }
   items.push({ name, data: b64(px), W: w * PX, H: h * PX, w: w * PX, h: h * PX, l: l * PX, t: t * PX });
+}
+for (const { sheet, px, take } of big ? [] : props) {
+  const img = keyGreen(decode(readFileSync(`${from}/${sheet}.png`)), 'plain'), { list, label, ground } = grid(img, 4, 2), k = PX / px;
+  for (const [name, cell] of take) {
+    const q = list[cell]!, p = lift(img, label, q), w = Math.ceil(p.width * k), h = Math.ceil(p.height * k);
+    items.push({ name, data: b64(p.pixels), W: p.width, H: p.height, w, h, l: -Math.round(w / 2), t: Math.round((q.t - ground[Math.trunc(cell / 4)]!) * k) });
+  }
 }
 const side = big ? 4096 : 2048, spot = new Map<string, readonly [number, number]>(); let x = 0, y = 0, row = 0;
 for (const i of [...items].sort((a, b) => b.h - a.h)) { if (x + i.w + 2 > side) { x = 0; y += row; row = 0; } spot.set(i.name, [x + 1, y + 1]); x += i.w + 2; row = Math.max(row, i.h + 2); }

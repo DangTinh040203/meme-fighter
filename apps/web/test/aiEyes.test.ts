@@ -35,11 +35,10 @@ test('contactFrame khớp với luật đánh thật ở mọi khoảng cách', 
 test.each([
   ['doge', JUMP | RIGHT, 5],
   ['gigachad', JUMP | RIGHT, 5],
-  ['doge', RIGHT | SKILL, 1],
+  ['doge', DOWN | SKILL, 1],
   ['doge', UP | SKILL, 1],
   ['gigachad', UP | SKILL, 1],
   ['locksmith', JUMP | RIGHT, 5],
-  ['locksmith', RIGHT | SKILL, 1],
   ['locksmith', UP | SKILL, 1],
 ] as const)('predict: %s, phím %i, đoán đúng đường bay', (who, key, hold) => {
   const s = fight(who, 'doge', { gap: 500 });
@@ -61,6 +60,32 @@ test('Memory chỉ đưa ra hình ảnh cũ đúng delay khung', () => {
     if (i >= 15) expect([seen.x, dt]).toEqual([xs[i - 15], 15]);
     step(s, RIGHT, 0);
   }
+});
+test('người tàng hình: Memory chỉ còn nhớ chỗ thấy họ lần cuối, hiện ra thì lại thấy', () => {
+  const s = fight('locksmith', 'doge', { gap: 300, meter: [METER_BAR, 0] }),
+    m = new Memory(1, 0);
+  const x = s.fighters[0].x;
+  for (let i = 0; i < 80 && !s.fighters[0].stealth; i++) {
+    step(s, i === 0 ? UP | SUPER : 0, 0);
+    m.look(s);
+  }
+  expect(s.fighters[0].stealth).toBeGreaterThan(0);
+  for (let i = 0; i < 60; i++) {
+    step(s, RIGHT, 0);
+    expect(m.look(s).seen).toMatchObject({ hidden: true, x, vx: 0, action: 'idle', move: null });
+  }
+  expect(s.fighters[0].x).toBeGreaterThan(x + 10000);
+  step(s, 0, 0);
+  step(s, ATTACK, 0);
+  expect(m.look(s).seen).toMatchObject({ hidden: false, x: s.fighters[0].x, action: 'move' });
+});
+test('Memory thấy vật của đối thủ, không kể vật của mình', () => {
+  const s = fight('locksmith', 'doge', { gap: 300 }),
+    foe = new Memory(1, 0),
+    owner = new Memory(0, 0);
+  for (let i = 0; i < 12; i++) step(s, i === 0 ? DOWN | SKILL : 0, 0);
+  expect(foe.look(s).seen.objects).toEqual([{ kind: 'trap', x: s.objects[0]!.x, busy: false }]);
+  expect(owner.look(s).seen.objects).toEqual([]);
 });
 test('contactFrame của tuyệt chiêu trên không khớp với luật thật ở mọi độ cao và khoảng cách', () => {
   const wrong: string[] = [];

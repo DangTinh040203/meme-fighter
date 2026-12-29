@@ -24,3 +24,5 @@ export function fxAt(name: string): FxLook {
   if (!look) throw new Error(`fx không có "${name}"`);
   return look;
 }
+/** Hình này đã được vẽ chưa: thứ mới thêm vào có thể chưa có tranh, lúc đó vẽ tạm bằng nét. */
+export const hasFx = (name: string): boolean => looks.has(name);

@@ -1,5 +1,7 @@
-import { characters } from '@meme/sim';
+import { BUFFS, defOf } from '@meme/sim';
 import type { GameEvent, GameState, MoveId } from '@meme/sim';
+import { STATUS_COLOR } from './status.ts';
+const css = (c: number): string => `#${c.toString(16).padStart(6, '0')}`;
 /** Phần của `Skin` mà hiệu ứng cần: chữ bay khi trúng đòn. */
 interface Words {
   hitWords: readonly string[];
@@ -17,6 +19,14 @@ export const SPRITES = {
   shield: seq('shield', 6),
   dust: seq('dust', 6),
   kick: seq('dust', 6),
+  /** khói lúc biến mất và hiện ra, gốc ở bàn chân */
+  smoke: seq('smoke', 6),
+  /** Doge giả nổ, gốc ở giữa hình */
+  boom: seq('boom', 6),
+  kaboom: ['dogeKaboom'],
+  spit: seq('trapSpit', 3),
+  aura: seq('aura', 6),
+  ground: seq('ground', 6),
 } as const;
 export interface EffectSpec {
   kind: keyof typeof SPRITES | 'word' | 'flash';
@@ -38,6 +48,11 @@ export interface EffectSpec {
   flat?: number;
   /** máy quay chồm tới, xem shotAt */
   punch?: number;
+  /** chữ to cỡ này thay vì cỡ thường, và màu của nó */
+  size?: number;
+  color?: string;
+  /** nhuộm hình bằng màu này */
+  tint?: number;
 }
 /** Cú đánh vừa trúng nặng cỡ nào (1 nhẹ, 2 vừa, 3 nặng), từ phía nào, cao bao nhiêu. */
 export interface Impact {
@@ -47,11 +62,13 @@ export interface Impact {
   angle: number;
   /** nhịp giữa của đòn nhiều nhịp: chưa hiện chữ, để dành cho nhịp chốt */
   midway?: boolean;
+  /** do vật trên sàn gây ra: vật đó tự có chữ riêng */
+  prop?: boolean;
 }
 export function impactOf(s: Readonly<GameState>, e: GameEvent): Impact {
   const a = s.fighters[e.fighter],
     d = s.fighters[e.fighter === 0 ? 1 : 0],
-    m = e.move ? characters[a.char].moves[e.move] : null,
+    m = e.move ? defOf(a).moves[e.move] : null,
     w = m && (m.hitboxes.find((h) => a.actionFrame >= h.from && a.actionFrame <= h.to) ?? m.hitboxes[0]),
     field = m?.behaviors.find((b) => b.type === 'multiHitField'),
     last = !!m && m.hitboxes.length > 1 && w === m.hitboxes.at(-1), // nhịp chốt của đòn nhiều nhịp thì nổ to như cả đòn
@@ -63,23 +80,26 @@ export function impactOf(s: Readonly<GameState>, e: GameEvent): Impact {
   return {
     strength,
     dir,
-    up: Math.max(12, Math.min(characters[d.char].stand.h - 14, middle)),
+    up: Math.max(12, Math.min(defOf(d).stand.h - 14, middle)),
     midway: !!m && m.hitboxes.length > 1 && !last,
+    prop: !!m?.behaviors.some((b) => b.type === 'object'),
     angle: m?.launch ? -60 : e.move === 'airJ2' || e.move === 'airS' || e.move === 'airUlt' ? 40 : 0,
   };
 }
 const PLAIN: Impact = { strength: 3, dir: 1, up: 45, angle: 0 };
+/** nâng chữ lên trên các chữ vẽ sẵn của chính chiêu đó (POOF, so fake...) */
+const WORD_UP = 40;
 export const effectKey = (e: GameEvent): string => `${e.frame}:${e.type}:${e.fighter}:${e.move ?? '-'}`;
 export function effectsFor(e: GameEvent, pair: readonly [Words, Words], hit: Impact = PLAIN): EffectSpec[] {
   const at = { x: e.x, y: e.y },
     blow = { ...at, up: hit.up, side: -hit.dir * 8, dir: hit.dir, angle: hit.angle };
+  const own = e.move ? pair[e.fighter].moveWords?.[e.move] : undefined;
   const both = (x: Omit<EffectSpec, 'x' | 'y'>): EffectSpec[] =>
     ([1, -1] as const).map((dir) => ({ ...at, ...x, dir, side: -dir * 8 }));
   switch (e.type) {
     case 'hit': {
       const heavy = e.move !== 'j1' && e.move !== 'j2' && e.move !== 'j3' && e.move !== 'airJ';
-      const w = pair[e.fighter].hitWords,
-        own = e.move ? pair[e.fighter].moveWords?.[e.move] : undefined;
+      const w = pair[e.fighter].hitWords;
       const n = hit.strength;
       return [
         // mỗi cú một góc khác nhau cho đỡ lặp, nhưng luôn tính từ số khung nên tua lại vẫn y hệt
@@ -95,7 +115,7 @@ export function effectsFor(e: GameEvent, pair: readonly [Words, Words], hit: Imp
         { kind: 'streak', ...blow, frames: 8 + n * 2, scale: 0.3 + 0.15 * n, grow: 0.5 + 0.2 * n },
         ...(n > 1 ? [{ kind: 'chip' as const, ...blow, frames: 10 + n * 2, scale: 0.8 + 0.2 * n }] : []),
         ...(n > 2 ? [{ kind: 'ring' as const, ...blow, angle: 0, frames: 12, scale: 0.35, grow: 1.15 }] : []),
-        ...(heavy && !hit.midway ? [{ kind: 'word' as const, ...at, frames: 40, text: own ?? w[e.frame % w.length]! }] : []),
+        ...(heavy && !hit.midway && !hit.prop ? [{ kind: 'word' as const, ...at, frames: 40, text: own ?? w[e.frame % w.length]! }] : []),
       ];
     }
     case 'block':
@@ -144,6 +164,85 @@ export function effectsFor(e: GameEvent, pair: readonly [Words, Words], hit: Imp
       ];
     case 'cinematicHit':
       return [{ kind: 'smash', ...at, frames: 14, shake: 8, up: 45, scale: 1.1 }];
+    case 'objectSpawn':
+      return [
+        ...both({ kind: 'kick', frames: 14, scale: 1.1 }),
+        { kind: 'ring', ...at, frames: 12, scale: 0.25, grow: 0.8, flat: 0.3 },
+        ...(e.value === 0 ? [{ kind: 'word' as const, ...at, frames: 40, up: WORD_UP, text: own ?? 'COPY!' }] : []),
+      ];
+    case 'objectBlow':
+      return [
+        { kind: 'flash', ...at, frames: 4, shake: 7, punch: 1.2 },
+        { kind: 'boom', ...at, frames: 30, up: 42, scale: 1, grow: 1.35 },
+        { kind: 'ring', ...at, frames: 16, up: 40, scale: 0.4, grow: 2.4 },
+        { kind: 'ground', ...at, frames: 22, scale: 1.1 },
+        ...both({ kind: 'chip', frames: 20, up: 36, scale: 1.4 }),
+        ...both({ kind: 'kick', frames: 22, scale: 1.9 }),
+        { kind: 'kaboom', ...at, frames: 44, up: 96, scale: 0.5, grow: 1.15 },
+      ];
+    case 'objectGone':
+      return [
+        ...both({ kind: 'kick', frames: 14, scale: 1.2 }),
+        { kind: 'chip', ...at, frames: 14, up: 26, scale: 1 },
+        ...(e.value === 1
+          ? [
+              { kind: 'spit' as const, ...at, frames: 18, scale: 1.1 },
+              { kind: 'ring' as const, ...at, frames: 12, up: 20, scale: 0.3, grow: 1.1 },
+            ]
+          : []),
+      ];
+    case 'trapShut':
+      return [
+        { kind: 'smash', ...at, frames: 16, up: 24, scale: 0.9, shake: 6, punch: 1 },
+        { kind: 'ring', ...at, frames: 14, scale: 0.4, grow: 1.8, flat: 0.3 },
+        ...both({ kind: 'chip', frames: 16, up: 20, scale: 1.2 }),
+        { kind: 'word', ...at, frames: 48, text: own ?? 'GOTCHA!', size: 24 },
+      ];
+    case 'teleport':
+      return [
+        { kind: 'smoke', ...at, frames: 24, scale: 1, grow: 1.25 },
+        ...both({ kind: 'kick', frames: 16, scale: 1.3, tint: 0x6a5a86 }),
+        { kind: 'ring', ...at, frames: 10, up: 36, scale: e.value ? 1.2 : 0.5, grow: e.value ? 0.3 : 1.2 },
+        ...(e.value ? [{ kind: 'word' as const, ...at, frames: 34, up: WORD_UP, text: own ?? 'BEHIND YOU!' }] : []),
+      ];
+    case 'buff': {
+      const id = BUFFS[e.value] ?? 'haste',
+        color = STATUS_COLOR[id];
+      if (id === 'stealth')
+        return [
+          { kind: 'smoke', ...at, frames: 30, scale: 1.1, grow: 1.5 },
+          ...both({ kind: 'kick', frames: 22, scale: 1.6, tint: 0x6a5a86 }),
+          { kind: 'word', ...at, frames: 44, up: WORD_UP, text: own ?? 'GONE!', color: css(color) },
+        ];
+      return [
+        { kind: 'ring', ...at, frames: 16, up: 40, scale: 0.4, grow: 1.9, tint: color },
+        { kind: 'aura', ...at, frames: 24, scale: 1, grow: 1.25, tint: id === 'power' ? color : 0xffffff, shake: id === 'power' ? 5 : 0 },
+        ...both({ kind: 'kick', frames: 16, scale: 1.3 }),
+        { kind: 'word', ...at, frames: 44, up: WORD_UP, text: own ?? 'POWER UP!', color: css(color) },
+      ];
+    }
+    case 'reveal':
+      return [
+        { kind: 'smoke', ...at, frames: 16, scale: 0.9, grow: 1.1 },
+        { kind: 'ring', ...at, frames: 10, up: 40, scale: 1.3, grow: 0.3 },
+      ];
+    case 'transform':
+      return [
+        { kind: 'flash', ...at, frames: 10, punch: 1.8 },
+        { kind: 'aura', ...at, frames: 34, scale: 1.3, grow: 1.9, shake: 9 },
+        { kind: 'ring', ...at, frames: 20, up: 44, scale: 0.4, grow: 3.6 },
+        { kind: 'ring', ...at, frames: 26, scale: 0.4, grow: 3, flat: 0.22 },
+        { kind: 'ground', ...at, frames: 28, scale: 1.4 },
+        ...both({ kind: 'chip', frames: 26, up: 30, scale: 1.7 }),
+        ...both({ kind: 'kick', frames: 26, scale: 2.4 }),
+        { kind: 'word', ...at, frames: 70, text: own ?? 'POWER UP!', size: 38, color: '#ffb930' },
+      ];
+    case 'formEnd':
+      return [
+        { kind: 'smoke', ...at, frames: 24, scale: 1, grow: 1.3 },
+        ...both({ kind: 'kick', frames: 16, scale: 1.4 }),
+        { kind: 'word', ...at, frames: 36, text: 'phew...', size: 16, color: '#fff4dc' },
+      ];
     case 'ko':
       return [{ kind: 'flash', ...at, frames: 10, shake: 8, punch: 2 }];
     default:

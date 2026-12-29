@@ -8,7 +8,7 @@ import type { NamedClip } from '../tween.ts';
 
 /** px ảnh cho 1 px logic */
 export const PX = 4;
-/** tên dáng -> [x, y, rộng, cao] trong ảnh, rồi chỗ bàn chân [x, y] trong khung đó */
+/** tên dáng -> [x, y, rộng, cao] trong ảnh, chỗ bàn chân [x, y] trong khung đó, rồi số trang nếu không phải trang đầu */
 export type Cuts = Readonly<Record<string, readonly number[]>>;
 export type PictureSource = Omit<CharacterSource, 'p2' | 'portrait'>;
 export const pictureRig = (cuts: Cuts): Rig => ({ ink: '', line: 0, picture: true, limbs: {}, parts: { body: { at: [0, 0], z: 0, art: Object.fromEntries(Object.keys(cuts).map((k) => [k, { shape: '' }])) } } });
@@ -36,7 +36,7 @@ export function buildPictures(src: PictureSource, def: CharacterDef, cuts: Cuts)
   const room = 40, x = room + Math.max(...all.map((c) => c[4]!)), y = room + Math.max(...all.map((c) => c[5]!)), clip = (c: NamedClip): Clip => ({ poses: c.poses.map(at), ...(c.each && { each: c.each }), ...(c.out && { out: c.out.map(at) }) });
   const map = <K extends string, A, B>(o: Readonly<Record<K, A>>, f: (a: A) => B) => Object.fromEntries(Object.entries<A>(o).map(([k, v]) => [k, f(v)])) as Record<K, B>;
   return {
-    scale: PX, cell: { w: x + room + Math.max(...all.map((c) => c[2]! - c[4]!)), h: y + room + Math.max(...all.map((c) => c[3]! - c[5]!)), x, y }, poses: names, frames: all.map((c) => [c[0]!, c[1]!, c[2]!, c[3]!, x - c[4]!, y - c[5]!]),
+    scale: PX, cell: { w: x + room + Math.max(...all.map((c) => c[2]! - c[4]!)), h: y + room + Math.max(...all.map((c) => c[3]! - c[5]!)), x, y }, poses: names, frames: all.map((c) => [c[0]!, c[1]!, c[2]!, c[3]!, x - c[4]!, y - c[5]!, ...(c[6] ? [c[6]] : [])]),
     turns: names.map((k) => { const p = named.poses[k]!, { move = [0, 0], rot = 0, scale = 1 } = p.root ?? {}, [sx, sy] = typeof scale === 'number' ? [scale, scale] : scale; cutOf(cuts, p); return [used.indexOf(p.body!.art!), r3(move[0]), r3(move[1]), r3(rot), r3(sx), r3(sy)]; }),
     actions: map(named.actions, clip),
     moves: map(named.moves, (m) => ({ startup: clip(m.startup), active: clip(m.active), recovery: clip(m.recovery), ...(m.hold && { hold: clip(m.hold) }), ...(m.victim && { victim: m.victim }), ...(m.hit && { hit: clip(m.hit) }) })),

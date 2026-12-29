@@ -6,16 +6,19 @@ import {
   KNOCKDOWN_FRAMES,
   LENIENCY_FRAMES,
   METER_BAR,
-  METER_MAX,
   PX,
   STAGE_LEFT,
   STAGE_RIGHT,
-  characters,
+  costOf,
+  defFor,
+  defOf,
   findBehavior,
   isActionable,
   landedAll,
+  runOf,
   stepKeys,
   stepReady,
+  strikes,
 } from '@meme/sim';
 import type { Combo, ComboStep, FighterState, GameState, InputFrame, MoveId, PlayerIndex } from '@meme/sim';
 import type { InputSource } from '../input/keyboard.ts';
@@ -24,7 +27,7 @@ import type { Spot } from './frameData.ts';
 import { Memory, predict } from './memory.ts';
 import type { Seen } from './memory.ts';
 import { CHARS, LEVELS } from './params.ts';
-import type { AiLevel } from './params.ts';
+import type { AiLevel, View } from './params.ts';
 export type { AiLevel } from './params.ts';
 
 const KEYS: Record<MoveId, InputFrame> = {
@@ -47,6 +50,9 @@ const KEYS: Record<MoveId, InputFrame> = {
   ult: Btn.SUPER,
   airUlt: Btn.SUPER,
   super: Btn.DOWN | Btn.SUPER,
+  extra: Btn.SKILL,
+  support: Btn.UP | Btn.SUPER,
+  transform: Btn.ATTACK | Btn.JUMP,
 };
 const BUTTONS = Btn.ATTACK | Btn.JUMP | Btn.SKILL | Btn.DASH | Btn.SUPER | Btn.BURST;
 const GROUND: readonly MoveId[] = ['j1', 'launch', 'sweep', 'neutralS', 'forwardS', 'upS', 'downS'];
@@ -55,6 +61,10 @@ const HOLD = 10; // giữ một hướng ít nhất 10 khung, không thì rung �
 const CORNER = 80 * PX; // không tự lùi vào 80 px sát tường
 const PATIENCE = 90; // đứng hoặc ngồi yên tối đa 90 khung
 const REPEAT = 3; // không mở màn quá 3 lần liền bằng cùng một đòn
+const BLAST = 72 * PX; // Doge giả nổ tới chừng này kể từ tâm nó tới tâm đối thủ
+const HAZARD = 50 * PX; // tâm mình vào gần hơn chừng này là chạm phải Doge giả hoặc két
+const BLINK = 20; // từ lúc bấm hiện ra sau lưng tới lúc đòn thứ hai chạm
+const HELPLESS: readonly string[] = ['hitstun', 'blockstun', 'dizzy', 'falling', 'knockdown', 'grabbed', 'ko'];
 
 /** Đang ở đúng bước này của combo mẫu. Áp sát xong rồi bấm J thì ra dashJ hoặc j1 tuỳ khoảng cách, coi như một. */
 const doing = (f: FighterState, step: ComboStep): boolean =>
@@ -88,7 +98,8 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
   };
   const chance = (percent: number): boolean => random(100) < percent;
 
-  let lastFrame = -1,
+  let lastPhase: GameState['phase'] = 'intro',
+    lastFrame = -1,
     lastOut: InputFrame = 0,
     before: Seen | null = null;
   let guardNext = chance(p.guard),
@@ -103,11 +114,16 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
     wasHit = false,
     shotId = 0,
     guardShot = false,
-    hopShot = false;
+    hopShot = false,
+    blinkShot = false,
+    blinkNow = false,
+    blowNow = false,
+    inBlast = false;
   let running: MoveId | null = null,
     length = 0,
     sure = false,
     touchedAt = -1; // chuỗi đòn đang đánh
+  const strung = new Set<MoveId>(); // các đòn đã dùng trong chuỗi: đòn nặng hay chiêu dùng lại là đối thủ ngã luôn
   let route: Combo | null = null,
     stage = 0; // combo mẫu đang theo, và đang ở bước thứ mấy
   let last: MoveId | null = null,
@@ -120,6 +136,9 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
     jumpKeys: InputFrame = 0,
     walk: InputFrame = 0,
     walkUntil = 0;
+  let guess: InputFrame = 0,
+    guessUntil = 0; // đối thủ tàng hình: đoán mò
+  let saving = chance(p.tricks); // hiệp này để dành nộ mà biến hình, không tiêu lẻ
 
   /** Một lần tung cho mỗi đòn, mỗi cú nhảy, mỗi viên đạn của đối thủ, vào lúc nhìn thấy nó. */
   function roll(seen: Seen): void {
@@ -131,12 +150,14 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
       guardNext = chance(p.guard);
       punishNow = chance(p.punish);
       hopNow = chance(p.hop);
+      blinkNow = chance(p.tricks / 2);
     }
     const shot = seen.shots[0];
     if (shot && shot.id !== shotId) {
       shotId = shot.id;
       guardShot = guardNow;
       hopShot = hopNow;
+      blinkShot = blinkNow;
     }
     if (seen.action === 'prejump' && before?.action !== 'prejump') antiAirNow = chance(p.antiAir);
     before = seen;
@@ -144,8 +165,8 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
 
   function decide(s: Readonly<GameState>, seen: Seen, dt: number): InputFrame {
     const self = s.fighters[me],
-      mine = characters[self.char],
-      their = characters[s.fighters[foe].char],
+      mine = defOf(self),
+      their = defFor(s.fighters[foe].char, seen.form),
       plan = CHARS[self.char];
     const path = predict(seen, their, dt + LOOK),
       at = (n: number) => path[Math.min(dt + n, dt + LOOK)]!,
@@ -155,22 +176,42 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
     const toward = side === 1 ? Btn.RIGHT : Btn.LEFT,
       back = side === 1 ? Btn.LEFT : Btn.RIGHT,
       guard = toward | Btn.DOWN; // đỡ thì phải quay mặt về đối thủ
-    const foeAt = (n: number): Spot => ({ gap: (at(n).x - self.x) * side, y: at(n).y });
+    const foeAt = (n: number): Spot => ({
+      gap: (at(n).x - self.x) * side,
+      y: at(n).y,
+    });
     const theirMove = seen.action === 'move' && seen.move ? their.moves[seen.move] : null,
       theirFrame = seen.actionFrame + dt;
     const jumping = (seen.y > 0 || seen.action === 'prejump') && (!theirMove || seen.move === 'airJ' || seen.move === 'airJ2');
-    const attacking = theirMove !== null && theirFrame <= lastActive(theirMove);
+    const attacking =
+      theirMove !== null && (strikes(theirMove) || !!findBehavior(theirMove, 'counter')) && theirFrame <= lastActive(theirMove);
+    const inForm = self.form === 1,
+      own = s.objects.find((o) => o.owner === me);
+    /** Bẫy hoặc Doge giả của họ chắn giữa hai người, tính từ chỗ mình; vô cực = đường trống. */
+    const block = seen.objects.reduce((min, o) => {
+      const d = (o.x - self.x) * side;
+      return !o.busy && d > 0 && d < Math.max(gap, HAZARD) + HAZARD ? Math.min(min, d) : min;
+    }, Infinity);
 
     const tired = (id: MoveId): boolean => id === last && repeats >= REPEAT;
-    const usable = (id: MoveId): boolean =>
-      id === 'super'
-        ? self.meter >= METER_MAX
-        : id === 'ult' || id === 'airUlt'
-          ? self.meter >= METER_BAR && ultNow
-          : !findBehavior(mine.moves[id], 'projectile') || !s.projectiles.some((q) => q.owner === me);
+    const chasing = !!mine.moves.forwardS.whenBuffed && self[mine.moves.forwardS.whenBuffed] > 0; // Zoomies: hướng + U ra luôn đòn thứ hai
+    // để dành cho đủ ba vạch; sắp hết máu thì có gì xài nấy
+    const thrifty = saving && !inForm && self.hp * 100 > mine.maxHp * 30;
+    const usable = (id: MoveId): boolean => {
+      const m = mine.moves[id];
+      if (self.meter < costOf(id) || self.stamina < (m.stamina ?? 0)) return false;
+      if ((id === 'ult' || id === 'airUlt') && (!ultNow || thrifty)) return false;
+      if ((id === 'super' || (id === 'support' && self.hp * 2 > mine.maxHp)) && thrifty) return false;
+      if (id === 'extra') return chasing || (self.move !== null && stepReady(s, me, self.move, 'extra'));
+      if (id === 'forwardS' && chasing) return false;
+      // Doge giả còn đó thì S + U là cho nổ, không phải ra chiêu
+      if (id === 'downS' && own && (own.kind === 'decoy' || findBehavior(m, 'object'))) return false;
+      return !findBehavior(m, 'projectile') || !s.projectiles.some((q) => q.owner === me);
+    };
     const fresh = (keys: InputFrame): InputFrame => (keys & BUTTONS & self.input ? keys & ~BUTTONS : keys); // nút còn đang giữ thì nhả ra trước đã
     const press = (id: MoveId): InputFrame => {
-      const keys = KEYS[id] | (id === 'forwardS' || id === 'throwJ' ? toward : 0);
+      const followUp = id === 'extra' && self.move !== null && stepReady(s, me, self.move, 'extra');
+      const keys = KEYS[id] | (id === 'forwardS' || id === 'throwJ' || (id === 'extra' && !followUp) ? toward : 0);
       return fresh(keys);
     };
     const start = (id: MoveId, certain: boolean): InputFrame => {
@@ -187,12 +228,23 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
       thinkAt = 0;
       stage = 0;
       route = null;
+      strung.clear();
+      strung.add(id);
       if (chance(p.route)) {
         const cornered = Math.min(here.x - STAGE_LEFT, STAGE_RIGHT - here.x) < 60 * PX;
         const known = COMBOS[self.char].filter(
-          (c) => c.steps[0] === id && self.meter >= c.bars * METER_BAR && (!c.corner || cornered),
+          (c) =>
+            c.steps[0] === id &&
+            self.meter >= c.bars * METER_BAR &&
+            !(thrifty && c.bars > 0) &&
+            (!c.corner || cornered) &&
+            (!c.form || inForm) &&
+            !(chasing && c.steps.includes('forwardS')) && // đang Zoomies thì hướng + U không ra Zoomies nữa
+            !(own && c.steps.includes('downS')),
         );
-        route = known[random(Math.max(1, known.length))] ?? null;
+        const special = inForm ? known.filter((c) => c.form) : []; // đang biến hình thì ưu tiên combo của dạng đó
+        const list = special.length && chance(65) ? special : known;
+        route = list[random(Math.max(1, list.length))] ?? null;
       }
       return press(id);
     };
@@ -227,6 +279,31 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
       return fresh(jumpKeys);
     };
 
+    const down =
+      seen.action === 'falling' ||
+      seen.action === 'grabbed' ||
+      (seen.action === 'hitstun' && here.y > 0) ||
+      (seen.action === 'knockdown' && theirFrame < KNOCKDOWN_FRAMES - 6);
+    const teleports = !!findBehavior(mine.moves.forwardS, 'teleport'),
+      run = runOf(self);
+    /** Đối thủ tàng hình: chỉ biết chỗ thấy họ lần cuối, nên đoán là họ đang tới, thủ, nhảy, hay vung bừa. */
+    const grope = (): InputFrame => {
+      if (s.frame < guessUntil) return guess;
+      const k = random(100);
+      guessUntil = s.frame + 14 + random(20);
+      guess = k < 45 ? guard : k < 58 ? toward : k < 70 ? back : 0;
+      if (k >= 70 && k < 80) return jump(chance(50) ? toward : back);
+      if (k >= 80 && k < 90) return start(chance(50) ? 'sweep' : 'j1', false);
+      if (k >= 90 && usable('neutralS')) return start('neutralS', false);
+      return guess;
+    };
+    /** Đường tới đối thủ có bẫy: bắn cho vỡ, nhảy qua, không được thì đứng ngoài. */
+    const around = (keys: InputFrame): InputFrame => {
+      if (keys !== toward || block > HAZARD + 14 * PX) return keys;
+      if (findBehavior(mine.moves.neutralS, 'projectile') && usable('neutralS') && ready(self)) return start('neutralS', false);
+      return block + HAZARD < mine.jumpVx * 34 && !attacking ? jump(toward) : block < HAZARD ? back : 0;
+    };
+
     // 1. đang làm dở
     const hurt = self.action === 'hitstun' || self.action === 'falling';
     if (hurt && !wasHit) {
@@ -238,6 +315,11 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
       return press('burst');
     if (self.action === 'knockdown' && riseNow && self.actionFrame > p.delay) return fresh(Btn.DASH);
     if (hurt) route = null;
+    // Doge giả của mình: đối thủ đứng cạnh mà chưa chạm thì tự cho nổ
+    const beside = own?.kind === 'decoy' && !own.fuse && !seen.hidden && Math.abs(here.x - own.x) < BLAST && here.y < 90 * PX;
+    if (beside && !inBlast) blowNow = chance(Math.min(100, p.tricks + 30));
+    inBlast = beside;
+    if (beside && blowNow && !down && !HELPLESS.includes(self.action) && !route) return fresh(Btn.DOWN | Btn.SKILL);
     const planned = follow();
     if (planned !== null) return planned;
     if (self.action === 'prejump') return jumpKeys;
@@ -264,27 +346,40 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
         ? press('airJ')
         : hold;
     }
-    if (self.action === 'dash') return gap < 62 * PX ? press('dashJ') : 0;
+    if (self.action === 'dash') return gap < 62 * PX && !seen.hidden ? press('dashJ') : 0;
     if (!ready(self)) {
       if (self.action !== 'move' || self.y > 0) return guardNext || (attacking && guardNow) ? guard : 0;
       if (self.move !== running) {
         running = self.move;
+        if (running) strung.add(running);
         length++;
         touchedAt = -1;
+      }
+      // đòn thứ hai của chiêu không gây đau. Hiện ra sau lưng thì đánh luôn; Zoomies thì chỉ lao khi họ không đỡ được
+      if (self.contact === 'none' && !strikes(mine.moves[self.move!]) && usable('extra')) {
+        const exposed = teleports || seen.action === 'hitstun' || (theirMove !== null && !attacking);
+        return exposed && !down && p.combo > 1 && contactFrame(mine, 'extra', their, foeAt) > 0 ? press('extra') : 0;
       }
       if (self.contact !== 'none' && length < p.combo) {
         if (touchedAt < 0) touchedAt = s.frame;
         const landed = s.frame - p.delay >= touchedAt && seen.action === 'hitstun',
-          apart = gap + (mine.moves[running!].pushHit + 4) * PX;
+          pull = mine.moves[running!].pullTo,
+          apart = pull === undefined ? gap + (mine.moves[running!].pushHit + 4) * PX : Math.min(gap, (pull + 8) * PX);
         const next =
           sure || landed
-            ? plan.follow[running!]?.find((id) => usable(id) && contactFrame(mine, id, their, apart) > 0)
+            ? plan.follow[running!]?.find(
+                (id) =>
+                  usable(id) &&
+                  (!strung.has(id) || mine.moves[id].kind === 'light') &&
+                  contactFrame(mine, id, their, apart, 0, landed) > 0,
+              )
             : undefined;
         if (next) return press(next);
         if (running === 'launch' && landed) return jump(toward);
       }
       return guardNext && self.actionFrame > LENIENCY_FRAMES + 1 ? guard : 0;
     }
+    if (seen.hidden) return grope();
     // 2. đòn đang tới
     let open = false;
     if (attacking && findBehavior(theirMove, 'counter')) return 0;
@@ -297,7 +392,13 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
       if (guardNow) return theirMove.guard === 'unblockable' ? jump(back) : guard;
       open = true;
     }
-    const flights = seen.shots.map((q) => ({ ...q, flown: dt, guard: guardShot, hop: hopShot }));
+    const flights = seen.shots.map((q) => ({
+      ...q,
+      flown: dt,
+      guard: guardShot,
+      hop: hopShot,
+      blink: blinkShot,
+    }));
     const thrown = findBehavior(theirMove, 'projectile');
     if (thrown && flights.length === 0)
       flights.push({
@@ -309,6 +410,7 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
         flown: theirFrame - thrown.frame,
         guard: guardNow,
         hop: hopNow,
+        blink: blinkNow,
       });
     let incoming = false;
     for (const q of flights) {
@@ -318,11 +420,19 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
       const arrives = Math.trunc(distance / shot.speed) + Math.max(0, -q.flown);
       if (arrives < -8 || distance > q.left - flown) continue;
       incoming = true;
+      if (q.blink && teleports && usable('forwardS') && gap > 110 * PX && arrives > 9) return start('forwardS', true); // hiện ra sau lưng người vừa ném
       const lead = framesToRise(mine, (shot.box.y + shot.box.h) * PX);
       if (q.hop && arrives >= lead && arrives <= lead + 8) return jump(toward);
       if (arrives > 6) continue;
       if (q.guard) return guard;
       open = true;
+    }
+    // két đặt ngay dưới chân: bước ra trước khi nó há miệng xong
+    const under = seen.objects.find((q) => q.kind === 'trap' && !q.busy && Math.abs(q.x - self.x) < HAZARD);
+    if (under && !open) {
+      const out = under.x === self.x ? back : under.x > self.x ? Btn.LEFT : Btn.RIGHT;
+      const walled = out === Btn.LEFT ? self.x - STAGE_LEFT < HAZARD : STAGE_RIGHT - self.x < HAZARD;
+      return walled ? jump(out === Btn.LEFT ? Btn.RIGHT : Btn.LEFT) : out;
     }
     // 3. đối thủ nhảy vào
     if (jumping) {
@@ -334,51 +444,77 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
       if (onMe && guardNext) return guard;
     }
     // 4. đối thủ không đỡ được
-    const free = seen.action === 'hitstun' ? seen.stun - dt : theirMove && !attacking ? seen.moveEnd - theirFrame : 0;
+    const free =
+      seen.action === 'hitstun'
+        ? seen.stun - dt
+        : theirMove && !attacking && seen.move !== 'transform' // đang biến hình thì không đánh trúng được
+          ? seen.moveEnd - theirFrame
+          : 0;
     if (free > 0 && !incoming && (punishNow || (seen.action === 'hitstun' && p.combo > 1))) {
       const touching = (mine.push.w + their.push.w) * (PX / 2);
+      const ahead = (w: number, n: number): Spot => {
+        const f = foeAt(w + n);
+        return { gap: Math.max(Math.min(touching, f.gap), f.gap - w * run), y: f.y };
+      };
       for (const grounded of here.y > 0 ? [true, false] : [true])
         for (const id of plan.punish)
-          if (usable(id) && !(id === 'neutralS' && tired(id)))
+          if (usable(id) && !(id === 'neutralS' && tired(id)) && (block > gap || findBehavior(mine.moves[id], 'projectile')))
             for (let w = 0; w < free; w++) {
               const shot = findBehavior(mine.moves[id], 'projectile');
-              const hit = shot
-                ? shot.frame
-                : contactFrame(mine, id, their, (n) => {
-                    const f = foeAt(w + n);
-                    return { gap: Math.max(Math.min(touching, f.gap), f.gap - w * mine.run), y: f.y };
-                  });
+              const hit = shot ? shot.frame : contactFrame(mine, id, their, (n) => ahead(w, n), 0, seen.action === 'hitstun');
               if (hit > 0 && w + hit <= free && (!grounded || at(w + hit).y === 0))
-                return w === 0 ? start(id, true) : gap > touching + mine.run ? toward : 0;
+                return w === 0 ? start(id, true) : gap > touching + run ? toward : 0;
             }
+      // xa quá không với tới: hiện ra sau lưng họ
+      if (teleports && blinkNow && usable('forwardS') && gap > 100 * PX && here.y === 0 && free > BLINK)
+        return start('forwardS', true);
     }
     // 5. tự quyết định
     const shell = seen.action === 'guard' && gap <= 42 * PX && !jumping; // đối thủ thủ lì thì vật
-    const down =
-      seen.action === 'falling' ||
-      seen.action === 'grabbed' ||
-      (seen.action === 'hitstun' && here.y > 0) ||
-      (seen.action === 'knockdown' && theirFrame < KNOCKDOWN_FRAMES - 6);
     const room = side === 1 ? self.x - STAGE_LEFT : STAGE_RIGHT - self.x;
     const bored = still >= PATIENCE;
     if (s.frame >= thinkAt || bored) {
       thinkAt = s.frame + p.think[0] + random(p.think[1] - p.think[0] + 1);
       stepIn = chance(p.step);
       sway = random(3);
-      giveGround = chance(60);
+      giveGround = chance(60) && !inForm && self.stealth === 0;
       if (room < CORNER && !jumping && gap < mine.jumpVx * 36 && chance(down ? 60 : 30)) return jump(toward);
+      if (!incoming && !(jumping && gap < 200 * PX) && chance(p.tricks)) {
+        const v: View = {
+          gap: gap / PX,
+          hp: (100 * self.hp) / mine.maxHp,
+          bars: Math.trunc(self.meter / METER_BAR),
+          down,
+          coming: seen.vx * side < 0,
+          form: inForm,
+          haste: self.haste > 0,
+          power: self.power > 0,
+          stealth: self.stealth > 0,
+          placed: own !== undefined,
+        };
+        const trick = plan.tricks.find(([id, percent, when]) => when(v) && usable(id) && chance(percent));
+        if (trick) {
+          if (trick[0] === 'transform') saving = chance(p.tricks);
+          return start(trick[0], false);
+        }
+      }
       if (!down && !jumping) {
         if (shell && chance(p.punish)) return start('throwJ', true);
         if (usable('ult') && contactFrame(mine, 'ult', their, foeAt) > 0 && gap > 60 * PX && chance(p.super))
           return start('ult', false);
         if (usable('super') && contactFrame(mine, 'super', their, foeAt) > 0 && chance(p.super)) return start('super', true);
-        if (bored || chance((p.attack * (plan.zeal?.[o.level] ?? 100)) / 100)) {
+        const eager = inForm || self.stealth > 0 || self.haste > 0 || self.power > 0 ? 160 : 100; // tác dụng sắp hết: tranh thủ
+        if (bored || chance((p.attack * (plan.zeal?.[o.level] ?? 100) * eager) / 10_000)) {
           const list = plan.openers.filter(
             ([id, from, to]) =>
               gap >= from * PX &&
               gap <= to * PX &&
               (id === 'jump' ||
-                (id === 'dash' ? self.stamina >= 2 * APPROACH_COST : id === 'wait' ? !bored : usable(id) && !tired(id))) &&
+                (id === 'dash'
+                  ? self.stamina >= 2 * APPROACH_COST && block > gap
+                  : id === 'wait'
+                    ? !bored && !inForm
+                    : usable(id) && !tired(id) && (id !== 'extra' || block > gap))) &&
               (!incoming || id === 'neutralS' || id === 'wait'),
           );
           let pick = random(
@@ -398,19 +534,26 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
       }
     }
     // 6. giữ khoảng cách và thế thủ
-    if (bored) return toward;
-    const near = tired('neutralS') ? 0 : plan.near * PX,
-      far = tired('neutralS') ? Math.min(80, plan.far) * PX : plan.far * PX;
+    if (bored) return around(toward);
+    const close = tired('neutralS') || inForm || self.stealth > 0, // đang mạnh thì ép sát
+      lure = own?.kind === 'trap' && !own.fuse && own.left > 200 && !inForm; // két đang há miệng: đứng sau nó mà dụ
+    const near = close ? 0 : lure ? 150 * PX : plan.near * PX,
+      far = close ? Math.min(80, plan.far) * PX : lure ? Math.max(300, plan.far) * PX : plan.far * PX;
     const want = gap > far || (room < CORNER && gap > near) ? toward : gap < near && room > CORNER && giveGround ? back : 0;
     const unseen =
       !down &&
       free <= 6 &&
       GROUND.some((id) => {
-        const c = their.moves[id].guard === 'unblockable' ? 0 : contactFrame(their, id, mine, Math.max(0, gap - 4 * PX));
+        const m = their.moves[id];
+        // chiêu hút với quá xa, tính vào thì đứng thủ cả trận
+        const c =
+          m.guard === 'unblockable' || m.pullTo !== undefined || !strikes(m)
+            ? 0
+            : contactFrame(their, id, mine, Math.max(0, gap - 4 * PX));
         return c > 0 && c < p.delay + 2;
       });
     const face = self.facing === side ? 0 : toward;
-    const go =
+    const go = around(
       unseen && guardNext && !open && self.stamina > 150
         ? want === toward && stepIn
           ? toward
@@ -421,7 +564,8 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
             ? toward
             : sway === 1 && !unseen && room > CORNER
               ? back
-              : face;
+              : face,
+    );
     if (go !== walk && go !== guard && s.frame < walkUntil) return walk === back && unseen ? face : walk;
     if (go !== walk) {
       walk = go;
@@ -437,7 +581,11 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
         self = s.fighters[me];
       roll(seen);
       still = s.phase === 'fight' && (self.action === 'idle' || self.action === 'guard') ? still + 1 : 0;
-      if (s.phase !== 'fight') thinkAt = s.frame + 1 + random(p.think[1]);
+      if (s.phase !== 'fight') {
+        thinkAt = s.frame + 1 + random(p.think[1]);
+        if (lastPhase === 'fight') saving = chance(p.tricks);
+      }
+      lastPhase = s.phase;
       lastFrame = s.frame;
       lastOut = s.phase === 'fight' ? decide(s, seen, dt) : 0;
       return lastOut;

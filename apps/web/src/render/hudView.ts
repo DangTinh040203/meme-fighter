@@ -1,12 +1,14 @@
 import Phaser from 'phaser';
-import { characters } from '@meme/sim';
 import { VIEW } from './coords.ts';
 import { easeOut } from './motion.ts';
 import type { Shot } from './motion.ts';
 import { skins } from '../characters/skins.ts';
 import { lookOf } from './animation.ts';
 import type { GameState } from '@meme/sim';
+import { nameOf } from './forms.ts';
 import type { HudView } from './hudModel.ts';
+import { statusIcons } from './status.ts';
+import { drawIcon } from './statusIcons.ts';
 export const HUD_FONT = '"Lilita One"';
 const INK = 0x1b1030,
   EMPTY = 0x43233f,
@@ -172,7 +174,19 @@ export class HudDraw {
         .setPosition(fx + FACE.size / 2 + shake, FACE.y);
       face.setTint(hp <= 0 ? 0x777788 : 0xffffff);
       top.lineStyle(2.5, INK, 1).strokeRoundedRect(fx, FACE.y, FACE.size, FACE.size, 5);
-      this.#names[i]!.setText(characters[s.fighters[i].char].name.toUpperCase()).setColor(css(mix(look.color, 0xffffff, 0.35)));
+      const f = s.fighters[i],
+        aura = skins[f.char].form?.aura ?? MANGO,
+        name = this.#names[i]!;
+      const called = nameOf(f).toUpperCase();
+      // chữ trong Phaser vẽ lại từ đầu mỗi lần đổi, nên chỉ đổi khi cần
+      if (name.text !== called || !name.getData('look')) name.setText(called);
+      const tone = css(mix(f.form ? aura : look.color, 0xffffff, 0.35));
+      if (name.getData('look') !== tone) name.setColor(tone).setData('look', tone);
+      // tác dụng đang có: xếp ngay sau tên, dưới thanh máu
+      statusIcons(f).forEach((icon, k) => {
+        const along = HP.x + name.width + 8 + k * 21;
+        drawIcon(top, icon, i === 0 ? along : VIEW.width - along, 46, 8, aura, s.frame);
+      });
       // hiệp đã thắng
       for (let k = 0; k < 2; k++) {
         const x = i === 0 ? 280 - k * 15 : 360 + k * 15,

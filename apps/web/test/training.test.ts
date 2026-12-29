@@ -29,11 +29,11 @@ function drill(mode: DummyMode, key: number, me: CharacterId = 'doge') {
 }
 
 test.each([
-  ['guardAll', RIGHT | SKILL, 'forwardS', 'block', -10],
-  ['guardAll', DOWN | SKILL, 'downS', 'block', -2],
+  ['guardAll', SKILL, 'neutralS', 'block', -9],
+  ['guardAll', DOWN | SKILL, 'downS', 'block', 1], // Doge giả nổ lúc Doge đã nhảy lùi
   ['guardAll', ATTACK, 'j1', 'block', 1],
   ['stand', ATTACK, 'j1', 'hit', 6],
-  ['stand', DOWN | SKILL, 'downS', 'hit', 8],
+  ['stand', DOWN | SKILL, 'downS', 'hit', 57], // nổ hất tung nên còn dư nhiều thời gian đánh tiếp
 ] as const)('bù nhìn %s: đo đúng lời/thiệt', (mode, key, move, kind, advantage) => {
   expect(drill(mode, key).meter.last).toEqual({ move, kind, advantage });
 });

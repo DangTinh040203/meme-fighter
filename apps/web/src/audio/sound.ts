@@ -4,7 +4,11 @@ import { TRACKS, cuesFor, levels, linesFor, SHOUT, shoutFor, trackFor } from './
 import type { Track, Voice } from './cues.ts';
 import { RATE, SFX, synth } from './synth.ts';
 import type { Sfx } from './synth.ts';
-const files = import.meta.glob<string>('../sounds/*.mp3', { eager: true, query: '?url', import: 'default' });
+const files = import.meta.glob<string>('../sounds/*.mp3', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
 const url = (name: string): string | undefined => files[`../sounds/${name}.mp3`];
 const FADE = 0.35;
 /** Loa của cả game. Trình duyệt chỉ cho kêu sau lần bấm đầu tiên, nên trước đó mọi lệnh chỉ được ghi nhớ. */
@@ -16,7 +20,11 @@ class Sound {
   #fx = new Map<Sfx, AudioBuffer>();
   #files = new Map<string, Promise<AudioBuffer | null>>();
   #want: Track = 'menu';
-  #playing: { track: Track; src: AudioBufferSourceNode; gain: GainNode } | null = null;
+  #playing: {
+    track: Track;
+    src: AudioBufferSourceNode;
+    gain: GainNode;
+  } | null = null;
   #last = new Map<string, number>();
   #said = '';
   #voiceEnd = 0;
@@ -155,14 +163,15 @@ class Sound {
     for (const f of s.fighters) {
       void this.#load(`voice-${f.char}`);
       const own = SHOUT[f.char];
-      for (const v of [own.ult, own.airUlt, own.super]) void this.#load(`voice-${v}`);
+      for (const v of [own.ult, own.airUlt, own.super, own.support, own.transform]) void this.#load(`voice-${v}`);
       void this.#load(`music-${own.track}`);
     }
   }
   hear(e: GameEvent, s: Readonly<GameState>, strength: 1 | 2 | 3): void {
     if (s.frame - e.frame > 6) return; // vừa tua nhanh: chuyện cũ thì thôi
     for (const c of cuesFor(e, strength)) this.play(c.sfx, c.gain, c.rate);
-    const shout = shoutFor(e, s.fighters[e.fighter].char);
+    const f = s.fighters[e.fighter],
+      shout = shoutFor(e, f.char, f.form);
     if (shout) void this.say(shout, true);
   }
   watch(s: Readonly<GameState>, stage: string): void {

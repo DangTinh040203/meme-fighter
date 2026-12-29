@@ -2,7 +2,7 @@ import js from '@eslint/js';
 import { defineConfig, globalIgnores } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 
-export default defineConfig(globalIgnores(['**/dist/', 'test-results/']), js.configs.recommended, tseslint.configs.recommended, {
+export default defineConfig(globalIgnores(['**/dist/', 'test-results/', 'art-input/']), js.configs.recommended, tseslint.configs.recommended, {
   files: ['packages/sim/src/**/*.ts'],
   rules: {
     'no-restricted-globals': [

@@ -309,7 +309,7 @@ export const locksmithScene = ({ foe, calm }: Cast): Scene => {
         y: (f) => FLOOR - 9 * Math.abs(Math.sin((f / 14) * Math.PI)) * (1 - span(f, FOUND, FOUND + 8)),
         angle: sum(-3, sway(4, 28)),
         sy: sum(1, sway(0.015, 22)),
-        pictures: [...Array.from({ length: 6 }, (_, i) => [i * 7, `run_${i}`] as const), [FOUND + 4, 'stance']],
+        pictures: [...Array.from({ length: 6 }, (_, i) => [i * 7, i % 2 ? 'sneak_0' : 'cine_7'] as const), [FOUND + 4, 'stance']],
       },
       {
         kind: 'paint',
@@ -410,9 +410,9 @@ export const locksmithScene = ({ foe, calm }: Cast): Scene => {
         sy: sum(1, spring(slap, -0.07, 11, 6), sway(0.012, 24)),
         pictures: [
           [0, 'stance'],
-          [NEAR + 8, 'punch_3'],
-          [slap - 5, 'punch_4'],
-          [slap + 9, 'punch_5'],
+          [NEAR + 8, 'punch_4'],
+          [slap - 5, 'punch_6'],
+          [slap + 9, 'punch_7'],
           [EAR, 'dial_0'],
           [EAR + 8, 'dial_1'],
         ],
@@ -600,13 +600,13 @@ export const locksmithScene = ({ foe, calm }: Cast): Scene => {
         angle: (f) => 6 * Math.sin((f - SPIN) * 0.38) * (1 - span(f, one, one + 6)),
         sy: sum(1, sway(0.02, 12), spring(one, -0.07, 11, 6)),
         pictures: [
-          [0, 'dial_1'],
-          [SPIN + 8, 'dial_2'],
-          [SPIN + 15, 'dial_1'],
-          [SPIN + 21, 'dial_2'],
-          [SPIN + 27, 'dial_3'],
-          [one, 'dial_4'],
-          [one + 24, 'dial_5'],
+          [0, 'dial_0'],
+          [SPIN + 8, 'turn'],
+          [SPIN + 15, 'dial_4'],
+          [SPIN + 21, 'turn'],
+          [SPIN + 27, 'dial_4'],
+          [one, 'dial_5'],
+          [one + 24, 'dial_3'],
         ],
         trail: [2],
       },
@@ -769,7 +769,7 @@ export const locksmithScene = ({ foe, calm }: Cast): Scene => {
     ],
   };
 
-  // 5. Nấc ba kẹt: xà beng
+  // 5. Nấc ba kẹt: lấy chìa khoá vàng khổng lồ ra nạy
   const HEAVES = [PRY + 9, PRY + 20, PRY + 31] as const,
     strain = (f: number) => HEAVES.reduce((n, at) => n + span(f, at, at + 3) * Math.exp(-Math.max(0, f - at) / 6), 0),
     gape = (f: number) => HEAVES.reduce((n, at, i) => n + [0.16, 0.24, 0.3][i]! * outCubic(span(f, at, at + 5)), 0);
@@ -843,12 +843,12 @@ export const locksmithScene = ({ foe, calm }: Cast): Scene => {
         angle: sum((f) => -7 * strain(f), sway(1, 13)),
         sy: sum(1, (f) => -0.05 * strain(f), sway(0.01, 12)),
         pictures: [
-          [0, 'pry_0'],
-          [HEAVES[0] - 4, 'pry_2'],
-          [HEAVES[0] + 5, 'pry_3'],
-          [HEAVES[1], 'pry_4'],
-          [HEAVES[1] + 6, 'pry_3'],
-          [HEAVES[2], 'pry_4'],
+          [0, 'key_4'],
+          [HEAVES[0] - 4, 'key_5'],
+          [HEAVES[0] + 5, 'key_6'],
+          [HEAVES[1], 'key_7'],
+          [HEAVES[1] + 6, 'key_6'],
+          [HEAVES[2], 'key_7'],
         ],
         trail: [2],
       },
@@ -1103,7 +1103,7 @@ export const locksmithScene = ({ foe, calm }: Cast): Scene => {
         pictures: [
           [0, 'triumph'],
           [UHOH, 'panic'],
-          [HOP, 'rise'],
+          [HOP, 'rise_2'],
         ],
         trail: [2, 4],
       },
@@ -1121,7 +1121,7 @@ export const locksmithScene = ({ foe, calm }: Cast): Scene => {
           [drop, FLOOR - 78, 'line'],
         ],
         angle: sway(3, 13),
-        pictures: [[0, 'safe_4']],
+        pictures: [[0, 'drop_2']],
         trail: [1, 2],
       },
       alert(ALARM, [
@@ -1201,7 +1201,7 @@ export const locksmithScene = ({ foe, calm }: Cast): Scene => {
         y: sum(FLOOR - 12, arc(drop + 1, drop + 9, 12), sway(0.6, 9)),
         sy: sum(1, spring(drop, -0.12, 11, 6)),
         angle: sway(1.6, 10),
-        pictures: [[0, 'safe_5']],
+        pictures: [[0, 'drop_3']],
       },
       {
         kind: 'actor',

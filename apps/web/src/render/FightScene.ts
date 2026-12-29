@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { sound } from '../audio/sound.ts';
-import { characters, hitRect, hurtRect, projectileRect } from '@meme/sim';
+import { defOf, hitRect, hurtRect, objectRect, projectileRect } from '@meme/sim';
 import { skins } from '../characters/skins.ts';
 import { FixedTicker } from '../loop/fixedTicker.ts';
 import type { Match } from '../match/match.ts';
@@ -12,11 +12,16 @@ import { VIEW } from './coords.ts';
 import { SPRITES, effectsFor, impactOf } from './effects.ts';
 import type { EffectSpec } from './effects.ts';
 import { FighterView, fxFrame, FX, fxImage } from './fighterView.ts';
-import { fxAt } from './fxSheets.ts';
+import { fxOf } from './forms.ts';
+import { fxAt, hasFx } from './fxSheets.ts';
 import { HudModel } from './hudModel.ts';
 import { HudDraw } from './hudView.ts';
 import { REST, activation, easeOut, glide, join, pushFor, runDust, shotAt, speedLines } from './motion.ts';
 import type { Blow, Shot } from './motion.ts';
+import { shotSprites } from './objects.ts';
+import { PropView, blueprint } from './propView.ts';
+import { HealMeter } from './status.ts';
+import { paintStatus } from './statusPaint.ts';
 
 interface Live {
   obj: Phaser.GameObjects.Image | Phaser.GameObjects.Text;
@@ -35,6 +40,8 @@ export class FightScene extends Phaser.Scene {
   #ticker = new FixedTicker();
   #views: FighterView[] = [];
   #hud = new HudModel();
+  #heal = new HealMeter();
+  #props!: PropView;
   #draw!: HudDraw;
   #dark!: Phaser.GameObjects.Rectangle;
   #cut!: Phaser.GameObjects.Image;
@@ -52,6 +59,7 @@ export class FightScene extends Phaser.Scene {
   #title!: Phaser.GameObjects.Text;
   /** khung chạm đất gần nhất của mỗi người, và cú đánh nặng gần nhất: chỉ dùng để vẽ */
   #landed: [number, number] = [-99, -99];
+  #armored: [number, number] = [-99, -99];
   #blow: Blow | null = null;
   /** máy quay đang trôi tới tuyệt chiêu; `#now` là giờ của lần vẽ trước */
   #push: Shot = REST;
@@ -67,11 +75,15 @@ export class FightScene extends Phaser.Scene {
     this.#match = d.match;
     this.#ticker = new FixedTicker();
     this.#hud = new HudModel();
+    this.#heal = new HealMeter();
     this.#live = [];
+    this.#shots = [];
+    this.#before = null;
     this.#grey = null;
     this.#scene = null;
     this.#fx = [[], []];
     this.#landed = [-99, -99];
+    this.#armored = [-99, -99];
     this.#blow = null;
     this.#push = REST;
     this.paused = false;
@@ -82,7 +94,7 @@ export class FightScene extends Phaser.Scene {
     this.#dark = this.add.rectangle(320, 180, 660, 380, 0x000000, 0.6).setDepth(6).setVisible(false);
     this.#cut = this.add.image(0, 0, 'fx').setOrigin(0.5, 1).setDepth(8).setVisible(false);
     this.#views = [new FighterView(this, 0), new FighterView(this, 1)];
-    this.#shots = [fxImage(this).setDepth(20), fxImage(this).setDepth(20)];
+    this.#props = new PropView(this);
     this.#dust = [fxImage(this).setDepth(12), fxImage(this).setDepth(12)];
     this.#rays = this.add.graphics().setDepth(7);
     this.#ink = [this.add.graphics().setDepth(7.5), this.add.graphics().setDepth(21)];
@@ -156,11 +168,13 @@ export class FightScene extends Phaser.Scene {
   render(): void {
     const s = this.#match.state,
       pair = [skins[s.fighters[0].char], skins[s.fighters[1].char]] as const;
+    const still = calm();
     for (const e of this.#match.drainEvents()) {
       // sim ghi chỗ đứng của người ra đòn; tia lửa và chữ phải nổ trên người ăn đòn
       const onVictim = e.type === 'hit' || e.type === 'block' || e.type === 'cinematicHit';
       const at = onVictim ? s.fighters[e.fighter === 0 ? 1 : 0] : e;
       if (e.type === 'land') this.#landed[e.fighter] = e.frame;
+      if (e.type === 'armor') this.#armored[e.fighter] = e.frame;
       const impact = onVictim ? impactOf(s, e) : { strength: 1 as const, dir: s.fighters[e.fighter].facing, up: 45, angle: 0 };
       sound.hear(e, s, impact.strength);
       for (const x of effectsFor(e, pair, impact)) {
@@ -168,15 +182,19 @@ export class FightScene extends Phaser.Scene {
         const gap = x.kind === 'word' ? 24 : x.kind === 'ring' ? 8 : 0; // đòn nhiều nhịp thì đừng chồng chữ và vòng sóng
         const crowded = gap > 0 && this.#live.some((l) => l.spec.kind === x.kind && e.frame - l.born < gap && l.born < e.frame);
         if (!crowded) this.#spawn(x, at.x / 100, at.y / 100, e.frame);
-        if (x.shake) this.cameras.main.shake(x.frames * 12, x.shake / 4000, true);
-        if (x.kind === 'flash') this.cameras.main.flash(x.frames * 16, 255, 255, 255, true);
+        if (x.shake) this.cameras.main.shake(Math.min(400, x.frames * 12), (x.shake / 4000) * (still ? 0.3 : 1), true);
+        if (x.kind === 'flash' && !still) this.cameras.main.flash(x.frames * 16, 255, 255, 255, true);
         if (x.punch) this.#blow = { at: e.frame, x: at.x / 100, y: VIEW.floorY - at.y / 100 - 45, power: x.punch };
       }
+    }
+    for (const { who, amount } of this.#heal.update(s)) {
+      const f = s.fighters[who];
+      this.#spawn({ kind: 'word', x: f.x, y: f.y, frames: 40, text: `+${amount}`, size: 19, color: '#4dea7d' }, f.x / 100, f.y / 100, s.frame);
     }
     sound.watch(s, this.#stage.id);
     const shot = join(this.#push, shotAt(s.frame, s.cinematic ? null : this.#blow));
     this.cameras.main.setZoom(VIEW.zoom * shot.zoom).centerOn(shot.x, shot.y);
-    this.#views.forEach((v, i) => v.update(s, s.frame - this.#landed[i as 0 | 1], this.#slip(i as 0 | 1)));
+    this.#views.forEach((v, i) => v.update(s, s.frame - this.#landed[i as 0 | 1], s.frame - this.#armored[i as 0 | 1], this.#slip(i as 0 | 1)));
     this.#dust.forEach((img, i) => {
       const p = runDust(s, i as 0 | 1);
       img.setVisible(!!p);
@@ -187,22 +205,12 @@ export class FightScene extends Phaser.Scene {
           .setScale(p.dir * FX * p.scale, FX * p.scale)
           .setAlpha(p.alpha);
     });
-    this.#shots.forEach((img, i) => {
-      const p = s.projectiles[i];
-      img.setVisible(!!p);
-      if (!p) return;
-      const kind = characters[s.fighters[p.owner].char].moves[p.move].behaviors.find((b) => b.type === 'projectile'),
-        shot = s.fighters[p.owner].char === 'locksmith' ? 'locksmithLock' : kind?.range === null ? 'wow' : 'wave',
-        n = Math.trunc(p.traveled / 1800) % 3;
-      img
-        .setFrame(fxFrame(`${shot}${n + 1}`), false, false)
-        .setPosition(Math.round(p.x / 50) / 2, VIEW.floorY + (p.move === 'ult' ? 30 : 0)) // đạn tuyệt chiêu to gấp 1,8
-        .setScale(p.dir * FX * (p.move === 'ult' ? 1.8 : 1), FX * (p.move === 'ult' ? 1.8 : 1));
-    });
+    this.#props.update(s, still);
     this.#dark.setVisible(s.freeze > 0 || !!s.cinematic);
     this.#cutIn();
     this.#cinema();
     this.#moveFx();
+    this.#fly();
     this.#live = this.#live.filter((l) => {
       const t = s.frame - l.born,
         k = t / l.frames;
@@ -225,6 +233,7 @@ export class FightScene extends Phaser.Scene {
         dir = x.dir ?? 1;
       (l.obj as Phaser.GameObjects.Image)
         .setFrame(fxFrame(list[Math.min(list.length - 1, Math.trunc(k * list.length))]!), false, false)
+        .setTint(x.tint ?? 0xffffff)
         .setScale(dir * z, z * (x.flat ?? 1))
         .setAngle(dir * (x.angle ?? 0))
         .setAlpha(k < 0.6 ? 1 : (1 - k) / 0.4);
@@ -241,6 +250,7 @@ export class FightScene extends Phaser.Scene {
         if (h) r(h, 0xff0000);
       }
       for (const p of s.projectiles) r(projectileRect(s, p), 0xff0000);
+      for (const o of s.objects) r(objectRect(s, o, 'touch'), 0xffa000);
     }
   }
   /** Cảnh đại chiêu của riêng nhân vật. */
@@ -258,6 +268,30 @@ export class FightScene extends Phaser.Scene {
     }
     for (const v of this.#views) v.visible = !this.#scene;
     this.#grey?.setActive(this.#scene?.grey ?? false);
+  }
+  /** Đạn đang bay, bao nhiêu viên cũng vẽ đủ. Chạy sau #moveFx vì vẽ chung lớp nét phía trước. */
+  #fly(): void {
+    const s = this.#match.state;
+    while (this.#shots.length < s.projectiles.length) this.#shots.push(fxImage(this).setDepth(20));
+    this.#shots.forEach((img, i) => {
+      const p = s.projectiles[i],
+        name = p && shotSprites(s, p)[Math.trunc(p.traveled / 1800) % 3]!;
+      img.setVisible(!!name && hasFx(name) && !s.cinematic);
+      if (!p || !name || s.cinematic) return;
+      const x = Math.round(p.x / 50) / 2,
+        big = p.move === 'ult' ? 1.8 : 1; // đạn tuyệt chiêu to gấp 1,8
+      if (!hasFx(name)) {
+        blueprint(this.#ink[1], x, VIEW.floorY - 36, (p.dir * p.traveled) / 2600);
+        return;
+      }
+      const look = fxAt(name);
+      img
+        .setTexture(look.texture)
+        .setFrame(look.frame, false, false)
+        .setOrigin(look.ox, look.oy)
+        .setPosition(x, VIEW.floorY + (p.move === 'ult' ? 30 : 0))
+        .setScale(p.dir * look.px * big, look.px * big);
+    });
   }
   /** Mỗi hiệu ứng tính lại từ actionFrame mỗi lần vẽ, nên không cần nhớ gì và tua lại vẫn đúng. */
   #moveFx(): void {
@@ -278,15 +312,25 @@ export class FightScene extends Phaser.Scene {
           facing: f.facing,
           calm: calm(),
         });
+        paintStatus(back, front, s, f, {
+          x: f.x / 100 + slip.x,
+          y: VIEW.floorY - f.y / 100 - slip.y,
+          floor: VIEW.floorY,
+          scale: this.#views[i]!.outfit.scale,
+          aura: this.#views[i]!.outfit.aura,
+          calm: calm(),
+        });
       }
     this.#fx.forEach((pool, i) => {
       const f = s.fighters[i as 0 | 1],
-        list = f.action === 'move' && f.move && !s.cinematic ? (skins[f.char].fx[f.move] ?? []) : [];
+        big = this.#views[i]!.outfit.scale, // người to thì hiệu ứng của họ cũng to
+        list = f.action === 'move' && f.move && !s.cinematic ? fxOf(f, f.move) : [];
       while (pool.length < list.length) pool.push(fxImage(this));
       pool.forEach((img, k) => {
         const x = list[k],
           t = x ? f.actionFrame - x.at : -1;
-        if (!x || t < 0 || t >= x.frames) {
+        // tên hình sai thì bộ test báo; trong trận chỉ bỏ qua hình đó chứ không làm đứng cả game
+        if (!x || t < 0 || t >= x.frames || !x.sprites.every(hasFx)) {
           img.setVisible(false);
           return;
         }
@@ -298,7 +342,7 @@ export class FightScene extends Phaser.Scene {
           look = fxAt(x.sprites[n]!),
           p = t / x.frames,
           flip = x.text ? 1 : from.facing,
-          z = (x.scale ?? 1) + ((x.scaleTo ?? x.scale ?? 1) - (x.scale ?? 1)) * p;
+          z = big * ((x.scale ?? 1) + ((x.scaleTo ?? x.scale ?? 1) - (x.scale ?? 1)) * p);
         if (t === 0 && !img.visible) {
           if (x.shake) this.cameras.main.shake(150, (x.shake / 4000) * (calm() ? 0.3 : 1), true);
           if (x.sfx) sound.play(x.sfx, 0.8);
@@ -310,8 +354,8 @@ export class FightScene extends Phaser.Scene {
           .setFrame(look.frame, false, false)
           .setOrigin(look.ox, look.oy)
           .setPosition(
-            from.x + from.facing * (x.x + (x.vx ?? 0) * t),
-            VIEW.floorY - (x.ground ? 0 : from.y) - x.y - (x.vy ?? 0) * t,
+            from.x + from.facing * (x.x * big + (x.vx ?? 0) * t),
+            VIEW.floorY - (x.ground ? 0 : from.y) - x.y * big - (x.vy ?? 0) * t,
           )
           .setScale(flip * look.px * z, look.px * z)
           .setAngle(flip * ((x.angle ?? 0) + (x.spin ?? 0) * t))
@@ -325,7 +369,7 @@ export class FightScene extends Phaser.Scene {
     const s = this.#match.state,
       act = activation(s),
       g = this.#rays.clear();
-    this.#cut.setVisible(!!act);
+    this.#cut.setVisible(!!act?.portrait);
     this.#title.setVisible(!!act);
     if (!act) return;
     const on = { ...act, t: Math.max(0, act.t - (this.paused ? 0 : 1 - this.#ticker.alpha)) }; // trượt mượt giữa hai nhịp
@@ -337,6 +381,15 @@ export class FightScene extends Phaser.Scene {
     speedLines(f.x / 100, VIEW.floorY - f.y / 100 - 42, on.t).forEach((p, k) =>
       g.fillStyle(k % 3 ? 0xffffff : look.color, k % 3 ? 0.5 : 0.85).fillTriangle(...p),
     );
+    const pop = easeOut(on.t / (on.portrait ? 6 : 4)),
+      name = defOf(f).moves[f.move!].name.toUpperCase();
+    this.#title
+      .setText(name)
+      .setPosition(320 + side * (on.portrait ? 80 : 0), 92)
+      .setScale((on.portrait ? 1 : 0.8) * (1.8 - 0.8 * pop))
+      .setAngle(-side * 4)
+      .setAlpha(pop * (1 - out));
+    if (!on.portrait) return;
     // dải màu chéo sau lưng chân dung
     const w = 230 * slide * (1 - out),
       x = on.who === 0 ? 0 : 640;
@@ -346,13 +399,6 @@ export class FightScene extends Phaser.Scene {
       .setTexture(`${lookOf(s, on.who)}-portrait`)
       .setPosition(320 - side * (480 - 280 * slide - on.t * 0.8 + 260 * out), 362)
       .setScale(side * (0.43 + 0.0018 * on.t), 0.43 + 0.0018 * on.t);
-    const pop = easeOut(on.t / 6);
-    this.#title
-      .setText(characters[f.char].moves[f.move!].name.toUpperCase())
-      .setPosition(320 + side * 80, 92)
-      .setScale(1.8 - 0.8 * pop)
-      .setAngle(-side * 4)
-      .setAlpha(pop * (1 - out));
   }
   #band(x: number, side: number, w: number): Phaser.Math.Vector2[] {
     return (
@@ -366,23 +412,26 @@ export class FightScene extends Phaser.Scene {
   }
   #spawn(spec: EffectSpec, x: number, y: number, born: number): void {
     if (spec.kind === 'flash') return;
-    const wordY = Math.max(110, 210 - y); // người ăn đòn đang ở trên cao thì chữ vẫn nằm dưới thanh máu
+    if (spec.kind !== 'word' && !SPRITES[spec.kind].every(hasFx)) return; // hình chưa vẽ xong thì thôi
+    const wordY = Math.max(110, 210 - y - (spec.kind === 'word' ? (spec.up ?? 0) : 0)); // người ăn đòn đang ở trên cao thì chữ vẫn nằm dưới thanh máu
     const obj =
       spec.kind === 'word'
         ? this.add
-            .text(Math.max(70, Math.min(570, x)), wordY, spec.text ?? '', {
+            .text(x, wordY, spec.text ?? '', {
               fontFamily: '"Comic Sans MS", cursive',
-              fontSize: 20,
+              fontSize: spec.size ?? 20,
               fontStyle: 'bold',
-              color: '#ff4fd8',
+              color: spec.color ?? '#ff4fd8',
               stroke: '#241712',
-              strokeThickness: 4,
+              strokeThickness: spec.size && spec.size > 24 ? 7 : 4,
               resolution: 2,
             })
             .setOrigin(0.5)
         : fxImage(this)
             .setFrame(fxFrame(SPRITES[spec.kind][0]!), false, false)
             .setPosition(x + (spec.side ?? 0), VIEW.floorY - y - (spec.up ?? 0));
+    // chữ dài cỡ nào cũng nằm trọn trong màn hình
+    if (spec.kind === 'word') obj.setX(Math.max(obj.width / 2 + 6, Math.min(634 - obj.width / 2, x)));
     obj.setDepth(spec.kind === 'streak' ? 29 : 30).setData('y', wordY);
     this.#live.push({ obj, born, frames: spec.frames, spec });
   }

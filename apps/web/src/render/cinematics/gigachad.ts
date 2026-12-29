@@ -118,7 +118,8 @@ export const gigachadScene = ({ foe, calm }: Cast): Scene => {
         sy: sum(1, sway(0.012, 24)),
         pictures: [
           [0, 'back'],
-          [TURN, 'shades'],
+          [TURN, 'sigma_7'],
+          [TURN + 9, 'shades'],
         ],
       },
       burst('ground', TURN + 2, 18, 320, FLOOR + 6, 2, 5),
@@ -132,7 +133,10 @@ export const gigachadScene = ({ foe, calm }: Cast): Scene => {
             .fillRect(-10, -10, 660, 380),
       },
       bars(0),
-      say('GIGACHAD MODE', 8, CLOSE + 2, 320, 292, 34, '#ffffff', { font: 'block', tilt: 0 }),
+      say('GIGACHAD MODE', 8, CLOSE + 2, 320, 292, 34, '#ffffff', {
+        font: 'block',
+        tilt: 0,
+      }),
     ],
   };
   // cận cảnh quai hàm, ánh kim chạy dọc cằm
@@ -149,7 +153,12 @@ export const gigachadScene = ({ foe, calm }: Cast): Scene => {
       ],
     },
     layers: [
-      { kind: 'paint', id: 'rays', near: 0.4, draw: (g, f) => rays(g, 330, 170, f * 0.008, 0x0b0b0f, 0x24252c, 18) },
+      {
+        kind: 'paint',
+        id: 'rays',
+        near: 0.4,
+        draw: (g, f) => rays(g, 330, 170, f * 0.008, 0x0b0b0f, 0x24252c, 18),
+      },
       ...[90, 200, 296].map((y, i): Layer => ({
         kind: 'fx',
         id: `speed${i}`,
@@ -167,11 +176,11 @@ export const gigachadScene = ({ foe, calm }: Cast): Scene => {
         image: 'me',
         width: 660,
         x: [
-          [CLOSE, 262],
-          [CLOSE + 12, 300, 'out'],
-          [BEATS[0], 308],
+          [CLOSE, 212],
+          [CLOSE + 12, 250, 'out'],
+          [BEATS[0], 258],
         ],
-        y: sum(250, sway(1.2, 30)),
+        y: sum(165, sway(1.2, 30)),
       },
       {
         kind: 'fx',
@@ -180,12 +189,14 @@ export const gigachadScene = ({ foe, calm }: Cast): Scene => {
         from: SHINE,
         to: SHINE + 20,
         x: [
-          [SHINE, 290],
-          [SHINE + 20, 408],
+          [SHINE, 200],
+          [SHINE + 12, 358],
+          [SHINE + 20, 430],
         ],
         y: [
-          [SHINE, 250],
-          [SHINE + 20, 158],
+          [SHINE, 188],
+          [SHINE + 12, 282],
+          [SHINE + 20, 240],
         ],
         scale: (f) => 3.4 * Math.sin(span(f, SHINE, SHINE + 20) * Math.PI),
         angle: [
@@ -193,7 +204,7 @@ export const gigachadScene = ({ foe, calm }: Cast): Scene => {
           [SHINE + 20, 110, 'line'],
         ],
       },
-      burst('ring', SHINE + 8, 18, 350, 205, 0.4, 4),
+      burst('ring', SHINE + 18, 18, 430, 240, 0.4, 4),
       bars(-20),
     ],
   };
@@ -208,7 +219,7 @@ export const gigachadScene = ({ foe, calm }: Cast): Scene => {
   const size = 1.95,
     foeSize = 1.5 * k,
     onFloor = FLOOR - stand(foeSize),
-    held = (f: number) => FLOOR - 94 * size * (1 - 0.13 * rep(f)) - 13;
+    held = (f: number) => FLOOR - 101 * size * (1 - 0.13 * rep(f)) - 11;
   const reel =
     (at: number, x: number): ((f: number) => number) =>
     (f) =>
@@ -340,12 +351,17 @@ export const gigachadScene = ({ foe, calm }: Cast): Scene => {
         sy: sum((f) => 1 - 0.13 * rep(f), sway(0.022, BEAT / 2)),
         pictures: [
           [0, 'flex'],
-          [two - 9, 'crouch'],
+          [one + 22, 'curl_4'],
+          [two - 9, 'stomp_6'],
           [two, 'side'],
-          [two + 17, 'curl_4'],
+          [two + 15, 'curl_3'],
+          [two + 22, 'curl_5'],
           [three - 10, 'crouch'],
-          [three - 2, 'lift'],
-          [four - 7, 'crouch'],
+          [three - 5, 'grab_5'],
+          [three - 1, 'grab_3'],
+          [three + 6, 'lift'],
+          [four - 9, 'grab_3'],
+          [four - 5, 'grab_6'],
           [four, 'back'],
         ],
         trail: [2],
@@ -363,14 +379,29 @@ export const gigachadScene = ({ foe, calm }: Cast): Scene => {
       })),
       burst('hit', three, 16, 225, held(three) + 6, 0.8, 2.2),
       burst('crack', four, 40, 480, FLOOR + 4, 1.2, 1.8),
-      ...billow({ from: four, x: 480, y: FLOOR + 6, n: 7, gap: 1, wide: 120, size: 1.3, life: 28 }),
+      ...billow({
+        from: four,
+        x: 480,
+        y: FLOOR + 6,
+        n: 7,
+        gap: 1,
+        wide: 120,
+        size: 1.3,
+        life: 28,
+      }),
       bars(0),
       ...CAPTIONS.flatMap(([fan, chad], i): Layer[] => {
         const at = BEATS[i]!,
           to = Math.min(QUIET, at + BEAT - 1);
         return [
-          say(`FAN: ${fan}`, at + 1, to, 190, 82, 15, '#c9ccd4', { font: 'block', tilt: -1 }),
-          say(`ENJOYER: ${chad}`, at + 9, to, 432, 304, 16, '#ffffff', { font: 'block', tilt: -1 }),
+          say(`FAN: ${fan}`, at + 1, to, 270, 82, 15, '#c9ccd4', {
+            font: 'block',
+            tilt: -1,
+          }),
+          say(`ENJOYER: ${chad}`, at + 9, to, 432, 304, 16, '#ffffff', {
+            font: 'block',
+            tilt: -1,
+          }),
         ];
       }),
     ],
@@ -389,7 +420,12 @@ export const gigachadScene = ({ foe, calm }: Cast): Scene => {
       ],
     },
     layers: [
-      { kind: 'paint', id: 'black', near: 0, draw: (g) => g.fillStyle(0x000000, 1).fillRect(-10, -10, 660, 380) },
+      {
+        kind: 'paint',
+        id: 'black',
+        near: 0,
+        draw: (g) => g.fillStyle(0x000000, 1).fillRect(-10, -10, 660, 380),
+      },
       {
         kind: 'actor',
         id: 'me',
@@ -399,14 +435,20 @@ export const gigachadScene = ({ foe, calm }: Cast): Scene => {
         x: sum(190, sway(1, 40)),
         y: sum(474, sway(1.5, 28)),
         pictures: [
-          [0, 'finger_0'],
-          [QUIET + 5, 'finger_1'],
+          [0, 'pose_6'],
           [QUIET + 17, 'sigma'],
-        ], // ngáp một cái đã
+        ], // nghĩ một lát đã
       },
       burst('ring', QUIET + 17, 22, 460, 170, 0.6, 5, { alpha: 0.5 }),
-      say('...', QUIET + 2, QUIET + 17, 460, 160, 60, '#8b8e98', { font: 'block', tilt: 0 }),
-      say('YES.', QUIET + 17, COIL + 4, 460, 170, 84, '#ffffff', { font: 'block', tilt: -3, slam: true }),
+      say('...', QUIET + 2, QUIET + 17, 460, 160, 60, '#8b8e98', {
+        font: 'block',
+        tilt: 0,
+      }),
+      say('YES.', QUIET + 17, COIL + 4, 460, 170, 84, '#ffffff', {
+        font: 'block',
+        tilt: -3,
+        slam: true,
+      }),
     ],
   };
 
@@ -451,8 +493,8 @@ export const gigachadScene = ({ foe, calm }: Cast): Scene => {
         id: 'glow',
         art: 'glow',
         each: 16,
-        x: 276,
-        y: FLOOR - 112,
+        x: 232,
+        y: FLOOR - 146,
         scale: (f) => 0.4 + 1.9 * late(f),
         angle: (f) => f * 0.8,
         alpha: (f) => 0.4 * late(f),
@@ -506,7 +548,10 @@ export const gigachadScene = ({ foe, calm }: Cast): Scene => {
           [SLASH, 1],
         ],
         pictures: [
-          [0, 'coil'],
+          [0, 'ascend_0'],
+          [COIL + 9, 'coil'],
+          [strikeAt - 9, 'ascend_1'],
+          [strikeAt - 3, 'cut_1'],
           [strikeAt, 'slash'],
         ],
         trail: [1, 2],
@@ -515,8 +560,8 @@ export const gigachadScene = ({ foe, calm }: Cast): Scene => {
         kind: 'paint',
         id: 'charge',
         draw: (g, f, at) => {
-          const x = at('me').x + 72,
-            y = FLOOR - 112;
+          const x = at('me').x + 14,
+            y = FLOOR - 144;
           if (calm || f >= strikeAt) return;
           for (let i = 0; i < 26; i++) {
             const t = (f * 0.04 + noise(i)) % 1, // vệt sáng bị hút về phía cằm
@@ -532,7 +577,7 @@ export const gigachadScene = ({ foe, calm }: Cast): Scene => {
           }
         },
       },
-      ...[14, 32, 50].map((t) => burst('ring', COIL + t, 18, 282, FLOOR - 114, 2.6, 0.3, { alpha: 0.7 })), // vòng sáng co về phía cằm
+      ...[14, 32, 50].map((t) => burst('ring', COIL + t, 18, 232, FLOOR - 146, 2.6, 0.3, { alpha: 0.7 })), // vòng sáng co về phía cằm
       {
         kind: 'fx',
         id: 'glint',
@@ -540,15 +585,19 @@ export const gigachadScene = ({ foe, calm }: Cast): Scene => {
         on: 'me',
         from: COIL + 8,
         to: strikeAt,
-        x: 38,
-        y: -58,
-        scale: (f) => 1.8 * late(f) * (1 - smooth(span(f, strikeAt - 6, strikeAt))),
+        x: 8,
+        y: -72,
+        scale: (f) => 0.85 * late(f) * (1 - smooth(span(f, strikeAt - 6, strikeAt))),
         angle: (f) => f * 6,
       },
       burst('speed', strikeAt, 12, 380, FLOOR - 90, 2, 4.6),
       bars(-20),
       say('sharpening jawline', COIL + 5, strikeAt - 14, 320, 84, 20, '#ffffff', { font: 'block', tilt: 0 }),
-      say('99%', strikeAt - 26, strikeAt, 320, 122, 30, '#ffffff', { font: 'block', tilt: 0, slam: true }),
+      say('99%', strikeAt - 26, strikeAt, 320, 122, 30, '#ffffff', {
+        font: 'block',
+        tilt: 0,
+        slam: true,
+      }),
     ],
   };
 
@@ -619,7 +668,8 @@ export const gigachadScene = ({ foe, calm }: Cast): Scene => {
         ],
         pictures: [
           [0, 'slash'],
-          [SLASH + 18, 'slash_4'],
+          [SLASH + 14, 'chest_3'],
+          [SLASH + 22, 'slash_4'],
         ],
         trail: [1, 2, 4],
       },
@@ -679,7 +729,10 @@ export const gigachadScene = ({ foe, calm }: Cast): Scene => {
         }),
       ),
       ...[4, 9].map((t, i) => burst('hit', SLASH + t, 16, 290 + i * 84, 190 + i * 40, 1, 2.6)),
-      say('JAWLINE!!!', SLASH + 2, SPLAT + 2, 216, 96, 48, '#ffffff', { font: 'block', slam: true }),
+      say('JAWLINE!!!', SLASH + 2, SPLAT + 2, 320, 96, 48, '#ffffff', {
+        font: 'block',
+        slam: true,
+      }),
     ],
   };
 
@@ -703,7 +756,15 @@ export const gigachadScene = ({ foe, calm }: Cast): Scene => {
       ],
     },
     layers: [
-      { kind: 'plate', id: 'stage', image: 'stage', width: 720, x: 320, y: 180, near: 0.5 },
+      {
+        kind: 'plate',
+        id: 'stage',
+        image: 'stage',
+        width: 720,
+        x: 320,
+        y: 180,
+        near: 0.5,
+      },
       ...[1.9, 1.4].map((z, i): Layer => ({
         kind: 'fx',
         id: `aura${i}`,
@@ -733,8 +794,10 @@ export const gigachadScene = ({ foe, calm }: Cast): Scene => {
         angle: (f) => 1.8 * Math.sin((f - SPLAT) * 0.5) * (1 - span(f, POSE - 6, POSE)),
         pictures: [
           [0, 'slash_5'],
-          [SPLAT + 24, 'dust'],
+          [SPLAT + 20, 'dust'],
+          [SPLAT + 34, 'sigma_7'],
           [POSE, 'shades'],
+          [POSE + 26, 'sigma_11'],
         ],
       },
       burst('ground', POSE + 1, 22, 492, 314, 0.8, 2.6),
@@ -799,7 +862,16 @@ export const gigachadScene = ({ foe, calm }: Cast): Scene => {
               ]),
               true,
             );
-          debris(g, f, { from: SPLAT, x: 262, y: 176, n: 26, power: 9, colors: [0xffffff, 0xcfe8ff], life: 40, pull: 0.3 });
+          debris(g, f, {
+            from: SPLAT,
+            x: 262,
+            y: 176,
+            n: 26,
+            power: 9,
+            colors: [0xffffff, 0xcfe8ff],
+            life: 40,
+            pull: 0.3,
+          });
         },
       },
       say('JUST A LITTLE CHIN', SPLAT + 18, LENGTH + 8, 330, 300, 34, '#ffffff', { font: 'block', tilt: -1 }),

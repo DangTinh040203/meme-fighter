@@ -84,8 +84,17 @@ test('không màn nào bị cắt nội dung ở các cỡ cửa sổ hay gặp'
           for (const keys of ['P1 keys', 'P2 keys']) {
             await page.getByRole('button', { name: tab }).click();
             await page.getByRole('button', { name: keys }).click();
-            await expect(page.locator('.combo')).toHaveCount(6);
-            expect(await outside(), `${tab}, ${keys} ${width}`).toEqual([]);
+            await page.getByRole('button', { name: 'Skills', exact: true }).click();
+            await expect(page.locator('.kit')).toHaveCount(8);
+            expect(await outside(), `${tab} chiêu, ${keys} ${width}`).toEqual([]);
+            await page.getByRole('button', { name: 'Combos', exact: true }).click();
+            const leaves = Number(/\/(\d+)\)/.exec(await page.locator('.leaf').innerText())?.[1]);
+            expect(leaves).toBeGreaterThanOrEqual(3);
+            for (let k = 0; k < leaves; k++) {
+              await expect(page.locator('.combo').first()).toBeVisible();
+              expect(await outside(), `${tab} combo ${k + 1}, ${keys} ${width}`).toEqual([]);
+              await page.getByRole('button', { name: 'Next', exact: true }).click();
+            }
           }
       await page.keyboard.press('Escape');
     }

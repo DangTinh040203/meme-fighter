@@ -1,76 +1,106 @@
-// node tools/art/pictures/import.ts [doge|gigachad]: art-input/*.png -> ảnh nhân vật cho game + cuts/<tên>.json.
-// Chạy tay mỗi khi đổi ảnh gốc hoặc list.ts, vì ảnh gốc không nằm trên GitHub. Cần Chrome để thu nhỏ và nén webp.
-import { readFileSync, writeFileSync } from 'node:fs';
+// node tools/art/pictures/import.ts [bộ hình...]: art-input/*.png -> ảnh nhân vật cho game + <bộ>.cuts.json.
+// Chạy tay mỗi khi đổi ảnh gốc hoặc `<bộ>.look.ts`, vì ảnh gốc không nằm trên GitHub. Cần Chrome để thu nhỏ và nén webp.
+// Trang đầu là sprites.webp, hết chỗ thì sang page1.webp, page2.webp; bản có đuôi -p2 là màu của người 2.
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
-import type { CharacterId } from '@meme/sim';
-import { keyGreen, lift, pieces } from '../cutout.ts';
-import type { Pixels } from '../cutout.ts';
+import type { Page } from 'playwright';
+import { grid, keyGreen, lift, pieces } from '../cutout.ts';
+import type { Piece, Pixels } from '../cutout.ts';
 import { decode } from '../sheet.ts';
 import { PX } from './art.ts';
 import type { Cuts } from './art.ts';
-import { looks } from './list.ts';
+import { FIRST, GRID } from './look.ts';
+import type { Look } from './look.ts';
+import { loadLook, setIds } from './sets.ts';
+import type { SetId } from './sets.ts';
 
-const root = fileURLToPath(new URL('../../../', import.meta.url)), from = process.env.ART_INPUT ?? `${root}art-input`, only = process.argv.slice(2) as CharacterId[];
+const root = fileURLToPath(new URL('../../../', import.meta.url)), from = process.env.ART_INPUT ?? `${root}art-input`, only = process.argv.slice(2) as SetId[], SIDE = 4096;
+for (const id of only) if (!setIds.includes(id)) throw new Error(`không có bộ "${id}", chọn: ${setIds.join(', ')}`);
 const b64 = (p: Uint8Array) => Buffer.from(p.buffer, p.byteOffset, p.byteLength).toString('base64');
 /** giữa hai bàn chân: trung bình mép trái, mép phải của dải thấp nhất */
 function feet(p: Pixels): number {
   let l = p.width, r = 0; for (let y = Math.trunc(p.height * 0.93); y < p.height; y++) for (let x = 0; x < p.width; x++) if (p.pixels[(y * p.width + x) * 4 + 3]! > 150) { l = Math.min(l, x); r = Math.max(r, x); }
   return (l + r) / 2 / p.width;
 }
-const browser = await chromium.launch({ channel: 'chrome' });
-await Promise.all((Object.keys(looks) as CharacterId[]).filter((id) => !only.length || only.includes(id)).map(async (id) => {
-  const look = looks[id], page = await browser.newPage(), sheets = new Map<string, { img: Pixels; at: ReturnType<typeof pieces> }>();
-  const open = (n: string) => { let s = sheets.get(n); if (!s) { const raw = decode(readFileSync(`${from}/${n}.png`)), img = keyGreen(raw); s = { img, at: pieces(img, raw.width * raw.height * 0.002) }; sheets.set(n, s); } return s; };
-  const cut = (n: string, i: number) => { const { img, at } = open(n), q = at.list[i]; if (!q) throw new Error(`${n} không có mảnh ${i}`); return lift(img, at.label, q); };
+interface Cut { name: string; /** cùng mảnh, cùng cách cắt thì dùng chung chỗ trong ảnh */ same: string; data: string; W: number; H: number; w: number; h: number; flip: boolean; ox: number; oy: number }
+/** Cắt mọi dáng của một bộ, và ảnh chân dung nếu có. */
+function cutAll(id: SetId, look: Look): { poses: Cut[]; face: Pixels | null } {
+  interface Opened { img: Pixels; list: Piece[]; label: Int32Array; ground: number[]; row: number[] }
+  const sheets = new Map<string, Opened>();
+  const open = (n: string, lattice: boolean): Opened => {
+    let s = sheets.get(n); if (s) return s;
+    const raw = decode(readFileSync(`${from}/${n}.png`)), img = keyGreen(raw, look.edge);
+    try { s = { img, ...(lattice ? grid(img, GRID.cols, GRID.rows) : { ...pieces(img, raw.width * raw.height * 0.002), ground: [], row: [] }) }; } catch (e) { throw new Error(`${n}: ${(e as Error).message}`, { cause: e }); }
+    if (lattice && s.list.length !== GRID.cols * GRID.rows) console.warn(`${id}: ${n} có ${s.list.length} người, số mảnh đếm theo từng hàng`);
+    s.list.forEach((q, i) => { if (lattice && (q.l <= 1 || q.t <= 1 || q.r >= img.width - 1 || q.b >= img.height - 1)) console.warn(`${id}: ${n} mảnh ${i} chạm mép ảnh, có thể bị cắt`); });
+    sheets.set(n, s); return s;
+  };
+  const cut = (n: string, i: number, lattice = GRID.name.test(n)) => { const { img, list, label, ground, row } = open(n, lattice), q = list[i]; if (!q) throw new Error(`${n} không có mảnh ${i}`); return { p: lift(img, label, q), up: lattice ? ground[row[i]!]! - q.b : 0 }; };
   const poses = Object.entries(look.poses).map(([name, [n, i, px, take]]) => {
-    const p = cut(n, i), k = PX / px, x = take?.x ?? feet(p), w = Math.ceil(p.width * k), h = Math.ceil(p.height * k);
-    return { name, data: b64(p.pixels), W: p.width, H: p.height, w, h, flip: !!take?.flip, ox: Math.round((take?.flip && take.x === undefined ? 1 - x : x) * w), oy: h - Math.round(3 * k) };
+    const { p, up } = cut(n, i), k = PX / px, x = take?.x ?? feet(p), w = Math.ceil(p.width * k), h = Math.ceil(p.height * k);
+    return { name, same: JSON.stringify([n, i, px, take ?? {}]), data: b64(p.pixels), W: p.width, H: p.height, w, h, flip: !!take?.flip, ox: Math.round((take?.flip && take.x === undefined ? 1 - x : x) * w), oy: h - Math.round(3 * k) + (take?.air ? Math.round(up * k) : 0) };
   });
-  const order = [...poses].sort((a, b) => b.h - a.h), side = 4096, spot = new Map<string, [number, number]>(); let X = 0, Y = 0, row = 0;
-  for (const p of order) { if (X + p.w + 2 > side) { X = 0; Y += row; row = 0; } spot.set(p.name, [X + 1, Y + 1]); X += p.w + 2; row = Math.max(row, p.h + 2); }
-  const height = Y + row; if (height > 4096) throw new Error(`${id}: ảnh cao ${height} px`);
+  return { poses, face: look.portrait ? cut(look.portrait.sheet, look.portrait.piece ?? 0, look.portrait.piece !== undefined).p : null };
+}
+/** Xếp kệ, hình cao trước. Hình của dáng đứng và ăn mừng luôn vào trang đầu. */
+function arrange(id: SetId, poses: readonly Cut[]): { spot: Map<string, readonly [x: number, y: number, page: number]>; heights: number[] } {
+  const spot = new Map<string, readonly [number, number, number]>(), pages: { height: number; shelves: { y: number; h: number; x: number }[] }[] = [], done = new Map<string, readonly [number, number, number]>(), first = (p: Cut) => (FIRST.test(p.name) ? 0 : 1);
+  for (const p of [...poses].sort((a, b) => first(a) - first(b) || b.h - a.h)) {
+    const twin = done.get(p.same); if (twin) { spot.set(p.name, twin); continue; }
+    const w = p.w + 2, h = p.h + 2; if (w > SIDE || h > SIDE) throw new Error(`${id}: ${p.name} to quá, ${w}x${h}`);
+    for (let n = 0; ; n++) {
+      const page = (pages[n] ??= { height: 0, shelves: [] }); let shelf = page.shelves.filter((s) => s.h >= h && s.x + w <= SIDE).sort((a, b) => a.h - b.h)[0];
+      if (!shelf) { if (page.height + h > SIDE) continue; shelf = { y: page.height, h, x: 0 }; page.shelves.push(shelf); page.height += h; }
+      const at = [shelf.x + 1, shelf.y + 1, n] as const; spot.set(p.name, at); done.set(p.same, at); shelf.x += w; break;
+    }
+  }
+  if (poses.some((p) => !first(p) && spot.get(p.name)![2])) throw new Error(`${id}: dáng đứng và ăn mừng không vừa trang đầu`);
+  return { spot, heights: pages.map((p) => p.height) };
+}
+/** Vẽ một trang rồi nén: [bản thường, bản đổi màu]. */
+async function paint(page: Page, look: Look, poses: readonly Cut[], at: (p: Cut) => readonly [number, number], height: number): Promise<[string, string]> {
   // gửi từng dáng: gộp một lần thì quá nặng, Chrome tự đóng trang
-  await page.setContent(`<canvas id="sheet" width="${side}" height="${height}"></canvas>`);
+  await page.setContent(`<canvas id="sheet" width="${SIDE}" height="${height}"></canvas>`);
   for (const p of poses) await page.evaluate(({ p, at }) => {
     const s = atob(p.data), u = new Uint8ClampedArray(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
     const c = document.createElement('canvas'); c.width = p.W; c.height = p.H; c.getContext('2d')!.putImageData(new ImageData(u, p.W, p.H), 0, 0);
     const x = document.querySelector<HTMLCanvasElement>('#sheet')!.getContext('2d', { willReadFrequently: true })!; x.imageSmoothingQuality = 'high';
     x.save(); x.translate(at[0] + (p.flip ? p.w : 0), at[1]); if (p.flip) x.scale(-1, 1); x.drawImage(c, 0, 0, p.w, p.h); x.restore();
-  }, { p, at: spot.get(p.name)! });
-  const face = cut(look.portrait.sheet, 0), out = await page.evaluate(({ id, face, view }) => {
-    const canvas = (w: number, h: number) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true })!; x.imageSmoothingQuality = 'high'; return [c, x] as const; };
-    const load = (data: string, W: number, H: number) => { const s = atob(data), u = new Uint8ClampedArray(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); const [c, x] = canvas(W, H); x.putImageData(new ImageData(u, W, H), 0, 0); return c; };
-    const sheet = document.querySelector<HTMLCanvasElement>('#sheet')!;
-    const N = 720, [port, y] = canvas(N, N), z = N / (view.size * face.H); y.drawImage(load(face.data, face.W, face.H), N / 2 - view.x * face.W * z, view.y * N + N * 0.03, face.W * z, face.H * z);
-    /** Màu của người 2: Doge lông đen quần xanh; Gigachad áo đỏ quần đen. */
-    const second = (c: HTMLCanvasElement) => {
-      const [d, q] = canvas(c.width, c.height); q.drawImage(c, 0, 0); const im = q.getImageData(0, 0, c.width, c.height), a = im.data;
-      for (let i = 0; i < a.length; i += 4) {
-        if (!a[i + 3]) continue; const r = a[i]!, g = a[i + 1]!, b = a[i + 2]!, max = Math.max(r, g, b), min = Math.min(r, g, b), sat = max ? (max - min) / max : 0;
-        if (id === 'locksmith') { // áo xám than và mũ thành đỏ rượu, đồ đỏ thành xanh, da giữ nguyên
-          if (sat > 0.6 && r > g * 2 && r > b * 1.8) { a[i] = b; a[i + 1] = r * 0.45; a[i + 2] = r; }
-          else if (b >= r && sat > 0.08 && max > 38 && max < 120) { a[i] = Math.min(255, max * 1.55); a[i + 1] = min * 0.55; a[i + 2] = max * 0.62; }
-          continue;
-        }
-        if (id === 'gigachad') { // áo xanh và giày đỏ đổi màu cho nhau, quần bò thành đen, da và tóc giữ nguyên
-          if (b > r * 1.15 && b >= g) { const k = Math.min(1, Math.max(0, (sat - 0.5) / 0.2)), l = (0.3 * r + 0.59 * g + 0.11 * b) * 0.55; a[i] = l + (b - l) * k; a[i + 1] = l + (r * 0.9 - l) * k; a[i + 2] = l * 1.1 + (r - l * 1.1) * k; }
-          else if (sat > 0.72 && r > g * 2.6 && r > b * 2 && r > 110) { a[i] = b; a[i + 1] = r * 0.42; a[i + 2] = r; }
-          continue;
-        }
-        if (sat > 0.6 && r > g * 1.9 && r > b * 1.7) { a[i] = b * 0.8; a[i + 1] = (g + r) * 0.38; a[i + 2] = Math.min(255, r * 1.1); continue; } // đồ đỏ thành xanh
-        if (b > r * 1.4 && sat > 0.45) { a[i] = b; a[i + 1] = g * 0.6; a[i + 2] = r; continue; }
-        const warm = Math.min(1, Math.max(0, (sat - 0.18) / 0.22)), l = 0.3 * r + 0.59 * g + 0.11 * b, dark = l * 0.42; // lông vàng thành đen, chỗ kem giữ sáng
-        a[i] = r + (dark * 1.02 - r) * warm; a[i + 1] = g + (dark - g) * warm; a[i + 2] = b + (dark * 1.1 - b) * warm;
-      }
-      q.putImageData(im, 0, 0); return d;
-    };
-    const pack = (c: HTMLCanvasElement) => c.toDataURL('image/webp', 0.85).split(',')[1]!;
-    return { 'sprites.webp': pack(sheet), 'sprites-p2.webp': pack(second(sheet)), 'portrait.webp': pack(port), 'portrait-p2.webp': pack(second(port)) };
-  }, { id, view: look.portrait, face: { data: b64(face.pixels), W: face.width, H: face.height } });
-  for (const [name, data] of Object.entries(out)) writeFileSync(`${root}apps/web/src/art/${id}/${name}`, Buffer.from(data, 'base64'));
-  const cuts: Cuts = Object.fromEntries(poses.map((p) => [p.name, [...spot.get(p.name)!, p.w, p.h, p.ox, p.oy]]));
+  }, { p, at: at(p) });
+  return encode(page, look);
+}
+/** Nén canvas #sheet, cùng bản đổi màu của người 2. */
+const encode = (page: Page, look: Look): Promise<[string, string]> => page.evaluate(({ tint, tone }) => {
+  const c = document.querySelector<HTMLCanvasElement>('#sheet')!, d = document.createElement('canvas'); d.width = c.width; d.height = c.height;
+  const from = c.getContext('2d', { willReadFrequently: true })!;
+  const repaint = (how: string, to: CanvasRenderingContext2D, im: ImageData) => {
+    const f = new Function(`return (${how})`)() as (r: number, g: number, b: number) => readonly number[], a = im.data;
+    for (let i = 0; i < a.length; i += 4) if (a[i + 3]) { const [r, g, b] = f(a[i]!, a[i + 1]!, a[i + 2]!); a[i] = r!; a[i + 1] = g!; a[i + 2] = b!; }
+    to.putImageData(im, 0, 0);
+  };
+  const raw = () => from.getImageData(0, 0, c.width, c.height); repaint(tint, d.getContext('2d')!, raw()); if (tone) repaint(tone, from, raw());
+  const pack = (x: HTMLCanvasElement) => x.toDataURL('image/webp', 0.85).split(',')[1]!; return [pack(c), pack(d)] as [string, string];
+}, { tint: look.p2.toString(), tone: look.p1?.toString() ?? '' });
+async function portrait(page: Page, look: Look, face: Pixels, view: NonNullable<Look['portrait']>): Promise<[string, string]> {
+  await page.setContent('<canvas id="sheet" width="720" height="720"></canvas>');
+  await page.evaluate(({ data, W, H, view }) => {
+    const s = atob(data), u = new Uint8ClampedArray(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+    const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d')!.putImageData(new ImageData(u, W, H), 0, 0);
+    const N = 720, z = N / (view.size * H), y = document.querySelector<HTMLCanvasElement>('#sheet')!.getContext('2d', { willReadFrequently: true })!; y.imageSmoothingQuality = 'high';
+    y.drawImage(c, N / 2 - view.x * W * z, view.y * N + N * 0.03, W * z, H * z);
+  }, { data: b64(face.pixels), W: face.width, H: face.height, view });
+  return encode(page, look);
+}
+const browser = await chromium.launch({ channel: 'chrome' });
+for (const id of only.length ? only : setIds) {
+  const look = await loadLook(id), { poses, face } = cutAll(id, look), { spot, heights } = arrange(id, poses), dir = `${root}apps/web/src/art/${id}`, page = await browser.newPage(), sizes: string[] = [];
+  mkdirSync(dir, { recursive: true }); for (const f of readdirSync(dir)) if (/^page\d+/.test(f)) rmSync(`${dir}/${f}`);
+  const save = (name: string, [one, two]: readonly [string, string]) => { writeFileSync(`${dir}/${name}.webp`, Buffer.from(one, 'base64')); writeFileSync(`${dir}/${name}-p2.webp`, Buffer.from(two, 'base64')); sizes.push(`${name} ${Math.round((one.length * 0.75) / 1024)} + ${Math.round((two.length * 0.75) / 1024)} KB`); };
+  for (const [n, height] of heights.entries()) save(n ? `page${n}` : 'sprites', await paint(page, look, poses.filter((p) => spot.get(p.name)![2] === n), (p) => [spot.get(p.name)![0], spot.get(p.name)![1]], height));
+  if (face && look.portrait) save('portrait', await portrait(page, look, face, look.portrait));
+  const cuts: Cuts = Object.fromEntries(poses.map((p) => { const [x, y, n] = spot.get(p.name)!; return [p.name, [x, y, p.w, p.h, p.ox, p.oy, ...(n ? [n] : [])]]; }));
   writeFileSync(`${root}tools/art/pictures/${id}.cuts.json`, '{\n' + Object.entries(cuts).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(',\n') + '\n}\n');
-  console.log(id, `${poses.length} dáng, ${side}x${height}`, Object.entries(out).map(([k, v]) => `${k} ${Math.round(v.length * 0.75 / 1024)} KB`).join(', '));
-}));
+  console.log(id, `${poses.length} dáng, ${heights.length} trang cao ${heights.join(' + ')}`, sizes.join(', ')); await page.close();
+}
 await browser.close();

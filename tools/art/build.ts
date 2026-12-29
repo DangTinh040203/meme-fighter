@@ -2,10 +2,8 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { characterIds, characters } from '@meme/sim';
-import type { CharacterId } from '@meme/sim';
 import { buildPictures } from './pictures/art.ts';
-import type { Cuts, PictureSource } from './pictures/art.ts';
+import { defOfSet, loadSource, setIds } from './pictures/sets.ts';
 import { unpacked } from './png.ts';
 
 const isPng = (b: Buffer) => b.length > 8 && b.readUInt32BE(0) === 0x89504e47;
@@ -19,11 +17,10 @@ export function sync(files: Files, out: string, check: boolean): string[] {
     return true;
   }).map(([name]) => name);
 }
-const load: Record<CharacterId, () => Promise<{ source: PictureSource; cuts: Cuts }>> = { doge: () => import('./pictures/doge.ts'), gigachad: () => import('./pictures/gigachad.ts'), locksmith: () => import('./pictures/locksmith.ts') };
 const json = (v: unknown) => JSON.stringify(v) + '\n';
 const targets: Record<string, () => Promise<Files>> = {
   // ảnh của nhân vật do tools/art/pictures/import.ts làm ra; ở đây chỉ dựng chuyển động
-  ...Object.fromEntries(characterIds.map((id) => [id, async () => { const { source, cuts } = await load[id](), art = buildPictures(source, characters[id], cuts); console.log(`${id}: ${Object.keys(cuts).length} ảnh, ${art.poses.length} dáng`); return { [`${id}/animations.json`]: json(art) }; }])),
+  ...Object.fromEntries(setIds.map((id) => [id, async () => { const { source, cuts } = await loadSource(id), art = buildPictures(source, defOfSet(id), cuts); console.log(`${id}: ${Object.keys(cuts).length} ảnh, ${art.poses.length} dáng`); return { [`${id}/animations.json`]: json(art) }; }])),
 };
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2), root = join(dirname(fileURLToPath(import.meta.url)), '../..'), check = args.includes('--check');

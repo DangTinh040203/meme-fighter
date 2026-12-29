@@ -1,5 +1,5 @@
 import { Btn, COMBOS, characterIds, characters, stepKeys } from '@meme/sim';
-import type { CharacterId, ComboStep } from '@meme/sim';
+import type { CharacterId, Combo, ComboStep, MoveId } from '@meme/sim';
 import type { Action } from '../../input/keyboard.ts';
 import { keyLabel } from '../../settings/keyLabel.ts';
 import type { App, Screen } from '../app.ts';
@@ -23,14 +23,60 @@ const MOVES: readonly [keys: readonly Part[], name: string, note: string][] = [
   [['down', 'attack'], 'Sweep', 'Ankles were never safe.'],
   [['side', 'attack'], 'Throw', 'Up close only. Beats guarding.'],
   [['side', 'skill'], 'Other skills', 'Each direction differs. Air too.'],
+  [['skill', 'then', 'skill'], 'Follow-up', 'Some skills have a part two.'],
   [['jump', '×2'], 'Double jump', 'Physics is optional.'],
   [['down', 'dash'], 'Rush in', 'Hello there. Up + Dash flies up.'],
+  [['up', 'super'], 'Power-up', 'Costs 1 bar. Snack, flex or vanish.'],
   [['super'], 'Super', 'Costs 1 bar.'],
   [['jump', 'then', 'super'], 'Air super', 'Costs 1 bar. Death from above.'],
   [['down', 'super'], 'Mega super', 'Costs 3 bars. Worth it.'],
+  [['attack', 'jump'], 'Transform', 'Costs 3 bars. Lasts 12 seconds.'],
   [['burst'], 'Combo escape', 'Costs 1 bar. Nope right out.'],
   [['dash'], 'Quick rise', 'When knocked down. Up, king.'],
 ];
+/** Chiêu riêng của từng người; tên lấy từ sim, ở đây chỉ kể nó làm gì. */
+const KIT_KEYS: readonly [move: MoveId, keys: readonly Part[]][] = [
+  ['neutralS', ['skill']],
+  ['forwardS', ['side', 'skill']],
+  ['upS', ['up', 'skill']],
+  ['downS', ['down', 'skill']],
+  ['extra', ['skill', 'then', 'skill']],
+  ['airS', ['jump', 'then', 'skill']],
+  ['support', ['up', 'super']],
+  ['transform', ['attack', 'jump']],
+];
+const KIT_NOTES: Readonly<Record<CharacterId, Partial<Record<MoveId, string>>>> = {
+  doge: {
+    neutralS: 'A flying bark. Hits from anywhere.',
+    forwardS: 'Runs much faster for 5 seconds.',
+    upS: 'Rocket start. Swats jumpers.',
+    downS: 'A fake Doge that explodes. Same keys again: boom now.',
+    extra: 'After Zoomies: three hits at full speed.',
+    airS: 'Straight down, bat first.',
+    support: 'Eats a snack, heals. Get hit and the snack is gone.',
+    transform: '12 seconds: harder, longer hits and the BONK bat.',
+  },
+  gigachad: {
+    neutralS: 'Bass so heavy it walks along the floor.',
+    forwardS: 'Grabs you. Three sets. No blocking it.',
+    upS: 'The chin has its own gravity. Pulls them in.',
+    downS: 'Stand still. Punish whoever hits you.',
+    extra: 'After the pull lands: chin, meet chin.',
+    airS: 'Sits on you from above.',
+    support: '6 seconds: hits harder and heals on hit.',
+    transform: '12 seconds: huge, hard to stop, no double jump.',
+  },
+  locksmith: {
+    neutralS: 'Throws a padlock. Hits from anywhere.',
+    forwardS: 'Vanishes, appears behind them. Costs stamina.',
+    upS: 'Jailbreak uppercut. Swats jumpers.',
+    downS: 'Leaves an open safe. Step in and it slams shut.',
+    extra: 'After Back Door: cracks their back like a safe.',
+    airS: 'Lands on you. With the safe.',
+    support: 'Invisible for 4 seconds. First hit hurts more.',
+    transform: '12 seconds: mask off, three throws, instant safe.',
+  },
+};
 /** Câu đùa của từng combo; các bước lấy từ COMBOS của sim nên luôn đúng với trận thật. */
 const COMBO_NOTES: Record<string, string> = {
   'Bad Dog': 'Boop, slap, wiggle, bone. Wow.',
@@ -51,7 +97,34 @@ const COMBO_NOTES: Record<string, string> = {
   'Breaking and Entering': 'Door was open. Still used the crowbar.',
   Jackpot: 'It was 1234 all along.',
   'Make It Rain': 'Gold is heavy. So is the safe.',
+  Walkies: 'Who wants to go outside?',
+  'Fake Doge News': 'Do not trust every Doge online.',
+  'Zoomie Overload': 'Three a.m. energy.',
+  'Swole Patrol': 'Every day is arm day.',
+  'Come Here, Bro': 'Free hug. Not optional.',
+  'Drop and Give Me One': 'One push-up. That is all it takes.',
+  'Pre-Workout': 'Tastes like battery. Works great.',
+  'Too Big to Fail': 'The bank called. It wants the chin.',
+  'Behind You': 'Your phone was in my pocket.',
+  'Inside Job': 'It is always the locksmith.',
+  Overtime: 'Paid by the hour, hits by the second.',
 };
+const PAGE_SIZE = 5;
+/** Combo của một người, chia từng trang: hay dùng trước, khó hơn sau, cuối cùng là của dạng biến hình. */
+export function comboPages(id: CharacterId): readonly { title: string; combos: readonly Combo[] }[] {
+  const all = COMBOS[id];
+  const groups: readonly [string, readonly Combo[]][] = [
+    ['Start here', all.filter((c) => c.guide && !c.form)],
+    ['More combos', all.filter((c) => !c.guide && !c.form)],
+    [`${characters[id].moves.transform.name} only`, all.filter((c) => c.form)],
+  ];
+  return groups.flatMap(([title, list]) =>
+    Array.from({ length: Math.ceil(list.length / PAGE_SIZE) }, (_, k) => ({
+      title,
+      combos: list.slice(k * PAGE_SIZE, (k + 1) * PAGE_SIZE),
+    })),
+  );
+}
 const BUTTON_OF: readonly [number, Action][] = [
   [Btn.UP, 'up'],
   [Btn.DOWN, 'down'],
@@ -73,7 +146,9 @@ const BARS: readonly [string, string, string][] = [
 ];
 export function howToScreen(app: App, o: { back(): void }): Screen {
   let who: 0 | 1 = 0,
-    page: CharacterId | 'moves' = 'moves';
+    page: CharacterId | 'moves' = 'moves',
+    view: 'kit' | 'combos' = 'kit',
+    leaf = 0;
   const cap = (code: string, p: 0 | 1) => h('kbd', { className: `p${p + 1}` }, keyLabel(code));
   const caps = (p: 0 | 1, a: Action) => {
     const el = h('span', { className: 'caps' });
@@ -98,6 +173,7 @@ export function howToScreen(app: App, o: { back(): void }): Screen {
       id === 'moves' ? 'Moves' : characters[id].name,
       () => {
         page = id;
+        leaf = 0;
         draw();
       },
       'small',
@@ -113,7 +189,30 @@ export function howToScreen(app: App, o: { back(): void }): Screen {
       'small',
     ),
   );
+  const views = (['kit', 'combos'] as const).map((id) => ({
+    id,
+    tab: button(
+      id === 'kit' ? 'Skills' : 'Combos',
+      () => {
+        view = id;
+        leaf = 0;
+        draw();
+      },
+      'small',
+    ),
+  }));
+  const turn = (by: 1 | -1) => () => {
+    const n = page === 'moves' ? 1 : comboPages(page).length;
+    leaf = (leaf + by + n) % n;
+    draw();
+  };
+  const title = h('b', { className: 'leaf' });
+  const pager = h('div', { className: 'row' }, button('Previous', turn(-1), 'small'), title, button('Next', turn(1), 'small'));
+  const second = h('div', { className: 'row second' }, ...views.map((x) => x.tab), pager);
   const draw = () => {
+    second.hidden = page === 'moves';
+    pager.hidden = page === 'moves' || view === 'kit';
+    views.forEach((x) => x.tab.setAttribute('aria-pressed', String(x.id === view)));
     tabs.forEach((b, p) => b.setAttribute('aria-pressed', String(p === who)));
     pages.forEach((x) => x.tab.setAttribute('aria-pressed', String(x.id === page)));
     const one = (x: Part): Node => {
@@ -140,40 +239,50 @@ export function howToScreen(app: App, o: { back(): void }): Screen {
       }
       return groups.map((g) => chord(g.parts, g.times));
     };
-    if (page !== 'moves') {
+    /** Các nút của một chiêu: dấu cộng giữa hai nút bấm cùng lúc, chữ "then" giữa hai lần bấm. */
+    const combo = (parts: readonly Part[]) =>
+      h(
+        'span',
+        { className: 'caps' },
+        ...parts.flatMap((x, i) =>
+          i && !x.startsWith('×') && x !== 'then' && parts[i - 1] !== 'then' ? [h('small', {}, '+'), one(x)] : [one(x)],
+        ),
+      );
+    if (page !== 'moves' && view === 'kit') {
+      const who = page;
       list.replaceChildren(
-        ...COMBOS[page]
-          .filter((c) => c.guide)
-          .map((c) =>
-            h(
-              'div',
-              { className: 'combo' },
-              h('b', {}, c.name),
-              h('p', {}, COMBO_NOTES[c.name]),
-              c.bars > 0 && h('em', {}, c.bars === 1 ? '1 bar' : `${c.bars} bars`),
-              h('div', { className: 'steps' }, ...chords(c.steps)),
-            ),
+        ...KIT_KEYS.map(([id, parts]) =>
+          h(
+            'div',
+            { className: 'move kit' },
+            combo(parts),
+            h('b', {}, characters[who].moves[id].name),
+            h('p', {}, KIT_NOTES[who][id]),
           ),
-        h('p', { className: 'tip' }, 'Press the next key as soon as a hit lands. A bit early is fine.'),
+        ),
+      );
+      return;
+    }
+    if (page !== 'moves') {
+      const leaves = comboPages(page),
+        now = leaves[leaf]!;
+      title.textContent = `${now.title} (${leaf + 1}/${leaves.length})`;
+      list.replaceChildren(
+        ...now.combos.map((c) =>
+          h(
+            'div',
+            { className: 'combo' },
+            h('b', {}, c.name),
+            h('p', {}, COMBO_NOTES[c.name] ?? (c.corner ? 'Only next to a wall.' : '')),
+            c.bars > 0 && h('em', {}, c.bars === 1 ? '1 bar' : `${c.bars} bars`),
+            h('div', { className: 'steps' }, ...chords(c.steps)),
+          ),
+        ),
       );
       return;
     }
     list.replaceChildren(
-      ...MOVES.map(([parts, name, note]) =>
-        h(
-          'div',
-          { className: 'move' },
-          h(
-            'span',
-            { className: 'caps' },
-            ...parts.flatMap((x, i) =>
-              i && !x.startsWith('×') && x !== 'then' && parts[i - 1] !== 'then' ? [h('small', {}, '+'), one(x)] : [one(x)],
-            ),
-          ),
-          h('b', {}, name),
-          h('p', {}, note),
-        ),
-      ),
+      ...MOVES.map(([parts, name, note]) => h('div', { className: 'move' }, combo(parts), h('b', {}, name), h('p', {}, note))),
     );
   };
   draw();
@@ -201,10 +310,20 @@ export function howToScreen(app: App, o: { back(): void }): Screen {
           'section',
           { className: 'sheet' },
           h('header', {}, h('div', { className: 'row' }, ...pages.map((x) => x.tab)), h('div', { className: 'row' }, ...tabs)),
+          second,
           list,
         ),
       ),
-      h('footer', { className: 'row' }, h('p', { className: 'hint' }, 'Esc pauses a fight. Gamepads just work.'), first),
+      h(
+        'footer',
+        { className: 'row' },
+        h(
+          'p',
+          { className: 'hint' },
+          'In a combo, press the next key as soon as a hit lands. Esc pauses a fight. Gamepads just work.',
+        ),
+        first,
+      ),
     ).el,
     back: o.back,
   };
