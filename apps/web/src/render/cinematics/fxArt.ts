@@ -13,17 +13,18 @@ export const FX_ART = {
   aura: frames('aura'),
   bass: frames('bass'),
   speed: frames('speed'),
-  // ba hiệu ứng lớn: sau này có tranh riêng thì chỉ đổi tên ở đây
   explosion: frames('smash'),
   exhaust: frames('flame'),
-  meteor: frames('flame'),
+  // hiệu ứng khổng lồ
+  nuke: frames('nuke'),
+  launch: frames('launch'),
+  bolt: frames('bolt'),
+  rays: frames('rays'),
+  /** hai hình sáng đều nhất, lặp mãi được */
+  glow: ['rays3', 'rays4'],
+  meteor: ['meteor2', 'meteor3', 'meteor4', 'meteor3'],
+  /** kính đã nứt, còn nguyên trên khung */
+  pane: ['shatter2'],
+  shards: ['shatter3', 'shatter4', 'shatter5', 'shatter6'],
 } as const satisfies Record<string, readonly string[]>;
 export type FxName = keyof typeof FX_ART;
-/** Tranh nền của từng cảnh: tên một ảnh `stage-<tên>`, hay null khi chưa có tranh thì vẽ bằng nét. Có tranh mới thì ghi tên vào đây và vào `scenery` trong skins.ts. */
-export const BACKDROPS: Readonly<Record<'sky' | 'space' | 'moon' | 'gym' | 'temple', string | null>> = {
-  sky: null,
-  space: null,
-  moon: null,
-  gym: 'gym',
-  temple: null,
-};

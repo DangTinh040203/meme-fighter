@@ -9,6 +9,13 @@ import chadPortraitP2 from '../art/gigachad/portrait-p2.webp';
 import chadPortrait from '../art/gigachad/portrait.webp';
 import chadSpritesP2 from '../art/gigachad/sprites-p2.webp';
 import chadSprites from '../art/gigachad/sprites.webp';
+import crater from '../art/scenes/crater.webp';
+import gym from '../art/scenes/gym.webp';
+import moon from '../art/scenes/moon.webp';
+import sky from '../art/scenes/sky.webp';
+import space from '../art/scenes/space.webp';
+import temple from '../art/scenes/temple.webp';
+import launchpad from '../art/stages/launchpad.webp';
 import type { CharacterArt } from '../render/animation.ts';
 import { dogeScene } from '../render/cinematics/doge.ts';
 import { gigachadScene } from '../render/cinematics/gigachad.ts';
@@ -30,8 +37,8 @@ export interface Skin {
   art: CharacterArt;
   fx: MoveFxTable;
   cinematic: MakeCinematic;
-  /** các sàn mà cảnh đại chiêu mượn làm phông nền */
-  scenery: readonly string[];
+  /** tranh nền của cảnh đại chiêu: tên texture -> ảnh */
+  scenery: Readonly<Record<string, string>>;
   looks: readonly [normal: Look, mirror: Look];
 }
 export const skins: Record<CharacterId, Skin> = {
@@ -43,7 +50,7 @@ export const skins: Record<CharacterId, Skin> = {
     art: dogeArt,
     fx: dogeFx,
     cinematic: play(dogeScene),
-    scenery: ['launchpad'],
+    scenery: { 'stage-launchpad': launchpad, 'scene-sky': sky, 'scene-space': space, 'scene-moon': moon, 'scene-crater': crater },
     looks: [
       { color: 0xffc46b, sprites: dogeSprites, portrait: dogePortrait },
       { color: 0xb7aac9, sprites: dogeSpritesP2, portrait: dogePortraitP2 },
@@ -69,7 +76,7 @@ export const skins: Record<CharacterId, Skin> = {
     art: chadArt,
     fx: gigachadFx,
     cinematic: play(gigachadScene),
-    scenery: ['gym'],
+    scenery: { 'scene-gym': gym, 'scene-temple': temple },
     looks: [
       { color: 0xdcdee2, sprites: chadSprites, portrait: chadPortrait },
       { color: 0xf2c65c, sprites: chadSpritesP2, portrait: chadPortraitP2 },

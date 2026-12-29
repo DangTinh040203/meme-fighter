@@ -121,6 +121,9 @@ export const gigachadFx: MoveFxTable = {
     slash(27, 44, 54, 75, 1.6, -16, 5),
     gleam(33, -12, 62, 0.8),
     slash(39, 54, 56, 110, 1.9, 14, 6),
+    // vầng sáng lúc lấy đà, rồi sét đánh cùng nhát cuối
+    { at: 45, frames: 18, sprites: ['rays3', 'rays4', 'rays3'], x: 0, y: 58, scale: 0.4, scaleTo: 0.95, spin: 2, follow: true, behind: true },
+    { at: 63, frames: 22, sprites: frames('bolt').slice(2), x: 78, y: -8, scale: 1.2, behind: true },
     gleam(48, -18, 64, 2.4),
     ring(63, 0, 2.4, 12),
     slash(63, 54, 58, 160, 2.5, 28, 0),

@@ -1,7 +1,6 @@
 /** Nét vẽ dùng chung cho các cảnh. Hàm nào cũng chỉ phụ thuộc thời điểm, nên vẽ ở khung lẻ vẫn trôi đều. */
 import type Phaser from 'phaser';
 import { clamp, lerp, noise, span } from './engine.ts';
-import { BACKDROPS } from './fxArt.ts';
 import type { FxName } from './fxArt.ts';
 import type { Layer, Pen, Plate, Sprite, Words } from './engine.ts';
 
@@ -13,49 +12,6 @@ export const mixColor = (a: number, b: number, t: number): number =>
   [16, 8, 0].reduce((n, k) => n | (Math.round(lerp((a >> k) & 255, (b >> k) & 255, clamp(t))) << k), 0);
 const wrap = (v: number, n: number): number => ((v % n) + n) % n;
 
-export function sky(g: Pen, top: number, bottom: number): void {
-  for (let i = 0; i < 60; i++) g.fillStyle(mixColor(top, bottom, i / 59), 1).fillRect(-60, -60 + i * 8, 760, 9);
-}
-export function stars(g: Pen, dx: number, dy: number, alpha: number): void {
-  if (alpha <= 0) return;
-  for (let i = 0; i < 90; i++) {
-    const near = 0.3 + noise(i) * 0.9;
-    g.fillStyle(i % 7 ? 0xffffff : 0xffe27a, clamp(alpha * near)).fillCircle(
-      wrap(noise(i + 100) * 760 + dx * near, 760) - 60,
-      wrap(noise(i + 200) * 480 + dy * near, 480) - 60,
-      0.5 + near * 1.1,
-    );
-  }
-}
-export interface Sky {
-  scroll: number;
-  n: number;
-  size: number;
-  color: number;
-  /** màu mặt dưới */
-  shade: number;
-}
-/** Mây trôi dọc `scroll` px. */
-export function clouds(g: Pen, { scroll, n, size, color, shade }: Sky): void {
-  for (let i = 0; i < n; i++) {
-    const d = size * (0.7 + noise(i + 5) * 0.8),
-      y = wrap(noise(i + 7) * 700 + scroll * (0.8 + noise(i + 9) * 0.5), 700) - 170,
-      x = noise(i + 40) * 700 - 30;
-    for (const [tone, drop, cut] of [
-      [shade, 5, 0],
-      [color, 0, 2],
-    ] as const) {
-      g.fillStyle(tone, 1);
-      for (const [ox, oy, r] of [
-        [-44, 8, 17],
-        [-18, -4, 25],
-        [14, -9, 29],
-        [42, 5, 20],
-      ] as const)
-        g.fillCircle(x + ox * d, y + (oy + drop) * d, (r - cut) * d);
-    }
-  }
-}
 /** Vệt gió chạy theo hướng `angle` (radian). */
 export function wind(g: Pen, f: number, angle: number, speed: number, color: number, alpha: number): void {
   const c = Math.cos(angle),
@@ -257,8 +213,7 @@ export const billow = (o: Billow): Layer[] =>
       angle: far * 0.05,
     });
   });
-/** Tranh nền của một cảnh, trôi chậm và lớn dần; chưa có tranh thì dùng nét vẽ `draw`. */
-export const backdrop = (name: keyof typeof BACKDROPS, draw: (g: Pen, f: number) => void, move: Partial<Plate> = {}): Layer => {
-  const image = BACKDROPS[name];
-  return image ? { kind: 'plate', id: name, image, width: 860, x: 320, y: 180, near: 0.35, ...move } : { kind: 'paint', id: name, near: 0, draw };
-};
+/** Tranh nền phủ kín khung hình, xa hơn nhân vật nên chỉ trôi theo máy quay một phần. */
+export const backdrop = (image: string, move: Partial<Plate> = {}): Layer => ({ kind: 'plate', id: image, image, width: 780, x: 320, y: 180, near: 0.4, ...move });
+/** Sét đánh từ trên xuống, chạm đất ở (x, y). */
+export const strike = (at: number, x: number, y: number, size = 1, more: Partial<Sprite> = {}): Layer => burst('bolt', at, 24, x, y, size, size * 1.08, more);

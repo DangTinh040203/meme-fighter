@@ -2,8 +2,9 @@ import Phaser from 'phaser';
 import type { GameState, PlayerIndex } from '@meme/sim';
 import fxSheet from '../art/fx/sheet.json' with { type: 'json' };
 import fxSprites from '../art/fx/sprites.webp';
+import superSheet from '../art/fx/super.json' with { type: 'json' };
+import superSprites from '../art/fx/super.webp';
 import { skins } from '../characters/skins.ts';
-import { stages } from '../stages.ts';
 import type { Stage } from '../stages.ts';
 import { drawnAt, lookOf, poseAt, spriteAt } from './animation.ts';
 import type { SheetInfo } from './animation.ts';
@@ -30,9 +31,10 @@ export function preloadArt(scene: Phaser.Scene, s: Readonly<GameState>, stage: S
       look = skin.looks[key.endsWith('-p2') ? 1 : 0];
     sheet(scene, key, look.sprites, skin.art);
     image(scene, `${key}-portrait`, look.portrait);
-    for (const v of stages) if (skin.scenery.includes(v.id)) image(scene, `stage-${v.id}`, v.image);
+    for (const [name, url] of Object.entries(skin.scenery)) image(scene, name, url);
   }
   sheet(scene, 'fx', fxSprites, fxSheet);
+  sheet(scene, 'fx-super', superSprites, superSheet);
   image(scene, `stage-${stage.id}`, stage.image);
 }
 export function fxFrame(name: string): number {

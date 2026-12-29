@@ -192,7 +192,7 @@ export const doge: CharacterDef = {
       kind: 'super',
       startup: 13,
       active: 78,
-      recovery: 40,
+      recovery: 37,
       damage: 92,
       guard: 'mid',
       hitstun: 34, // từ cú đấm cuối tới gậy là 24 khung
@@ -237,7 +237,7 @@ export const doge: CharacterDef = {
             { at: 266, damage: 25 },
             { at: 318, damage: 50 },
             { at: 342, damage: 40 },
-            { at: 412, damage: 160 },
+            { at: 422, damage: 160 },
           ],
         },
       ],

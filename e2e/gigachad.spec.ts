@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 const state = 'window.__meme.match.state';
 
-test('Gigachad: mọi chiêu và cả cảnh đại chiêu chạy trọn, đủ hình, không lỗi; đen trắng tới đúng nhát cằm', async ({ page }) => {
+test('Gigachad: mọi chiêu và cả cảnh đại chiêu chạy trọn, đủ hình, không lỗi; quay lại có màu ở ngôi đền', async ({ page }) => {
   const problems: string[] = [];
   page.on('pageerror', (e) => problems.push(String(e)));
   page.on('console', (m) => {

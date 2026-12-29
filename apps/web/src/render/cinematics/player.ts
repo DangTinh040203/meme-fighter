@@ -1,19 +1,17 @@
 import type Phaser from 'phaser';
 import type { CharacterId } from '@meme/sim';
-import fxSheet from '../../art/fx/sheet.json' with { type: 'json' };
 import { skins } from '../../characters/skins.ts';
 import { calm } from '../../ui/dom.ts';
 import { lookOf } from '../animation.ts';
-import type { CharacterArt, SheetInfo } from '../animation.ts';
+import type { CharacterArt } from '../animation.ts';
 import dogeCuts from '../../../../../tools/art/pictures/doge.cuts.json' with { type: 'json' };
 import chadCuts from '../../../../../tools/art/pictures/gigachad.cuts.json' with { type: 'json' };
 import { cameraOf, compose, frameAt, isOn, pictureAt, shotAt, spotOf } from './engine.ts';
 import type { Cast, Layer, Scene, Shot, Spot } from './engine.ts';
+import { fxAt } from '../fxSheets.ts';
 import { FX_ART } from './fxArt.ts';
 import type { MakeCinematic } from './types.ts';
 
-const fx: SheetInfo = fxSheet,
-  FX = 1 / fxSheet.scale; // không lấy từ fighterView: file đó kéo theo Phaser thật
 /** Tên các tấm ảnh, cùng thứ tự với `frames` của nhân vật (xem buildPictures). */
 export const PICTURES: Readonly<Record<CharacterId, readonly string[]>> = {
   doge: Object.keys(dogeCuts),
@@ -84,26 +82,26 @@ export function play(write: WriteScene): MakeCinematic {
         };
       }
       if (l.kind === 'fx') {
-        const names = FX_ART[l.art],
-          image = () => add(phaser.add.image(0, 0, 'fx').setOrigin(fx.cell.x / fx.cell.w, fx.cell.y / fx.cell.h)),
+        const looks = FX_ART[l.art].map(fxAt),
+          image = () => add(phaser.add.image(0, 0, looks[0]!.texture).setOrigin(looks[0]!.ox, looks[0]!.oy)),
           img = image(),
-          over = names.length > 1 ? image() : null;
+          over = looks.length > 1 ? image() : null;
         return (f, sc, shot) => {
           img.setVisible(false);
           over?.setVisible(false);
           if (f === null) return;
-          const t = frameAt(l, names.length, l.from ?? shot.from, l.to ?? shot.to, f),
+          const t = frameAt(l, looks.length, l.from ?? shot.from, l.to ?? shot.to, f),
             p = at(sc, shot, f);
-          img.setFrame(fx.poses.indexOf(names[t.now]!), false, false);
-          set(img, { ...p, alpha: p.alpha * t.alpha }, FX);
-          over?.setFrame(fx.poses.indexOf(names[t.next]!), false, false);
-          if (over) set(over, { ...p, alpha: p.alpha * t.nextAlpha }, FX);
+          img.setFrame(looks[t.now]!.frame, false, false);
+          set(img, { ...p, alpha: p.alpha * t.alpha }, looks[0]!.px);
+          over?.setFrame(looks[t.next]!.frame, false, false);
+          if (over) set(over, { ...p, alpha: p.alpha * t.nextAlpha }, looks[0]!.px);
         };
       }
       if (l.kind === 'plate') {
-        const key = l.image === 'stage' ? stage : l.image === 'me' || l.image === 'foe' ? `${keys[l.image]}-portrait` : `stage-${l.image}`,
+        const key = l.image === 'stage' ? stage : l.image === 'me' || l.image === 'foe' ? `${keys[l.image]}-portrait` : l.image,
           img = add(phaser.add.image(0, 0, key)),
-          level = l.image === 'stage' || l.image === 'gym' ? side : 1; // hai sàn này có chữ và phải khớp với trận đấu: không lật
+          level = l.image === 'stage' ? side : 1; // sàn đang đấu có chữ và phải khớp với trận đấu: không lật
         return (f, sc, shot) => (f === null ? img.setVisible(false) : set(img, at(sc, shot, f), l.width / img.width, level));
       }
       if (l.kind === 'words') {

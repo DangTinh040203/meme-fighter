@@ -1,10 +1,11 @@
 import { describe, expect, test, vi } from 'vitest';
 import { characterIds, characters, findBehavior } from '@meme/sim';
-import fxSheet from '../src/art/fx/sheet.json' with { type: 'json' };
 import { HITS, dogeScene } from '../src/render/cinematics/doge.ts';
 import { BEATS, SLASH, gigachadScene } from '../src/render/cinematics/gigachad.ts';
+import { skins } from '../src/characters/skins.ts';
 import { isOn, onScreen, pictureAt, read, spotOf } from '../src/render/cinematics/engine.ts';
 import type { Key, Pen, Scene, Spot } from '../src/render/cinematics/engine.ts';
+import { fxAt } from '../src/render/fxSheets.ts';
 import { FX_ART } from '../src/render/cinematics/fxArt.ts';
 import { PICTURES } from '../src/render/cinematics/player.ts';
 vi.mock('phaser', () => ({ default: {} }));
@@ -42,11 +43,14 @@ describe.each(characterIds.flatMap((me) => characterIds.map((foe) => [me, foe] a
     expect(scene.shots.at(-1)!.to).toBe(scene.length);
   });
   test('tấm ảnh nào cũng có thật, hiệu ứng nào cũng có trong sheet', () => {
-    for (const { layers } of scene.shots)
+    for (const { layers } of scene.shots) {
+      expect(new Set(layers.map((l) => l.id)).size).toBe(layers.length); // `on` và trail tìm lớp theo tên
       for (const l of layers) {
         if (l.kind === 'actor') for (const [, name] of l.pictures) expect(PICTURES[l.who === 'me' ? me : foe], l.id).toContain(name);
-        if (l.kind === 'fx') for (const name of FX_ART[l.art]) expect(fxSheet.poses).toContain(name);
+        if (l.kind === 'fx') for (const name of FX_ART[l.art]) expect(fxAt(name).texture).toBe(fxAt(FX_ART[l.art][0]).texture);
+        if (l.kind === 'plate' && !['stage', 'me', 'foe'].includes(l.image)) expect(Object.keys(skins[me].scenery)).toContain(l.image);
       }
+    }
   });
   test('trong một đoạn không lớp nào nhảy cóc: dịch 1/100 khung thì xê dịch rất ít', () => {
     const jumps: string[] = [];

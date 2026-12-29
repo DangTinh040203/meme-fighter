@@ -228,6 +228,8 @@ export const dogeFx: MoveFxTable = {
     ...Array.from({ length: 8 }, (_, k) => pow(14 + 6 * k, 88 + (k % 2) * 8, [74, 54, 40, 62][k % 4]!, 0.9)),
     ...PUNCH_WORDS.map((w, k) => say(w, 20 + 21 * k, 96 - k * 40, 134 + k * 6, 1.2, 0.8, 24)),
     { at: 66, frames: 13, sprites: GLINT, x: 90, y: 68, spin: 16, scale: 0.2, scaleTo: 1, follow: true },
+    // gậy khựng lại trên đầu đối thủ, buông ra mới nổ
+    { at: 82, frames: 40, sprites: frames('nuke'), x: 96, y: -4, scale: 0.42, scaleTo: 0.62, behind: true },
     { at: 80, frames: 28, sprites: ['dogeBonk'], x: 104, y: 158, vy: 0.5, scale: 1.1, scaleTo: 1.7, shake: 22 },
     { at: 80, frames: 32, sprites: CRACK, x: 84, y: 0, scale: 1, scaleTo: 1.9, fade: true },
     { at: 80, frames: 18, sprites: BARK, x: 90, y: 50, vx: 5, scale: 1.4, scaleTo: 3.4, fade: true },

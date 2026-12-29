@@ -67,7 +67,7 @@ test('Doge: mọi chiêu và cảnh cung trăng đủ hình, không lỗi', asyn
   await page.keyboard.up('KeyI');
   await page.evaluate(`(() => { for (let i = 0; i < 80 && !${state}.cinematic; i++) window.__go(1); })()`);
   expect(await page.evaluate(`!!${state}.cinematic`)).toBe(true);
-  for (const at of [8, 34, 60, 86, 120, 158, 180, 210, 246, 268, 296, 320, 345, 372, 398, 416, 446, 476]) {
+  for (const at of [8, 34, 60, 86, 120, 158, 180, 210, 246, 268, 296, 320, 345, 376, 408, 426, 452, 476]) {
     await page.evaluate(
       `(() => { for (let i = 0; i < 510 && ${state}.cinematic && ${state}.cinematic.frame < ${at}; i++) window.__go(1); })()`,
     );

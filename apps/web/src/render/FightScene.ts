@@ -11,6 +11,7 @@ import { VIEW } from './coords.ts';
 import { SPRITES, effectsFor, impactOf } from './effects.ts';
 import type { EffectSpec } from './effects.ts';
 import { FighterView, fxFrame, FX, fxImage, preloadArt } from './fighterView.ts';
+import { fxAt } from './fxSheets.ts';
 import { HudModel } from './hudModel.ts';
 import { HudDraw } from './hudView.ts';
 import { REST, activation, easeOut, glide, join, pushFor, runDust, shotAt, speedLines } from './motion.ts';
@@ -258,14 +259,17 @@ export class FightScene extends Phaser.Scene {
           ? { x: f.x / 100 + this.#slip(i as 0 | 1).x, y: f.y / 100 + this.#slip(i as 0 | 1).y, facing: f.facing }
           : { x: img.getData('x') as number, y: img.getData('y') as number, facing: img.getData('facing') as number };
         const n = x.each ? Math.trunc(t / x.each) % x.sprites.length : Math.trunc((t * x.sprites.length) / x.frames),
+          look = fxAt(x.sprites[n]!),
           p = t / x.frames,
           z = (x.scale ?? 1) + ((x.scaleTo ?? x.scale ?? 1) - (x.scale ?? 1)) * p;
         if (t === 0 && x.shake && !img.visible) this.cameras.main.shake(150, x.shake / 4000, true);
         img
           .setVisible(true)
-          .setFrame(fxFrame(x.sprites[n]!), false, false)
+          .setTexture(look.texture)
+          .setFrame(look.frame, false, false)
+          .setOrigin(look.ox, look.oy)
           .setPosition(from.x + from.facing * (x.x + (x.vx ?? 0) * t), VIEW.floorY - from.y - x.y - (x.vy ?? 0) * t)
-          .setScale(from.facing * FX * z, FX * z)
+          .setScale(from.facing * look.px * z, look.px * z)
           .setAngle(from.facing * ((x.angle ?? 0) + (x.spin ?? 0) * t))
           .setAlpha(x.fade ? 1 - p : 1)
           .setDepth(x.behind ? 9 : 22);

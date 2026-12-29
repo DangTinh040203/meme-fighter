@@ -150,7 +150,7 @@ export interface Sprite extends Moves {
 /** Ảnh nguyên tấm (sàn đấu, chân dung), rộng `width` px logic ở scale 1, gốc ở giữa. */
 export interface Plate extends Moves {
   kind: 'plate';
-  /** 'stage' = sàn đang đấu, 'me'/'foe' = chân dung, còn lại là ảnh `stage-<tên>` */
+  /** 'stage' = sàn đang đấu, 'me'/'foe' = chân dung, còn lại là tên texture trong `scenery` của skins.ts */
   image: string;
   width: number;
 }
