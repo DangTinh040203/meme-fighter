@@ -1,4 +1,4 @@
-import { METER_MAX } from './constants.ts';
+import { METER_MAX, SUPER_SCALE_MIN } from './constants.ts';
 import { otherPlayer } from './state.ts';
 import type { FighterState, GameState, MoveDef, MoveId, PlayerIndex } from './types.ts';
 export interface Contact {
@@ -11,6 +11,8 @@ export interface Contact {
   countsAsMove: boolean;
   knockdown: boolean;
   launch: number;
+  /** nhịp cuối của đòn */
+  last: boolean;
   projectileId: number | null;
 }
 export const loseHp = (s: GameState, f: FighterState, n: number): void => {
@@ -32,7 +34,7 @@ export function dealDamage(
   if (mode !== 'raw') {
     d.comboHits++;
     if (mode === 'newMove') d.comboMoves++;
-    n = Math.trunc((base * Math.max(30, 100 - 10 * Math.max(0, d.comboMoves - 2))) / 100);
+    n = Math.trunc((base * Math.max(m.kind === 'super' ? SUPER_SCALE_MIN : 30, 100 - 10 * Math.max(0, d.comboMoves - 2))) / 100);
   }
   loseHp(s, d, n);
   gainMeter(d, Math.trunc(n / 2));

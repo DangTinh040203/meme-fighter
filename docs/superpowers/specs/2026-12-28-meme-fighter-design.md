@@ -333,7 +333,7 @@ Chủ dự án muốn chơi giống Bleach vs Naruto. Mục này **thay** mọi 
 - **Nút:** Đánh, Nhảy, Lướt, Chiêu, Tuyệt chiêu (bảng phím trong README). Không còn Nhẹ/Mạnh, không còn giữ lùi để đỡ, không còn đòn thấp/cao.
 - **Quay mặt:** theo hướng bấm. Ra đòn mà không giữ hướng thì tự quay về phía đối thủ.
 - **Đỡ:** giữ xuống, chỉ đỡ phía trước, mất thể lực; cạn thì vỡ thủ, choáng 75 khung.
-- **Đòn thường:** chuỗi 4 đòn, hất tung, quét chân, đòn lướt, hai đòn trên không. Bị đánh trên không thì nảy lên, combo tối đa 15 đòn rồi phải ngã.
+- **Đòn thường:** chuỗi 4 đòn, hất tung, quét chân, đòn lướt, hai đòn trên không. Bị đánh trên không thì nảy lên, combo tối đa 10 đòn hoặc 20 nhịp rồi phải ngã (xem 17.2).
 - **Di chuyển:** chạy, nhảy hai tầng, đổi hướng trên không, lướt ngang/chéo/lao xuống/áp sát; lướt xuyên qua đối thủ.
 - **Nộ:** chia 3 vạch. I là tuyệt chiêu một vạch, S + I là đại chiêu ba vạch, O thoát combo tốn một vạch và 300 thể lực. Mỗi lần đỡ (đòn thường, chiêu hay đạn) được nửa sát thương gốc + 10 nộ.
 - **Vật** bằng A/D + J khi đứng sát, **chiêu trên không** bằng U, **bật dậy nhanh** bằng L khi nằm sàn.
@@ -357,3 +357,46 @@ Thay cho danh sách chiêu ở phần nhân vật phía trên; số liệu chín
 | S + I | Bay Lên Trăng (340) | Gigachad Mode (400) |
 
 Hình trung gian giữa các dáng do `tools/art/tween.ts` tự vẽ. Hai dáng khác kiểu thân (đứng, bốn chân, ngồi) thì đổi hẳn ở giữa đường, không trộn khớp.
+
+### 17.2 Nối đòn thành combo (29/12/2026)
+
+Danh sách combo nằm trong `packages/sim/src/combos.ts`; test, máy đánh và màn How to play cùng đọc từ đó.
+
+**Vì sao trước đây rời rạc:** mọi đòn kết (J4, quét chân, J2 trên không) làm đối thủ ngã ngay, mà đang ngã thì miễn đòn; chiêu chỉ huỷ được sang tuyệt chiêu; chữ WOW trúng mà không huỷ được gì; BONK ra quá chậm; bộ nhớ nút chỉ 4 khung.
+
+**Luật mới:**
+- J4, quét chân và J2 trên không hất đối thủ lên. Đang bay thì ăn tiếp được, chạm đất mới tính là ngã (`juggle`).
+- Chiêu đã trúng thì huỷ được bằng S + L (300 thể lực) để đánh tiếp. Bị đỡ thì không, phải chịu hở.
+- Đòn nhiều nhịp chờ nhịp cuối rồi mới huỷ, nên bấm sớm không mất nhịp nào.
+- Hất tung kéo đối thủ lại gần. Sau J J trên không bấm U để đóng xuống sàn.
+- J4 đánh đối thủ vào tường thì họ bật ngược lên, đủ lâu để đánh tiếp.
+- Tạ Người túm được cả người đang khựng vì trúng đòn. BONK ra nhanh hơn 5 khung nhưng bị đỡ thì thiệt 2 khung.
+- Bộ nhớ nút 10 khung; đang khựng vì đỡ thì vẫn 4 khung để không tự bỏ thế đỡ.
+
+**Chống combo vô hạn:** mỗi chiêu, mỗi đòn nặng chỉ dùng một lần trong một combo, dùng lại thì đối thủ ngã. Từ đòn thứ 6 khựng ngắn dần và nảy thấp dần. Quá 10 đòn hoặc 20 nhịp thì ngã. Sát thương giảm 10% mỗi đòn từ đòn thứ ba, thấp nhất 30%, riêng tuyệt chiêu thấp nhất 70%. Test cho máy tìm mọi cách nối: nặng nhất khoảng 43% máu khi không có nộ, 52% khi dùng một vạch.
+
+| Doge | Phím | Nhịp | % máu Doge / Gigachad |
+|---|---|---|---|
+| Bad Dog | J J J J, U | 6 | 19 / 16 |
+| Air Bud | J J, W+J, K, J J, U | 6 | 22 / 19 |
+| Dig Site | S+J, S+U, S+L, J J, W+U | 7 | 30 / 26 |
+| Gym Membership (1 vạch) | J J, A/D+U, S+L, J J, U, I | 17 | 37 / 32 |
+| Moon Mission (3 vạch) | J J J, S+U, S+I | 10 | 42 / 36 |
+| Fetch! * | J J, A/D+U, S+L, J J, W+U | 10 | 27 / 23 |
+| Lick, Yeet, Rocket * | A/D+J (vật), J J, W+U | 6 | 21 / 18 |
+| Bounce House * (sát tường) | J J J J, J J, W+U | 10 | 24 / 21 |
+
+| Gigachad | Phím | Nhịp | % máu Doge / Gigachad |
+|---|---|---|---|
+| Leg Day | J J J J, W+U | 7 | 26 / 23 |
+| Three Sets | J J, A/D+U | 3 | 22 / 19 |
+| Alley-Oop | J, W+J, K, J J, U | 5 | 25 / 21 |
+| Jawline Tax (1 vạch) | J J, U, S+L, J, I | 10 | 33 / 28 |
+| Final Form (3 vạch) | J J J, S+I | 8 | 45 / 39 |
+| Drop and Give Me One * | S+J, U, S+L, J, W+U | 7 | 30 / 25 |
+| Free Spotter * | A/D+J (vật), J J, W+U | 5 | 24 / 21 |
+| Wall Sit * (sát tường) | J J J J, J J, W+U | 9 | 28 / 24 |
+
+\* không hiện trong How to play, nhưng máy đánh biết dùng.
+
+**Máy đánh:** mỗi lần mở màn, Dễ 6%, Vừa 35%, Khó 60% cơ hội theo một combo mẫu.

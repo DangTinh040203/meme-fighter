@@ -1,3 +1,5 @@
+import { Btn, COMBOS, characterIds, characters, stepKeys } from '@meme/sim';
+import type { CharacterId, ComboStep } from '@meme/sim';
 import type { Action } from '../../input/keyboard.ts';
 import { keyLabel } from '../../settings/keyLabel.ts';
 import type { App, Screen } from '../app.ts';
@@ -28,13 +30,41 @@ const MOVES: readonly [keys: readonly Part[], name: string, note: string][] = [
   [['burst'], 'Combo escape', 'Costs 1 bar. Nope right out.'],
   [['dash'], 'Quick rise', 'When knocked down. Up, king.'],
 ];
+/** Câu đùa của từng combo; các bước lấy từ COMBOS của sim nên luôn đúng với trận thật. */
+const COMBO_NOTES: Record<string, string> = {
+  'Bad Dog': 'Boop, slap, wiggle, bone. Wow.',
+  'Air Bud': "No rule says a dog can't fly.",
+  'Dig Site': 'Found a bone. It was yours.',
+  'Gym Membership': 'Cardio first, then gains.',
+  'Moon Mission': 'One-way ticket.',
+  'Leg Day': 'Nobody skips it.',
+  'Three Sets': 'You are the barbell.',
+  'Alley-Oop': 'Curl, jump, dunk, sit.',
+  'Jawline Tax': 'Drop the beat, pay the chin.',
+  'Final Form': 'Talk less. Flex more.',
+};
+const BUTTON_OF: readonly [number, Action][] = [
+  [Btn.UP, 'up'],
+  [Btn.DOWN, 'down'],
+  [Btn.ATTACK, 'attack'],
+  [Btn.JUMP, 'jump'],
+  [Btn.DASH, 'dash'],
+  [Btn.SKILL, 'skill'],
+  [Btn.SUPER, 'super'],
+];
+/** Các nút của một bước combo, hướng đứng trước. */
+const partsOf = (step: ComboStep): Part[] => {
+  const { keys, sided } = stepKeys(step);
+  return [...(sided ? (['side'] as const) : []), ...BUTTON_OF.filter(([bit]) => keys & bit).map(([, a]) => a)];
+};
 const BARS: readonly [string, string, string][] = [
   ['hp', 'Health', 'Empty means rekt. Win 2 rounds.'],
   ['stamina', 'Stamina', 'Dash and guard drain it.'],
   ['meter', 'Super', 'Hit, guard or suffer to fill it.'],
 ];
 export function howToScreen(app: App, o: { back(): void }): Screen {
-  let who: 0 | 1 = 0;
+  let who: 0 | 1 = 0,
+    page: CharacterId | 'moves' = 'moves';
   const cap = (code: string, p: 0 | 1) => h('kbd', { className: `p${p + 1}` }, keyLabel(code));
   const caps = (p: 0 | 1, a: Action) => {
     const el = h('span', { className: 'caps' });
@@ -53,6 +83,17 @@ export function howToScreen(app: App, o: { back(): void }): Screen {
     ...ACTION_NAMES.flatMap(([a, name]) => [h('span', {}, name), caps(0, a), caps(1, a)]),
   );
   const list = h('div', { className: 'moves' });
+  const pages = (['moves', ...characterIds] as const).map((id) => ({
+    id,
+    tab: button(
+      id === 'moves' ? 'Moves' : `${characters[id].name} combos`,
+      () => {
+        page = id;
+        draw();
+      },
+      'small',
+    ),
+  }));
   const tabs = ([0, 1] as const).map((p) =>
     button(
       `P${p + 1} keys`,
@@ -65,11 +106,48 @@ export function howToScreen(app: App, o: { back(): void }): Screen {
   );
   const draw = () => {
     tabs.forEach((b, p) => b.setAttribute('aria-pressed', String(p === who)));
+    pages.forEach((x) => x.tab.setAttribute('aria-pressed', String(x.id === page)));
     const one = (x: Part): Node => {
       if (x === '×4' || x === '×2') return h('strong', {}, x);
       if (x === 'side') return h('kbd', { className: `p${who + 1}` }, 'Direction');
       return cap(app.settings.value.keys[who][x][0]!, who);
     };
+    const chord = (parts: readonly Part[], times: number) =>
+      h(
+        'span',
+        { className: 'caps' },
+        ...parts.flatMap((x, i) => (i ? [h('small', {}, '+'), one(x)] : [one(x)])),
+        times > 1 && h('strong', {}, `×${times}`),
+      );
+    /** J J J viết gọn thành J ×3. */
+    const chords = (steps: readonly ComboStep[]) => {
+      const groups: { parts: Part[]; times: number }[] = [];
+      for (const x of steps) {
+        const parts = partsOf(x),
+          last = groups.at(-1);
+        if (last?.parts.join() === parts.join()) last.times++;
+        else groups.push({ parts, times: 1 });
+      }
+      return groups.map((g) => chord(g.parts, g.times));
+    };
+    if (page !== 'moves') {
+      list.replaceChildren(
+        ...COMBOS[page]
+          .filter((c) => c.guide)
+          .map((c) =>
+            h(
+              'div',
+              { className: 'combo' },
+              h('b', {}, c.name),
+              h('p', {}, COMBO_NOTES[c.name]),
+              c.bars > 0 && h('em', {}, c.bars === 1 ? '1 bar' : `${c.bars} bars`),
+              h('div', { className: 'steps' }, ...chords(c.steps)),
+            ),
+          ),
+        h('p', { className: 'tip' }, 'Press the next key as soon as a hit lands. A bit early is fine.'),
+      );
+      return;
+    }
     list.replaceChildren(
       ...MOVES.map(([parts, name, note]) =>
         h(
@@ -110,7 +188,7 @@ export function howToScreen(app: App, o: { back(): void }): Screen {
         h(
           'section',
           { className: 'sheet' },
-          h('header', {}, h('h2', {}, 'Moves'), h('div', { className: 'row' }, ...tabs)),
+          h('header', {}, h('div', { className: 'row' }, ...pages.map((x) => x.tab)), h('div', { className: 'row' }, ...tabs)),
           list,
         ),
       ),

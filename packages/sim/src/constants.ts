@@ -33,9 +33,22 @@ export const DIVE_VY = -1500;
 export const DIVE_FRAMES = 60;
 /** bị đánh trên không thì nảy lên chừng này, để đòn sau còn với tới */
 export const JUGGLE_VY = 420;
-/** một combo dài tối đa chừng này đòn rồi phải ngã */
-export const COMBO_MAX = 15;
-export const BUFFER_FRAMES = 4;
+/** hất người đang bay: cứ cao chừng này subpixel thì lực hất bớt 1 */
+export const LAUNCH_HEIGHT_LOSS = 40;
+/** một combo dài tối đa chừng này nhịp, hoặc chừng này đòn, rồi phải ngã */
+export const COMBO_MAX = 20;
+export const COMBO_MOVES_MAX = 10;
+/** từ đòn thứ mấy thì khựng ngắn dần và nảy thấp dần, để vòng lặp nào cũng tự đứt */
+export const DECAY_FROM = 6;
+export const DECAY_STUN = 2;
+export const DECAY_VY = 30;
+/** bị đánh văng vào tường khi đang bay thì bật ngược lên chừng này: combo góc sàn */
+export const WALL_BOUNCE_VY = 800;
+/** tuyệt chiêu nằm cuối combo vẫn còn ít nhất chừng này % sát thương */
+export const SUPER_SCALE_MIN = 70;
+/** bấm sớm chừng này khung vẫn được nhớ; đang khựng vì đỡ thì nhớ ngắn hơn, để không tự bỏ thế đỡ */
+export const BUFFER_FRAMES = 10;
+export const GUARD_BUFFER_FRAMES = 4;
 export const LENIENCY_FRAMES = 2;
 export const CHAIN_FRAMES = 14;
 export const PREJUMP_FRAMES = 4;

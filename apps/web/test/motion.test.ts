@@ -42,7 +42,7 @@ test('bóng mờ nằm phía sau hướng lướt, không dài hơn quãng đã 
 test('bụi chạy nằm yên tại chỗ bàn chân vừa đạp', () => {
   const at = (k: number) => runDust(scene({ action: 'run', actionFrame: 1 + k, vx: 430, x: 30000 + 430 * k }), 0)!;
   expect(at(9).x).toBeCloseTo(at(0).x);
-  expect([at(0).sprite, at(11).sprite]).toEqual(['kick1', 'kick3']);
+  expect([at(0).sprite, at(11).sprite]).toEqual(['dust1', 'dust6']);
   expect(runDust(scene({}), 0)).toBeNull();
 });
 test('máy quay chồm nhẹ tới chỗ trúng đòn, không lộ mép sàn, xong thì về đúng chỗ', () => {

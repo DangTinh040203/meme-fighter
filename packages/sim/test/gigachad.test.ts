@@ -45,8 +45,9 @@ test('Búa Kép: búa đầu giữ chân, búa sau mới ngã', () => {
   expect(s.fighters[0].move).toBe('j4');
   runUntil(s, (q) => q.events.some((e) => e.type === 'hit'));
   expect(s.fighters[1].action).toBe('hitstun');
-  runUntil(s, (q) => q.fighters[1].action === 'falling');
-  expect(s.fighters[1].comboHits).toBe(2);
+  runUntil(s, (q) => q.fighters[1].comboHits === 2);
+  expect(s.fighters[1].y).toBeGreaterThan(0); // bị hất lên: còn ăn thêm được một chiêu
+  runUntil(s, (q) => q.fighters[1].action === 'knockdown');
 });
 test('chậm hơn Doge nhưng với xa hơn', () => {
   expect([gigachad.run < doge.run, gigachad.dash < doge.dash]).toEqual([true, true]);

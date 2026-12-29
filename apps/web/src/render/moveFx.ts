@@ -24,4 +24,6 @@ export interface MoveFx {
   /** rung màn hình lúc bắt đầu, cùng thang với effects.ts */
   shake?: number;
 }
+/** Các khung liên tiếp của một hiệu ứng vẽ tay: tên1, tên2... */
+export const frames = (name: string, n = 6): string[] => Array.from({ length: n }, (_, i) => `${name}${i + 1}`);
 export type MoveFxTable = Partial<Record<MoveId, readonly MoveFx[]>>;

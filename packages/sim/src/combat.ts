@@ -5,10 +5,24 @@ import { fieldContact } from './behaviors/field.ts';
 import { resolveGrabs } from './behaviors/grab.ts';
 import { projectileContact } from './behaviors/projectile.ts';
 import { hitWindow, hurtRect, overlaps, worldRect } from './boxes.ts';
-import { BLOCK_METER, COMBO_MAX, DIZZY_FRAMES, GUARD_COST, JUGGLE_VY, PUSH_FRAMES, PX, STAMINA_MAX } from './constants.ts';
+import {
+  BLOCK_METER,
+  COMBO_MAX,
+  COMBO_MOVES_MAX,
+  DECAY_FROM,
+  DECAY_STUN,
+  DECAY_VY,
+  DIZZY_FRAMES,
+  GUARD_COST,
+  JUGGLE_VY,
+  LAUNCH_HEIGHT_LOSS,
+  PUSH_FRAMES,
+  PX,
+  STAMINA_MAX,
+} from './constants.ts';
 import { dealDamage, gainMeter, loseHp } from './damage.ts';
 import type { Contact } from './damage.ts';
-import { emit, moveOf, otherPlayer } from './state.ts';
+import { clearCombo, emit, moveOf, onceBit, otherPlayer } from './state.ts';
 import type { GameState, PlayerIndex } from './types.ts';
 export type Outcome = 'hit' | 'block' | 'armor' | 'counter';
 export function outcomeOf(s: GameState, c: Contact): Outcome {
@@ -31,7 +45,8 @@ function applyContact(s: GameState, c: Contact, outcome: Outcome): void {
     applyCounter(s, c);
     return;
   }
-  if (c.projectileId === null) a.contact = outcome === 'block' ? 'block' : 'hit';
+  // đạn trúng lúc còn đang ra chiêu thì cũng tính là chạm, để nối tiếp được
+  if (c.projectileId === null || (a.action === 'move' && a.move === c.moveId)) a.contact = outcome === 'block' ? 'block' : 'hit';
   if (outcome === 'armor') {
     applyArmor(s, c);
     return;
@@ -58,15 +73,20 @@ function applyContact(s: GameState, c: Contact, outcome: Outcome): void {
       emit(s, 'guardBreak', otherPlayer(c.attacker));
     }
   } else {
-    if (d.action !== 'hitstun') {
-      d.comboHits = 0;
-      d.comboMoves = 0;
-    }
+    if (d.action !== 'hitstun') clearCombo(d);
+    const bit = onceBit(c.moveId);
+    const repeated = c.countsAsMove && (d.comboUsed & bit) !== 0; // đòn nặng hay chiêu nào cũng chỉ dùng một lần mỗi combo
+    d.comboUsed |= bit;
     dealDamage(s, c.attacker, m, c.base, c.countsAsMove ? 'newMove' : 'sameMove');
-    if (c.knockdown || (d.comboHits >= COMBO_MAX && m.kind !== 'super')) knockDown(d, dir);
-    else {
+    const spent = d.comboHits >= COMBO_MAX || (d.comboMoves >= COMBO_MOVES_MAX && c.last);
+    const decay = Math.max(0, d.comboMoves - DECAY_FROM + 1);
+    if (c.knockdown || repeated || (spent && m.kind !== 'super')) {
+      const high = d.y > 0;
+      knockDown(d, dir);
+      if (high && m.spike) d.vy = -m.spike;
+    } else {
       d.action = 'hitstun';
-      d.stun = m.hitstun;
+      d.stun = Math.max(0, m.hitstun - decay * DECAY_STUN);
       d.actionFrame = 0;
       d.move = null;
       d.holdLeft = 0;
@@ -75,11 +95,13 @@ function applyContact(s: GameState, c: Contact, outcome: Outcome): void {
       d.vy = 0;
       push(m.pushHit);
       if (c.launch) {
-        d.vy = c.launch;
+        // đang ở cao thì hất thêm ít thôi, để người đánh nhảy theo còn với tới
+        d.vy = Math.max(0, c.launch - decay * DECAY_VY - Math.trunc(d.y / LAUNCH_HEIGHT_LOSS));
+        d.vx = m.launchVx ? dir * m.launchVx : 0;
         if (d.y === 0) d.y = 1;
       } else if (d.y > 0) {
-        d.vy = JUGGLE_VY;
-        if (a.y > 0 && c.melee) a.vy = JUGGLE_VY; // hai người nảy cùng nhau, đòn sau vẫn với tới
+        d.vy = Math.max(0, JUGGLE_VY - decay * DECAY_VY);
+        if (a.y > 0 && c.melee) a.vy = d.vy; // hai người nảy cùng nhau, đòn sau vẫn với tới
       }
     }
     emit(s, 'hit', c.attacker, c.moveId, d.comboHits);
@@ -100,9 +122,10 @@ export function strikeContact(s: GameState, i: PlayerIndex): Contact | null {
     base: w.damage ?? m.damage,
     fromX: a.x,
     melee: true,
-    countsAsMove: w === m.hitboxes[0],
-    knockdown: m.knockdown && last,
+    countsAsMove: a.contact === 'none',
+    knockdown: m.knockdown && !m.juggle && last,
     launch: last ? m.launch : 0,
+    last,
     projectileId: null,
   };
 }

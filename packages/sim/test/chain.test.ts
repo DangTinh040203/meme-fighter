@@ -57,7 +57,9 @@ describe.each(['doge', 'gigachad'] as const)('%s', (who) => {
     run(s, 1, ATTACK);
     runUntil(s, landed('airJ2'));
     expect(s.events.find((e) => e.type === 'hit')?.value).toBe(5);
-    expect(s.fighters[1].action).toBe('falling');
+    run(s, 1, SKILL); // đóng xuống sàn
+    runUntil(s, landed('airS'));
+    expect([s.fighters[1].action, s.fighters[1].vy < 0]).toEqual(['falling', true]);
   });
   test('đang bay thì ăn thêm chiêu được', () => {
     const s = fight(who, 'gigachad', { gap: 42 });

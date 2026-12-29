@@ -113,11 +113,11 @@ export function runDust(s: Readonly<GameState>, i: PlayerIndex): Puff | null {
     t = (f.actionFrame - 1) % STEP;
   if (f.action !== 'run' || f.y > 0 || t < 0 || t >= PUFF) return null;
   return {
-    sprite: `kick${1 + Math.trunc((t * 3) / PUFF)}`,
+    sprite: `dust${1 + Math.trunc((t * 6) / PUFF)}`,
     x: (f.x - f.vx * t) / 100 - f.facing * 12,
     y: 0,
     dir: f.facing,
-    scale: 0.7,
+    scale: 0.4,
     alpha: 1 - t / (PUFF + 4),
   };
 }

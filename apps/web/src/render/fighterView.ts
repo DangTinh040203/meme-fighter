@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import type { GameState, PlayerIndex } from '@meme/sim';
 import fxSheet from '../art/fx/sheet.json' with { type: 'json' };
-import fxSprites from '../art/fx/sprites.png';
+import fxSprites from '../art/fx/sprites.webp';
 import { skins } from '../characters/skins.ts';
 import { stages } from '../stages.ts';
 import type { Stage } from '../stages.ts';
@@ -40,11 +40,13 @@ export function fxFrame(name: string): number {
   if (i < 0) throw new Error(`fx không có "${name}"`);
   return i;
 }
+/** px logic cho 1 px ảnh hiệu ứng */
+export const FX = 1 / fxSheet.scale;
 export const fxImage = (scene: Phaser.Scene): Phaser.GameObjects.Image =>
   scene.add
     .image(0, 0, 'fx', 0)
     .setOrigin(fxSheet.cell.x / fxSheet.cell.w, fxSheet.cell.y / fxSheet.cell.h)
-    .setScale(0.5);
+    .setScale(FX);
 
 /** Trận đấu với người `i` lùi lại `back` khung trong động tác của mình: để vẽ bóng của dáng cũ. */
 const rewound = (s: Readonly<GameState>, i: PlayerIndex, back: number): GameState => {

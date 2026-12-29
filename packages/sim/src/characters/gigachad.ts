@@ -9,9 +9,9 @@ const own = (id: NormalId, name: string, box: HitWindow['box'], more: Partial<Mo
   ...more,
 });
 const normals: Record<NormalId, MoveDef> = {
-  j1: own('j1', 'One Finger Is Enough', { x: 8, y: 34, w: 50, h: 18 }),
-  j2: own('j2', 'Bicep Says Hi', { x: 8, y: 26, w: 50, h: 44 }),
-  j3: own('j3', 'Chest Bump', { x: 8, y: 20, w: 56, h: 34 }),
+  j1: own('j1', 'One Finger Is Enough', { x: 8, y: 26, w: 50, h: 56 }),
+  j2: own('j2', 'Bicep Says Hi', { x: 8, y: 20, w: 50, h: 64 }),
+  j3: own('j3', 'Chest Bump', { x: 8, y: 14, w: 56, h: 70 }),
   // hai búa: búa một tay rồi mới tới búa hai tay
   j4: own(
     'j4',
@@ -19,10 +19,13 @@ const normals: Record<NormalId, MoveDef> = {
     { x: 8, y: 18, w: 66, h: 50 },
     {
       active: 13,
-      recovery: 20,
+      recovery: 16,
       hitstun: 24,
-      pushHit: 4,
+      pushHit: 0,
       pushBlock: 14,
+      juggle: true,
+      launch: 640,
+      launchVx: 160,
       hitboxes: [
         { from: 12, to: 14, box: { x: 8, y: 18, w: 66, h: 50 }, damage: 26 },
         { from: 20, to: 24, box: { x: 0, y: 0, w: 82, h: 60 }, damage: 46 },
@@ -31,9 +34,9 @@ const normals: Record<NormalId, MoveDef> = {
   ),
   launch: own('launch', 'Human Curl', { x: 0, y: 20, w: 54, h: 80 }),
   sweep: own('sweep', 'One Push-Up', { x: 8, y: 0, w: 76, h: 26 }),
-  dashJ: own('dashJ', 'Hair Flip Tackle', { x: 8, y: 20, w: 60, h: 44 }),
-  airJ: own('airJ', 'Hammock Kick', { x: 0, y: 2, w: 44, h: 36 }),
-  airJ2: own('airJ2', 'Slam Dunk', { x: -4, y: -6, w: 52, h: 54 }),
+  dashJ: own('dashJ', 'Hair Flip Tackle', { x: 8, y: 14, w: 60, h: 68 }),
+  airJ: own('airJ', 'Hammock Kick', { x: 0, y: -3, w: 44, h: 45 }),
+  airJ2: own('airJ2', 'Slam Dunk', { x: -4, y: -10, w: 52, h: 62 }),
 };
 export const gigachad: CharacterDef = {
   id: 'gigachad',
@@ -91,7 +94,7 @@ export const gigachad: CharacterDef = {
       knockdown: true,
       launch: 0,
       hitboxes: [],
-      behaviors: [{ type: 'commandGrab', range: 6000, lock: 52, recovery: 18, grabsHitstun: false }],
+      behaviors: [{ type: 'commandGrab', range: 6000, lock: 52, recovery: 18, grabsHitstun: true }],
     },
     upS: {
       name: 'Jawline Uppercut',
@@ -184,6 +187,7 @@ export const gigachad: CharacterDef = {
       hitstop: 10,
       knockdown: true,
       launch: 0,
+      spike: 1200,
       hitboxes: [{ from: 9, to: 32, box: { x: -6, y: -6, w: 50, h: 44 } }],
       behaviors: [{ type: 'dash', from: 9, to: 32, dx: 11000, dy: -30000, stopOnContact: false }],
     },

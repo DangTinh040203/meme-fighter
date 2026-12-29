@@ -59,3 +59,26 @@ test('bấm phím thật: J J J J, hất tung rồi đánh trên không, lướt
   await page.keyboard.up('ArrowDown');
   expect(errors).toEqual([]);
 });
+
+test('bấm phím thật: Bad Dog (J J J J U) trúng đủ dù đối thủ giữ đỡ từ sau đòn đầu', async ({ page }) => {
+  await page.goto('/?debug=1');
+  await page.getByRole('button', { name: '2 Players' }).click();
+  await page.keyboard.press('KeyJ');
+  await page.keyboard.press('Comma');
+  await page.keyboard.press('KeyJ');
+  await page.waitForFunction(`window.__meme?.match && ${state}.frame > 5`);
+  await page.evaluate('window.__meme.skip(250)');
+  await page.evaluate(`${state}.fighters[0].x = 28000; ${state}.fighters[1].x = 32000`);
+  const chars = await page.evaluate<string[]>(`${state}.fighters.map((f) => f.char)`);
+  expect(chars[0]).toBe('doge');
+  for (const move of ['j1', 'j2', 'j3', 'j4', 'neutralS']) {
+    await page.keyboard.press(move === 'neutralS' ? 'KeyU' : 'KeyJ', { delay: 30 });
+    await page.waitForFunction(`${state}.fighters[0].move === '${move}' && ${state}.fighters[0].contact === 'hit'`, null, {
+      timeout: 3000,
+    });
+    if (move === 'j1') await page.keyboard.down('ArrowDown');
+  }
+  expect(await page.evaluate(`${state}.fighters[1].comboHits`)).toBe(6);
+  await page.screenshot({ path: 'test-results/bad-dog.png' });
+  await page.keyboard.up('ArrowDown');
+});

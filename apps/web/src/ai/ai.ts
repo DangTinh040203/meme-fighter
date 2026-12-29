@@ -2,6 +2,7 @@ import {
   APPROACH_COST,
   BURST_COST,
   Btn,
+  COMBOS,
   KNOCKDOWN_FRAMES,
   LENIENCY_FRAMES,
   METER_BAR,
@@ -12,8 +13,10 @@ import {
   characters,
   findBehavior,
   isActionable,
+  stepKeys,
+  stepReady,
 } from '@meme/sim';
-import type { FighterState, GameState, InputFrame, MoveId, PlayerIndex } from '@meme/sim';
+import type { Combo, ComboStep, FighterState, GameState, InputFrame, MoveId, PlayerIndex } from '@meme/sim';
 import type { InputSource } from '../input/keyboard.ts';
 import { contactFrame, framesToLand, framesToRise, lastActive } from './frameData.ts';
 import type { Spot } from './frameData.ts';
@@ -51,6 +54,13 @@ const CORNER = 80 * PX; // không tự lùi vào 80 px sát tường
 const PATIENCE = 90; // đứng hoặc ngồi yên tối đa 90 khung
 const REPEAT = 3; // không mở màn quá 3 lần liền bằng cùng một đòn
 
+/** Đang ở đúng bước này của combo mẫu. Áp sát xong rồi bấm J thì ra dashJ hoặc j1 tuỳ khoảng cách, coi như một. */
+const doing = (f: FighterState, step: ComboStep): boolean =>
+  step === 'jump'
+    ? f.action === 'prejump' || f.action === 'jump'
+    : step === 'rush'
+      ? f.action === 'dash'
+      : f.action === 'move' && (f.move === step || (step === 'dashJ' && f.move === 'j1'));
 /** Cử động được ngay trong khung sắp chạy, kể cả khi đòn, khựng hoặc nằm vừa hết. */
 const ready = (f: FighterState): boolean =>
   isActionable(f) ||
@@ -96,6 +106,8 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
     length = 0,
     sure = false,
     touchedAt = -1; // chuỗi đòn đang đánh
+  let route: Combo | null = null,
+    stage = 0; // combo mẫu đang theo, và đang ở bước thứ mấy
   let last: MoveId | null = null,
     repeats = 0,
     still = 0,
@@ -171,7 +183,41 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
       sure = certain;
       touchedAt = -1;
       thinkAt = 0;
+      stage = 0;
+      route = null;
+      if (chance(p.route)) {
+        const cornered = Math.min(here.x - STAGE_LEFT, STAGE_RIGHT - here.x) < 60 * PX;
+        const known = COMBOS[self.char].filter(
+          (c) => c.steps[0] === id && self.meter >= c.bars * METER_BAR && (!c.corner || cornered),
+        );
+        route = known[random(Math.max(1, known.length))] ?? null;
+      }
       return press(id);
+    };
+    /** Bấm bước kế của combo mẫu; null = không theo combo nào, hoặc đã đứt. */
+    const follow = (): InputFrame | null => {
+      const now = route?.steps[stage],
+        next = route?.steps[stage + 1];
+      if (!route || !now || !next) return null;
+      if (next !== now && doing(self, next)) {
+        stage++;
+        return follow();
+      }
+      const waiting = doing(self, now) || ready(self);
+      if (!waiting || self.contact === 'block') {
+        route = null;
+        return null;
+      }
+      if (!stepReady(s, me, now, next)) {
+        if (!doing(self, now)) route = null; // đòn vừa rồi trượt
+        return route ? 0 : null;
+      }
+      if (ready(self) && seen.action !== 'hitstun' && seen.action !== 'grabbed') {
+        route = null; // nhìn lại thì đối thủ đã thoát
+        return null;
+      }
+      const { keys, sided } = stepKeys(next);
+      return fresh(keys | (sided ? toward : 0));
     };
     const jump = (direction: InputFrame): InputFrame => {
       jumpKeys = direction | Btn.JUMP;
@@ -189,6 +235,9 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
     if (self.action === 'hitstun' && burstNow && self.comboHits >= 3 && self.meter >= METER_BAR && self.stamina >= BURST_COST)
       return press('burst');
     if (self.action === 'knockdown' && riseNow && self.actionFrame > p.delay) return fresh(Btn.DASH);
+    if (hurt) route = null;
+    const planned = follow();
+    if (planned !== null) return planned;
     if (self.action === 'prejump') return jumpKeys;
     if (self.y > 0 && (self.action === 'jump' || self.action === 'move')) {
       const hold = gap > 20 * PX ? jumpKeys & (Btn.LEFT | Btn.RIGHT) : 0;
@@ -310,7 +359,7 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
         if (usable('ult') && contactFrame(mine, 'ult', their, foeAt) > 0 && gap > 60 * PX && chance(p.super))
           return start('ult', false);
         if (usable('super') && contactFrame(mine, 'super', their, foeAt) > 0 && chance(p.super)) return start('super', true);
-        if (bored || chance(p.attack)) {
+        if (bored || chance((p.attack * (plan.zeal?.[o.level] ?? 100)) / 100)) {
           const list = plan.openers.filter(
             ([id, from, to]) =>
               gap >= from * PX &&

@@ -1,6 +1,6 @@
 // apps/web/test/ai.test.ts
 import { expect, test } from 'vitest';
-import { Btn, cloneState, createMatch, hashState, step } from '@meme/sim';
+import { Btn, COMBOS, cloneState, createMatch, hashState, step } from '@meme/sim';
 import { fight } from '../../../packages/sim/test/helpers.ts';
 import { createAi } from '../src/ai/ai.ts';
 import { PAIRS, ai, beginner, drill, masher, play, spam, winRate } from './bots.ts';
@@ -123,4 +123,40 @@ test.each([
   for (const me of ['doge', 'gigachad'] as const)
     for (let i = 0; i < 6; i++) if (play([who, me], spam(id, range, 20), ai('hard'), i * 17 + 1).winner === 0) won++;
   expect(won).toBeLessThanOrEqual(4); // trên 12 trận
+});
+test('hai nhân vật ngang sức ở mọi mức; Dễ hiếm khi ra combo mẫu, Vừa và Khó hay ra hơn nhiều', { timeout: 60_000 }, () => {
+  const rate: number[] = [];
+  for (const level of LEVELS) {
+    let doge = 0,
+      openings = 0,
+      full = 0;
+    for (let i = 0; i < 32; i++)
+      for (const side of [0, 1] as const) {
+        const path: [string[], string[]] = [[], []];
+        const pair = side ? (['gigachad', 'doge'] as const) : (['doge', 'gigachad'] as const);
+        const end = play(pair, ai(level), ai(level), 1 + i * 7919 + side * 104729, (s) => {
+          for (const k of [0, 1] as const) {
+            for (const e of s.events)
+              if (e.type === 'hit' && e.fighter === k) {
+                if (e.value === 1) {
+                  path[k] = [];
+                  openings++;
+                }
+                if (path[k].at(-1) !== e.move) path[k].push(e.move!);
+              }
+            if (s.fighters[k ? 0 : 1].comboHits > 0 || path[k].length === 0) continue;
+            const done = path[k].join();
+            if (COMBOS[s.fighters[k].char].some((c) => c.steps.filter((x) => x !== 'jump' && x !== 'rush').join() === done))
+              full++;
+            path[k] = [];
+          }
+        });
+        if (end.winner === side) doge++;
+      }
+    expect((100 * doge) / 64, `${level}: % trận Doge thắng`).toBeGreaterThanOrEqual(40);
+    expect((100 * doge) / 64, `${level}: % trận Doge thắng`).toBeLessThanOrEqual(60);
+    rate.push((100 * full) / openings);
+  }
+  expect(rate[0]).toBeGreaterThan(0);
+  expect(Math.min(rate[1]!, rate[2]!)).toBeGreaterThan(2 * rate[0]!); // Khó gặp đối thủ đỡ giỏi hơn nên không cần hơn Vừa
 });

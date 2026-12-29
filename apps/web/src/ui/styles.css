@@ -45,7 +45,7 @@ h2 {
 main {
   position: fixed;
   inset: 0;
-  overflow: hidden;
+  overflow: clip; /* hidden vẫn bị trình duyệt tự cuộn khi bấm nút, vì tấm rèm rộng hơn màn hình */
 }
 #game {
   position: absolute;
@@ -982,8 +982,49 @@ kbd.p2,
   border-radius: 0.6rem;
   background: #ffffff0f;
 }
-.move b {
+.move b,
+.combo b {
   font: 400 1.15rem/1.2 var(--title);
+}
+.combo {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: baseline;
+  gap: 0.35rem 0.9rem;
+  padding: 0.5rem 0.8rem 0.65rem;
+  border-radius: 0.6rem;
+  background: #ffffff0f;
+}
+.combo p,
+.moves .tip {
+  color: #d9c9f0;
+  font-size: 0.98rem;
+  line-height: 1.25;
+}
+.combo em {
+  color: #3fc4ff;
+  font: 400 1.05rem/1 var(--title);
+}
+.combo .steps {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.9rem;
+}
+.combo .caps strong {
+  font-size: 1.15rem;
+}
+.combo .caps {
+  gap: 0.2rem;
+}
+.combo kbd {
+  min-width: 1.75rem;
+  padding: 0.08rem 0.4rem 0.14rem;
+  font-size: 0.9rem;
+}
+.moves .tip {
+  margin-top: 0.3rem;
 }
 
 /* cài đặt */
