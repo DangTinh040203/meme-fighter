@@ -410,6 +410,7 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
       flights.push({
         id: 0,
         move: seen.move!,
+        form: seen.form,
         x: seen.x,
         dir: seen.facing,
         left: thrown.range ?? Infinity,
@@ -420,7 +421,7 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
       });
     let incoming = false;
     for (const q of flights) {
-      const shot = findBehavior(their.moves[q.move], 'projectile')!,
+      const shot = findBehavior(defFor(s.fighters[foe].char, q.form).moves[q.move], 'projectile')!,
         flown = Math.max(0, q.flown) * shot.speed;
       const distance = (self.x - q.x) * q.dir - flown - (shot.box.x + shot.box.w) * PX - (mine.stand.w * PX) / 2;
       const arrives = Math.trunc(distance / shot.speed) + Math.max(0, -q.flown);

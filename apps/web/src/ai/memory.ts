@@ -4,6 +4,8 @@ import type { ActionId, CharacterDef, FighterState, GameState, MoveId, ObjectKin
 export interface SeenShot {
   id: number;
   move: MoveId;
+  /** dạng lúc ném: hết giờ biến hình rồi viên đạn vẫn là đạn của dạng đó */
+  form: 0 | 1;
   x: number;
   dir: 1 | -1;
   left: number;
@@ -90,6 +92,7 @@ export class Memory {
         .map((q) => ({
           id: q.id,
           move: q.move,
+          form: q.form,
           x: q.x,
           dir: q.dir,
           left: (findBehavior(defFor(f.char, q.form).moves[q.move], 'projectile')?.range ?? Infinity) - q.traveled,
