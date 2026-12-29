@@ -52,7 +52,7 @@ function applyContact(s: GameState, c: Contact, outcome: Outcome): void {
     return;
   }
   const push = (px: number) => {
-    d.pushVel = dir * Math.trunc((px * PX) / PUSH_FRAMES);
+    d.pushVel = px ? dir * Math.trunc((px * PX) / PUSH_FRAMES) : 0; // 0 nhân -1 ra -0, làm lệch hash
     d.pushLeft = px ? PUSH_FRAMES : 0;
     d.pushRebound = c.melee;
   };
