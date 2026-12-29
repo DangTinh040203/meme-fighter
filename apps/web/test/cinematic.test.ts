@@ -2,6 +2,7 @@ import { describe, expect, test, vi } from 'vitest';
 import { characterIds, characters, findBehavior } from '@meme/sim';
 import { HITS, dogeScene } from '../src/render/cinematics/doge.ts';
 import { BEATS, SLASH, gigachadScene } from '../src/render/cinematics/gigachad.ts';
+import { HITS as CAT_HITS, oiiaScene } from '../src/render/cinematics/oiia.ts';
 import { HITS as LOCK_HITS, locksmithScene } from '../src/render/cinematics/locksmith.ts';
 import { skins } from '../src/characters/skins.ts';
 import { isOn, onScreen, pictureAt, read, spotOf } from '../src/render/cinematics/engine.ts';
@@ -11,8 +12,8 @@ import { FX_ART } from '../src/render/cinematics/fxArt.ts';
 import { PICTURES } from '../src/render/cinematics/player.ts';
 vi.mock('phaser', () => ({ default: {} }));
 
-const scenes = { doge: dogeScene, gigachad: gigachadScene, locksmith: locksmithScene };
-const beats = { doge: Object.values(HITS), gigachad: [...BEATS, SLASH], locksmith: Object.values(LOCK_HITS) };
+const scenes = { doge: dogeScene, gigachad: gigachadScene, locksmith: locksmithScene, oiia: oiiaScene };
+const beats = { doge: Object.values(HITS), gigachad: [...BEATS, SLASH], locksmith: Object.values(LOCK_HITS), oiia: Object.values(CAT_HITS) };
 
 test('đường đi qua các mốc: đúng giá trị ở mốc, không lố, qua mốc giữa thì không khựng', () => {
   const track: Key[] = [
@@ -36,8 +37,7 @@ test('đường đi qua các mốc: đúng giá trị ở mốc, không lố, qu
   ).toBe(0);
 });
 
-/** mèo xoay không có cảnh riêng: đại chiêu của nó diễn ra ngay trên sàn, nhưng vẫn là người chịu đòn trong cảnh của người khác */
-const stars = ['doge', 'gigachad', 'locksmith'] as const;
+const stars = characterIds;
 test('ai có đại chiêu dạng cảnh phim thì có cảnh, ai không thì thôi', () => {
   expect(characterIds.filter((id) => findBehavior(characters[id].moves.super, 'cinematic'))).toEqual(stars);
   expect(characterIds.filter((id) => skins[id].cinematic)).toEqual(stars);

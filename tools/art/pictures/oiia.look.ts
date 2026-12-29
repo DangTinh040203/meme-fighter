@@ -17,6 +17,8 @@ export const poses: Look['poses'] = {
   ...cut('hurl', ALL, { 5: 0.6, 7: 0.55 }), ...cut('pray', ALL, { 5: 0.5, 0: 0.55, 1: 0.6, 2: 0.6, 3: 0.6, 4: 0.6, 6: 0.6, 7: 0.6 }),
   ...cut('spin', ALL, 0.51), ...cut('power', ALL, { 0: 0.6, 1: 0.6, 2: 0.6, 5: 0.6, 6: 0.58, 7: 0.57 }), ...cut('air', ALL, 0.5), ...cut('dive', [1, 2, 3, 4, 7], 0.55),
   ...cut('upper', [1, 2, 3, 4, 5], 0.5),
+  // đá thẳng lên trời, lộn một vòng, rồi khoan trên không
+  ...cut('sky', ALL, { 0: 0.6, 1: 0.55, 2: 0.42, 3: 0.3, 4: 0.6, 5: 0.5, 6: 0.42, 7: 0.6 }),
   // tên mà các cảnh đại chiêu gọi khi mèo là người bị đánh
   hurt: one('guard', 6, 0.56), hurt_1: one('guard', 4, 0.56), hurt_2: one('guard', 5, 0.56), panic: one('power', 1, 0.6), fly_3: one('hit', 1, 0.5), fall: one('hit', 2, 0.5), fly: one('hit', 0, 0.5), lie: one('hit', 4, 0.5), ko: one('hit', 5, 0.5), getUp: one('hit', 6, 0.62), dizzy: one('guard', 7, 0.56), held: one('jump', 3, 0.5),
 };

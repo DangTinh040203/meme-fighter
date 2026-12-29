@@ -18,19 +18,19 @@ export const ACTION_NAMES: readonly [Action, string][] = [
 ];
 type Part = Action | 'side' | 'then' | '×4' | '×2';
 const MOVES: readonly [keys: readonly Part[], name: string, note: string][] = [
-  [['attack', '×4'], 'Chain', 'Mash it. Four hits, zero thoughts.'],
-  [['up', 'attack'], 'Launch', 'Jump after them, keep hitting.'],
+  [['attack', '×4'], 'Chain', 'Mash it or just hold it. Zero thoughts.'],
+  [['up', 'attack'], 'Launch', 'Jump after them. Some kick higher.'],
   [['down', 'attack'], 'Sweep', 'Ankles were never safe.'],
   [['side', 'attack'], 'Throw', 'Up close only. Beats guarding.'],
   [['side', 'skill'], 'Other skills', 'Each direction differs. Air too.'],
-  [['skill', 'then', 'skill'], 'Follow-up', 'Some skills have a part two.'],
+  [['skill', 'then', 'skill'], 'Follow-up', 'Part two. Or keep holding Skill.'],
   [['jump', '×2'], 'Double jump', 'Physics is optional.'],
   [['down', 'dash'], 'Rush in', 'Hello there. Up + Dash flies up.'],
   [['up', 'super'], 'Power-up', 'Costs 1 bar. Snack, flex or vanish.'],
   [['super'], 'Super', 'Costs 1 bar.'],
   [['jump', 'then', 'super'], 'Air super', 'Costs 1 bar. Death from above.'],
-  [['down', 'super'], 'Mega super', 'Costs 3 bars. Worth it.'],
-  [['attack', 'jump'], 'Transform', 'Costs 3 bars. Lasts 12 seconds.'],
+  [['down', 'super'], 'Mega super', 'Costs 3 of 4 bars. Worth it.'],
+  [['attack', 'jump'], 'Transform', 'Costs 3 of 4 bars. Lasts 12 seconds.'],
   [['burst'], 'Combo escape', 'Costs 1 bar. Nope right out.'],
   [['dash'], 'Quick rise', 'When knocked down. Up, king.'],
 ];
@@ -147,6 +147,10 @@ const COMBO_NOTES: Record<string, string> = {
   'Golden Retriever': 'Still a cat. Do not ask.',
   'Here, There, Everywhere': 'Check behind you. And behind that.',
   'Gold Rush': 'Shiny, loud, and in your face.',
+  'Cat Tower': 'Going up. Way up.',
+  'Cat in Orbit': 'Hold the keys. Enjoy the view.',
+  'Ninth Life in Space': 'Houston, we have a tabby.',
+  'Satellite Dish': 'Now showing: only cats.',
 };
 const PAGE_SIZE = 5;
 /** Combo của một người, chia từng trang: hay dùng trước, khó hơn sau, cuối cùng là của dạng biến hình. */
@@ -359,7 +363,7 @@ export function howToScreen(app: App, o: { back(): void }): Screen {
         h(
           'p',
           { className: 'hint' },
-          'In a combo, press the next key as soon as a hit lands. Esc pauses a fight. Gamepads just work.',
+          'Holding a key counts: hold J to keep punching, hold U for the second part. Tap a side twice to dash. Esc pauses.',
         ),
         first,
       ),

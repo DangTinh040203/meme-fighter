@@ -35,7 +35,7 @@ describe.each([0, 1] as const)('Spin Cat đứng bên %i', (side) => {
     expect(n).toBeLessThan(40);
     expect([r.foe.action, r.foe.y > 3000]).toEqual(['hitstun', true]);
     expect(list.length + n).toBeGreaterThan(0);
-    expect(peak(r.go, r.foe, 20)).toBeLessThan(8000);
+    expect(peak(r.go, r.foe, 40)).toBeGreaterThan(14000); // hất tung loại cao
   });
   test('S + J: hiện ra trên đầu từ xa 300 px, sáu nhịp, đối thủ vẫn đứng và J J nối được', () => {
     const r = ring(side, 300);
@@ -97,12 +97,12 @@ describe.each([0, 1] as const)('Spin Cat đứng bên %i', (side) => {
     list.push(...c.go(80, 0, DOWN));
     expect(list.some((e) => e.type === 'guardBreak')).toBe(true);
   });
-  test('S + I: mười nhịp quanh mình 210 px, đứng xa hơn thì không trúng, đỡ được', () => {
-    const near = ring(side, 200), far = ring(side, 260), held = ring(side, 200);
-    expect(near.hits(near.go(150, DOWN | SUPER), 'super')).toBe(10);
-    expect(far.hits(far.go(150, DOWN | SUPER), 'super')).toBe(0);
-    const list = held.go(150, DOWN | SUPER, DOWN);
-    expect([held.hits(list, 'super'), list.filter((e) => e.type === 'block').length]).toEqual([0, 10]);
+  test('S + I: tóm trong 90 px rồi vào cảnh phim, không đỡ được, đứng xa thì hụt', () => {
+    const near = ring(side, 80), far = ring(side, 120), held = ring(side, 80);
+    const total = (list: readonly GameEvent[]) => list.filter((e) => e.type === 'cinematicHit').length;
+    expect(total(near.go(600, DOWN | SUPER))).toBe(6);
+    expect(total(far.go(600, DOWN | SUPER))).toBe(0);
+    expect(total(held.go(600, DOWN | SUPER, DOWN))).toBe(6);
   });
   test('dạng vàng: W + U chớp qua chớp lại ba lần, mỗi lần đổi bên', () => {
     const r = ring(side, 200, true);

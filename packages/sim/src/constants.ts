@@ -5,9 +5,11 @@ export const START_X: readonly [number, number] = [22000, 42000];
 export const ROUND_FRAMES = 5940;
 export const INTRO_FRAMES = 150;
 export const ROUND_END_FRAMES = 120;
-/** nộ chia 3 vạch */
+/** nộ chia 4 vạch; đại chiêu và biến hình tốn 3, nên đầy thanh thì còn dư 1 cho tuyệt chiêu thường */
 export const METER_BAR = 400;
-export const METER_MAX = 1200;
+export const METER_BARS = 4;
+export const METER_MAX = METER_BAR * METER_BARS;
+export const SUPER_COST = METER_BAR * 3;
 /** Mỗi lần đỡ được nộ bằng nửa sát thương gốc cộng từng này, để đỡ đòn nhẹ cũng thấy thanh nộ nhích lên. */
 export const BLOCK_METER = 10;
 export const STAMINA_MAX = 1000;
@@ -33,6 +35,13 @@ export const RISE_VX = 420;
 export const RISE_VY = 560;
 export const DIVE_VY = -1500;
 export const DIVE_FRAMES = 60;
+/** W + J hất tung có hai loại: thấp (cỡ một thân người) và cao (cỡ hai thân người, đủ lâu để bay theo đánh cả chuỗi) */
+export const LAUNCH_LOW = 860;
+export const LAUNCH_HIGH = 1240;
+/** nhảy theo người vừa bị hất cao: sau chừng này khung thì tới ngay dưới chân họ chừng này subpixel */
+export const CHASE_FRAMES = 14;
+export const CHASE_BELOW = 1500;
+export const CHASE_VY_MAX = 1700;
 /** bị đánh trên không thì nảy lên chừng này, để đòn sau còn với tới */
 export const JUGGLE_VY = 420;
 /** hất người đang bay: cứ cao chừng này subpixel thì lực hất bớt 1 */
@@ -52,6 +61,12 @@ export const SUPER_SCALE_MIN = 70;
 export const BUFFER_FRAMES = 10;
 export const GUARD_BUFFER_FRAMES = 4;
 export const LENIENCY_FRAMES = 2;
+/** giữ J hay U lâu chừng này khung thì coi như bấm liên tục; bấm nhấp bình thường ngắn hơn nên không tự ra đòn thứ hai */
+export const HOLD_FRAMES = 12;
+/** K, L, I bấm sớm mà vẫn giữ thì nhớ lâu chừng này */
+export const HOLD_BUFFER_FRAMES = 60;
+/** cùng một chiêu: từ lúc xong phải chờ thêm chừng này khung mới ra lại được */
+export const SAME_MOVE_GAP = 40;
 export const CHAIN_FRAMES = 14;
 export const PREJUMP_FRAMES = 4;
 export const KNOCKDOWN_FRAMES = 40;

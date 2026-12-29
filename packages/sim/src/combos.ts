@@ -75,7 +75,8 @@ export function stepReady(s: Readonly<GameState>, i: PlayerIndex, prev: ComboSte
   if (f.holdLeft > 0) return false; // còn đang ôm đối thủ
   if (next === 'extra' || next === 'extra2') return followsUp(f) && followUpMove(f) === next;
   const m = moveOf(f);
-  if (m?.frees && f.move === prev && f.contact === 'hit' && (next === 'launch' || next === 'jump')) return true;
+  if (m?.frees && f.move === prev && f.contact === 'hit' && (next === 'launch' || next === 'jump')) return landedAll(f, m);
+  if (m?.freeInAir && f.contact === 'hit') return false; // bay theo đối thủ: hết động tác mới đánh tiếp trên không
   const link = defOf(f).moves[prev].kind !== 'light' && prev !== 'dashJ' && isNormal(next); // đòn nặng không huỷ sang đòn thường: chờ hết động tác
   if (link || !m) return free || (f.y > 0 && f.action === 'jump');
   return f.move === prev && f.contact === 'hit' && landedAll(f, m);

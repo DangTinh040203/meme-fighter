@@ -1,3 +1,4 @@
+import { LAUNCH_HIGH } from '../constants.ts';
 import type { CharacterDef, HitWindow, MoveDef } from '../types.ts';
 import { makeNormals } from './normals.ts';
 const base = makeNormals({ damagePct: 92, startupAdd: 0, reachPct: 95 });
@@ -45,6 +46,7 @@ export const oiia: CharacterDef = {
   push: { x: -14, y: 0, w: 28, h: 50 },
   // U và W + J dùng được hai lần trong một combo: phân thân nào cũng tính là một con mèo khác
   twice: ['neutralS', 'launch'],
+  sameAs: { forwardS: 'neutralS' },
   comboMoves: 11,
   moves: {
     ...base,
@@ -60,7 +62,7 @@ export const oiia: CharacterDef = {
       active: 1,
       recovery: 9,
       damage: 38,
-      launch: 760,
+      launch: LAUNCH_HIGH,
       pushHit: 0,
       hitboxes: [],
       behaviors: [{ type: 'projectile', frame: 8, box: { x: -26, y: 0, w: 62, h: 96 }, speed: 0, range: null, x: 38, life: 14, blocksSkill: false, lingers: true }],
@@ -90,7 +92,7 @@ export const oiia: CharacterDef = {
     }),
     dashJ: own(base.dashJ, { name: 'Zoomies Kick' }),
     airJ: own(base.airJ, { name: 'Air Paw' }),
-    airJ2: own(base.airJ2, { name: 'Belly Rub Trap' }),
+    airJ2: own(base.airJ2, { name: 'Belly Rub Trap' }, { x: -4, y: -12, w: 50, h: 74 }),
     neutralS: sandwich,
     forwardS: { ...sandwich, name: 'Same Sandwich' },
     downS: {
@@ -151,7 +153,7 @@ export const oiia: CharacterDef = {
       carries: { x: 34, y: 4 },
       hitboxes: beats(4, 6, 4, 3, { x: -6, y: -14, w: 74, h: 96 }),
       behaviors: [
-        { type: 'dash', from: 6, to: 21, dx: 6000, dy: 9500, stopOnContact: false },
+        { type: 'dash', from: 6, to: 21, dx: 6000, dy: 13000, stopOnContact: false },
         { type: 'followUp', from: 19, onHit: false, into: 'extra2' },
       ],
     },
@@ -319,24 +321,34 @@ export const oiia: CharacterDef = {
     super: {
       name: 'Every Cat Ever',
       kind: 'super',
-      startup: 9,
-      active: 64,
-      recovery: 34,
-      damage: 34,
-      guard: 'mid',
-      hitstun: 34,
-      blockstun: 20,
+      startup: 6,
+      active: 3,
+      recovery: 44,
+      damage: 340,
+      guard: 'unblockable',
+      hitstun: 0,
+      blockstun: 0,
       pushHit: 0,
       pushBlock: 0,
-      hitstop: 3,
-      finishStop: 26,
+      hitstop: 0,
       knockdown: true,
       launch: 0,
-      bounce: 150,
       hitboxes: [],
       behaviors: [
-        { type: 'invuln', from: 1, to: 73 },
-        { type: 'multiHitField', from: 10, duration: 63, hits: 10, interval: 7, damage: 34, reach: 210 },
+        { type: 'commandGrab', range: 9000, lock: 0, recovery: 10, grabsHitstun: true },
+        {
+          // các mốc này khớp với cảnh trong apps/web/src/render/cinematics/oiia.ts
+          type: 'cinematic',
+          duration: 496,
+          hits: [
+            { at: 66, damage: 40 },
+            { at: 132, damage: 25 },
+            { at: 156, damage: 25 },
+            { at: 180, damage: 30 },
+            { at: 342, damage: 160 },
+            { at: 436, damage: 60 },
+          ],
+        },
       ],
     },
   },
