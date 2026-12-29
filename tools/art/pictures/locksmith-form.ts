@@ -21,7 +21,7 @@ export const source: PictureSource = {
     crouch: pic('jump_0'), ...flat('jump', [1, 2, 3]), jump4: pic('win_7'), jump5: pic('kick_7'), land: pic('jump_4'), land2: pic('jump_5'), jumpEnd: pic('jump_7'),
     guard: pic('hurt_0', [-2, 0]), guard2: pic('hurt_0', [-2, 0], 0, [1.02, 0.98]), guardLow: pic('hurt_1', [-5, 0]),
     hurt: pic('hit_0', [-3, 0]), hurt1: pic('hurt_2', [-4, 0]), hurt2: pic('hit_1', [-5, 0]), hurt3: pic('hurt_4', [-5, 0]), hurt4: pic('hit_2', [-4, 0]), hurt5: pic('hit_3', [-3, 0]), dizzy1: pic('hurt_5'), dizzy2: pic('hurt_6'), held: pic('hurt_7', [0, 0], -4),
-    fall0: pic('fly_0', [0, -4]), fall1: pic('fly_1', [0, -8]), fall2: pic('fly_2', [0, -6]), down: pic('fly_3'), lie: pic('fly_4'), lie2: pic('fly_8'), sit: pic('rise_0'), squat: pic('rise_1'), up3: pic('fly_7'), dusty: pic('rise_2'),
+    fall0: pic('fly_0', [0, -4]), fall1: pic('fly_1', [0, -8]), fall2: pic('fly_2', [0, -6]), down: pic('fly_3'), lie: pic('fly_4'), lie2: pic('fly_8'), sit: pic('rise_0', [18, 0]), squat: pic('rise_1'), up3: pic('fly_7'), dusty: pic('rise_2'),
     // đòn thường: đấm, thước dây, chìa khoá vàng
     // thước dài vẽ bằng nét (locksmithPaint.ts) nên người chỉ nhích tay, không lao theo
     coil: pic('coil', [-3, 0]), ...row('j1', 'punch', [1, 2, 8], 2, 8), ...row('j2', 'punch', [9, 3, 4, 10], 4, 8), settle: pic('kick_13'), under: pic('punch_11', [-4, 0]), lunge: pic('punch_12', [2, 0]), proud: pic('punch_13'), tape0: pic('punch_5', [-4, 0]), tape1: hit('j3', 'punch_6', [0, 0], 0, 1, 10), tape2: pic('punch_7'),
