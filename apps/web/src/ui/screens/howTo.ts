@@ -86,11 +86,17 @@ const KIT_NOTES: Readonly<Record<CharacterId, Partial<Record<MoveId, string>>>> 
     extra: 'After OIIA!: a wall of noise.',
     airS: 'Throws a fidget spinner at the floor.',
     support: 'Lifts a whole moon with a friend. Drops it on you.',
-    transform: '12 seconds of gold: blinks behind you, three times.',
+    transform: '12 seconds of gold. All new moves: claws, blinks, a comet and a very long sunbeam.',
   },
 };
 /** Câu đùa của từng combo; các bước lấy từ COMBOS của sim nên luôn đúng với trận thật. */
 const COMBO_NOTES: Record<string, string> = {
+  'Five Star Scratch': 'Would scratch again.',
+  'Alarm Clock': 'Good morning. From above.',
+  'Up, Down, Around': 'Gravity is a suggestion.',
+  'Sunset Boulevard': 'The sun sets. On you.',
+  'Sunrise Service': 'Wear sunscreen.',
+  'Halo Effect': 'Looks innocent.',
   'Fetch!': 'Throw, teleport, bite, regret.',
   'Such Rocket': 'Much up. Very down.',
   'Stick, Not Ball': 'He brings it back himself.',

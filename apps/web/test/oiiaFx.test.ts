@@ -7,6 +7,16 @@ import { fxAt } from '../src/render/fxSheets.ts';
 import type { MoveFx } from '../src/render/moveFx.ts';
 import { shotLook } from '../src/render/objects.ts';
 
+test('luồng nắng: hình phủ kín đúng vùng đánh, từ tay mèo tới hết màn hình, suốt lúc còn đánh', () => {
+  const def = forms.oiia!.moves.super,
+    beam = goldenFx.super!.find((x) => x.sprites[0] === 'sunbeam1')!,
+    { box } = def.hitboxes[0]!,
+    half = (320 * beam.scale!) / 2; // bề ngang một ô trong tools/art/pictures/fx/oiia.ts
+  expect(beam.x - half).toBeLessThanOrEqual(box.x + 20);
+  expect(beam.x + half).toBeGreaterThanOrEqual(box.x + box.w);
+  expect(beam.at).toBeLessThan(def.hitboxes[0]!.from);
+  expect(beam.at + beam.frames).toBeGreaterThanOrEqual(def.hitboxes.at(-1)!.to - 1);
+});
 const skin = skins.oiia,
   SETS = [
     ['mèo thường', oiiaFx, characters.oiia, skin.art],

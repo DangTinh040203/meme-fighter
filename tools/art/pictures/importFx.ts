@@ -19,9 +19,9 @@ interface Item { name: string; data: string; W: number; H: number; w: number; h:
 const items: Item[] = [], own: readonly Sheet[] = hero ? ((await import(`./fx/${hero}.ts`)) as { sheets: readonly Sheet[] }).sheets : [];
 for (const [name, sheet, wide, origin, fix] of hero ? own : big ? huge : more ? swirls : arena ? arenaFx : painted) {
   const file = `${from}/${sheet}.png`; if (!existsSync(file)) throw new Error(`chưa có ${sheet}`);
-  const { width, height, pixels } = decode(readFileSync(file)), cw = Math.trunc(width / 3), ch = Math.trunc(height / (fix?.rows ?? 2)), k = (wide * PX) / cw;
+  const { width, height, pixels } = decode(readFileSync(file)), cols = fix?.cols ?? 3, cw = Math.trunc(width / cols), ch = Math.trunc(height / (fix?.rows ?? 2)), k = (wide * PX) / cw;
   const cells = Array.from({ length: FRAMES }, (_, i) => {
-    const X = (i % 3) * cw, Y = Math.trunc(i / 3) * ch; let l = cw, t = ch, r = 0, b = 0; const out = new Uint8Array(cw * ch * 4);
+    const X = (i % cols) * cw, Y = Math.trunc(i / cols) * ch; let l = cw, t = ch, r = 0, b = 0; const out = new Uint8Array(cw * ch * 4);
     for (let y = 0; y < ch * (fix?.until ?? 1); y++) for (let x = 0; x < cw; x++) {
       const s = ((Y + y) * width + X + (fix?.flip ? cw - 1 - x : x)) * 4, a = Math.max(pixels[s]!, pixels[s + 1]!, pixels[s + 2]!); if (a < 14 || (fix?.clean && a - Math.min(pixels[s]!, pixels[s + 1]!, pixels[s + 2]!) < 32)) continue; // nền đen: sáng bao nhiêu thì đục bấy nhiêu
       const o = (y * cw + x) * 4, z = Math.round(Math.min(255, (a - 13) * 1.12) * (fix?.fade ? Math.min(1, Math.min(x, cw - 1 - x) / (cw * 0.12)) : fix?.round ? Math.max(0, Math.min(1, (0.5 - Math.hypot(x - cw / 2, y - ch / 2) / cw) / 0.09)) : 1)); for (const c of [0, 1, 2]) out[o + c] = Math.min(255, Math.round((pixels[s + c]! * 255) / a)); out[o + 3] = z; if (fix?.deep) { const v = Math.min(1, Math.max(0, 1 - out[o]! / 235) * 2.2); out[o] = Math.round(out[o]! * (1 - 0.62 * v)); out[o + 1] = Math.round(out[o + 1]! * (1 - 0.2 * v)); } if (fix?.gold) out.set(gild(out[o]!, out[o + 1]!, out[o + 2]!), o);

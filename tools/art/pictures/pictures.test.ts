@@ -27,8 +27,9 @@ describe.each(sets)('$id', ({ id, look, source: src, cuts }) => {
     for (const [m, clip] of moves) {
       const box = def.moves[m].hitboxes[0]?.box, behaviors = def.moves[m].behaviors, grab = behaviors.find((b) => b.type === 'commandGrab');
       // thước gấp, thước dây của Day Job vẽ bằng nét, tầm được thử ở apps/web/test/locksmithFx.test.ts
+      // luồng nắng của mèo vàng dài hết màn hình, tầm được thử ở apps/web/test/oiiaFx.test.ts
       // lao người, mưa xương lúc lơ lửng (tầm được thử ở apps/web/test/airUlt.test.ts), sóng xung kích, tiếng thét của mèo, sóng dậm sàn, lực hút từ xa và cú gạt quanh thân có hiệu ứng riêng cho thấy tầm
-      if (m === 'burst' || (id === 'oiia' && m === 'downS') || (id === 'gigachad' && m === 'sweep') || (id === 'locksmith-form' && RULER.includes(m)) || def.moves[m].pullTo !== undefined || (!grab && (!box || behaviors.some((b) => b.type === 'dash' || b.type === 'projectile' || b.type === 'hover')))) continue;
+      if (m === 'burst' || (id === 'oiia' && m === 'downS') || (id === 'oiia-form' && m === 'super') || (id === 'gigachad' && m === 'sweep') || (id === 'locksmith-form' && RULER.includes(m)) || def.moves[m].pullTo !== undefined || (!grab && (!box || behaviors.some((b) => b.type === 'dash' || b.type === 'projectile' || b.type === 'hover')))) continue;
       const want = grab ? grab.range / 100 - 6 : box!.x + box!.w; expect(Math.abs(edge(names(clip.active)[0]!).right - want), `${id} ${m}`).toBeLessThanOrEqual(17);
     }
   });
