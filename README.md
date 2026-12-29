@@ -46,7 +46,7 @@ Cách bấm theo kiểu Bleach vs Naruto.
 | W + U | tên lửa, U nữa là Bad Landing: cắm đầu xuống, địch nảy sàn | chụp người đang bay, U nữa là hút bằng quai hàm | Grappling Key: quăng móc đu đi, không đánh ai | Spin Up: xoay bay lên, U nữa là Big Spin |
 | S + U | thả Doge giả phát nổ, bấm nữa thì tự kích nổ | thế phản đòn | đặt két bẫy, khoá 45 khung; trên không: Key Drop | OIIA!: hét hai nhịp, U nữa là hét to hơn |
 | W + I | ăn vặt, hồi 150 máu | đau hơn 20%, hút máu 6 giây | tàng hình 4 giây | Moon Spin: hai con mèo ném cả mặt trăng xuống |
-| J + K | Swole Doge: to, chậm, rung sàn; sóng BONK, húc tàu hoả, đạp từ trên trời | không có | Day Job: kỹ sư đánh xa bằng thước gấp, bản vẽ, con dấu REJECTED, thước dây kéo người, dàn giáo, máy bay giấy, Deadline, cà phê | OIIA Overdrive: mèo vàng, W + U chớp ra sau lưng ba lần |
+| J + K | Swole Doge: to, chậm, rung sàn; sóng BONK, húc tàu hoả, đạp từ trên trời | không có | Day Job: kỹ sư đánh xa bằng thước gấp, bản vẽ, con dấu REJECTED, thước dây kéo người, dàn giáo, máy bay giấy, Deadline, cà phê | OIIA Overdrive: mèo vàng, bộ chiêu mới hẳn: vuốt vàng năm nhát, chớp ra sau lưng, sao chổi, Falling Sun, S + I là luồng nắng dài hết màn hình |
 
 ## Sân đấu
 
