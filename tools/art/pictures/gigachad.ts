@@ -13,9 +13,9 @@ export const source: PictureSource = {
   poses: {
     idle1: pic('idle'), idle2: pic('idle', [0, 0], 1, [1.025, 0.975]), idleM: pic('idle', [0, 0], -0.5, [1.01, 1]),
     run0: pic('run_0', [0, -2]), run1: pic('run_1'), run2: pic('run_2', [0, -2]), run4: pic('run_4', [0, -2]), run5: pic('run_5'), run6: pic('run_6', [0, -1]), dash1: pic('comb', [4, 0], 9, [1.06, 0.98]), dive: pic('dunk', [0, 0], 18),
-    crouch: pic('crouch', [0, 0], 0, [1.06, 0.92]), jumpUp: pic('jump', [0, 0], -3, [0.97, 1.05]), jumpDown: pic('jump', [0, 0], 6),
-    guard: pic('guard', [-2, 0], -2), guardLow: pic('guard', [-6, 0], -8, [1.04, 0.96]), hurt: pic('hurt', [-5, 0], -9), dizzy1: pic('dizzy', [-2, 0], -6), dizzy2: pic('dizzy', [2, 0], 6),
-    fall1: pic('fall', [0, -8], -16), fall2: pic('fall', [0, -10], 4), lie: pic('up_0'), up1: pic('up_1'), up2: pic('up_2'), up3: pic('up_3'), up4: pic('up_4'), up5: pic('up_5'), held: pic('fall', [0, 0], -4), ko: pic('up_0', [0, 0], 0, [1.04, 0.94]), win1: pic('win'), win2: pic('win', [0, 0], -3, [1.02, 1.03]),
+    crouch: pic('jump_0'), jumpUp: pic('jump_1', [0, 0], -3), jump2: pic('jump_2'), jump3: pic('jump_3'), jumpDown: pic('jump_4'),
+    guard: pic('guard_3', [-2, 0]), guard2: pic('guard_2', [-2, 0]), guardLow: pic('guard_4', [-6, 0], -5), hurt: pic('hurt_2', [-3, 0]), hurt1: pic('hurt_1', [-4, 0]), hurt3: pic('hurt_3', [-4, 0]), dizzy1: pic('dizzy', [-2, 0], -6), dizzy2: pic('dizzy', [2, 0], 6),
+    fall1: pic('fly_1', [0, -6], -6), fall2: pic('fly_2', [0, -8]), fall3: pic('fly_3', [0, -8]), fall4: pic('fly_4', [0, -6]), down: pic('fly_5'), lie: pic('up_0'), up1: pic('up_1'), up2: pic('up_2'), up3: pic('up_3'), up4: pic('up_4'), up5: pic('up_5'), held: pic('fall', [0, 0], -4), ko: pic('up_0', [0, 0], 0, [1.04, 0.94]), win1: pic('win_0'), win2: pic('win_1'), win4: pic('win_4'), win5: pic('win_5'), win6: pic('win_7'),
     // đòn thường
     ...six('j1', 'finger', [0, 1, 3, 4, 5], 3),
     flexS0: pic('stance', [-6, 0], -9), ...six('j2', 'punch', [0, 1, 3, 4, 5], 3),
@@ -38,7 +38,7 @@ export const source: PictureSource = {
   },
   actions: {
     idle: { poses: ['idle1', 'idleM', 'idle2', 'idleM'], each: 13 }, run: { poses: ['run0', 'run1', 'run2', 'run4', 'run5', 'run6'], each: 4 }, dash: ['dash1', 'jumpUp', 'dive'], dizzy: { poses: ['dizzy1', 'dizzy2'], each: 12 },
-    guard: ['guard'], prejump: ['crouch'], jump: ['jumpUp', 'jumpDown'], hitstun: ['hurt'], blockstun: ['guardLow'], falling: { poses: ['fall1', 'fall2'], each: 6 }, knockdown: ['lie', 'lie', 'lie', 'up1', 'up2', 'up3', 'up4', 'up5'], grabbed: ['held'], ko: ['ko'], win: { poses: ['win1', 'win2'], each: 14 },
+    guard: { poses: ['guard', 'guard2'], each: 16 }, prejump: ['crouch'], jump: ['jumpUp', 'jump2', 'jump3', 'jumpDown'], hitstun: ['hurt', 'hurt1', 'hurt3'], blockstun: ['guardLow'], falling: ['fall1', 'fall2', 'fall3', 'fall4'], knockdown: ['down', 'down', 'lie', 'up1', 'up2', 'up3', 'up4', 'up5'], grabbed: ['held'], ko: ['ko'], win: { poses: ['win1', 'win2', 'win4', 'win5', 'win6'], each: 18 },
   },
   moves: {
     j1: { startup: ['finger0', 'finger1'], active: ['finger3'], recovery: ['finger3', 'finger4', 'finger5', 'idle1'] },

@@ -56,7 +56,7 @@ await Promise.all((Object.keys(looks) as CharacterId[]).filter((id) => !only.len
       }
       q.putImageData(im, 0, 0); return d;
     };
-    const pack = (c: HTMLCanvasElement) => c.toDataURL('image/webp', 0.9).split(',')[1]!;
+    const pack = (c: HTMLCanvasElement) => c.toDataURL('image/webp', 0.85).split(',')[1]!;
     return { 'sprites.webp': pack(sheet), 'sprites-p2.webp': pack(second(sheet)), 'portrait.webp': pack(port), 'portrait-p2.webp': pack(second(port)) };
   }, { id, view: look.portrait, face: { data: b64(face.pixels), W: face.width, H: face.height } });
   for (const [name, data] of Object.entries(out)) writeFileSync(`${root}apps/web/src/art/${id}/${name}`, Buffer.from(data, 'base64'));
