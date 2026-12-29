@@ -25,6 +25,9 @@ export const SFX = [
   'snap',
   'rise',
   'fizzle',
+  'horn',
+  'splash',
+  'flare',
 ] as const;
 export type Sfx = (typeof SFX)[number];
 /** ồn trắng nhưng lần nào chạy cũng ra đúng dãy số đó */
@@ -156,6 +159,24 @@ const RECIPES: Record<Sfx, readonly Layer[]> = {
   fizzle: [
     { long: 0.45, gain: 0.35, tone: [620, 90] },
     { long: 0.35, gain: 0.35, cut: [0.4, 0.03] },
+  ],
+  // xe giao hàng: còi bíp bíp rồi tiếng máy rồ tới
+  horn: [
+    { long: 0.14, gain: 0.4, tone: [590, 580], square: true },
+    { at: 0.2, long: 0.28, gain: 0.4, tone: [590, 570], square: true },
+    { at: 0.35, long: 0.9, gain: 0.4, tone: [70, 130], rise: 0.5, square: true },
+    { at: 0.35, long: 0.9, gain: 0.3, cut: [0.04, 0.15], rise: 0.5 },
+  ],
+  // té nước
+  splash: [
+    { long: 0.22, gain: 0.6, cut: [0.55, 0.08], rise: 0.015 },
+    { at: 0.03, long: 0.16, gain: 0.2, tone: [420, 180] },
+  ],
+  // lửa phụt: hơi nóng réo lên rồi bùng
+  flare: [
+    { long: 0.9, gain: 0.55, cut: [0.02, 0.35], rise: 0.8 },
+    { at: 0.9, long: 0.7, gain: 0.8, cut: [0.3, 0.04], rise: 0.05 },
+    { at: 0.9, long: 0.5, gain: 0.5, tone: [110, 45] },
   ],
 };
 export function synth(name: Sfx): Float32Array<ArrayBuffer> {

@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { sound } from '../audio/sound.ts';
+import { ArenaView } from './arenaView.ts';
 import { defOf, hitRect, hurtRect, objectRect, projectileRect } from '@meme/sim';
 import { skins } from '../characters/skins.ts';
 import { FixedTicker } from '../loop/fixedTicker.ts';
@@ -45,6 +46,7 @@ export class FightScene extends Phaser.Scene {
   #hud = new HudModel();
   #heal = new HealMeter();
   #props!: PropView;
+  #arena!: ArenaView;
   #draw!: HudDraw;
   #dark!: Phaser.GameObjects.Rectangle;
   #cut!: Phaser.GameObjects.Image;
@@ -100,6 +102,7 @@ export class FightScene extends Phaser.Scene {
     this.#cut = this.add.image(0, 0, 'fx').setOrigin(0.5, 1).setDepth(8).setVisible(false);
     this.#views = [new FighterView(this, 0), new FighterView(this, 1)];
     this.#props = new PropView(this);
+    this.#arena = new ArenaView(this);
     this.#dust = [fxImage(this).setDepth(12), fxImage(this).setDepth(12)];
     this.#rays = this.add.graphics().setDepth(7);
     this.#ink = [this.add.graphics().setDepth(7.5), this.add.graphics().setDepth(21)];
@@ -129,7 +132,7 @@ export class FightScene extends Phaser.Scene {
       if (!e.repeat) this.showBoxes = !this.showBoxes;
     };
     window.addEventListener('keydown', onKey);
-    sound.begin(this.#match.state, this.#stage.id);
+    sound.begin(this.#match.state, this.#stage.music ?? this.#stage.id);
     this.events.once('shutdown', () => {
       window.removeEventListener('keydown', onKey);
       sound.music('menu');
@@ -204,7 +207,7 @@ export class FightScene extends Phaser.Scene {
       const f = s.fighters[who];
       this.#spawn({ kind: 'word', x: f.x, y: f.y, frames: 40, text: `+${amount}`, size: 19, color: '#4dea7d' }, f.x / 100, f.y / 100, s.frame);
     }
-    sound.watch(s, this.#stage.id);
+    sound.watch(s, this.#stage.music ?? this.#stage.id);
     const shot = join(this.#push, shotAt(s.frame, s.cinematic ? null : this.#blow));
     this.cameras.main.setZoom(VIEW.zoom * shot.zoom).centerOn(shot.x, shot.y);
     this.#views.forEach((v, i) => v.update(s, s.frame - this.#landed[i as 0 | 1], s.frame - this.#armored[i as 0 | 1], this.#slip(i as 0 | 1)));
@@ -219,6 +222,7 @@ export class FightScene extends Phaser.Scene {
           .setAlpha(p.alpha);
     });
     this.#props.update(s, still);
+    this.#arena.update(s, this.#stage.rule, still);
     this.#dark.setVisible(s.freeze > 0 || !!s.cinematic);
     this.#cutIn();
     this.#cinema();

@@ -1,6 +1,6 @@
 /** Hiệu ứng vẽ tay: mỗi tấm trong art-input có 6 khung liên tiếp trên nền đen. [tên hình, tấm, bề ngang một ô tính bằng px logic, gốc toạ độ] */
 export type Origin = 'center' | 'bottom' | 'top';
-export type Sheet = readonly [name: string, sheet: string, wide: number, origin: Origin, fix?: { flip?: true; /** bỏ phần dưới ô kể từ tỉ lệ này: tấm gốc có ghi chữ */ until?: number; /** số hàng của tấm gốc, thường là 2 */ rows?: number; /** mờ dần ở hai mép trái phải: khói tràn tới sát mép ô */ fade?: true; /** đổi sang màu vàng kim, cho mèo vàng */ gold?: true }];
+export type Sheet = readonly [name: string, sheet: string, wide: number, origin: Origin, fix?: { flip?: true; /** bỏ phần dưới ô kể từ tỉ lệ này: tấm gốc có ghi chữ */ until?: number; /** số hàng của tấm gốc, thường là 2 */ rows?: number; /** mờ dần ở hai mép trái phải: khói tràn tới sát mép ô */ fade?: true; /** đổi sang màu vàng kim, cho mèo vàng */ gold?: true; /** bỏ mảng trắng xám mà máy vẽ để sót ở mép ô (lửa thì luôn đậm màu) */ clean?: true }];
 export const FRAMES = 6;
 export const painted: readonly Sheet[] = [
   ['hit', 'fx-hit', 107, 'center'], ['smash', 'fx-smash', 131, 'center'], ['ring', 'fx-ring', 110, 'center'], ['ground', 'fx-ground', 110, 'center'], ['crack', 'fx-crack', 130, 'center'],
@@ -24,6 +24,9 @@ export const swirls: readonly Sheet[] = [
   ['orb', 'fx-orb', 110, 'center'], ['spinner', 'fx-spinner', 76, 'center'], ['dome', 'fx-dome', 190, 'bottom'], ['shout', 'fx-shout', 150, 'center'], ['fire', 'fx-fire', 120, 'center'],
   ['goldOrb', 'fx-orb', 110, 'center', { gold: true }], ['goldSpinner', 'fx-spinner', 76, 'center', { gold: true }], ['goldDome', 'fx-dome', 230, 'bottom', { gold: true }],
 ];
+/** Đồ của riêng các sân, nằm ở ảnh `arena`: cột lửa của căn phòng cháy, xe giao hàng chạy ngang hẻm. */
+export const arenaFx: readonly Sheet[] = [['pillar', 'fx-geyser', 165, 'bottom', { clean: true }]];
+export const arenaProps: readonly Prop[] = [{ sheet: 'obj-bike', px: 4, take: [['bike1', 0], ['bike2', 4]] }];
 /** Xanh lơ thành vàng kim: giữ độ sáng, chỗ sáng nhất vẫn gần trắng. */
 export const gild = (r: number, g: number, b: number): readonly [number, number, number] => { const l = Math.min(1, (0.45 * r + 0.4 * g + 0.15 * b) / 235); return [255, Math.round(118 + 134 * l), Math.round(10 + 205 * l ** 2.4)]; };
 /** Hình phẳng vẫn vẽ bằng fx.ts: chữ và đồ vật nhỏ. */
