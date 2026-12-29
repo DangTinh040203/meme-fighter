@@ -45,7 +45,7 @@ export const doge: CharacterDef = {
     }),
     launch: own(base.launch, { name: 'Food Bowl Flip' }),
     sweep: own(base.sweep, { name: 'Dig Dig Dig' }),
-    dashJ: own(base.dashJ, { name: 'Song Phi' }),
+    dashJ: own(base.dashJ, { name: 'Flying Dropkick' }),
     airJ: own(base.airJ, { name: 'Doggy Paddle' }),
     airJ2: own(base.airJ2, { name: 'Falling Loaf' }),
     neutralS: {

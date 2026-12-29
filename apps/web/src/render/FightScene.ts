@@ -273,8 +273,8 @@ export class FightScene extends Phaser.Scene {
           .setFrame(look.frame, false, false)
           .setOrigin(look.ox, look.oy)
           .setPosition(from.x + from.facing * (x.x + (x.vx ?? 0) * t), VIEW.floorY - from.y - x.y - (x.vy ?? 0) * t)
-          .setScale(from.facing * look.px * z, look.px * z)
-          .setAngle(from.facing * ((x.angle ?? 0) + (x.spin ?? 0) * t))
+          .setScale((x.upright ? 1 : from.facing) * look.px * z, look.px * z)
+          .setAngle((x.upright ? 1 : from.facing) * ((x.angle ?? 0) + (x.spin ?? 0) * t))
           .setAlpha(x.fade ? 1 - p : 1)
           .setDepth(x.behind ? 9 : 22);
       });

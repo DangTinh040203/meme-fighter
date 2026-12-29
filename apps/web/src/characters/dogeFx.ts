@@ -20,6 +20,7 @@ const say = (word: string, at: number, x: number, y: number, vx = 0.6, vy = 0.9,
   scale: 0.7,
   scaleTo: 1.15,
   fade: true,
+  upright: true,
 });
 const pow = (at: number, x: number, y: number, scale = 1): MoveFx => ({
   at,
@@ -158,7 +159,7 @@ export const dogeFx: MoveFxTable = {
   ],
   downS: [
     { at: 12, frames: 9, sprites: GLINT, x: -28, y: 100, spin: 12, scale: 0.3, scaleTo: 0.9, follow: true },
-    { at: 21, frames: 16, sprites: ['dogeBonk'], x: 60, y: 134, vy: 0.5, scale: 0.75, scaleTo: 1.05, shake: 9 },
+    { at: 21, frames: 16, sprites: ['dogeBonk'], upright: true, x: 60, y: 134, vy: 0.5, scale: 0.75, scaleTo: 1.05, shake: 9 },
     { at: 21, frames: 17, sprites: CRACK, x: 54, y: 0, scale: 0.6, scaleTo: 1.2, fade: true },
     puff(21, 44, -1.6),
     puff(21, 62, 1.8),
@@ -230,7 +231,7 @@ export const dogeFx: MoveFxTable = {
     { at: 66, frames: 13, sprites: GLINT, x: 90, y: 68, spin: 16, scale: 0.2, scaleTo: 1, follow: true },
     // gậy khựng lại trên đầu đối thủ, buông ra mới nổ
     { at: 82, frames: 40, sprites: frames('nuke'), x: 96, y: -4, scale: 0.42, scaleTo: 0.62, behind: true },
-    { at: 80, frames: 28, sprites: ['dogeBonk'], x: 104, y: 158, vy: 0.5, scale: 1.1, scaleTo: 1.7, shake: 22 },
+    { at: 80, frames: 28, sprites: ['dogeBonk'], upright: true, x: 104, y: 158, vy: 0.5, scale: 1.1, scaleTo: 1.7, shake: 22 },
     { at: 80, frames: 32, sprites: CRACK, x: 84, y: 0, scale: 1, scaleTo: 1.9, fade: true },
     { at: 80, frames: 18, sprites: BARK, x: 90, y: 50, vx: 5, scale: 1.4, scaleTo: 3.4, fade: true },
     puff(80, 64, -2, 6, 1.1),
