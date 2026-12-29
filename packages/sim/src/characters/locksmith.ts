@@ -62,7 +62,7 @@ export const locksmith: CharacterDef = {
   id: 'locksmith',
   name: 'Safecracker',
   tagline: 'Cracks safes, jokes and ribs',
-  maxHp: 1000,
+  maxHp: 950,
   run: 380,
   dash: 680,
   jumpVy: 980,
@@ -153,6 +153,7 @@ export const locksmith: CharacterDef = {
       knockdown: false,
       launch: 0,
       spitUp: 760,
+      stamina: 300,
       hitboxes: [],
       behaviors: [
         {
