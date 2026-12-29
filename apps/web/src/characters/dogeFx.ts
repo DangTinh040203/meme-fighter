@@ -462,7 +462,7 @@ export const swoleFx: MoveFxTable = {
       toss('dogeDirt', 14, way * 16, 8, way * 3.2, 4, 20),
       toss('dogeDirt', 27, way * 20, 8, way * 2.4, 3.2, 18),
     ]),
-    { at: 14, frames: 33, sprites: ['dogeSwole'], text: true, x: 0, y: 172, vy: 0.25, scale: 1, scaleTo: 1.3 },
+    { at: 14, frames: 33, sprites: ['dogeSwole'], text: true, x: 0, y: 152, vy: 0.25, scale: 1, scaleTo: 1.3 },
     say('dogePower', 24, -58, 92, -0.4, 0.8, 22),
     say('dogeStrong', 30, 60, 78, 0.4, 0.8, 16),
   ],
