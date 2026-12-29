@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { Btn, BURST_COST, characters, KNOCKDOWN_FRAMES, METER_BAR, STAMINA_MAX } from '../src/index.ts';
 import type { GameState } from '../src/index.ts';
-import { fight, run, runUntil } from './helpers.ts';
+import { HP, fight, run, runUntil } from './helpers.ts';
 const { RIGHT, DOWN, ATTACK, JUMP, SKILL, DASH, SUPER, BURST } = Btn;
 const types = (events: { type: string }[]) => events.map((e) => e.type);
 const landed = (move: string) => (s: GameState) => s.events.some((e) => e.type === 'hit' && e.move === move);
@@ -13,7 +13,7 @@ describe.each(['doge', 'gigachad', 'locksmith', 'oiia'] as const)('%s', (who) =>
     expect([s.fighters[0].move, s.fighters[0].meter]).toEqual(['ult', 0]);
     // GỒNG đấm nhiều nhịp rồi mới hất bay, nên chờ tới lúc nằm sàn
     runUntil(s, (q) => q.fighters[1].action === 'falling' || q.fighters[1].action === 'knockdown');
-    expect(1100 - s.fighters[1].hp).toBeGreaterThanOrEqual(150);
+    expect(HP.gigachad - s.fighters[1].hp).toBeGreaterThanOrEqual(150);
   });
   test('vật: giữ hướng + J khi đứng sát, phá được thế đỡ rồi đánh tiếp được', () => {
     const s = fight(who, 'gigachad', { gap: 36 });
@@ -99,7 +99,7 @@ test('đòn nhiều nhịp: mỗi cửa sổ trúng một lần, chỉ nhịp cu
     run(s, 1, ATTACK);
     const hits = run(s, 60).filter((e) => e.type === 'hit');
     expect(hits.map((e) => e.value)).toEqual([1, 2, 3]);
-    expect([1100 - s.fighters[1].hp, s.fighters[1].comboMoves <= 1]).toEqual([60, true]);
+    expect([HP.gigachad - s.fighters[1].hp, s.fighters[1].comboMoves <= 1]).toEqual([60, true]);
   } finally {
     moves.dashJ = m;
   }

@@ -24,7 +24,7 @@ import {
   stepReady,
   strikes,
 } from '@meme/sim';
-import type { Combo, ComboStep, FighterState, GameState, InputFrame, MoveId, PlayerIndex } from '@meme/sim';
+import type { CharacterDef, Combo, ComboStep, FighterState, GameState, InputFrame, MoveId, PlayerIndex } from '@meme/sim';
 import type { InputSource } from '../input/keyboard.ts';
 import { contactFrame, framesToLand, framesToRise, lastActive } from './frameData.ts';
 import type { Spot } from './frameData.ts';
@@ -71,6 +71,8 @@ const REPEAT = 3; // không mở màn quá 3 lần liền bằng cùng một đ�
 const BLAST = 72 * PX; // Doge giả nổ tới chừng này kể từ tâm nó tới tâm đối thủ
 const HAZARD = 50 * PX; // tâm mình vào gần hơn chừng này là chạm phải Doge giả hoặc két
 const BLINK = 20; // từ lúc bấm hiện ra sau lưng tới lúc đòn thứ hai chạm
+/** Bộ đòn tính theo trọng lực của sân, để máy đoán đúng chỗ rơi. */
+const floaty = (c: CharacterDef, pct?: number): CharacterDef => (pct === undefined ? c : { ...c, gravity: Math.trunc((c.gravity * pct) / 100) });
 /** % số lần máy để ý lời báo trước của sân và tránh */
 const DODGE: Record<AiLevel, number> = { easy: 35, normal: 75, hard: 98 };
 const GUARD_EARLY = 45; // thứ của sân còn chừng này khung thì thôi ra đòn mới, giữ sẵn thế đỡ (đòn dài nhất cũng cỡ đó)
@@ -223,10 +225,13 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
 
   function decide(s: Readonly<GameState>, seen: Seen, dt: number): InputFrame {
     const self = s.fighters[me],
-      mine = defOf(self),
-      their = defFor(s.fighters[foe].char, seen.form),
-      plan = CHARS[self.char];
-    const path = predict(seen, their, dt + LOOK),
+      { gravity } = arenaOf(s),
+      theirs = defFor(s.fighters[foe].char, seen.form),
+      mine = floaty(defOf(self), gravity),
+      their = floaty(theirs, gravity),
+      plan = (self.form === 1 && CHARS[self.char].form) || CHARS[self.char];
+    // sân nhẹ trọng lực không áp dụng cho người đang dính đòn (xem `weighted` trong arena.ts)
+    const path = predict(seen, seen.action === 'hitstun' || seen.action === 'falling' ? theirs : their, dt + LOOK),
       at = (n: number) => path[Math.min(dt + n, dt + LOOK)]!,
       here = at(0);
     const side = here.x > self.x || (here.x === self.x && self.facing === 1) ? 1 : -1,
@@ -469,6 +474,7 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
       flights.push({
         id: 0,
         move: seen.move!,
+        form: seen.form,
         x: seen.x,
         dir: seen.facing,
         left: thrown.range ?? Infinity,
@@ -479,8 +485,8 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
       });
     let incoming = false;
     for (const q of flights) {
-      const shot = findBehavior(their.moves[q.move], 'projectile');
-      if (!shot) continue; // đối thủ vừa đổi dạng: viên đạn cũ không còn trong bộ đòn đang dùng
+      const shot = findBehavior(defFor(s.fighters[foe].char, q.form).moves[q.move], 'projectile');
+      if (!shot) continue; // chiêu của viên đạn này không còn là đạn
       const flown = Math.max(0, q.flown) * shot.speed;
       const distance = (self.x - q.x) * q.dir - flown - (shot.box.x + shot.box.w) * PX - (mine.stand.w * PX) / 2;
       const arrives = Math.trunc(distance / shot.speed) + Math.max(0, -q.flown);
@@ -570,7 +576,7 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
           return start('ult', false);
         if (usable('super') && contactFrame(mine, 'super', their, foeAt) > 0 && chance(p.super)) return start('super', true);
         const eager = inForm || self.stealth > 0 || self.haste > 0 || self.power > 0 ? 160 : 100; // tác dụng sắp hết: tranh thủ
-        if (bored || chance((p.attack * (plan.zeal?.[o.level] ?? 100) * eager) / 10_000)) {
+        if (bored || chance((p.attack * (CHARS[self.char].zeal?.[o.level] ?? 100) * eager) / 10_000)) {
           const list = plan.openers.filter(
             ([id, from, to]) =>
               gap >= from * PX &&

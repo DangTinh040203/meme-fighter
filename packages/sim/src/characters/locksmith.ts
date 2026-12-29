@@ -1,4 +1,5 @@
 import type { CharacterDef, HitWindow, MoveDef, NormalId } from '../types.ts';
+import { LAUNCH_LOW } from '../constants.ts';
 import { makeNormals } from './normals.ts';
 
 const base = makeNormals({ damagePct: 108, startupAdd: 1, reachPct: 95 });
@@ -41,10 +42,19 @@ const normals: Record<NormalId | 'extra2', MoveDef> = {
         { from: 11, to: 13, box: { x: 8, y: 20, w: 60, h: 44 }, damage: 24 },
         { from: 19, to: 21, box: { x: 6, y: 12, w: 64, h: 52 }, damage: 40 },
       ],
+      // giữ J thì giơ xà beng lên gồng, đầy thì đau hơn và hất cao hơn
+      behaviors: [{ type: 'charge', at: 10, max: 24, pct: 170, fullLaunch: 900 }],
     },
   ),
-  launch: own('launch', 'Pop the Lid', { x: 0, y: 20, w: 48, h: 78 }),
-  sweep: own('sweep', 'Lost My Key', { x: 8, y: 0, w: 64, h: 18 }),
+  // xà beng dài: với xa hơn, hất thấp hơn
+  launch: own('launch', 'Pop the Lid', { x: 0, y: 20, w: 80, h: 78 }, { launch: LAUNCH_LOW }),
+  // móc chân kéo lại sát người, không làm ngã
+  sweep: own(
+    'sweep',
+    'Lost My Key',
+    { x: 8, y: 0, w: 72, h: 18 },
+    { knockdown: false, juggle: false, launch: 0, hitstun: 28, pushHit: 0, pullTo: 34 },
+  ),
   // cả người lao theo vai nên ra nhanh hơn các đòn thường khác một khung
   dashJ: own(
     'dashJ',
@@ -56,15 +66,11 @@ const normals: Record<NormalId | 'extra2', MoveDef> = {
   airJ2: own('airJ2', 'Knock Knock', { x: -4, y: -10, w: 48, h: 50 }),
 };
 
-// Phá khoá liên hoàn: 5 nhát chìa khoá vàng liên tiếp rồi đập két chốt hạ
-const GOLDEN_KEY = { x: 8, y: 16, w: 72, h: 76 };
-const KEY_HITS: HitWindow[] = [0, 1, 2, 3, 4].map((k) => ({ from: 15 + 5 * k, to: 17 + 5 * k, box: GOLDEN_KEY, damage: 16 }));
-
 export const locksmith: CharacterDef = {
   id: 'locksmith',
   name: 'Safecracker',
   tagline: 'Cracks safes, jokes and ribs',
-  maxHp: 950,
+  maxHp: 1070,
   run: 380,
   dash: 680,
   jumpVy: 980,
@@ -76,13 +82,14 @@ export const locksmith: CharacterDef = {
   moves: {
     ...normals,
     neutralS: {
-      name: 'Lock Drop-Off',
+      name: 'Child Lock',
       kind: 'special',
       startup: 13,
       active: 1,
       recovery: 24,
-      damage: 65,
+      damage: 60,
       guard: 'mid',
+      seal: 180,
       hitstun: 22,
       blockstun: 16,
       pushHit: 18,
@@ -115,28 +122,28 @@ export const locksmith: CharacterDef = {
         { type: 'followUp', from: 8, onHit: false },
       ],
     },
+    // không đánh ai: quăng móc lên trước rồi đu theo, 170 px xa và 120 px cao
     upS: {
-      name: 'Breakout',
+      name: 'Grappling Key',
       kind: 'special',
-      startup: 3,
-      active: 11,
-      recovery: 31,
-      damage: 100,
+      startup: 8,
+      active: 16,
+      recovery: 8,
+      damage: 0,
       guard: 'mid',
-      hitstun: 20,
-      blockstun: 16,
-      pushHit: 2,
-      pushBlock: 12,
-      hitstop: 6,
-      knockdown: true,
+      hitstun: 0,
+      blockstun: 0,
+      pushHit: 0,
+      pushBlock: 0,
+      hitstop: 0,
+      knockdown: false,
       launch: 0,
-      hitboxes: [
-        { from: 4, to: 7, box: { x: -6, y: 22, w: 50, h: 72 }, damage: 40 },
-        { from: 8, to: 14, box: { x: -6, y: 26, w: 50, h: 86 }, damage: 60 },
-      ],
+      stamina: 150,
+      freeInAir: true,
+      hitboxes: [],
       behaviors: [
-        { type: 'invuln', from: 1, to: 5 },
-        { type: 'dash', from: 4, to: 14, dx: 2000, dy: 8200, stopOnContact: false },
+        { type: 'invuln', from: 1, to: 10 },
+        { type: 'dash', from: 9, to: 24, dx: 17000, dy: 12000, stopOnContact: false },
       ],
     },
     downS: {
@@ -185,7 +192,7 @@ export const locksmith: CharacterDef = {
       pushBlock: 16,
       hitstop: 10,
       knockdown: false,
-      launch: 0,
+      launch: 560,
       hitboxes: [{ from: 7, to: 9, box: { x: 6, y: 12, w: 50, h: 48 } }],
       behaviors: [],
     },
@@ -264,44 +271,50 @@ export const locksmith: CharacterDef = {
       hitboxes: [{ from: 3, to: 6, box: { x: -60, y: 0, w: 120, h: 110 } }],
       behaviors: [{ type: 'invuln', from: 1, to: 14 }],
     },
+    // lơ lửng một nhịp, chùm chìa khoá rơi thẳng xuống đầu người đứng dưới
     airS: {
-      name: 'Safe Landing',
+      name: 'Key Drop',
       kind: 'special',
       startup: 8,
-      active: 22,
-      recovery: 15,
-      damage: 80,
+      active: 1,
+      recovery: 18,
+      damage: 70,
       guard: 'mid',
-      hitstun: 0,
-      blockstun: 18,
-      pushHit: 0,
-      pushBlock: 26,
+      hitstun: 26,
+      blockstun: 16,
+      pushHit: 6,
+      pushBlock: 16,
       hitstop: 10,
-      knockdown: true,
+      knockdown: false,
       launch: 0,
-      spike: 1200,
-      hitboxes: [{ from: 9, to: 30, box: { x: -2, y: -4, w: 48, h: 48 } }],
-      behaviors: [{ type: 'dash', from: 9, to: 30, dx: 8500, dy: -28000, stopOnContact: false }],
+      hitboxes: [],
+      behaviors: [
+        { type: 'hover', from: 1, to: 18, minY: 4000 },
+        { type: 'projectile', frame: 9, box: { x: -18, y: -30, w: 36, h: 44 }, speed: 0, vy: -900, x: 34, y: 20, range: null, life: 24, blocksSkill: false },
+      ],
     },
+    // ba ổ khoá bập liên tiếp vào người đứng trong tầm 230 px, nhát nào trúng cũng khoá U
     ult: {
-      name: 'Brute Force Attack',
+      name: 'Triple Lock',
       kind: 'super',
       startup: 14,
       active: 33,
-      recovery: 35,
-      damage: 95,
+      recovery: 30,
+      damage: 66,
       guard: 'mid',
-      hitstun: 24,
+      hitstun: 26,
       blockstun: 18,
       pushHit: 2,
       pushBlock: 5,
-      hitstop: 4,
-      knockdown: false,
-      launch: 920,
-      hitboxes: [...KEY_HITS, { from: 43, to: 47, box: { x: 4, y: 10, w: 80, h: 86 }, damage: 95 }],
+      hitstop: 8,
+      knockdown: true,
+      launch: 0,
+      bounce: 420,
+      seal: 180,
+      hitboxes: [],
       behaviors: [
         { type: 'armor', from: 1, to: 20, hits: 2 },
-        { type: 'dash', from: 12, to: 22, dx: 6000, dy: 0, stopOnContact: false },
+        { type: 'multiHitField', from: 16, duration: 30, hits: 3, interval: 12, damage: 66, reach: 230 },
       ],
     },
     airUlt: {

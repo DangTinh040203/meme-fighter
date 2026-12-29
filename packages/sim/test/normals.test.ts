@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { Btn, STAMINA_MAX, isActionable } from '../src/index.ts';
 import type { GameState } from '../src/index.ts';
-import { advantage, fight, run, runUntil } from './helpers.ts';
+import { HP, advantage, fight, run, runUntil } from './helpers.ts';
 const { LEFT, RIGHT, UP, DOWN, ATTACK, JUMP, DASH } = Btn;
 const touched = (type: 'hit' | 'block') => (s: GameState) => s.events.some((e) => e.type === type);
 const firstTouch = (events: { type: string }[]) => events.find((e) => e.type === 'hit' || e.type === 'block')?.type;
@@ -16,7 +16,7 @@ describe.each([
   ['gigachad', 'sweep', DOWN | ATTACK, 10, 30, 54, null, -8],
   ['locksmith', 'j1', ATTACK, 6, 15, 30, 6, 1],
   ['locksmith', 'launch', UP | ATTACK, 9, 34, 48, null, -12],
-  ['locksmith', 'sweep', DOWN | ATTACK, 9, 29, 48, null, -8],
+  ['locksmith', 'sweep', DOWN | ATTACK, 9, 29, 48, 8, -8],
 ] as const)('%s %s', (who, id, key, contactFrame, total, damage, onHit, onBlock) => {
   test('tổng số khung khi đánh trượt', () => {
     const s = fight(who, 'gigachad', { gap: 400 });
@@ -28,7 +28,7 @@ describe.each([
     const s = fight(who, 'gigachad', { gap: 40 });
     run(s, 1, key);
     expect(1 + runUntil(s, touched('hit'))).toBe(contactFrame);
-    expect(1100 - s.fighters[1].hp).toBe(damage);
+    expect(HP.gigachad - s.fighters[1].hp).toBe(damage);
     if (onHit === null) expect(s.fighters[1].y).toBeGreaterThan(0);
     else expect(advantage(s, 0)).toBe(onHit);
   });
@@ -36,7 +36,7 @@ describe.each([
     const s = fight(who, 'gigachad', { gap: 40 });
     run(s, 1, key, DOWN);
     runUntil(s, touched('block'), 0, DOWN);
-    expect([s.fighters[1].hp, s.fighters[1].stamina]).toEqual([1100, STAMINA_MAX - damage * 3]);
+    expect([s.fighters[1].hp, s.fighters[1].stamina]).toEqual([HP.gigachad, STAMINA_MAX - damage * 3]);
     expect(advantage(s, 0, DOWN)).toBe(onBlock);
   });
 });

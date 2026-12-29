@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { Btn, METER_MAX } from '../src/index.ts';
 import type { GameState } from '../src/index.ts';
-import { fight, run, runUntil } from './helpers.ts';
+import { HP, fight, run, runUntil } from './helpers.ts';
 const { LEFT, RIGHT, DOWN, ATTACK, JUMP, SKILL } = Btn;
 const SUPER = Btn.DOWN | Btn.SUPER; // đại chiêu 3 vạch
 const types = (events: { type: string }[]) => events.map((e) => e.type);
@@ -46,7 +46,7 @@ test('túm phá được Sigma Stance', () => {
   const s = fight('gigachad', 'gigachad', { gap: 50 });
   run(s, 1, SUPLEX, DOWN | SKILL);
   expect(types(run(s, 80))).toContain('grab');
-  expect(s.fighters[1].hp).toBe(1000);
+  expect(s.fighters[1].hp).toBe(HP.gigachad - 100);
 });
 
 test('cùng khung: đòn đánh thắng túm, hai cú túm thì cùng trượt', () => {
@@ -55,15 +55,15 @@ test('cùng khung: đòn đánh thắng túm, hai cú túm thì cùng trượt',
   run(s, 1, 0);
   run(s, 1, 0, ATTACK);
   run(s, 30);
-  expect(s.fighters.map((f) => f.hp)).toEqual([1076, 940]);
+  expect(s.fighters.map((f) => f.hp)).toEqual([HP.gigachad - 24, 940]);
   const both = fight('gigachad', 'gigachad', { gap: 50 });
   run(both, 1, SUPLEX, LEFT | SKILL);
   expect(types(run(both, 60))).not.toContain('grab');
-  expect(both.fighters.map((f) => f.hp)).toEqual([1100, 1100]);
+  expect(both.fighters.map((f) => f.hp)).toEqual([HP.gigachad, HP.gigachad]);
 });
 
 const mode = (hp = 940, foeInput = 0): GameState => {
-  const s = fight('gigachad', 'doge', { gap: 60, meter: [METER_MAX, 0], hp: [1100, hp] });
+  const s = fight('gigachad', 'doge', { gap: 60, meter: [METER_MAX, 0], hp: [HP.gigachad, hp] });
   run(s, 1, SUPER);
   run(s, 49, 0, foeInput); // khung 50: vừa túm được
   return s;

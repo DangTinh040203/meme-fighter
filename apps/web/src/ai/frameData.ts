@@ -73,7 +73,8 @@ export function contactFrame(
     const level = grab.air ? o.y > 0 && Math.abs(o.y - height) <= AIR_GRAB_HEIGHT : o.y === 0; // vật trên không chỉ bắt người đang bay
     return level && o.gap >= 0 && o.gap <= grab.range ? m.startup + 1 : 0;
   }
-  if (field) return field.from;
+  // đòn hiện ngay trên người họ: ngoài tầm thì hụt
+  if (field) return field.reach !== undefined && Math.abs(spot(field.from).gap) > field.reach * PX ? 0 : field.from;
   if (object) {
     // vật đặt xuống ngay chỗ này: Doge giả bị chạm thì châm ngòi, két thì sập luôn
     const lit = object.frame + (caught ? object.arm : object.wary) - 1,

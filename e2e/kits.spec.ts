@@ -151,8 +151,11 @@ test('Gigachad bấm phím thật: gồng đấm, bế tới tường, chụp tr
   expect(g.errors).toEqual([]);
 });
 
-test('Safecracker bấm phím thật: Back Door, két khoá người, Nobody Home, Day Job ném ba bản vẽ', async ({ page }) => {
+test('Safecracker bấm phím thật: Back Door, két khoá người, Nobody Home, móc đu, Child Lock, Day Job ném ba bản vẽ và thước dây', async ({
+  page,
+}) => {
   const g = await enter(page, 2);
+  await page.evaluate(`${state}.rules.arena = null`); // bài dài: xe giao hàng của sân chạy ngang là hỏng nhịp
   await g.place(200);
   await g.chord('KeyD', 'KeyU');
   await g.until('me.x > foe.x');
@@ -175,6 +178,16 @@ test('Safecracker bấm phím thật: Back Door, két khoá người, Nobody Hom
   await g.calm();
   await g.photo('lock-stealth');
   await g.until('me.stealth === 0');
+  await g.place(300);
+  await g.chord('KeyW', 'KeyU');
+  await g.until(`me.move === 'upS' && me.y > 4000`);
+  await g.photo('lock-grapple');
+  await g.calm();
+  await g.place(200);
+  await page.keyboard.press('KeyU', { delay: 40 });
+  await g.until('foe.sealed > 0');
+  await g.photo('lock-sealed');
+  await g.calm();
   await g.place(400, 1200);
   await g.chord('KeyJ', 'KeyK');
   await g.until('me.form === 1');
@@ -184,6 +197,11 @@ test('Safecracker bấm phím thật: Back Door, két khoá người, Nobody Hom
   await page.keyboard.press('KeyU', { delay: 40 });
   await page.waitForFunction('window.shots.size === 3', undefined, { timeout: 8000 });
   await g.photo('lock-blueprints');
+  await g.calm();
+  await g.place(200);
+  await g.chord('KeyD', 'KeyU');
+  await g.until(`me.move === 'forwardS' && foe.hp < 1100`);
+  await g.photo('lock-tape');
   expect(g.errors).toEqual([]);
 });
 

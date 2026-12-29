@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { Btn, METER_MAX, characters } from '../src/index.ts';
 import type { MoveDef } from '../src/index.ts';
-import { fight, run } from './helpers.ts';
+import { HP, fight, run } from './helpers.ts';
 import { withWave } from './wave.ts';
 const { DOWN, JUMP, SKILL } = Btn;
 const SUPER = Btn.DOWN | Btn.SUPER; // đại chiêu 3 vạch
@@ -35,14 +35,14 @@ test('đánh trần đúng 12 đòn, 300 máu, đòn cuối làm ngã', () => {
     while (s.fighters[1].action !== 'falling') all.push(...run(s, 1));
     return all;
   }
-  expect([hits(events), s.fighters[1].hp]).toEqual([12, 800]);
+  expect([hits(events), s.fighters[1].hp]).toEqual([12, HP.gigachad - 300]);
 });
 
 test('đỡ hết thì mất 24 máu', () => {
   const s = fight('doge', 'gigachad', { gap: 500, meter: [METER_MAX, 0] });
   run(s, 1, SUPER, DOWN);
   run(s, 200, 0, DOWN);
-  expect(s.fighters[1].hp).toBe(1076);
+  expect(s.fighters[1].hp).toBe(HP.gigachad - 24);
 });
 
 test('đang nhảy vẫn ăn đủ 12 đòn', () => {
@@ -50,7 +50,7 @@ test('đang nhảy vẫn ăn đủ 12 đòn', () => {
   run(s, 10, 0, JUMP);
   run(s, 1, SUPER);
   run(s, 200);
-  expect(s.fighters[1].hp).toBe(800);
+  expect(s.fighters[1].hp).toBe(HP.gigachad - 300);
 });
 
 test('Doge bị sóng của đối thủ đánh trúng thì mưa tắt', () =>

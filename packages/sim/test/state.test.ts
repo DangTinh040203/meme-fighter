@@ -1,13 +1,13 @@
 import { expect, test } from 'vitest';
 import { Btn, INTRO_FRAMES, cleanInput, cloneState, createMatch, hashState } from '../src/index.ts';
-import { fight, run } from './helpers.ts';
+import { HP, fight, run } from './helpers.ts';
 
 test('trận mới có đúng giá trị khởi điểm', () => {
   const s = createMatch('doge', 'gigachad');
   expect(s).toMatchObject({ frame: 0, phase: 'intro', timer: 5940, round: 1, wins: [0, 0], winner: null });
   expect(s.fighters.map((f) => [f.x, f.y, f.facing, f.hp, f.meter])).toEqual([
     [22000, 0, 1, 940, 0],
-    [42000, 0, -1, 1100, 0],
+    [42000, 0, -1, HP.gigachad, 0],
   ]);
 });
 

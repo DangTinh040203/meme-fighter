@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { Btn, characters, projectileRect } from '../src/index.ts';
 import type { GameState, MoveDef } from '../src/index.ts';
-import { fight, run, runUntil } from './helpers.ts';
+import { HP, fight, run, runUntil } from './helpers.ts';
 import { withWave } from './wave.ts';
 const { LEFT, UP, JUMP, SKILL } = Btn;
 const types = (events: { type: string }[]) => events.map((e) => e.type);
@@ -33,7 +33,7 @@ test('Such Wow: ra ở khung 13, bay 6 px mỗi khung, gây 60', () => {
   const after = projectileRect(s, s.projectiles[0]!);
   expect([after.left - before.left, before.bottom, before.top]).toEqual([6000, 2200, 4600]);
   run(s, 60);
-  expect([s.fighters[1].hp, s.projectiles.length]).toEqual([1040, 0]);
+  expect([s.fighters[1].hp, s.projectiles.length]).toEqual([HP.gigachad - 60, 0]);
 });
 
 test('còn chữ WOW trên màn hình thì không bắn thêm được', () => {
@@ -61,7 +61,7 @@ test('nhảy qua được đạn', () => {
   run(s, 14);
   run(s, 5, 0, JUMP);
   run(s, 60);
-  expect(s.fighters[1].hp).toBe(1100);
+  expect(s.fighters[1].hp).toBe(HP.gigachad);
 });
 
 test('To The Moon: bay cao 90 px, trúng thì đối thủ ngã', () => {
@@ -76,7 +76,7 @@ test('To The Moon: bay cao 90 px, trúng thì đối thủ ngã', () => {
   const g = fight('doge', 'gigachad', { gap: 40 });
   run(g, 1, UP | SKILL);
   runUntil(g, (q) => q.fighters[1].action === 'knockdown');
-  expect([g.fighters[1].hp, g.fighters[1].action]).toEqual([990, 'knockdown']);
+  expect([g.fighters[1].hp, g.fighters[1].action]).toEqual([HP.gigachad - 110, 'knockdown']);
 });
 
 test('To The Moon đánh bật đối thủ nhảy vào mà không mất máu', () => {
@@ -85,5 +85,5 @@ test('To The Moon đánh bật đối thủ nhảy vào mà không mất máu', 
   run(s, 18, 0, LEFT);
   run(s, 1, UP | SKILL, Btn.ATTACK);
   run(s, 25);
-  expect([s.fighters[0].hp, s.fighters[1].hp]).toEqual([940, 990]);
+  expect([s.fighters[0].hp, s.fighters[1].hp]).toEqual([940, HP.gigachad - 110]);
 });

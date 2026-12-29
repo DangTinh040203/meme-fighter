@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { Btn, METER_MAX } from '@meme/sim';
+import { Btn, METER_MAX, characters } from '@meme/sim';
 import type { CharacterId } from '@meme/sim';
 import { LocalMatch } from '../src/match/match.ts';
 import { AdvantageMeter } from '../src/training/advantageMeter.ts';
@@ -49,7 +49,7 @@ test('máu và nộ tự đầy lại, đồng hồ không chạy, không bao gi
   const d = drill('stand', ATTACK);
   expect(d.match.state.fighters.map((f) => [f.hp, f.meter])).toEqual([
     [940, METER_MAX],
-    [1100, METER_MAX],
+    [characters.gigachad.maxHp, METER_MAX],
   ]);
   for (let i = 0; i < 100; i++) {
     d.go(1, ATTACK);

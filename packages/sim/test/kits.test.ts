@@ -3,7 +3,7 @@ import { Btn, METER_BAR, METER_MAX, SUPER_COST, STAGE_LEFT, STAGE_RIGHT, charact
 import type { CharacterId, GameState, InputFrame, PlayerIndex } from '../src/index.ts';
 import { healHp } from '../src/damage.ts';
 import { createFighter } from '../src/state.ts';
-import { fight, rng, run, runUntil } from './helpers.ts';
+import { HP, fight, rng, run, runUntil } from './helpers.ts';
 const { LEFT, RIGHT, UP, DOWN, ATTACK, JUMP, DASH, SKILL, SUPER } = Btn;
 const px = (s: GameState) => (s.fighters[1].x - s.fighters[0].x) / 100;
 const has = (type: string, i?: PlayerIndex) => (s: GameState) => s.events.some((e) => e.type === type && (i === undefined || e.fighter === i));
@@ -58,13 +58,13 @@ describe('Doge', () => {
     expect(e.some((x) => x.type === 'moveStart')).toBe(false);
   });
   test('Snack Break: tốn một vạch, hồi đủ 150, không quá máu tối đa; bị đánh thì mất phần còn lại', () => {
-    const s = fight('doge', 'gigachad', { gap: 400, hp: [500, 1100], meter: [METER_BAR, 0] });
+    const s = fight('doge', 'gigachad', { gap: 400, hp: [500, HP.gigachad], meter: [METER_BAR, 0] });
     cast(s, UP | SUPER);
     expect([s.fighters[0].hp, s.fighters[0].meter]).toEqual([650, 0]);
-    const full = fight('doge', 'gigachad', { gap: 400, hp: [900, 1100], meter: [METER_BAR, 0] });
+    const full = fight('doge', 'gigachad', { gap: 400, hp: [900, HP.gigachad], meter: [METER_BAR, 0] });
     cast(full, UP | SUPER);
     expect(full.fighters[0].hp).toBe(940);
-    const hit = fight('doge', 'gigachad', { gap: 40, hp: [500, 1100], meter: [METER_BAR, 0] });
+    const hit = fight('doge', 'gigachad', { gap: 40, hp: [500, HP.gigachad], meter: [METER_BAR, 0] });
     run(hit, 60, UP | SUPER);
     runUntil(hit, has('hit', 1), 0, ATTACK);
     const after = hit.fighters[0].hp;
@@ -135,7 +135,7 @@ describe('Safecracker', () => {
     const s = fight('locksmith', 'gigachad', { gap: 200 });
     cast(s, DOWN | SKILL);
     runUntil(s, has('trapShut'), 0, LEFT);
-    expect(1100 - s.fighters[1].hp).toBe(40);
+    expect(HP.gigachad - s.fighters[1].hp).toBe(40);
     runUntil(s, (q) => q.hitstop === 0);
     expect(runUntil(s, (q) => q.fighters[1].y > 0)).toBe(45);
     expect(s.objects).toHaveLength(0);
@@ -175,7 +175,7 @@ describe('Safecracker', () => {
     const e = [...run(s, 1, ATTACK), ...run(s, 10)];
     expect(e.some((x) => x.type === 'reveal')).toBe(true);
     expect(s.fighters[0].stealth).toBe(0);
-    expect(1100 - s.fighters[1].hp).toBe(Math.trunc(characters.locksmith.moves.j1.damage * 1.3));
+    expect(HP.gigachad - s.fighters[1].hp).toBe(Math.trunc(characters.locksmith.moves.j1.damage * 1.3));
   });
   test('Nobody Home: bị đánh cũng lộ; đối thủ không tự quay mặt và S + L không tìm ra', () => {
     const s = fight('locksmith', 'doge', { gap: 200, meter: [METER_BAR, 0] });

@@ -341,8 +341,10 @@ export class FightScene extends Phaser.Scene {
     if (!s.cinematic)
       for (const i of [0, 1] as const) {
         const f = s.fighters[i],
-          paint = f.action === 'move' && f.move ? skins[f.char].paint?.[f.move] : undefined,
-          slip = this.#slip(i);
+          table = (f.form && skins[f.char].form?.paint) || skins[f.char].paint,
+          paint = f.action === 'move' && f.move ? table?.[f.move] : undefined,
+          slip = this.#slip(i),
+          foe = s.fighters[i ? 0 : 1];
         paint?.(back, front, {
           f: this.#at(i),
           x: f.x / 100 + slip.x,
@@ -351,6 +353,7 @@ export class FightScene extends Phaser.Scene {
           facing: f.facing,
           calm: calm(),
           charge: f.charge,
+          foe: { x: foe.x / 100, y: VIEW.floorY - foe.y / 100 },
         });
         paintStatus(back, front, s, f, {
           x: f.x / 100 + slip.x,

@@ -2,7 +2,7 @@ import { afterAll, beforeAll, expect, test } from 'vitest';
 import { Btn, characters } from '../src/index.ts';
 import type { MoveDef } from '../src/index.ts';
 import { isInvulnerable } from '../src/behaviors/defense.ts';
-import { fight, run } from './helpers.ts';
+import { HP, fight, run } from './helpers.ts';
 const { LEFT, UP, DOWN, ATTACK, JUMP, SKILL } = Btn;
 
 // đạn mẫu bay thẳng (chữ WOW cũ của Doge), để thử phần đạn của engine
@@ -26,7 +26,7 @@ const types = (events: { type: string }[]) => events.map((e) => e.type);
 test.each([
   ['doge', 5],
   ['gigachad', 6],
-  ['locksmith', 5],
+  ['locksmith', 10],
 ] as const)('%s: chiêu lên bất tử từ khung 1 đến khung %i', (who, last) => {
   const s = fight(who, 'doge', { gap: 400 });
   run(s, 1, UP | SKILL);
@@ -55,7 +55,7 @@ test('Sigma Stance bắt đòn cận chiến: không mất máu, trả 100 và l
   run(s, 3);
   run(s, 1, DOWN | SKILL);
   expect(types(run(s, 40))).toContain('counter');
-  expect(s.fighters.map((f) => f.hp)).toEqual([1100, 840]);
+  expect(s.fighters.map((f) => f.hp)).toEqual([HP.gigachad, 840]);
 });
 
 test('Sigma Stance bắt được cả đòn nhảy', () => {
@@ -72,5 +72,5 @@ test('Sigma Stance không bắt được chữ WOW', () => {
   run(s, 18);
   run(s, 1, DOWN | SKILL);
   expect(types(run(s, 40))).toContain('hit');
-  expect(s.fighters.map((f) => f.hp)).toEqual([1040, 940]);
+  expect(s.fighters.map((f) => f.hp)).toEqual([HP.gigachad - 60, 940]);
 });

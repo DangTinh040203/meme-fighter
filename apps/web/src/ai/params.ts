@@ -96,6 +96,8 @@ export interface CharParams {
   tricks: readonly Trick[];
   /** nhân % ra đòn ở từng mức, để hai nhân vật ngang sức nhau */
   zeal?: Partial<Record<AiLevel, number>>;
+  /** cách đánh khi đang biến hình, nếu bộ đòn đổi hẳn */
+  form?: Omit<CharParams, 'form' | 'zeal'>;
 }
 export const CHARS: Readonly<Record<CharacterId, CharParams>> = {
   doge: {
@@ -175,35 +177,67 @@ export const CHARS: Readonly<Record<CharacterId, CharParams>> = {
   },
   locksmith: {
     near: 80,
-    far: 260,
-    zeal: { easy: 92, normal: 60, hard: 78 },
+    far: 180,
+    zeal: { easy: 72, normal: 60, hard: 100 },
     openers: [
-      ['neutralS', 100, 600, 11],
+      ['neutralS', 100, 600, 11], // trúng là khoá U
       ['dash', 90, 300, 6],
       ['jump', 85, 165, 2],
       ['forwardS', 100, 420, 3],
-      ['wait', 80, 500, 5],
+      ['wait', 80, 500, 4],
       ['j1', 0, 64, 10],
       ['throwJ', 0, 44, 4],
-      ['launch', 0, 58, 4],
-      ['sweep', 0, 78, 2],
+      ['launch', 0, 84, 4],
+      ['sweep', 40, 92, 4],
       ['downS', 40, 110, 3],
     ],
-    punish: ['super', 'launch', 'j1', 'upS', 'downS'],
+    punish: ['super', 'ult', 'launch', 'sweep', 'j1', 'downS'],
     follow: {
       j1: ['j2'],
       j2: ['j3'],
-      j3: ['super', 'ult', 'launch', 'j4', 'downS'],
+      j3: ['super', 'ult', 'launch', 'j4', 'downS', 'forwardS'],
       dashJ: ['j2'],
-      sweep: ['downS', 'neutralS'],
-      extra: ['super', 'downS', 'upS'],
+      sweep: ['ult', 'downS', 'neutralS'],
+      forwardS: ['extra'],
+      extra: ['ult', 'downS'],
       downS: ['super'],
+      airJ2: ['airS'],
     },
     tricks: [
       TRANSFORM,
       ['support', 45, (v) => !v.stealth && v.bars >= 1 && !v.down && v.gap > 130],
+      ['upS', 25, (v) => !v.down && v.coming && v.gap < 90], // đu dây thoát thân
       ['downS', 30, (v) => !v.placed && (v.down ? v.gap < 220 : v.gap > 110 && v.gap < 340)],
     ],
+    form: {
+      near: 100,
+      far: 210,
+      openers: [
+        ['j1', 40, 100, 10],
+        ['neutralS', 110, 600, 11],
+        ['forwardS', 90, 230, 5],
+        ['sweep', 30, 110, 3],
+        ['launch', 0, 70, 3],
+        ['upS', 0, 60, 3],
+        ['throwJ', 0, 44, 4],
+        ['downS', 30, 90, 3],
+        ['jump', 80, 170, 2],
+        ['wait', 90, 500, 4],
+      ],
+      punish: ['super', 'forwardS', 'j1', 'ult', 'upS'],
+      follow: {
+        j1: ['j2'],
+        j2: ['j3'],
+        j3: ['super', 'ult', 'forwardS', 'neutralS', 'downS'],
+        neutralS: ['extra'],
+        forwardS: ['super', 'ult', 'neutralS'],
+        downS: ['neutralS'],
+      },
+      tricks: [
+        ['support', 40, (v) => !v.haste && v.bars >= 1 && (v.down || v.gap > 220)],
+        ['downS', 30, (v) => !v.placed && v.down && v.gap < 180],
+      ],
+    },
   },
   oiia: {
     near: 84,

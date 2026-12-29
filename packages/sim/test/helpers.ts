@@ -1,5 +1,13 @@
-import { INTRO_FRAMES, createMatch, isActionable, step } from '../src/index.ts';
+import { INTRO_FRAMES, characters, createMatch, isActionable, step } from '../src/index.ts';
 import type { CharacterId, GameEvent, GameState, InputFrame, PlayerIndex, Rules } from '../src/index.ts';
+
+/** Máu đầy của từng nhân vật: test trừ từ đây, để chỉnh cân bằng khỏi phải sửa test. */
+export const HP = {
+  doge: characters.doge.maxHp,
+  gigachad: characters.gigachad.maxHp,
+  locksmith: characters.locksmith.maxHp,
+  oiia: characters.oiia.maxHp,
+} as const;
 
 export interface FightOptions {
   gap?: number;

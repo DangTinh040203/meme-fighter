@@ -9,6 +9,8 @@ export interface PaintAt {
   y: number;
   floor: number;
   facing: 1 | -1;
+  /** bàn chân đối thủ, cho đòn hiện ngay trên người họ */
+  foe?: { x: number; y: number };
   /** người chơi muốn ít chuyển động */
   calm: boolean;
   /** số khung đã gồng của đòn gồng được */

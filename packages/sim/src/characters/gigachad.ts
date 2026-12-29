@@ -47,7 +47,7 @@ export const gigachad: CharacterDef = {
   id: 'gigachad',
   name: 'Gigachad',
   tagline: 'Slow wrestler, walks through hits, loves to grab',
-  maxHp: 1100,
+  maxHp: 1020,
   run: 330,
   dash: 630,
   jumpVy: 924,

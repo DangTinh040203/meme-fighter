@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { Btn, METER_BAR, METER_MAX, ULT_FREEZE_FRAMES, characters, findBehavior, isActionable, step } from '../src/index.ts';
 import type { CharacterId, GameEvent, GameState } from '../src/index.ts';
-import { fight, run, runUntil } from './helpers.ts';
+import { HP, fight, run, runUntil } from './helpers.ts';
 const { UP, DOWN, ATTACK, JUMP, SKILL, DASH, SUPER } = Btn;
 const WHO = ['doge', 'gigachad'] as const;
 const started = (events: GameEvent[], who = 0) =>
@@ -108,7 +108,7 @@ describe.each(WHO)('%s: đòn', (who) => {
     for (const gap of [40, 70, 110]) {
       const s = inAir(who, at, { gap }),
         events = run(s, 200),
-        lost = 1100 - s.fighters[1].hp;
+        lost = HP.gigachad - s.fighters[1].hp;
       expect(events.some((e) => e.type === 'knockdown' && e.fighter === 1), `cách ${gap}`).toBe(true);
       expect(lost).toBeGreaterThanOrEqual(110);
       expect(lost).toBeLessThan(180);
@@ -119,7 +119,7 @@ describe.each(WHO)('%s: đòn', (who) => {
       const s = fight(who, 'gigachad', { gap: 50, meter: [METER_BAR, 0] });
       keys(s);
       run(s, 220);
-      return 1100 - s.fighters[1].hp;
+      return HP.gigachad - s.fighters[1].hp;
     };
     const ground = lost((s) => run(s, 1, SUPER)),
       air = lost((s) => (run(s, 16, JUMP), run(s, 1, SUPER)));
