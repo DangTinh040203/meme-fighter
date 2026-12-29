@@ -808,7 +808,6 @@ export const gigachadScene = ({ foe, calm }: Cast): Scene => {
 
   return {
     length: LENGTH,
-    greyUntil: COIL, // tranh đền màu tím: màu trở lại từ đó
     shots: [entrance, jaw, show, quiet, windup, fly, splat],
     quakes: [...BEATS.map((at) => [at, 8] as const), [SLASH, 12], [SPLAT, 14]],
     over: [

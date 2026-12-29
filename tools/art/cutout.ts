@@ -3,16 +3,15 @@ export interface Pixels { width: number; height: number; pixels: Uint8Array }
 /** Khung chữ nhật của một dáng, px ảnh; r và b không tính. */
 export interface Piece { id: number; l: number; t: number; r: number; b: number; area: number }
 
-/** Ảnh RGBA nền xanh -> ảnh RGBA nền trong suốt (chưa nhân alpha). `grey`: nhân vật trắng đen thì mép cũng trắng đen. */
-export function keyGreen(src: Pixels, grey = false): Pixels {
+/** Ảnh RGBA nền xanh -> ảnh RGBA nền trong suốt (chưa nhân alpha). */
+export function keyGreen(src: Pixels): Pixels {
   const p = src.pixels, out = new Uint8Array(p.length), w = src.width, corners = [0, w - 1, (src.height - 1) * w, src.height * w - 1].map((i) => [p[i * 4]!, p[i * 4 + 1]!, p[i * 4 + 2]!] as const);
   const bg = corners.reduce((a, c) => (c[1] - Math.max(c[0], c[2]) > a[1] - Math.max(a[0], a[2]) ? c : a)), full = bg[1] - Math.max(bg[0], bg[2]);
   for (let i = 0; i < out.length; i += 4) {
     const r = p[i]!, g = p[i + 1]!, b = p[i + 2]!, mix = Math.max(0, g - Math.max(r, b)) / full, a = mix < 0.06 ? 1 : Math.max(0, 1 - (mix - 0.06) / 0.8);
     if (a <= 0.03) continue;
-    const back = (c: number, k: number) => Math.max(0, Math.min(255, Math.round((c - k * (1 - a)) / a))), R = back(r, bg[0]), B0 = back(b, bg[2]), B = a < 0.97 && !grey ? Math.max(B0, Math.round(R * 0.62)) : B0, G = back(g, bg[1]);
-    if (grey) { const v = a < 0.97 ? Math.min(R, B, G) : Math.round((R + B) / 2); out[i] = out[i + 1] = out[i + 2] = v; }
-    else { out[i] = R; out[i + 2] = B; out[i + 1] = Math.min(G, a < 0.97 ? Math.round(R * 0.62 + B * 0.38) : Math.max(R, B)); } // ở mép lông: kéo về nâu
+    const back = (c: number, k: number) => Math.max(0, Math.min(255, Math.round((c - k * (1 - a)) / a))), R = back(r, bg[0]), B0 = back(b, bg[2]), B = a < 0.97 ? Math.max(B0, Math.round(R * 0.62)) : B0, G = back(g, bg[1]);
+    out[i] = R; out[i + 2] = B; out[i + 1] = Math.min(G, a < 0.97 ? Math.round(R * 0.62 + B * 0.38) : Math.max(R, B)); // ở mép lông: kéo về nâu
     out[i + 3] = Math.round(a * 255);
   }
   return { ...src, pixels: out };

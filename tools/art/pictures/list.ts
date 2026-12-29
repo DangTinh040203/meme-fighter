@@ -2,7 +2,7 @@
 import type { CharacterId } from '@meme/sim';
 export interface Take { flip?: true; /** chỗ hai bàn chân, tính theo bề ngang mảnh; không có thì tự tìm */ x?: number }
 export type Row = readonly [sheet: string, piece: number, px: number, take?: Take];
-export interface Look { poses: Readonly<Record<string, Row>>; portrait: { sheet: string; size: number; x: number; y: number }; grey?: true }
+export interface Look { poses: Readonly<Record<string, Row>>; portrait: { sheet: string; size: number; x: number; y: number } }
 /** Chuỗi khung liên tiếp cắt từ một tấm: tên_số mảnh. */
 const seq = (name: string, sheet: string, px: number, pieces: readonly number[], take: Readonly<Record<number, Take>> = {}): Record<string, Row> => Object.fromEntries(pieces.map((i) => [`${name}_${i}`, [sheet, i, px, take[i] ?? {}] as const]));
 export const looks: Readonly<Record<CharacterId, Look>> = {
@@ -26,7 +26,7 @@ export const looks: Readonly<Record<CharacterId, Look>> = {
     },
   },
   gigachad: {
-    grey: true, portrait: { sheet: 'chad-0', size: 0.62, x: 0.52, y: 0 },
+    portrait: { sheet: 'chad-0', size: 0.62, x: 0.52, y: 0 },
     poses: {
       idle: ['chad-1', 0, 7.5], run1: ['chad-1', 1, 7.3, { x: 0.5 }], step: ['chad-1', 3, 7.4], jump: ['chad-1', 4, 7.2, { x: 0.5 }], guard: ['chad-1', 5, 7.3], stance: ['chad-1', 6, 7.1], hurt: ['chad-1', 7, 7.3],
       fly: ['chad-2', 0, 7.8, { x: 0.5 }], lie: ['chad-2', 1, 8.6, { x: 0.5 }], dizzy: ['chad-2', 2, 7.3], win: ['chad-2', 3, 8.6], finger: ['chad-2', 4, 8.2], punch: ['chad-2', 5, 7.9],

@@ -78,8 +78,8 @@ export const skins: Record<CharacterId, Skin> = {
     cinematic: play(gigachadScene),
     scenery: { 'scene-gym': gym, 'scene-temple': temple },
     looks: [
-      { color: 0xdcdee2, sprites: chadSprites, portrait: chadPortrait },
-      { color: 0xf2c65c, sprites: chadSpritesP2, portrait: chadPortraitP2 },
+      { color: 0x3f86e0, sprites: chadSprites, portrait: chadPortrait },
+      { color: 0xe0483f, sprites: chadSpritesP2, portrait: chadPortraitP2 },
     ],
   },
 };
