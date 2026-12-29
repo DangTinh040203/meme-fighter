@@ -64,7 +64,7 @@ export class ArenaView {
         .setVisible(false),
     );
     this.#rule = scene.add
-      .text(320, 172, '', { ...style, fontSize: 15 })
+      .text(320, 188, '', { ...style, fontSize: 15 })
       .setOrigin(0.5)
       .setDepth(29)
       .setVisible(false);
