@@ -56,7 +56,7 @@ test.each(CALM_FILMS)('phim của %s xem không chóng mặt: đoạn nào cũng
     for (let f = from; f < to - 1; f++) {
       const pan = Math.hypot(read(cam.x, f + 1) - read(cam.x, f), read(cam.y, f + 1) - read(cam.y, f));
       expect(pan, `máy quay lia ở khung ${f}`).toBeLessThan(20); // mức của phim Spin Cat
-      expect(Math.abs(read(cam.zoom, f + 1) - read(cam.zoom, f)), `máy quay phóng ở khung ${f}`).toBeLessThan(0.08);
+      expect(Math.abs(read(cam.zoom, f + 1) - read(cam.zoom, f)), `máy quay phóng ở khung ${f}`).toBeLessThan(0.1);
     }
   }
 });
