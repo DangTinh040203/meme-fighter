@@ -25,7 +25,9 @@ Background is one perfectly flat solid pure green (#00FF00). No shadow, no floor
 
 ```text
 Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
-Create ONE sprite sheet for a 2D fighting game: landscape image, 3 columns x 2 rows, 6 separate full-body poses of this same character.
+Create ONE PHOTOREALISTIC contact sheet: 6 real studio photographs of this exact same real dog, landscape image, 3 columns x 2 rows, one full-body pose per cell.
+It must look like real photography: real fur strands, real satin fabric, natural studio light, exactly like the reference photos. NOT a cartoon, NOT a drawing, NOT an illustration, no outlines.
+In EVERY pose the dog wears the same shiny red satin boxing shorts with the thick white waistband and the same red collar with the gold paw tag. Unless a pose says "all fours", the dog stands upright on two hind legs like a person.
 Rules:
 - Side view, the character always faces RIGHT (toward the opponent).
 - Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
@@ -46,7 +48,9 @@ Poses, left to right, top row first:
 
 ```text
 Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
-Create ONE sprite sheet for a 2D fighting game: landscape image, 3 columns x 2 rows, 6 separate full-body poses of this same character.
+Create ONE PHOTOREALISTIC contact sheet: 6 real studio photographs of this exact same real dog, landscape image, 3 columns x 2 rows, one full-body pose per cell.
+It must look like real photography: real fur strands, real satin fabric, natural studio light, exactly like the reference photos. NOT a cartoon, NOT a drawing, NOT an illustration, no outlines.
+In EVERY pose the dog wears the same shiny red satin boxing shorts with the thick white waistband and the same red collar with the gold paw tag. Unless a pose says "all fours", the dog stands upright on two hind legs like a person.
 Rules:
 - Side view, the character always faces RIGHT (toward the opponent).
 - Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
@@ -59,7 +63,7 @@ Poses, left to right, top row first:
 2. Lying flat on its back on the ground, knocked out, tongue hanging out, legs in the air.
 3. Dizzy: standing wobbly on two legs, crossed eyes, tongue out.
 4. Victory: standing proud on two legs wearing black pixel sunglasses, chest out, paws on hips.
-5. Quick boop: one front paw stretched far forward (right) in a light poke, polite face.
+5. Quick boop: upright on two legs, one front paw stretched far forward (right) in a light poke, polite face.
 6. Big slap: whole upper body twisted, front paw swinging wide forward (right), mouth open laughing.
 ```
 
@@ -67,7 +71,9 @@ Poses, left to right, top row first:
 
 ```text
 Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
-Create ONE sprite sheet for a 2D fighting game: landscape image, 3 columns x 2 rows, 6 separate full-body poses of this same character.
+Create ONE PHOTOREALISTIC contact sheet: 6 real studio photographs of this exact same real dog, landscape image, 3 columns x 2 rows, one full-body pose per cell.
+It must look like real photography: real fur strands, real satin fabric, natural studio light, exactly like the reference photos. NOT a cartoon, NOT a drawing, NOT an illustration, no outlines.
+In EVERY pose the dog wears the same shiny red satin boxing shorts with the thick white waistband and the same red collar with the gold paw tag. Unless a pose says "all fours", the dog stands upright on two hind legs like a person.
 Rules:
 - Side view, the character always faces RIGHT (toward the opponent).
 - Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
@@ -77,9 +83,9 @@ Rules:
 - Exaggerated, readable, funny poses with strong facial expressions.
 Poses, left to right, top row first:
 1. Butt bump: turned around, fluffy butt thrust toward the right, looking back over the shoulder, smug.
-2. Swinging a giant white cartoon-size bone horizontally toward the right with both paws, on two legs.
+2. Swinging a giant oversized white bone prop horizontally toward the right with both paws, on two legs.
 3. Uppercut: flipping a red dog food bowl upward with one paw, kibble flying, body stretched up.
-4. Digging low: crouched on all fours, front paws scooping dirt forward to the right.
+4. Digging low: crouched down on all fours, front paws scooping dirt forward to the right.
 5. Flying dropkick: body horizontal in the air, both hind legs kicking to the right, determined face.
 6. Doggy paddle in the air: upright body, front paws paddling forward, one hind leg kicking to the right.
 ```
@@ -88,7 +94,9 @@ Poses, left to right, top row first:
 
 ```text
 Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
-Create ONE sprite sheet for a 2D fighting game: landscape image, 3 columns x 2 rows, 6 separate full-body poses of this same character.
+Create ONE PHOTOREALISTIC contact sheet: 6 real studio photographs of this exact same real dog, landscape image, 3 columns x 2 rows, one full-body pose per cell.
+It must look like real photography: real fur strands, real satin fabric, natural studio light, exactly like the reference photos. NOT a cartoon, NOT a drawing, NOT an illustration, no outlines.
+In EVERY pose the dog wears the same shiny red satin boxing shorts with the thick white waistband and the same red collar with the gold paw tag. Unless a pose says "all fours", the dog stands upright on two hind legs like a person.
 Rules:
 - Side view, the character always faces RIGHT (toward the opponent).
 - Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
@@ -109,7 +117,9 @@ Poses, left to right, top row first:
 
 ```text
 Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
-Create ONE sprite sheet for a 2D fighting game: landscape image, 3 columns x 2 rows, 6 separate full-body poses of this same character.
+Create ONE PHOTOREALISTIC contact sheet: 6 real studio photographs of this exact same real dog, landscape image, 3 columns x 2 rows, one full-body pose per cell.
+It must look like real photography: real fur strands, real satin fabric, natural studio light, exactly like the reference photos. NOT a cartoon, NOT a drawing, NOT an illustration, no outlines.
+In EVERY pose the dog wears the same shiny red satin boxing shorts with the thick white waistband and the same red collar with the gold paw tag. Unless a pose says "all fours", the dog stands upright on two hind legs like a person.
 Rules:
 - Side view, the character always faces RIGHT (toward the opponent).
 - Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
@@ -126,6 +136,29 @@ Poses, left to right, top row first:
 6. Normal dog lunging to grab: both front paws reaching forward to the right to hug someone, licking face, tongue out.
 ```
 
+### doge-6.png: Làm lại các dáng lỗi
+
+```text
+Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
+Create ONE PHOTOREALISTIC contact sheet: 6 real studio photographs of this exact same real dog, landscape image, 3 columns x 2 rows, one full-body pose per cell.
+It must look like real photography: real fur strands, real satin fabric, natural studio light, exactly like the reference photos. NOT a cartoon, NOT a drawing, NOT an illustration, no outlines.
+In EVERY pose the dog wears the same shiny red satin boxing shorts with the thick white waistband and the same red collar with the gold paw tag. Unless a pose says "all fours", the dog stands upright on two hind legs like a person.
+Rules:
+- Side view, the character always faces RIGHT (toward the opponent).
+- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
+- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
+- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no grid lines, no text, no numbers, no labels, no motion lines.
+- No green anywhere on the character or props.
+- Exaggerated, readable, funny poses with strong facial expressions.
+Poses, left to right, top row first:
+1. Lying flat on its back on the ground, knocked out, tongue hanging out, legs in the air, wearing the red shorts.
+2. Big slap, FULL BODY visible from ears to feet at the same small scale as the other poses: upright on two legs, one front paw swinging wide forward to the right, laughing.
+3. Upright on two legs, holding a giant oversized white bone prop horizontally toward the right with both paws. Exactly one dog with two hind legs.
+4. Flying dropkick toward the RIGHT: body horizontal in the air, head on the LEFT side, both hind legs kicking out to the RIGHT.
+5. Butt bump: standing upright on two legs with its back turned, the rear covered by the red shorts pushed toward the right, looking back over the shoulder, smug.
+6. Lunging to grab toward the RIGHT: upright, facing right, both front paws reaching out to the right for a hug, tongue out, wearing the red shorts.
+```
+
 ## Gigachad
 
 ### chad-0.png: Hình gốc của Gigachad (làm đầu tiên)
@@ -134,7 +167,7 @@ Poses, left to right, top row first:
 Highly detailed digital comic illustration of a completely fictional, exaggerated parody character for a 2D fighting game. He must not resemble any real person.
 An absurdly over-muscled man: enormous square jaw and chin much wider than his forehead, thick short dark beard, small calm confident smirk, heavy brows, slicked-back dark hair, huge neck, gigantic shoulders and arms, narrow waist.
 He wears a fitted black tank top, dark grey training trousers with a belt, and white sneakers.
-Skin, hair and clothes in dramatic greyscale, like a black and white photo, with crisp rim light and painterly shading. Bold clean silhouette.
+Skin, hair and clothes in dramatic greyscale, like a black and white photo, with crisp rim light and painterly shading. Bold clean silhouette. Soft painterly shading with realistic skin and fabric detail, not flat cel shading. The chin is comically gigantic, like a brick. No pouches or gear on the belt.
 Relaxed fighting stance, three-quarter side view facing RIGHT, full body from hair to shoes, centered.
 Background is one perfectly flat solid pure green (#00FF00). No shadow, no floor, no text, no green on the character. Square image.
 ```
