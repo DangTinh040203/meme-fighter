@@ -8,6 +8,8 @@ export const ROUND_END_FRAMES = 120;
 /** nộ chia 3 vạch */
 export const METER_BAR = 400;
 export const METER_MAX = 1200;
+/** Mỗi lần đỡ được nộ bằng nửa sát thương gốc cộng từng này, để đỡ đòn nhẹ cũng thấy thanh nộ nhích lên. */
+export const BLOCK_METER = 10;
 export const STAMINA_MAX = 1000;
 export const STAMINA_REGEN = 5;
 export const DASH_COST = 200;

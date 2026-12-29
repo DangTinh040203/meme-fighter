@@ -5,7 +5,7 @@ import { fieldContact } from './behaviors/field.ts';
 import { resolveGrabs } from './behaviors/grab.ts';
 import { projectileContact } from './behaviors/projectile.ts';
 import { hitWindow, hurtRect, overlaps, worldRect } from './boxes.ts';
-import { COMBO_MAX, DIZZY_FRAMES, GUARD_COST, JUGGLE_VY, PUSH_FRAMES, PX, STAMINA_MAX } from './constants.ts';
+import { BLOCK_METER, COMBO_MAX, DIZZY_FRAMES, GUARD_COST, JUGGLE_VY, PUSH_FRAMES, PX, STAMINA_MAX } from './constants.ts';
 import { dealDamage, gainMeter, loseHp } from './damage.ts';
 import type { Contact } from './damage.ts';
 import { emit, moveOf, otherPlayer } from './state.ts';
@@ -43,7 +43,7 @@ function applyContact(s: GameState, c: Contact, outcome: Outcome): void {
   };
   if (outcome === 'block') {
     if (m.kind === 'special' || m.kind === 'super') loseHp(s, d, Math.max(1, Math.trunc(c.base / 10)));
-    gainMeter(d, Math.trunc(c.base / 4));
+    gainMeter(d, Math.trunc(c.base / 2) + BLOCK_METER);
     d.action = 'blockstun';
     d.stun = m.blockstun;
     d.actionFrame = 0;
