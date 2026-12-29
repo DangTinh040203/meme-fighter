@@ -75,14 +75,14 @@ describe('Doge', () => {
 });
 
 describe('Gigachad', () => {
-  test('Sigma Grindset: đau hơn 20%, hồi 30% sát thương gây ra, chạy chậm hơn', () => {
+  test('Sigma Grindset: đau hơn 10%, hồi 30% sát thương gây ra, chạy chậm hơn', () => {
     const s = fight('gigachad', 'doge', { gap: 60, hp: [600, 940], meter: [METER_BAR, 0] });
     cast(s, UP | SUPER);
     expect(runOf(s.fighters[0])).toBe(280);
     run(s, 1, ATTACK);
     runUntil(s, has('hit', 0));
     const dealt = 940 - s.fighters[1].hp;
-    expect(dealt).toBe(Math.trunc(gigaJ1 * 1.2));
+    expect(dealt).toBe(Math.trunc((gigaJ1 * 110) / 100));
     runUntil(s, has('heal', 0));
     expect(s.fighters[0].hp).toBe(600 + Math.trunc(dealt * 0.3));
   });

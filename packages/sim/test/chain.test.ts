@@ -21,12 +21,12 @@ describe.each(['doge', 'gigachad', 'locksmith', 'oiia'] as const)('%s', (who) =>
         'j1',
       ]);
   });
-  test('J J J J đứng gần là combo cả chuỗi, đòn cuối làm ngã (Spin Cat thì làm khựng rất lâu)', () => {
+  test('J J J J đứng gần là combo cả chuỗi, đòn cuối làm ngã (Spin Cat và Gigachad thì làm khựng để đánh tiếp)', () => {
     const s = fight(who, 'gigachad', { gap: 45 });
-    const events = mash(s, ATTACK, who === 'doge' ? 11 : 9);
+    const events = mash(s, ATTACK, who === 'doge' ? 11 : who === 'gigachad' ? 7 : 9);
     // đòn hai nhịp (Very Bone) tính hai lần trúng: chỉ giữ lần đầu của mỗi đòn
     expect([...new Set(hits(events).map(([m]) => m))].slice(0, chain.length)).toEqual([...chain]);
-    expect([...events, ...run(s, 40)].some((e) => e.type === 'knockdown')).toBe(who !== 'oiia');
+    expect([...events, ...run(s, 40)].some((e) => e.type === 'knockdown')).toBe(who !== 'oiia' && who !== 'gigachad');
   });
   test('đỡ được cả chuỗi', () => {
     if (who === 'doge') return; // j4 nhảy qua đầu: người đỡ phải quay mặt lại, xem kit.doge.test.ts

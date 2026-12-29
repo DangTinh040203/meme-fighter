@@ -14,7 +14,10 @@ import type {
 export const otherPlayer = (i: PlayerIndex): PlayerIndex => (i === 0 ? 1 : 0);
 /** Số liệu của nhân vật ở dạng đang dùng. */
 export const defFor = (char: CharacterId, form: 0 | 1): CharacterDef => (form ? forms[char] : undefined) ?? characters[char];
-export const defOf = (f: FighterState): CharacterDef => defFor(f.char, f.form);
+export const defOf = (f: FighterState): CharacterDef => {
+  const d = defFor(f.char, f.form);
+  return (f.power && d.powered) || d;
+};
 const percent = (v: number, p: number): number => Math.trunc((v * p) / 100);
 export const runOf = (f: FighterState): number =>
   percent(percent(defOf(f).run, f.haste ? HASTE_RUN : 100), f.power ? POWER_RUN : 100);

@@ -61,12 +61,12 @@ export type Behavior =
   | { type: 'invuln'; from: number; to: number }
   | { type: 'armor'; from: number; to: number; hits: number }
   | { type: 'counter'; from: number; to: number; damage: number; recovery: number }
-  | { type: 'commandGrab'; range: number; lock: number; recovery: number; grabsHitstun: boolean; air?: boolean; /** vừa giữ vừa chạy tới, px */ carry?: number; /** chạy tới tường thì đập luôn, sát thương thành ngần này phần trăm */ wallPct?: number }
+  | { type: 'commandGrab'; range: number; lock: number; recovery: number; grabsHitstun: boolean; air?: boolean; /** vừa giữ vừa chạy tới, px */ carry?: number; /** chạy tới tường thì đập luôn, sát thương thành ngần này phần trăm */ wallPct?: number; /** đòn bắt trên không mà nhấc được cả người đang đứng khựng */ hoists?: true; /** túm được thì kéo sát vào còn cách chừng này px, thả ra là vừa tầm đánh tiếp */ hug?: number }
   | { type: 'cinematic'; duration: number; hits: readonly { at: number; damage: number }[] }
   /** `reach`: chỉ trúng người cách mình không quá chừng này px; bỏ trống = cả sân */
   | { type: 'multiHitField'; from: number; duration: number; hits: number; interval: number; damage: number; reach?: number }
   /** giữ nút của chính đòn đó thì đứng ở khung `at` thêm tối đa `max` khung; gồng đầy thì sát thương thành `pct` phần trăm và hất lên `fullLaunch`. Đừng đặt hành vi nào khác đúng khung `at` */
-  | { type: 'charge'; at: number; max: number; pct: number; fullLaunch?: number };
+  | { type: 'charge'; at: number; max: number; pct: number; fullLaunch?: number; /** đối thủ đang khựng thì đánh luôn, không gồng: giữ phím vẫn nối được combo */ quick?: true };
 export interface MoveDef {
   name: string;
   kind: 'light' | 'heavy' | 'special' | 'super' | 'support';
@@ -144,6 +144,8 @@ export interface CharacterDef {
   comboMoves?: number;
   /** mỗi lần vật trúng thì đau thêm `pct` phần trăm tới hết hiệp, tối đa `max` lần */
   gains?: { max: number; pct: number };
+  /** số liệu dùng thay lúc đang có tác dụng `power`: chỉ khác vùng đánh, tầm túm và giáp, số khung phải giữ y nguyên */
+  powered?: CharacterDef;
   moves: Record<MoveId, MoveDef>;
 }
 export type ActionId =

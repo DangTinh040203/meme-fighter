@@ -81,7 +81,7 @@ export const SUPPORT_FREEZE_FRAMES = 16;
 export const HASTE_RUN = 140;
 export const HASTE_DASH = 125;
 /** Sigma Grindset: % sát thương, % sát thương đổi thành máu, % tốc độ chạy */
-export const POWER_DAMAGE = 120;
+export const POWER_DAMAGE = 110;
 export const POWER_STEAL = 30;
 export const POWER_RUN = 85;
 /** đòn đầu tiên tung ra từ lúc tàng hình */

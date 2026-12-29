@@ -31,7 +31,7 @@ import type { FighterState, GameState, MoveDef, PlayerIndex } from './types.ts';
 export type Outcome = 'hit' | 'block' | 'armor' | 'counter';
 export function outcomeOf(s: GameState, c: Contact): Outcome {
   const d = s.fighters[otherPlayer(c.attacker)];
-  if (c.melee && counters(d)) return 'counter';
+  if (c.melee && counters(d) && !counters(s.fighters[c.attacker])) return 'counter'; // hai thế phản đòn chạm nhau thì cả hai cùng dính
   if (absorbs(d)) return 'armor';
   if (d.y > 0 || c.move.guard === 'unblockable') return 'hit';
   if (d.action !== 'blockstun' && d.action !== 'guard') return 'hit';

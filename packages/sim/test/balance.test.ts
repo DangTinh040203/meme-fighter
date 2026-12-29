@@ -14,7 +14,7 @@ const lastTouch = (type: 'hit' | 'block', who: CharacterId, key: number) => {
 test.each([
   ['doge', SKILL, -3, -9],
   ['doge', UP | SKILL, null, -17],
-  ['gigachad', SKILL, 1, -7],
+  ['gigachad', SKILL, 31, -7],
   ['locksmith', SKILL, -2, -8],
 ] as const)('%s, phím %i: đúng lời/thiệt', (who, key, onHit, onBlock) => {
   const s = fight(who, 'gigachad', { gap: 40 });

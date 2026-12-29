@@ -259,10 +259,10 @@ function secondHit(s: GameState, i: PlayerIndex): MoveId | false | null {
   return followsUp(f, f.bufDir) && canStart(s, i, id) ? id : false;
 }
 /** Giữ nút của đòn đang ra thì đứng gồng ở khung `at`. */
-function charges(f: FighterState): boolean {
+function charges(f: FighterState, foe: FighterState): boolean {
   const m = moveOf(f);
   const c = findBehavior(m, 'charge');
-  if (!m || !c || f.actionFrame !== c.at || f.charge >= c.max) return false;
+  if (!m || !c || f.actionFrame !== c.at || f.charge >= c.max || (c.quick && foe.action === 'hitstun')) return false;
   const normal = m.kind === 'light' || m.kind === 'heavy';
   if (!(f.input & (normal ? Btn.ATTACK : Btn.SKILL)) || (normal && f.repeated)) return false; // giữ J để đánh cả chuỗi thì không gồng
   f.charge++;
@@ -478,7 +478,7 @@ export function advanceFighter(s: GameState, i: PlayerIndex): void {
       if (cancelByMoving(s, i)) return;
       if (cancelInAir(s, i)) return;
       if (f.y === 0 && arenaOf(s).grip) f.vx = f.contact === 'none' ? eased(s, f.vx, 0) : 0; // trúng rồi thì thôi trôi, để combo đúng như ở sân thường
-      if (waitsToLand(f) || charges(f)) return;
+      if (waitsToLand(f) || charges(f, s.fighters[otherPlayer(i)])) return;
       f.actionFrame++;
       if (f.hitDone && moveOf(f)?.hitboxes.some((h, k) => k > 0 && h.from === f.actionFrame)) f.hitDone = false; // nhịp kế tiếp
       if (f.actionFrame <= f.moveEnd) return;
