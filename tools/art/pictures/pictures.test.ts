@@ -1,0 +1,45 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, test } from 'vitest';
+import { characterIds, characters } from '@meme/sim';
+import type { MoveId } from '@meme/sim';
+import { pick } from '../../../apps/web/src/render/animation.ts';
+import type { Clip } from '../../../apps/web/src/render/animation.ts';
+import type { ClipSource, MoveSource } from '../sheet.ts';
+import { boundsOf, buildPictures } from './art.ts';
+import * as doge from './doge.ts';
+import * as gigachad from './gigachad.ts';
+import { looks } from './list.ts';
+
+const names = (c: ClipSource = []) => ('poses' in c ? c.poses : c);
+describe.each(characterIds)('%s', (id) => {
+  const { source: src, cuts } = { doge, gigachad }[id], def = characters[id], art = buildPictures(src, def, cuts), moves = Object.entries(src.moves) as [MoveId, MoveSource][];
+  const edge = (pose: string) => boundsOf(cuts, src.poses[pose]!);
+  test('ảnh đã cắt khớp danh sách; dáng nào cũng được dùng; dáng ra đòn không lộ ra lúc lấy đà', () => {
+    expect(Object.keys(cuts)).toEqual(Object.keys(looks[id].poses));
+    const used = new Set([...Object.values(src.actions), ...moves.flatMap(([, m]) => [m.startup, m.active, m.recovery, m.hold, m.hit])].flatMap(names));
+    expect(Object.keys(src.poses).filter((p) => !used.has(p))).toEqual([]);
+    for (const [m, c] of moves) { expect(names(c.startup).filter((p) => names(c.active).includes(p)), m).toEqual([]); expect(c.victim?.length, m).toBe(c.hold && names(c.hold).length); }
+  });
+  test('đứng cao gần bằng hurtbox, chân chạm sàn', () => { const b = edge('idle1'); expect(Math.abs(b.top - def.stand.h)).toBeLessThanOrEqual(9); expect(Math.abs(b.bottom)).toBeLessThanOrEqual(1.5); });
+  test('thấy tới đâu thì đánh tới đó', () => {
+    for (const [m, clip] of moves) {
+      const box = def.moves[m].hitboxes[0]?.box, behaviors = def.moves[m].behaviors, grab = behaviors.find((b) => b.type === 'commandGrab');
+      // lao người, sóng xung kích và cú gạt quanh thân có hiệu ứng riêng cho thấy tầm
+      if (m === 'burst' || (!grab && (!box || behaviors.some((b) => b.type === 'dash' || b.type === 'projectile')))) continue;
+      const want = grab ? grab.range / 100 - 6 : box!.x + box!.w; expect(Math.abs(edge(names(clip.active)[0]!).right - want), `${id} ${m}`).toBeLessThanOrEqual(17);
+    }
+  });
+  test('khung đầu và mọi khung có hitbox là đúng dáng ra đòn, chỗ nối không nhảy cóc', () => {
+    for (const [m, clip] of moves) {
+      const d = def.moves[m], a = art.moves[m], pose = (c: Clip, k: number, n: number) => art.poses[pick(c, k, n)]!, keys = names(clip.active); expect(pose(a.active, 0, d.active), m).toBe(keys[0]);
+      for (let k = 0; k < d.active; k++) { const at = d.startup + 1 + k, now = pose(a.active, k, d.active); if (d.hitboxes.some((h) => at >= h.from && at <= h.to)) expect('each' in clip.active ? keys.some((p) => now.includes(p)) : keys.includes(now), `${m} khung ${at}: ${now}`).toBe(true); }
+      expect(a.victim?.length, m).toBe(a.hold?.poses.length);
+    }
+  });
+  test('mỗi dáng trỏ tới một ảnh có thật; ảnh không quá 4096 px và không quá 1,5 MB; bản đã commit khớp nguồn', () => {
+    expect(art.turns!.length).toBe(art.poses.length); for (const [f] of art.turns!) expect(art.frames[f!]).toBeDefined();
+    for (const [x, y, w, h] of art.frames) expect(Math.max(x! + w!, y! + h!)).toBeLessThanOrEqual(4096);
+    const dir = new URL(`../../../apps/web/src/art/${id}/`, import.meta.url); for (const f of ['sprites.webp', 'sprites-p2.webp']) expect(readFileSync(new URL(f, dir)).length).toBeLessThan(1_500_000);
+    expect(JSON.parse(readFileSync(new URL('animations.json', dir), 'utf8'))).toEqual(JSON.parse(JSON.stringify(art)));
+  });
+});

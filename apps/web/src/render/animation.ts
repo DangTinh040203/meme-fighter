@@ -23,14 +23,17 @@ export interface MoveClip {
   hit?: Clip;
 }
 export type ActionClip = Exclude<ActionId, 'move'> | 'win';
-/** Kích thước tính bằng px của ảnh (2 px ảnh = 1 px logic). (x, y) = điểm giữa hai bàn chân trong ô. */
+/** Kích thước tính bằng px của ảnh (`scale` px ảnh = 1 px logic, không ghi là 2). (x, y) = điểm giữa hai bàn chân trong ô. */
 export interface SheetInfo {
+  scale?: number;
   cell: { w: number; h: number; x: number; y: number };
   /** từng hình đã cắt sát: [x, y, rộng, cao] trong ảnh, [x, y] trong ô */
   frames: readonly (readonly number[])[];
   poses: readonly string[];
 }
 export interface CharacterArt extends SheetInfo {
+  /** nhân vật bằng ảnh: mỗi dáng là [hình thứ mấy, dời x, dời y (xuống), nghiêng, giãn x, giãn y] quanh bàn chân */
+  turns?: readonly (readonly number[])[];
   actions: Record<ActionClip, Clip>;
   moves: Record<MoveId, MoveClip>;
 }
@@ -41,6 +44,20 @@ export interface SpriteState {
   flip: 1 | -1;
   angle: number;
   flash: boolean;
+}
+
+export interface Drawn {
+  frame: number;
+  x: number;
+  y: number;
+  angle: number;
+  sx: number;
+  sy: number;
+}
+/** Dáng `i` vẽ bằng hình nào, dời và nghiêng ra sao. Nhân vật vẽ sẵn từng hình thì không phải biến đổi gì. */
+export function drawnAt(art: CharacterArt, i: number): Drawn {
+  const [frame = i, x = 0, y = 0, angle = 0, sx = 1, sy = 1] = art.turns?.[i] ?? [];
+  return { frame, x, y, angle, sx, sy };
 }
 
 /** trong khoảng vận tốc này quanh đỉnh thì chuyển từ dáng bay lên sang dáng rơi */

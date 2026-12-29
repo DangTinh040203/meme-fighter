@@ -1,7 +1,7 @@
 import { KNOCKDOWN_FRAMES } from '@meme/sim';
 import type { CharacterId } from '@meme/sim';
 import { skins } from '../../characters/skins.ts';
-import { pick } from '../../render/animation.ts';
+import { drawnAt, pick } from '../../render/animation.ts';
 import type { CharacterArt } from '../../render/animation.ts';
 import { calm, h } from '../dom.ts';
 export type Pose = 'idle' | 'win';
@@ -13,15 +13,20 @@ export interface Bounds {
 }
 /** Khung nhỏ nhất (trong ô ảnh) chứa hết các hình của mấy động tác này, để nhân vật lấp đầy chỗ mà không bị giật khi đổi hình. */
 export function boundsOf(art: CharacterArt, poses: readonly Pose[]): Bounds {
-  const all = poses.flatMap((p) => art.actions[p].poses).map((i) => art.frames[i]!);
-  const x = Math.min(...all.map((f) => f[4]!)),
-    y = Math.min(...all.map((f) => f[5]!));
-  return {
-    x,
-    y,
-    w: Math.max(...all.map((f) => f[4]! + f[2]!)) - x,
-    h: Math.max(...all.map((f) => f[5]! + f[3]!)) - y,
-  };
+  const { x: cx, y: cy } = art.cell,
+    px = art.scale ?? 2;
+  const all = poses
+    .flatMap((p) => art.actions[p].poses)
+    .map((i) => {
+      const d = drawnAt(art, i),
+        [, , w, h, dx, dy] = art.frames[d.frame]! as [number, number, number, number, number, number];
+      const l = cx + d.x * px + (dx - cx) * d.sx,
+        t = cy + d.y * px + (dy - cy) * d.sy;
+      return { l, t, r: l + w * d.sx, b: t + h * d.sy };
+    });
+  const x = Math.min(...all.map((f) => f.l)),
+    y = Math.min(...all.map((f) => f.t));
+  return { x, y, w: Math.max(...all.map((f) => f.r)) - x, h: Math.max(...all.map((f) => f.b)) - y };
 }
 const sheets = new Map<string, HTMLImageElement>();
 function sheetOf(url: string): HTMLImageElement {
@@ -66,14 +71,20 @@ export function fighterCanvas(className = ''): FighterCanvas {
     const key = `${img.src}:${i}:${flip}`;
     if (key === drawn) return;
     drawn = key;
-    const [sx, sy, w, height, dx, dy] = art.frames[i]! as [number, number, number, number, number, number];
+    const d = drawnAt(art, i),
+      px = art.scale ?? 2;
+    const [sx, sy, w, height, dx, dy] = art.frames[d.frame]! as [number, number, number, number, number, number];
     const k = Math.min(el.width / box.w, el.height / box.h);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, el.width, el.height);
     ctx.imageSmoothingQuality = 'high';
     // đứng giữa, chân chạm đáy
     ctx.setTransform(flip ? -k : k, 0, 0, k, el.width / 2, el.height);
-    ctx.drawImage(img, sx, sy, w, height, dx - box.x - box.w / 2, dy - box.y - box.h, w, height);
+    // về chỗ bàn chân, nghiêng và co giãn quanh đó
+    ctx.translate(art.cell.x + d.x * px - box.x - box.w / 2, art.cell.y + d.y * px - box.y - box.h);
+    ctx.rotate((d.angle * Math.PI) / 180);
+    ctx.scale(d.sx, d.sy);
+    ctx.drawImage(img, sx, sy, w, height, dx - art.cell.x, dy - art.cell.y, w, height);
   };
   requestAnimationFrame(paint);
   return {

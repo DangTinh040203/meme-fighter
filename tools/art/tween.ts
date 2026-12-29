@@ -20,8 +20,9 @@ export function between(rig: Rig, a: Pose, b: Pose, t: number): Pose {
     return { ...p, root: { ...p.root, scale: [x * Math.max(0.8, Math.abs(Math.cos(Math.PI * t))), y] } };
   }
   if (torso(rig, a) !== torso(rig, b)) { // hai kiểu thân khác nhau (đứng, bốn chân, ngồi): trộn khớp sẽ rời đầu, lệch vai, nên đổi hẳn dáng ở giữa đường
-    const p = t < 0.5 ? a : b, r = a.root ?? {}, s = b.root ?? {};
-    return { ...p, root: { move: vec(r.move ?? [0, 0], s.move ?? [0, 0], t), rot: lerp(r.rot ?? 0, s.rot ?? 0, t), scale: vec(both(r.scale), both(s.scale), t) } };
+    const p = t < 0.5 ? a : b, r = a.root ?? {}, s = b.root ?? {}, z = vec(both(r.scale), both(s.scale), t);
+    const k = rig.picture ? Math.sin(Math.PI * t) : 0; // ảnh không trộn được: giãn ngang một chút lúc đổi tấm, mắt sẽ thấy là vung nhanh chứ không phải nhảy hình
+    return { ...p, root: { move: vec(r.move ?? [0, 0], s.move ?? [0, 0], t), rot: lerp(r.rot ?? 0, s.rot ?? 0, t), scale: [z[0] * (1 + 0.09 * k), z[1] * (1 - 0.06 * k)] } };
   }
   const out: Record<string, Any> = {};
   for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
@@ -45,7 +46,7 @@ export function between(rig: Rig, a: Pose, b: Pose, t: number): Pose {
 /** Chỗ dịch xa nhất giữa hai dáng, px logic: xa thì cần nhiều hình xen giữa hơn. */
 export function distance(a: Pose, b: Pose): number {
   if (flips(a, b)) return 30;
-  let far = 0;
+  let far = a.body?.art !== b.body?.art ? 24 : 0;
   for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
     const p: Any = a[k] ?? {}, q: Any = b[k] ?? {}, m = p.move ?? [0, 0], n = q.move ?? [0, 0], s = both(p.scale), z = both(q.scale), arm = k === 'root' ? 0.9 : 0.4;
     if (p.to && q.to) far = Math.max(far, Math.hypot(p.to[0] - q.to[0], p.to[1] - q.to[1]));
@@ -65,7 +66,7 @@ const list = (c: ClipSource) => ('poses' in c ? c.poses : c), round = (v: number
 const AFTER: Partial<Record<MoveId, MoveId>> = { j2: 'j1', j3: 'j2', j4: 'j3', airJ2: 'airJ' };
 
 /** `px`: cứ dịch chừng này px thì có một hình xen giữa. Số càng lớn thì càng ít hình. */
-export function tween(src: CharacterSource, def: CharacterDef, px: number): Tweened {
+export function tween(src: Omit<CharacterSource, 'p2' | 'portrait'>, def: CharacterDef, px: number): Tweened {
   const poses: Record<string, Pose> = { ...src.poses };
   const key = (k: string) => { const p = src.poses[k]; if (!p) throw new Error(`chưa vẽ pose "${k}"`); return p; };
   /** Tên dáng ở `t` giữa a và b, tự đăng ký hình. t được làm tròn theo số hình xen giữa, nên lượt đi và lượt về dùng chung hình. */

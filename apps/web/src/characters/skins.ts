@@ -1,17 +1,16 @@
 import type { CharacterId, MoveId } from '@meme/sim';
 import dogeArt from '../art/doge/animations.json' with { type: 'json' };
-import dogePortraitP2 from '../art/doge/portrait-p2.png';
-import dogePortrait from '../art/doge/portrait.png';
-import dogeSpritesP2 from '../art/doge/sprites-p2.png';
-import dogeSprites from '../art/doge/sprites.png';
+import dogePortraitP2 from '../art/doge/portrait-p2.webp';
+import dogePortrait from '../art/doge/portrait.webp';
+import dogeSpritesP2 from '../art/doge/sprites-p2.webp';
+import dogeSprites from '../art/doge/sprites.webp';
 import chadArt from '../art/gigachad/animations.json' with { type: 'json' };
-import chadPortraitP2 from '../art/gigachad/portrait-p2.png';
-import chadPortrait from '../art/gigachad/portrait.png';
-import chadSpritesP2 from '../art/gigachad/sprites-p2.png';
-import chadSprites from '../art/gigachad/sprites.png';
+import chadPortraitP2 from '../art/gigachad/portrait-p2.webp';
+import chadPortrait from '../art/gigachad/portrait.webp';
+import chadSpritesP2 from '../art/gigachad/sprites-p2.webp';
+import chadSprites from '../art/gigachad/sprites.webp';
 import type { CharacterArt } from '../render/animation.ts';
-import { dogeCinematic } from '../render/cinematics/doge.ts';
-import { gigachadCinematic } from '../render/cinematics/gigachad.ts';
+import { portraitCinematic } from '../render/cinematics/portrait.ts';
 import type { MakeCinematic } from '../render/cinematics/types.ts';
 import type { MoveFxTable } from '../render/moveFx.ts';
 import { dogeFx } from './dogeFx.ts';
@@ -39,7 +38,7 @@ export const skins: Record<CharacterId, Skin> = {
     winQuote: 'such win. very fighter. wow.',
     art: dogeArt,
     fx: dogeFx,
-    cinematic: dogeCinematic,
+    cinematic: portraitCinematic,
     looks: [
       { color: 0xffc46b, sprites: dogeSprites, portrait: dogePortrait },
       { color: 0xb7aac9, sprites: dogeSpritesP2, portrait: dogePortraitP2 },
@@ -64,7 +63,7 @@ export const skins: Record<CharacterId, Skin> = {
     winQuote: 'I did not win. You simply lost.',
     art: chadArt,
     fx: gigachadFx,
-    cinematic: gigachadCinematic,
+    cinematic: portraitCinematic,
     looks: [
       { color: 0xdcdee2, sprites: chadSprites, portrait: chadPortrait },
       { color: 0xf2c65c, sprites: chadSpritesP2, portrait: chadPortraitP2 },

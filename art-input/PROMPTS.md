@@ -32,7 +32,7 @@ Rules:
 - Side view, the character always faces RIGHT (toward the opponent).
 - Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
 - Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
-- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no grid lines, no text, no numbers, no labels, no motion lines.
+- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
 - No green anywhere on the character or props.
 - Exaggerated, readable, funny poses with strong facial expressions.
 Poses, left to right, top row first:
@@ -55,7 +55,7 @@ Rules:
 - Side view, the character always faces RIGHT (toward the opponent).
 - Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
 - Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
-- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no grid lines, no text, no numbers, no labels, no motion lines.
+- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
 - No green anywhere on the character or props.
 - Exaggerated, readable, funny poses with strong facial expressions.
 Poses, left to right, top row first:
@@ -78,7 +78,7 @@ Rules:
 - Side view, the character always faces RIGHT (toward the opponent).
 - Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
 - Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
-- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no grid lines, no text, no numbers, no labels, no motion lines.
+- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
 - No green anywhere on the character or props.
 - Exaggerated, readable, funny poses with strong facial expressions.
 Poses, left to right, top row first:
@@ -101,7 +101,7 @@ Rules:
 - Side view, the character always faces RIGHT (toward the opponent).
 - Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
 - Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
-- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no grid lines, no text, no numbers, no labels, no motion lines.
+- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
 - No green anywhere on the character or props.
 - Exaggerated, readable, funny poses with strong facial expressions.
 Poses, left to right, top row first:
@@ -124,7 +124,7 @@ Rules:
 - Side view, the character always faces RIGHT (toward the opponent).
 - Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
 - Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
-- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no grid lines, no text, no numbers, no labels, no motion lines.
+- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
 - No green anywhere on the character or props.
 - Exaggerated, readable, funny poses with strong facial expressions.
 Poses, left to right, top row first:
@@ -147,7 +147,7 @@ Rules:
 - Side view, the character always faces RIGHT (toward the opponent).
 - Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
 - Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
-- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no grid lines, no text, no numbers, no labels, no motion lines.
+- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
 - No green anywhere on the character or props.
 - Exaggerated, readable, funny poses with strong facial expressions.
 Poses, left to right, top row first:
@@ -157,6 +157,75 @@ Poses, left to right, top row first:
 4. Flying dropkick toward the RIGHT: body horizontal in the air, head on the LEFT side, both hind legs kicking out to the RIGHT.
 5. Butt bump: standing upright on two legs with its back turned, the rear covered by the red shorts pushed toward the right, looking back over the shoulder, smug.
 6. Lunging to grab toward the RIGHT: upright, facing right, both front paws reaching out to the right for a hug, tongue out, wearing the red shorts.
+```
+
+### doge-7.png: Dáng nối cho mượt
+
+```text
+Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
+Create ONE PHOTOREALISTIC contact sheet: 6 real studio photographs of this exact same real dog, landscape image, 3 columns x 2 rows, one full-body pose per cell.
+It must look like real photography: real fur strands, real satin fabric, natural studio light, exactly like the reference photos. NOT a cartoon, NOT a drawing, NOT an illustration, no outlines.
+In EVERY pose the dog wears the same shiny red satin boxing shorts with the thick white waistband and the same red collar with the gold paw tag. Unless a pose says "all fours", the dog stands upright on two hind legs like a person.
+Rules:
+- Side view, the character always faces RIGHT (toward the opponent).
+- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
+- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
+- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
+- No green anywhere on the character or props.
+- Exaggerated, readable, funny poses with strong facial expressions.
+Poses, left to right, top row first:
+1. Knocked out: lying face down flat on its belly like a pancake, all legs splayed, tongue out, red shorts clearly visible.
+2. Getting up: sitting on the ground, one paw rubbing its head, grumpy.
+3. Crouching low on two legs, knees bent, about to jump, looking up.
+4. Wind-up: upright on two legs, body leaning back to the left, one front paw pulled far back behind the head, ready to hit.
+5. Falling through the air upright, both front paws up, looking down, worried.
+6. Exhausted: hunched forward on two legs, paws on knees, panting, tongue out.
+```
+
+### doge-8.png: Dáng cho chiêu cuối
+
+```text
+Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
+Create ONE PHOTOREALISTIC contact sheet: 6 real studio photographs of this exact same real dog, landscape image, 3 columns x 2 rows, one full-body pose per cell.
+It must look like real photography: real fur strands, real satin fabric, natural studio light, exactly like the reference photos. NOT a cartoon, NOT a drawing, NOT an illustration, no outlines.
+In EVERY pose the dog wears the same shiny red satin boxing shorts with the thick white waistband and the same red collar with the gold paw tag. Unless a pose says "all fours", the dog stands upright on two hind legs like a person.
+Rules:
+- Side view, the character always faces RIGHT (toward the opponent).
+- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
+- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
+- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
+- No green anywhere on the character or props.
+- Exaggerated, readable, funny poses with strong facial expressions.
+Poses, left to right, top row first:
+1. Wearing a white astronaut suit without the helmet, riding a red and white toy rocket like a cowboy, one arm in the air, rocket pointing RIGHT.
+2. Wearing the white astronaut suit, proudly planting a plain red flag into the ground.
+3. Giant muscular bodybuilder version of the same dog (red headband, blue gym tank top, red shorts), roaring with both fists clenched.
+4. The same muscular version pointing up at the sky with one arm, a wooden baseball bat resting on the shoulder.
+5. The same muscular version throwing a big uppercut, fist high.
+6. Normal dog floating weightless in the air in the red shorts, legs flailing in panic, screaming.
+```
+
+### doge-9.png: Các cú vung tới trước
+
+```text
+Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
+Create ONE PHOTOREALISTIC contact sheet: 6 real studio photographs of this exact same real dog, landscape image, 3 columns x 2 rows, one full-body pose per cell.
+It must look like real photography: real fur strands, real satin fabric, natural studio light, exactly like the reference photos. NOT a cartoon, NOT a drawing, NOT an illustration, no outlines.
+In EVERY pose the dog wears the same shiny red satin boxing shorts with the thick white waistband and the same red collar with the gold paw tag. Unless a pose says "all fours", the dog stands upright on two hind legs like a person.
+Rules:
+- Side view, the character always faces RIGHT (toward the opponent).
+- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
+- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
+- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
+- No green anywhere on the character or props.
+- Exaggerated, readable, funny poses with strong facial expressions.
+Poses, left to right, top row first:
+1. Upright on two legs, a wooden baseball bat just SMASHED DOWN in front: both paws hold the handle, the bat points horizontally to the RIGHT at belly height, eyes closed, happy.
+2. Upright on two legs, swinging a giant white bone: both paws hold one end, the bone points horizontally to the RIGHT, fierce face.
+3. Giant muscular bodybuilder version of the same dog (red headband, blue gym tank top, red shorts), wooden baseball bat smashed down in front, the bat points to the RIGHT, big lunge.
+4. The same muscular version, huge straight punch to the RIGHT with the arm closer to the camera, the other fist at the chest, deep lunge, roaring.
+5. Upright on two legs hugging and licking something invisible to the right: both front paws wrapped around empty air, tongue far out, eyes closed.
+6. Upright on two legs, body twisted, one front paw pulled far back to the LEFT behind the body, ready to slap, mischievous grin.
 ```
 
 ## Gigachad
@@ -181,7 +250,7 @@ Rules:
 - Side view, the character always faces RIGHT (toward the opponent).
 - Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
 - Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
-- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no grid lines, no text, no numbers, no labels, no motion lines.
+- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
 - No green anywhere on the character or props.
 - Exaggerated, readable, funny poses with strong facial expressions.
 Poses, left to right, top row first:
@@ -202,7 +271,7 @@ Rules:
 - Side view, the character always faces RIGHT (toward the opponent).
 - Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
 - Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
-- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no grid lines, no text, no numbers, no labels, no motion lines.
+- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
 - No green anywhere on the character or props.
 - Exaggerated, readable, funny poses with strong facial expressions.
 Poses, left to right, top row first:
@@ -223,7 +292,7 @@ Rules:
 - Side view, the character always faces RIGHT (toward the opponent).
 - Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
 - Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
-- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no grid lines, no text, no numbers, no labels, no motion lines.
+- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
 - No green anywhere on the character or props.
 - Exaggerated, readable, funny poses with strong facial expressions.
 Poses, left to right, top row first:
@@ -244,7 +313,7 @@ Rules:
 - Side view, the character always faces RIGHT (toward the opponent).
 - Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
 - Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
-- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no grid lines, no text, no numbers, no labels, no motion lines.
+- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
 - No green anywhere on the character or props.
 - Exaggerated, readable, funny poses with strong facial expressions.
 Poses, left to right, top row first:
@@ -265,7 +334,7 @@ Rules:
 - Side view, the character always faces RIGHT (toward the opponent).
 - Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
 - Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
-- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no grid lines, no text, no numbers, no labels, no motion lines.
+- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
 - No green anywhere on the character or props.
 - Exaggerated, readable, funny poses with strong facial expressions.
 Poses, left to right, top row first:
@@ -275,6 +344,27 @@ Poses, left to right, top row first:
 4. Side chest bodybuilder pose, proud smile.
 5. Back double biceps pose seen from behind, head turned to look to the right.
 6. Wearing black sunglasses, one arm forward to the right, flicking with thumb and middle finger, tiny smirk.
+```
+
+### chad-6.png: Dáng nối cho mượt
+
+```text
+Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
+Create ONE sprite sheet for a 2D fighting game: landscape image, 3 columns x 2 rows, 6 separate full-body poses of this same character.
+Rules:
+- Side view, the character always faces RIGHT (toward the opponent).
+- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
+- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
+- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
+- No green anywhere on the character or props.
+- Exaggerated, readable, funny poses with strong facial expressions.
+Poses, left to right, top row first:
+1. Running to the right, mid-stride passing pose: the far leg planted straight under the body, the near knee lifted high in front, opposite arm forward.
+2. Crouching low, knees bent, fists down, about to jump.
+3. Falling through the air upright, arms up, knees slightly bent, looking down.
+4. Getting up: on one knee, one fist on the ground, looking to the right, annoyed.
+5. Wind-up: body leaning back to the left, one giant fist pulled far back behind the head, ready to punch.
+6. Calmly dusting off his hands, eyes closed, satisfied smirk.
 ```
 
 ## Map (không cần đính kèm ảnh, chọn khổ ngang)
