@@ -18,6 +18,8 @@ export interface Look {
   p1?: Tint;
   /** màu của người 2 khi đấu gương */
   p2: Tint;
+  /** một trang cao nhất bao nhiêu px (mặc định 4096): bản màu người 2 nén ra nặng quá thì hạ xuống */
+  tall?: number;
   /** mép hình: `fur` lông nâu, `plain` da và vải, `grey` ảnh đen trắng */
   edge?: 'fur' | 'plain' | 'grey';
 }
