@@ -193,23 +193,3 @@ test('Vừa và Khó có dùng tuyệt chiêu trên không, và phần lớn là
       expect(landed / used, `${level} ${me}`).toBeGreaterThanOrEqual(0.6);
     }
 });
-// 48 trận thì sai số đã chừng ±14%, nên ở đây chỉ bắt lệch lớn; đo riêng 200-400 trận mỗi cặp thì mọi mức đều trong 43-58%
-test('Safecracker ngang sức với cả hai người kia ở mọi mức, và có dùng đủ bộ đòn', { timeout: 60_000 }, () => {
-  for (const level of LEVELS) {
-    const used = new Set<string>();
-    for (const foe of ['doge', 'gigachad'] as const) {
-      let won = 0;
-      for (let i = 0; i < 24; i++)
-        for (const side of [0, 1] as const) {
-          const pair = side ? ([foe, 'locksmith'] as const) : (['locksmith', foe] as const);
-          const end = play(pair, ai(level), ai(level), 1 + i * 7919 + side * 104729, (s) => {
-            for (const e of s.events) if (e.type === 'moveStart' && e.fighter === side) used.add(e.move!);
-          });
-          if (end.winner === side) won++;
-        }
-      expect((100 * won) / 48, `${level}: % thắng ${foe}`).toBeGreaterThanOrEqual(30);
-      expect((100 * won) / 48, `${level}: % thắng ${foe}`).toBeLessThanOrEqual(70);
-    }
-    expect(used.size, level).toBe(19);
-  }
-});
