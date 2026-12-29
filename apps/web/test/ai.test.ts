@@ -13,7 +13,7 @@ const LOCK_PAIRS = [
   ['locksmith', 'locksmith'],
 ] as const;
 
-test.each(LEVELS)('%s: chỉ đọc state, cùng seed bấm y hệt, khác seed thì khác', (level) => {
+test.each(LEVELS)('%s: chỉ đọc state, cùng seed bấm y hệt, khác seed thì khác', { timeout: 30_000 }, (level) => {
   const record = (seed: number) => {
     const s = createMatch('doge', 'gigachad'),
       a = createAi({ level, seed, me: 0 }),

@@ -53,6 +53,7 @@ test('chỉ dùng chuột: chọn nhân vật, sân, mức rồi FIGHT!, thẻ V
   await expect(page.getByRole('button', { name: 'Resume' })).toBeVisible();
 });
 test('không màn nào bị cắt nội dung ở các cỡ cửa sổ hay gặp', async ({ page }) => {
+  test.setTimeout(90_000); // nhiều cảnh, bình thường đã mất gần 30 giây
   const outside = () =>
     page.evaluate(() => {
       const bad: string[] = [];
