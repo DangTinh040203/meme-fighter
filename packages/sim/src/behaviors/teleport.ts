@@ -3,6 +3,7 @@ import { clampX } from '../movement.ts';
 import { emit, moveOf, otherPlayer } from '../state.ts';
 import type { GameState } from '../types.ts';
 import { findBehavior } from './find.ts';
+const SHOT_NEAR = 26 * PX;
 /** Hiện ra sau lưng đối thủ và quay mặt về họ. Sau lưng họ là tường thì đẩy họ ra cho đủ chỗ.
  * `reach`: xa quá thì chỉ tới được ngần ấy. `to: 'shot'`: tới chỗ viên đạn của mình và cầm lấy nó, không có đạn thì đứng yên.
  * Hai người cùng làm một khung thì cả hai nhìn vào chỗ cũ của nhau, không ai được xét trước. */
@@ -12,7 +13,7 @@ export function stepTeleports(s: GameState): void {
     const b = findBehavior(moveOf(f), 'teleport');
     return b && b.frame === f.actionFrame ? b : null;
   });
-  const was = s.fighters.map(({ x, y, facing }) => ({ x, y, facing }));
+  const was = s.fighters.map(({ x, y, facing, action }) => ({ x, y, facing, action }));
   for (const i of [0, 1] as const) {
     const j = otherPlayer(i);
     const b = now[i];
@@ -29,7 +30,9 @@ export function stepTeleports(s: GameState): void {
     if (b.to === 'shot') {
       if (!shot) continue;
       s.projectiles = s.projectiles.filter((p) => p !== shot);
-      x = shot.x;
+      // đạn đã trúng ai thì hiện ra sát người đó, phía viên đạn: bấm sớm hay trễ cũng tới nơi
+      const off = shot.x - foe.x;
+      x = shot.struck && foe.action === 'hitstun' && Math.abs(off) > SHOT_NEAR ? foe.x + Math.sign(off) * SHOT_NEAR : shot.x;
       y = shot.y;
     } else if (limit !== null && Math.abs(x - me.x) > limit) x = me.x + Math.sign(x - me.x) * limit;
     if (shot || x !== foe.x - side * gap) {

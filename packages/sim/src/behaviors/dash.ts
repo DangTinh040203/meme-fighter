@@ -6,6 +6,7 @@ export function dashStep(f: FighterState): boolean {
   if (!d || f.actionFrame < d.from || f.actionFrame > d.to) return false;
   const n = d.to - d.from + 1;
   const k = f.actionFrame - d.from + 1;
+  if (d.laps && k > 1 && Math.trunc(((k - 1) * d.laps) / n) !== Math.trunc(((k - 2) * d.laps) / n)) f.facing = f.facing === 1 ? -1 : 1;
   const part = (t: number) => Math.trunc((t * k) / n) - Math.trunc((t * (k - 1)) / n);
   f.x += part(d.dx) * f.facing;
   f.y += part(d.dy);
@@ -14,8 +15,14 @@ export function dashStep(f: FighterState): boolean {
   return true;
 }
 export function stopDashOnContact(f: FighterState, m: MoveDef): void {
-  if (findBehavior(m, 'dash')?.stopOnContact) {
+  const d = findBehavior(m, 'dash');
+  if (d?.stopOnContact || d?.laps) {
     f.actionFrame = m.startup + m.active;
     f.vx = 0;
   }
+}
+/** Đang chạy qua chạy lại: xuyên qua người, không ai đẩy ai. */
+export function runsThrough(f: FighterState): boolean {
+  const d = findBehavior(moveOf(f), 'dash');
+  return !!d?.laps && f.actionFrame >= d.from && f.actionFrame <= d.to;
 }
