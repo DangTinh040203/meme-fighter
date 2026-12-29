@@ -100,7 +100,8 @@ export function startMove(s: GameState, i: PlayerIndex, id: MoveId): void {
   emit(s, 'moveStart', i, id);
   if (m.kind === 'super' || m.kind === 'support') {
     f.meter -= costOf(id);
-    s.freeze = m.kind === 'support' ? SUPPORT_FREEZE_FRAMES : id === 'super' ? SUPER_FREEZE_FRAMES : ULT_FREEZE_FRAMES;
+    // hai người cùng ra chiêu một khung thì giữ lần dừng dài hơn, không tuỳ ai là P1
+    s.freeze = Math.max(s.freeze, m.kind === 'support' ? SUPPORT_FREEZE_FRAMES : id === 'super' ? SUPER_FREEZE_FRAMES : ULT_FREEZE_FRAMES);
     emit(s, 'superFreeze', i, id);
   }
 }

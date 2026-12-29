@@ -352,3 +352,13 @@ test('trúng đòn rồi hồi đầy máu vẫn tính là đã mất máu trong
   expect([f.hp, f.hurt, s.fighters[1].hurt]).toEqual([defOf(f).maxHp, true, false]);
   expect(createFighter('doge', 0, 0).hurt).toBe(false); // hiệp mới dựng lại nhân vật
 });
+test('hai người cùng ra chiêu một khung: thời gian dừng hình không tuỳ ai là P1', () => {
+  const frozen = (a: InputFrame, b: InputFrame) => {
+    const s = fight('gigachad', 'gigachad', { gap: 300, meter: [METER_MAX, METER_MAX] });
+    run(s, 1, a, b);
+    return s.freeze;
+  };
+  expect(frozen(SUPER, UP | SUPER)).toBeGreaterThan(0);
+  expect(frozen(SUPER, UP | SUPER)).toBe(frozen(UP | SUPER, SUPER));
+  expect(frozen(DOWN | SUPER, UP | SUPER)).toBe(frozen(UP | SUPER, DOWN | SUPER));
+});

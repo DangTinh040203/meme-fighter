@@ -39,7 +39,12 @@ export function artFor(chars: readonly [CharacterId, CharacterId], stage: Stage)
     );
     const form = skin.form;
     if (form?.art && form.sprites)
-      all.push({ key: `${key}-form`, url: form.sprites[mirror ? 1 : 0], more: morePages(`${char}-form`, mirror), sheet: form.art });
+      all.push({
+        key: `${key}-form`,
+        url: form.sprites[mirror ? 1 : 0],
+        more: morePages(`${char}-form`, mirror),
+        sheet: form.art,
+      });
     for (const [name, url] of Object.entries(skin.scenery)) all.push({ key: name, url });
   });
   all.push({ key: 'fx', url: fxSprites, sheet: fxSheet }, { key: 'fx-super', url: superSprites, sheet: superSheet });

@@ -70,9 +70,7 @@ export function pick(c: Clip, k: number, n: number): number {
   return c.poses[i]!;
 }
 const find = <T extends Behavior['type']>(f: FighterState, type: T): Extract<Behavior, { type: T }> | undefined =>
-  f.move
-    ? defOf(f).moves[f.move].behaviors.find((b): b is Extract<Behavior, { type: T }> => b.type === type)
-    : undefined;
+  f.move ? defOf(f).moves[f.move].behaviors.find((b): b is Extract<Behavior, { type: T }> => b.type === type) : undefined;
 
 /** Người túm đang ở đâu trong cảnh giữ: khung thứ k trên n; null = không giữ ai. */
 function holding(s: Readonly<GameState>, i: PlayerIndex): { k: number; n: number } | null {

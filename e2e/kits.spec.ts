@@ -1,0 +1,119 @@
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
+const state = 'window.__meme.match.state';
+
+/** Vào trận 2 người với nhân vật thứ `right` tính từ trái cho P1, Doge cho P2; trả về các thao tác hay dùng. */
+async function enter(page: Page, right: number) {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto('/?debug=1');
+  await page.getByRole('button', { name: '2 Players' }).click();
+  for (let i = 0; i < right; i++) await page.keyboard.press('KeyD');
+  await page.keyboard.press('KeyJ');
+  await page.keyboard.press('Comma');
+  await page.keyboard.press('KeyJ');
+  await page.waitForFunction(`window.__meme?.match && ${state}.frame > 5`);
+  await page.evaluate('window.__meme.skip(250)');
+  const until = (what: string) => page.waitForFunction(`((s, [me, foe]) => ${what})(${state}, ${state}.fighters)`, undefined, { timeout: 8000 });
+  return {
+    errors,
+    until,
+    calm: () => until(`me.action === 'idle' && foe.action === 'idle'`),
+    photo: (name: string) => page.screenshot({ path: `test-results/kit-${name}.png` }),
+    /** Đặt hai người cách nhau `gap` px, quay mặt vào nhau, máu và nộ theo ý. */
+    place: (gap: number, meter = 0, hp = 900) =>
+      page.evaluate(`{ const [me, foe] = ${state}.fighters; me.x = 28000; foe.x = 28000 + ${gap * 100}; me.facing = 1; foe.facing = -1; me.meter = ${meter}; me.hp = ${hp}; foe.hp = 1100; }`),
+    chord: async (hold: string, key: string) => {
+      await page.keyboard.down(hold);
+      await page.keyboard.press(key, { delay: 40 });
+      await page.keyboard.up(hold);
+    },
+  };
+}
+
+test('Doge bấm phím thật: Zoomies, Much Zoom, Doge giả, Snack Break, Swole Doge', async ({ page }) => {
+  const g = await enter(page, 0);
+  await g.place(120);
+  await g.chord('KeyD', 'KeyU');
+  await g.until('me.haste > 0');
+  await page.keyboard.press('KeyU', { delay: 40 }); // chụp hình ở đây là lỡ nhịp bấm tiếp
+  await g.until(`me.move === 'extra'`);
+  await g.photo('doge-extra');
+  await g.calm();
+  await g.place(300);
+  await g.chord('KeyS', 'KeyU');
+  await g.until(`s.objects.some((o) => o.kind === 'decoy') && me.x < 28000`);
+  await g.photo('doge-decoy');
+  await g.calm();
+  await g.place(300, 400, 500);
+  await g.chord('KeyW', 'KeyI');
+  await g.until('me.hp > 500 && me.meter < 400');
+  await g.photo('doge-snack');
+  await g.calm();
+  await g.place(300, 1200);
+  await g.chord('KeyJ', 'KeyK');
+  await g.until('me.form === 1');
+  await g.photo('doge-form');
+  await g.calm();
+  await g.photo('doge-swole');
+  expect(g.errors).toEqual([]);
+});
+
+test('Gigachad bấm phím thật: Gravity rồi đấm tiếp, Sigma Grindset, Ascended', async ({ page }) => {
+  const g = await enter(page, 1);
+  await g.place(220);
+  await g.chord('KeyW', 'KeyU');
+  await g.until('foe.x - me.x < 9000');
+  await page.keyboard.press('KeyU', { delay: 40 }); // chụp hình ở đây là lỡ nhịp bấm tiếp
+  await g.until(`me.move === 'extra'`);
+  await g.photo('chad-extra');
+  await g.calm();
+  await g.place(300, 400);
+  await g.chord('KeyW', 'KeyI');
+  await g.until('me.power > 0');
+  await g.photo('chad-power');
+  await g.calm();
+  await g.place(300, 1200);
+  await g.chord('KeyJ', 'KeyK');
+  await g.until('me.form === 1');
+  await g.photo('chad-form');
+  await g.calm();
+  await g.photo('chad-ascended');
+  expect(g.errors).toEqual([]);
+});
+
+test('Safecracker bấm phím thật: Back Door, két khoá người, Nobody Home, Day Job ném ba bản vẽ', async ({ page }) => {
+  const g = await enter(page, 2);
+  await g.place(200);
+  await g.chord('KeyD', 'KeyU');
+  await g.until('me.x > foe.x');
+  await page.keyboard.press('KeyU', { delay: 40 }); // chụp hình ở đây là lỡ nhịp bấm tiếp
+  await g.until(`me.move === 'extra'`);
+  await g.photo('lock-extra');
+  await g.calm();
+  await g.place(300);
+  await g.chord('KeyS', 'KeyU');
+  await g.until(`s.objects.some((o) => o.kind === 'trap')`);
+  await g.photo('lock-trap');
+  await g.calm();
+  await page.evaluate(`${state}.fighters[1].x = ${state}.objects[0].x`);
+  await g.until(`s.objects.some((o) => o.kind === 'trap' && o.fuse > 0) && foe.hp < 1100`);
+  await g.photo('lock-trapped');
+  await g.calm();
+  await g.place(300, 400);
+  await g.chord('KeyW', 'KeyI');
+  await g.until('me.stealth > 0');
+  await g.calm();
+  await g.photo('lock-stealth');
+  await g.until('me.stealth === 0');
+  await g.place(400, 1200);
+  await g.chord('KeyJ', 'KeyK');
+  await g.until('me.form === 1');
+  await g.photo('lock-form');
+  await g.calm();
+  await page.evaluate(`window.shots = new Set(); setInterval(() => ${state}.projectiles.forEach((p) => p.owner === 0 && window.shots.add(p.id)), 8)`);
+  await page.keyboard.press('KeyU', { delay: 40 });
+  await page.waitForFunction('window.shots.size === 3', undefined, { timeout: 8000 });
+  await g.photo('lock-blueprints');
+  expect(g.errors).toEqual([]);
+});

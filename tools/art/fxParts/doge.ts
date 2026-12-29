@@ -12,7 +12,7 @@ const G: Record<string, readonly [string, number]> = {
   o: ['M3.2 -7.6C-1 -7.6 -1 0 3.2 0C7.4 0 7.4 -7.6 3.2 -7.6Z', 8.2], r: ['M0 -7.4V0M0 -4C.6 -7 3 -8 5 -6.8', 6.6], s: ['M5 -6.6C3 -8.6 0 -7.4 .6 -5.4C1.4 -3.6 5 -4 5 -1.8C5 .6 1.4 .6 0 -1', 6.8], t: ['M2.4 -11.6V-1.6C2.4 .2 4 .4 5 -.4M0 -7.6H5', 6.6],
   u: ['M0 -7.4V-3C0 .8 5 .8 5.8 -2.6V-7.4V0', 7.8], v: ['M0 -7.4L3 0L6 -7.4', 7.6], w: ['M0 -7.4L2.4 0L4.8 -6L7.2 0L9.4 -7.4', 11.4], y: ['M0 -7.4L3 -.6M6 -7.4L1.6 4.4', 7.4], '!': ['M1 -12.6V-4M1 -.2V0', 4.4],
   B: ['M0 0V-14H5C10 -14 9.6 -7.4 4.6 -7.4H0M4.6 -7.4C11 -7.4 10.4 0 5 0H0', 12], O: ['M5.4 -14C-1.8 -14 -1.8 0 5.4 0C12.6 0 12.6 -14 5.4 -14Z', 14], N: ['M0 0V-14L9 0V-14', 12.4], K: ['M0 -14V0M8 -14L.4 -6L9 0', 12],
-  d: ['M6 -6C4 -8.4 0 -7 0 -3.4C0 .6 5 .6 6 -3M6 -12.6V0', 8.2], n: ['M0 -7.4V0M0 -4.6C1 -8 5.6 -8.2 5.6 -4V0', 7.8], p: ['M0 -7.4V5M0 -4C0 -8.4 6 -8.4 6 -3.8C6 .6 0 .8 0 -3', 8.2], z: ['M0 -7.2H5.4L0 -.2H5.8', 7.8],
+  d: ['M6 -6C4 -8.4 0 -7 0 -3.4C0 .6 5 .6 6 -3M6 -12.6V0', 8.2], n: ['M0 -7.4V0M0 -4.6C1 -8 5.6 -8.2 5.6 -4V0', 7.8], p: ['M0 -7.4V5M0 -4C0 -8.4 6 -8.4 6 -3.8C6 .6 0 .8 0 -3', 8.2],
   A: ['M0 0L5 -14L10 0M2 -5H8', 13], E: ['M7.5 -14H0V0H7.5M0 -7H6', 10.5], L: ['M0 -14V0H7', 10], M: ['M0 0V-14L6 -5L12 -14V0', 15], S: ['M8.6 -11.6C6.6 -15.4 0 -14.6 .6 -10.4C1.2 -6.4 9 -8 8.8 -3.6C8.6 1 1.4 1 0 -2.8', 11.6], W: ['M0 -14L3.4 0L7 -10L10.6 0L14 -14', 17],
 };
 const word = (s: string, color: string, size: number, tilt: number, ink = 4.6, w = 2.1): string => {
@@ -37,7 +37,7 @@ const drops = (k: number): Art => ({ shape: '', detail: Array.from({ length: 12 
 /** Hình hiệu ứng riêng của doge; tên phải bắt đầu bằng "doge". */
 export const dogeArt: Readonly<Record<string, Art>> = {
   dogeWow: say('wow', '#ff4fd8', 1.35, -10), dogeFight: say('such fight', '#37e0ff', 1.05, 7), dogeSkill: say('very skill', '#fff04a', 1.05, -7), dogeOuch: say('much ouch', '#7dff6a', 1.05, 9), dogeFast: say('so fast', '#ff9a3c', 1.15, -5), dogeYum: say('much yum', '#ff8fb5', 1.05, 6), dogeBoop: say('boop', '#ffffff', 1.1, -8),
-  dogeZoomies: say('zoomies!', '#ffd34d', 1.3, -8), dogeFake: say('very fake', '#7dff6a', 1.1, -6), dogeHehe: say('hehe', '#ffffff', 1, 8), dogeNom: say('nom', '#ff8fb5', 1.15, -9), dogeNom2: say('nom', '#fff04a', 1, 9), dogeHeal: say('such health', '#7dff6a', 1.1, -5), dogePower: say('such power', '#ffd34d', 1.2, -6), dogeStrong: say('very strong', '#ff9a3c', 1.1, 7),
+  dogeFake: say('very fake', '#7dff6a', 1.1, -6), dogeHehe: say('hehe', '#ffffff', 1, 8), dogeNom: say('nom', '#ff8fb5', 1.15, -9), dogeNom2: say('nom', '#fff04a', 1, 9), dogeHeal: say('such health', '#7dff6a', 1.1, -5), dogePower: say('such power', '#ffd34d', 1.2, -6), dogeStrong: say('very strong', '#ff9a3c', 1.1, 7),
   dogeBonk: { shape: star(11, 44, 29, '#ffd23f', 0.72), detail: star(11, 36, 25, '#ff5a3c', 0.72) + word('BONK!', '#fff', 1.02, -6, 5.6, 2.8) },
   dogeSwole: { shape: star(13, 62, 44, '#ffd23f', 0.6), detail: star(13, 53, 39, '#e8343f', 0.6) + word('SWOLE!', '#fff', 1.15, -6, 5.6, 2.8) },
   dogeKaboom: { shape: star(13, 66, 46, '#fff04a', 0.6), detail: star(13, 57, 41, '#ff7a1f', 0.6) + word('KABOOM!', '#fff', 1.02, -5, 5.6, 2.8) },

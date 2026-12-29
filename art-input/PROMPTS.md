@@ -231,7 +231,7 @@ Poses, left to right, top row first:
 <!-- doge-8:start -->
 ## Doge: chiêu mới, Swole Doge, đồ vật (8 khung, lưới 4 x 2)
 
-Tạo bằng `gemini-3.1-flash-image` trên Vertex AI, khổ 16:9, 2K. Tấm trong `real/` và tấm `swole-*` được cắt theo lưới 4 cột x 2 hàng. Mỗi nhóm có phần mở đầu chung, rồi tới tám khung của từng tấm.
+Tạo trên Vertex AI, khổ 16:9, 2K: tấm nào cũng thử lần lượt `gemini-3-pro-image` và `gemini-3.1-flash-image`, mô hình nào rảnh thì dùng. Bốn việc sửa tay sau khi tạo: xoá đường kẻ ô (doge-decoy, swole-air, swole-bark, fx-heal), làm phẳng nền xanh loang (obj-trap, obj-decoy), đổi nền trắng sang đen (fx-blaze), xếp lại lưới 3 x 3 thành 3 x 2 (fx-streak). Tấm trong `real/` và tấm `swole-*` được cắt theo lưới 4 cột x 2 hàng. Mỗi nhóm có phần mở đầu chung, rồi tới tám khung của từng tấm.
 
 Mở đầu chung cho các tấm dưới đây (đính kèm: ref-doge.png):
 
@@ -580,7 +580,7 @@ Frames:
 8. in the air: upright, falling, arms out
 ```
 
-### swole-bonk.png: BONK
+### swole-bonk.png: BONK: lấy đà và sau đòn
 
 ```text
 1. Pulling a big wooden baseball bat from behind his back, evil smile
@@ -591,6 +591,19 @@ Frames:
 6. the bat held down on the right, leaning on it
 7. the bat resting on the shoulder, smug side-eye
 8. fighting stance, holding the bat low behind him with one paw
+```
+
+### swole-slam.png: BONK: nhịp giáng gậy
+
+```text
+1. NOTE FOR ALL CELLS: draw the dog smaller, about 55% of the cell height, so that the COMPLETE wooden bat (thick barrel and thin handle, about as long as his leg and body together) is always fully visible. The bat raised straight up above the head with both paws, body stretched
+2. the bat tilted forward at 45 degrees up to the RIGHT, stepping forward
+3. the bat pointing horizontally straight to the RIGHT at chest height, arms fully stretched, lunging, roaring
+4. the bat pointing diagonally DOWN to the right, arms stretched, deep lunge
+5. IMPACT: the thick end of the bat hits the floor on the far RIGHT, both paws hold the thin end, body bent forward over the front knee, eyes shut, teeth clenched
+6. IMPACT held: same pose, even lower, big satisfied grin
+7. the thick end of the bat still on the floor on the right, body rising, tongue out
+8. lifting the bat back up, pointing up right, smug smile
 ```
 
 ### swole-smash.png: BONK trên không, bung thoát
@@ -609,7 +622,7 @@ Frames:
 ### swole-bark.png: Sủa, vật
 
 ```text
-1. Taking a deep breath, chest huge, head back
+1. NOTE FOR ALL CELLS: every cell shows the WHOLE dog from the ears down to BOTH FEET, with empty green space under the feet; he fills only about 60% of the cell height. Taking a deep breath, chest huge, head back
 2. leaning forward, mouth opening
 3. barking a giant shout to the RIGHT: mouth wide open, arms pulled back, chest forward
 4. closing the mouth, satisfied
@@ -1019,7 +1032,7 @@ Photorealistic black and white studio portrait of exactly the same man as in the
 
 ## Safecracker: ảnh thật (8 khung, lưới 4 x 2)
 
-Tạo bằng `gemini-3.1-flash-image` trên Vertex AI, khổ 16:9, 2K, cắt theo lưới 4 cột x 2 hàng. Ảnh gốc của nhân vật không nằm trên GitHub.
+Tạo bằng `gemini-3.1-flash-image` trên Vertex AI, khổ 16:9, 2K, cắt theo lưới 4 cột x 2 hàng. Ảnh gốc của nhân vật không nằm trên GitHub. Mô hình đó hay báo quá tải nên các tấm `jump, pose, grab, key, air, dial` của Day Job đang dùng bản vẽ bằng `gemini-2.5-flash-image` (cùng câu lệnh, lưu thành `real/alt-job-*.png`, thêm bản `-b`, `-c` là vẽ lại lần nữa).
 
 Mở đầu chung cho bộ đeo mặt nạ (đính kèm: real/lock-base.png):
 
@@ -1393,7 +1406,7 @@ Rules:
 - Background: one perfectly flat, evenly lit, solid bright green (#00FF00) chroma key colour everywhere. No shadows on it, no floor, no text, no numbers, no motion lines, no effects.
 - Bold, readable, funny, exaggerated action poses with strong expressions.
 - FULL BODY in every one of the 8 cells: the whole head, both arms, both legs and BOTH FEET are completely visible, with green margin above the head and below the feet. Never crop at the waist or knees. Zoom out if needed.
-- One continuous green background: NO dividing lines, NO borders and NO frames between the cells.
+- One continuous green background: NO dividing lines, NO borders and NO frames between the cells. NO captions, NO labels, NO words anywhere in the picture.
 - Exactly 8 figures, exactly one per cell. Every figure has exactly two arms and two legs.
 Frames:
 ```
@@ -1459,7 +1472,7 @@ Frames:
 4. winding up a right hook, body twisted left
 5. big right hook fully stretched to the right, deep lunge
 6. holding a yellow measuring tape case, arm pulled back
-7. whipping out the steel measuring tape: a long straight yellow tape blade shooting to the RIGHT from the case in his hand
+7. whipping out the steel measuring tape: a straight yellow tape blade as long as his forearm sticks out to the RIGHT from the case in his hand and ends well inside his own cell
 8. letting the tape snap back into the case, leaning back
 ```
 
@@ -1492,14 +1505,14 @@ Frames:
 ### real/job-pose.png: Ra mắt, ăn mừng
 
 ```text
-1. Heroic entrance: white shirt, arms crossed, chin up, confident smile
-2. throwing both arms open wide, chest out, laughing
-3. putting on a white construction helmet with both hands
-4. wearing the white construction helmet, thumbs up, big smile
-5. adjusting the rolled-up sleeve, looking to the right
-6. pointing to the right with one finger, confident
-7. standing idle, arms relaxed, breathing in
-8. standing idle, arms relaxed, breathing out
+1. Seen from far away, from the hair down to both shoes: standing with legs apart, black shoes on the ground, arms crossed, chin up, confident smile
+2. wide stance, one shoe forward, throwing both arms open wide, laughing
+3. knees bent, both shoes visible, putting on a white construction helmet with both hands
+4. wearing the white construction helmet, one knee raised high, thumbs up, big smile
+5. walking one long step to the right while adjusting the rolled-up sleeve
+6. deep lunge to the right, pointing to the right with one finger, confident
+7. standing straight, whole body from hair to shoes, hands on the hips
+8. jumping for joy, both shoes off the ground, one fist up
 ```
 
 ### real/job-idle.png: Đứng

@@ -5,8 +5,7 @@ import { dogeFx, swoleFx } from '../src/characters/dogeFx.ts';
 import { fxAt } from '../src/render/fxSheets.ts';
 import type { MoveFx, MoveFxTable } from '../src/render/moveFx.ts';
 
-const WORDS =
-  /^doge(Wow|Fight|Skill|Ouch|Fast|Yum|Boop|Bonk|Zoomies|Fake|Hehe|Nom2?|Heal|Power|Strong|Swole|Kaboom)$/;
+const WORDS = /^doge(Wow|Fight|Skill|Ouch|Fast|Yum|Boop|Bonk|Fake|Hehe|Nom2?|Heal|Power|Strong|Swole|Kaboom)$/;
 const TABLES = [
   ['thường', dogeFx, characters.doge],
   ['Swole Doge', swoleFx, forms.doge],
