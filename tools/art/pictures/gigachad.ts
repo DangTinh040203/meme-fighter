@@ -19,11 +19,11 @@ export const source: PictureSource = {
     idle1: pic('idle'),
     ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7].map((i) => [`run${i}`, pic(`run_${i}`)])), dash1: pic('dash_0', [4, 0], 3, [1.05, 0.98]), rise: pic('jump_1', [0, 0], 8), swoop: pic('dive_2', [0, -14], 42),
     crouch: pic('jump_0'), jump1: pic('jump_1'), jump2: pic('jump_2'), jump3: pic('jump_3', [0, -8]), jump4: pic('jump_4', [0, -4]), jumpDown: pic('jump_5'),
-    guard: pic('guard_1', [-2, 0]), guard2: pic('guard_1', [-2, 0], -1, [1.015, 0.985]), guardLow: pic('guard_2', [-5, 0]), hurt: pic('ouch_4', [-4, 0]), hurt1: pic('ouch_5', [-6, 0]), hurt2: pic('ouch_6', [-5, 0]), hurt3: pic('hurt_0', [-3, 0], -4), hurt4: pic('ouch_7', [-1, 0]), dizzy1: pic('dizzy_0', [-2, 0], -5), dizzy2: pic('dizzy_1', [2, 0], 4),
+    guard: pic('guard_1', [-2, 0]), guard2: pic('guard_1', [-2, 0], -1, [1.015, 0.985]), guardLow: pic('guard_2', [-5, 0]), brace: pic('brace_5', [-6, 0]), hurt: pic('ouch_4', [-4, 0]), hurt1: pic('ouch_5', [-6, 0]), hurt2: pic('ouch_6', [-5, 0]), hurt3: pic('hurt_0', [-3, 0], -4), hurt4: pic('ouch_7', [-1, 0]), dizzy1: pic('dizzy_0', [-2, 0], -5), dizzy2: pic('dizzy_1', [2, 0], 4),
     fall0: pic('fly_0', [0, -4]), fall1: pic('fly_1', [0, -14]), fall2: pic('fly_2', [0, -10]), fall3: pic('fly_3', [0, -6]), bump: pic('fly_4'), lie: pic('fly_5'), up0: pic('up_0'), up1: pic('up_1'), up2: pic('up_2'), up3: pic('up_3'), knee: pic('rise_0', [-2, 0]), wiping: pic('rise_1', [-2, 0]), up4: pic('up_4'), held: pic('held', [0, 0], -4), ko: pic('fly_6'),
-    win0: pic('win_0'), win1: pic('win_1'), win2: pic('win_2'), win3: pic('win_3'), win5: pic('win_5'), win6: pic('win_6'), win7: pic('win_7'), dust: pic('dust'), wipe: pic('grab_7'),
+    win0: pic('win_0'), win1: pic('win_1'), win2: pic('win_2'), win3: pic('win_3'), win5: pic('win_5'), win6: pic('win_6'), win7: pic('win_7'), win8: pic('win_8'), dust: pic('dust'), wipe: pic('grab_7'),
     // J: một ngón tay, một đấm, ưỡn ngực, hai búa
-    finger0: pic('finger_0', [-3, 0], -2), finger1: pic('finger_1'), finger2: hit('j1', 'jab_1'), finger3: hit('j1', 'finger_2'), finger4: hit('j1', 'jab_2'), blow: pic('jab_3', [8, 0]),
+    finger0: pic('finger_0', [-3, 0], -2), finger1: pic('flick_1', [-2, 0]), finger2: hit('j1', 'jab_1'), finger3: hit('j1', 'finger_2'), finger4: hit('j1', 'jab_2'), blow: pic('jab_3', [8, 0]),
     punch0: pic('punch_0', [-3, 0], -3), punch1: pic('jab_5', [8, 0]), punch2: hit('j2', 'punch_2'), punch3: hit('j2', 'jab_6'), punch4: pic('jab_7', [12, 0]), punch5: pic('punch_3', [4, 0]),
     chest0: pic('chest_0', [-6, 0]), ram0: pic('ram_0', [-3, 0]), ram1: pic('ram_1', [8, 0]), ram2: hit('j3', 'ram_2', [0, 2], 0, 1.04, 26), ram3: pic('ram_3', [20, 0]), chest4: pic('chest_4', [8, 0]),
     hammer0: pic('hammer_0', [-2, 0]), hammer1: pic('hammer_1', [-4, 0]), hammer3: pic('hammer_3', [6, 0]), hammer4: hit('j4', 'hammer_4', [0, 0], 4, 1, 26), hammer2: pic('hammer_2', [10, 0]), hammer5: pic('hammer_5', [30, 0], 0, 1.06), hammer6: pic('hammer_6', [26, 0]), hammer7: pic('hammer_7', [14, 0]),
@@ -39,7 +39,7 @@ export const source: PictureSource = {
     // Wall Delivery: lao vào ôm, bế chạy, quật
     carry0: hit('forwardS', 'carry_0', [0, 0], 0, 1, 30), carry1: pic('carry_1'), ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7].map((i) => [`haul${i}`, pic(`haul_${i}`)])), slam: hit('forwardS', 'carry_6', [0, 0], 0, 1, 14), press: hit('forwardS', 'smash_6', [0, 0], 0, 1, 14), clap: pic('smash_7', [4, 0]), dusting: pic('carry_7'),
     // Catch Of The Day: nhảy vọt lên chụp, quật xuống
-    catch0: pic('catch_0'), catch1: pic('catch_1'), catch2: pic('catch_2'), catch3: pic('catch_3'), catch4: pic('catch_4', [6, 0]), catch5: pic('catch_5'), catch6: pic('catch_6'), swing: pic('smash_3', [2, 0]), pound: pic('smash_4', [6, 0]),
+    catch0: pic('catch_0'), catch1: pic('catch_1'), catch2: pic('catch_2'), catch3: pic('catch_3'), catch4: pic('catch_4', [6, 0]), catch5: pic('catch_5'), catch6: pic('catch_6'), arch: pic('loft_2', [-4, 0]), miss: pic('loft_3'), swing: pic('smash_3', [2, 0]), pound: pic('smash_4', [6, 0]),
     // Respectfully, No: đi bộ tới rồi tát
     ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7].map((i) => [`walk${i}`, pic(`stride_${i}`)])), raise: pic('slap_3'), windup: pic('slap_4', [-4, 0]), swat: pic('slap_5', [10, 0]), slapping: hit('ult', 'slap_6', [0, 0], 3, 1.04, 30), slapped: pic('slap_6', [10, 0]), lookaway: pic('slap_7', [6, 0]),
     // ném thường và Gigachad Mode
@@ -58,8 +58,8 @@ export const source: PictureSource = {
   },
   actions: {
     idle: ['idle1'], run: { poses: ['run0', 'run1', 'run2', 'run3', 'run4', 'run5', 'run6', 'run7'], each: 3 }, dash: ['dash1', 'rise', 'swoop'], dizzy: { poses: ['dizzy1', 'dizzy2'], each: 14 },
-    guard: { poses: ['guard', 'guard2'], each: 16 }, prejump: ['crouch'], jump: ['jump1', 'jump2', 'jump3', 'jump4', 'jumpDown'], hitstun: ['hurt', 'hurt1', 'hurt2', 'hurt3', 'hurt4'], blockstun: ['guardLow'], falling: ['fall0', 'fall1', 'fall2', 'fall3'],
-    knockdown: ['bump', 'lie', 'lie', 'up0', 'up1', 'up2', 'up3', 'knee', 'wiping', 'up4'], grabbed: ['held'], ko: ['ko'], win: { poses: ['win0', 'win6', 'win1', 'win7', 'win2', 'win3', 'win5'], each: 18 },
+    guard: { poses: ['guard', 'guard2'], each: 16 }, prejump: ['crouch'], jump: ['jump1', 'jump2', 'jump3', 'jump4', 'jumpDown'], hitstun: ['hurt', 'hurt1', 'hurt2', 'hurt2', 'hurt3', 'hurt4', 'hurt4'], blockstun: ['brace', 'guardLow', 'guardLow', 'guardLow'], falling: ['fall0', 'fall1', 'fall2', 'fall3'],
+    knockdown: ['bump', 'lie', 'lie', 'up0', 'up1', 'up2', 'up3', 'knee', 'wiping', 'up4'], grabbed: ['held'], ko: ['ko'], win: { poses: ['win0', 'win6', 'win1', 'win7', 'win2', 'win3', 'win8', 'win5'], each: 18 },
   },
   moves: {
     j1: { startup: ['finger0', 'finger1'], active: ['finger2', 'finger3'], recovery: ['finger4', 'blow', 'idle1'] },
@@ -73,8 +73,8 @@ export const source: PictureSource = {
     // gồng đứng ở khung 12, hai khung cuối mới xoay hông tung ra
     neutralS: { startup: ['load0', 'load0', 'load0', 'load1', 'load1', 'load1', 'load1', 'load2', 'load2', 'load2', 'load2', 'load2', 'load4', 'load4'], charging: { poses: ['load2', 'load3'], each: 7 }, active: ['load5'], recovery: ['load5', 'load6', 'load8', 'load9', 'load7', 'idle1'] },
     forwardS: { startup: ['reach0'], active: ['carry0'], recovery: ['carry0', 'grabMiss', 'idle1'], hit: ['slam', 'press', 'clap', 'dusting', 'idle1'], hold: CARRY.map(([pose]) => pose), victim: CARRY.map(([, x, y, angle]) => ({ x, y, angle })) },
-    upS: { startup: ['crouch', 'catch0'], active: ['carry0', 'catch1', 'catch2'], recovery: ['catch3', 'catch5', 'idle1'], hit: ['pound', 'catch6', 'idle1'], hold: ['catch2', 'catch2', 'swing', 'swing', 'pound'],
-      victim: [{ x: 8, y: 122, angle: 90 }, { x: 4, y: 128, angle: 100 }, { x: 14, y: 112, angle: 120 }, { x: 30, y: 80, angle: 140 }, { x: 46, y: 22, angle: 180 }] },
+    upS: { startup: ['crouch', 'catch0'], active: ['carry0', 'catch1', 'catch2'], recovery: ['miss', 'catch5', 'idle1'], hit: ['pound', 'catch6', 'idle1'], hold: ['catch2', 'arch', 'arch', 'swing', 'pound'],
+      victim: [{ x: 8, y: 122, angle: 90 }, { x: -8, y: 122, angle: 76 }, { x: -10, y: 120, angle: 72 }, { x: 40, y: 72, angle: 138 }, { x: 46, y: 22, angle: 180 }] },
     extra: { startup: ['pull0', 'pull1'], active: ['pull2'], recovery: ['pull3', 'pull4', 'pull4', 'pull5', 'pull6'] },
     support: { startup: ['grind0', 'grind1'], active: ['grind2'], recovery: ['grind2', 'grind3'] },
     transform: { startup: ['ascend0', 'ascend1'], active: ['ascend2'], recovery: ['ascend2', 'ascend3', 'ascend3', 'ascend4', 'ascend5', 'ascend6', 'ascend7'] },
@@ -83,7 +83,7 @@ export const source: PictureSource = {
       victim: [{ x: 30, y: 42, angle: 0 }, { x: 30, y: 62, angle: -20 }, { x: 8, y: 116, angle: -80 }, { x: 8, y: 118, angle: -84 }, { x: 38, y: 108, angle: 40 }] },
     burst: { startup: ['burst0'], active: ['burst1'], recovery: ['burst2', 'statue', 'idle1'] },
     // rơi ở 23 ô đầu của phần ra đòn, chạm đất thì sim nhảy tới khung 33: sang dáng đáp
-    airS: { startup: ['meteor0', 'catch2'], active: [...Array.from({ length: 24 }, (_, i) => (i < 6 ? 'swing' : 'catch3')), ...Array.from({ length: 5 }, () => 'catch4')], recovery: ['catch4', 'pound', 'catch5', 'idle1'] },
+    airS: { startup: ['meteor0', 'arch'], active: [...Array.from({ length: 24 }, (_, i) => (i < 6 ? 'swing' : 'catch3')), ...Array.from({ length: 5 }, () => 'catch4')], recovery: ['catch4', 'pound', 'catch5', 'idle1'] },
     // mỗi mục 2 khung: đi bộ gần 54 khung, giơ tay, vung, rồi tát ở khung 69
     ult: { startup: [...WALK, ...WALK, ...WALK.slice(0, 7), 'raise', 'raise', 'windup', 'windup', 'windup', 'windup', 'swat'], active: ['slapping'], recovery: ['slapped', 'slapped', 'lookaway', 'clap', 'dusting', 'idle1'] },
     // lao ở 26 khung đầu của phần ra đòn (13 ô), chạm đất là sang ô thứ 14
