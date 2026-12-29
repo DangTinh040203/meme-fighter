@@ -13,6 +13,8 @@ const row = <K extends string>(m: MoveId, art: K, frames: readonly number[], pea
 /** Lướt 13 khung, mỗi khung một dáng: bật người rồi lao. */
 const lunge = (first: string, then: string) => [first, first, ...Array.from({ length: 11 }, () => then)];
 const flat = (art: string, frames: readonly number[]) => Object.fromEntries(frames.map((i) => [`${art}${i}`, pic(`${art}_${i}`)]));
+/** Giữ một dáng n khung liền. */
+const hold = (name: string, n: number): string[] => Array.from({ length: n }, () => name);
 export const source: PictureSource = {
   rig: pictureRig(cuts),
   poses: {
@@ -23,7 +25,7 @@ export const source: PictureSource = {
     hurt: pic('hit_0', [-3, 0]), hurt1: pic('hurt_2', [-4, 0]), hurt2: pic('hit_1', [-5, 0]), hurt3: pic('hurt_4', [-5, 0]), hurt4: pic('hit_2', [-4, 0]), hurt5: pic('hit_3', [-3, 0]), dizzy1: pic('hurt_5'), dizzy2: pic('hurt_6'), held: pic('hurt_7', [0, 0], -4),
     fall0: pic('fly_0', [0, -4]), fall1: pic('fly_1', [0, -8]), fall2: pic('fly_2', [0, -6]), down: pic('fly_3'), lie: pic('fly_4'), lie2: pic('fly_8'), sit: pic('rise_0', [18, 0]), squat: pic('rise_1'), up3: pic('fly_7'), dusty: pic('rise_2'),
     // đòn thường: đấm, thước dây, chìa khoá vàng
-    // thước dài vẽ bằng nét (locksmithPaint.ts) nên người chỉ nhích tay, không lao theo
+    // thước dài là hiệu ứng vẽ tay (locksmithFx.ts) nên người chỉ nhích tay, không lao theo
     coil: pic('coil', [-3, 0]), ...row('j1', 'punch', [1, 2, 8], 2, 8), ...row('j2', 'punch', [9, 3, 4, 10], 4, 8), settle: pic('kick_13'), under: pic('punch_11', [-4, 0]), lunge: pic('punch_12', [2, 0]), proud: pic('punch_13'), tape0: pic('punch_5', [-4, 0]), tape1: hit('j3', 'punch_6', [0, 0], 0, 1, 10), tape2: pic('punch_7'),
     keyOver: pic('key_3', [-4, 0]), keyLow: pic('key_7', [6, 0]), keyWind: pic('key_0', [-4, 0]), keyStab: hit('j4', 'key_5', [0, 0], 0, 1, 66), keySpin: pic('key_2', [6, 0]), keyChop: pic('key_1', [10, 0], 6, 1.02), keyRise: pic('key_4', [2, 0]),
     charge0: pic('kick_8', [-4, 0]), charge2: pic('kick_9', [2, 0]), chargeHit: hit('dashJ', 'kick_4'), charge1: pic('kick_4', [8, 0], 3), charge3: pic('kick_10', [6, 0]),
@@ -52,20 +54,20 @@ export const source: PictureSource = {
     launch: { startup: ['upper0', 'palm0'], active: ['palmHit'], recovery: ['palmHit', 'upper1', 'upper1', 'settle', 'idle1'] },
     sweep: { startup: ['low0', 'low1'], active: ['lowHit'], recovery: ['lowHit', 'low2', 'low3', 'idle1'] },
     airJ: { startup: ['knee', 'unfold'], active: ['airKick'], recovery: ['airKick', 'airKick1', 'swing', 'jump4'] }, airJ2: { startup: ['smash0', 'arch', 'brow'], active: ['smashHit'], recovery: ['smash1', 'fold', 'jump5'] },
-    // ba lần vung tay: plan2 rơi đúng khung quăng 14, 21, 28
-    neutralS: { startup: ['plan0', 'plan4'], active: ['plan2', 'plan1', 'plan2', 'plan1', 'plan2', 'plan3'], recovery: ['plan3', 'plan4', 'idle1'] },
-    forwardS: { startup: ['under', 'tape0'], active: ['tape1'], recovery: ['tape1', 'lunge', 'lunge', 'tape2', 'proud', 'idle1'] },
-    extra: { startup: ['dial0', 'dial1', 'snap'], active: ['dialHit'], recovery: ['slap', 'slap', 'dialHit', 'dial2', 'idle1'] },
-    upS: { startup: ['low0', 'palm0'], active: ['riseHit', 'rise1', 'riseHit', 'rise1'], recovery: ['jump3', 'jump4', 'jump5', 'land', 'land2', 'jumpEnd'] },
-    downS: { startup: ['snap'], active: ['slap'], recovery: ['slap2', 'slap2', 'land2', 'jumpEnd', 'idle1'] },
+    // ba lần vung tay: plan2 rơi đúng khung quăng 12, 19, 26
+    neutralS: { startup: ['plan0', 'plan1'], active: [...hold('plan2', 4), ...hold('plan1', 3), ...hold('plan2', 4), ...hold('plan1', 3), 'plan2'], recovery: ['plan2', 'plan2', 'plan3', 'plan4', 'idle1'] },
+    forwardS: { startup: ['under', 'tape0'], active: ['tape1'], recovery: ['tape1', 'tape1', 'tape2', 'tape2', 'proud', 'idle1'] },
+    extra: { startup: ['snap', 'win5'], active: ['slap'], recovery: ['slap2', 'slap2', 'dial2', 'proud', 'idle1'] },
+    upS: { startup: ['low0'], active: ['riseHit', 'riseHit', 'rise1', 'rise1', 'knee', 'airKick', 'airKick'], recovery: ['swing'] },
+    downS: { startup: ['win2', 'win2', 'snap', 'win5'], active: ['win5'], recovery: ['win5', 'win5', 'proud', 'idle1'] },
     support: { startup: ['win0', 'win1'], active: ['win2'], recovery: ['win5', 'win5', 'win6', 'idle1'] },
     transform: { startup: ['curl0'], active: ['win1'], recovery: ['win1', 'win0', 'win2', 'win5', 'idle1'] },
     throwJ: { startup: ['grab0'], active: ['grabJ'], recovery: ['grabJ', 'grabMiss'], hold: ['tug', 'hoist', 'hoist2', 'tug', 'boot'], hit: ['boot', 'dust'],
       victim: [{ x: 26, y: 42, angle: 0 }, { x: 8, y: 92, angle: 80 }, { x: 4, y: 92, angle: 92 }, { x: 40, y: 66, angle: 50 }, { x: 46, y: 58, angle: 40 }] },
     burst: { startup: ['blastIn'], active: ['blast'], recovery: ['blast2', 'boo', 'jumpEnd', 'idle1'] },
-    airS: { startup: ['tuck', 'smash0'], active: ['dialHit', 'dial2', 'dialHit'], recovery: ['dial2', 'jump3', 'jump4', 'jump5'] },
-    ult: { startup: ['plan0', 'plan1', 'ultReady'], active: ['ultSlam'], recovery: ['ultSlam2', 'ultSlam2', 'plan3', 'plan4', 'plan4', 'idle1'] },
-    airUlt: { startup: ['jump1', 'rainUp'], active: ['rainCall', 'rainDown', 'rainCall', 'rainDown', 'rainCall', 'rainSlam'], recovery: ['rainHold', 'jump4', 'jump5', 'land', 'land', 'crouch', 'jumpEnd'] },
-    super: { startup: ['plan0', 'plan1', 'plan3'], active: ['slap', 'slap2', 'plan4', 'snap', 'slap', 'slap2'], recovery: ['slap2', 'win0', 'win0', 'idle1'] },
+    airS: { startup: ['tuck', 'smash0'], active: ['smashHit'], recovery: [...hold('smash1', 4), ...hold('jump5', 3), 'land', 'land', 'land2', 'land2', 'jumpEnd'] },
+    ult: { startup: ['plan0', 'plan1', 'win5'], active: [...hold('win5', 14), ...hold('plan4', 14), ...hold('proud', 12), ...hold('snap', 12), ...hold('slap', 5)], recovery: ['slap2', 'slap2', 'win0', 'win0', 'idle1'] },
+    airUlt: { startup: ['jump1', 'rainUp'], active: [...hold('rainCall', 12), ...hold('win0', 20), ...hold('rainUp', 16), ...hold('rainSlam', 5)], recovery: [...hold('rainHold', 6), ...hold('jump4', 6), ...hold('jump5', 6), ...hold('land', 6), ...hold('land2', 5), ...hold('jumpEnd', 6), ...hold('idle1', 3)] },
+    super: { startup: ['plan0', 'plan1', 'plan3'], active: [...hold('win5', 20), ...hold('win0', 25), ...hold('win2', 14), ...hold('snap', 12), ...hold('slap', 6)], recovery: ['slap2', 'win6', 'win6', 'idle1'] },
   },
 };

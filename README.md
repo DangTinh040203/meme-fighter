@@ -41,12 +41,12 @@ Cách bấm theo kiểu Bleach vs Naruto.
 
 | | Doge (hiếu động) | Gigachad (trâu) | Safecracker (ranh ma) | Spin Cat (phân thân) |
 |---|---|---|---|---|
-| U | Boomerbone: xương bay đi rồi về, U nữa là Fetch! (chớp tới chỗ xương) | đấm "Loading...": giữ để gồng, vừa đi vừa chịu một đòn | Child Lock: ném ổ khoá, trúng thì khoá U 3 giây | Cat Sandwich: phân thân chạy từ sau lưng tới, kẹp hai bên |
-| A/D + U | Zoomies: chạy nhanh 5 giây | Wall Delivery: túm rồi bế tới tường | Back Door: hiện ra sau lưng, U nữa là vặn khoá | giống U |
-| W + U | tên lửa, U nữa là Bad Landing: cắm đầu xuống, địch nảy sàn | chụp người đang bay, U nữa là hút bằng quai hàm | Grappling Key: quăng móc đu đi, không đánh ai | Spin Up: xoay bay lên, U nữa là Big Spin |
-| S + U | thả Doge giả phát nổ, bấm nữa thì tự kích nổ | thế phản đòn | đặt két bẫy, khoá 45 khung; trên không: Key Drop | OIIA!: hét hai nhịp, U nữa là hét to hơn |
+| U | Boomerbone: xương bay đi rồi về, U nữa là Fetch! (chớp tới chỗ xương) | đấm "Loading...": giữ để gồng, vừa đi vừa chịu một đòn | Child Lock: quăng xích có ổ khoá, trói đứng tại chỗ và khoá U 3 giây | Cat Sandwich: phân thân chạy từ sau lưng tới, kẹp hai bên |
+| A/D + U | Zoomies: chạy nhanh 5 giây | Wall Delivery: túm rồi bế tới tường | Back Door: qua cửa ra sau lưng rồi đạp cửa trúng họ, giữ U là vặn núm hất lên | giống U |
+| W + U | tên lửa, U nữa là Bad Landing: cắm đầu xuống, địch nảy sàn | chụp người đang bay, U nữa là hút bằng quai hàm | Grappling Key: móc trúng thì giật cả hai lên trời, nối J J U | Spin Up: xoay bay lên, U nữa là Big Spin |
+| S + U | thả Doge giả phát nổ, bấm nữa thì tự kích nổ | thế phản đòn | đặt két bẫy, ngậm họ rồi nhả lên; trên không: Key Drop đóng đinh xuống sàn | OIIA!: hét hai nhịp, U nữa là hét to hơn |
 | W + I | ăn vặt, hồi 150 máu | đau hơn 20%, hút máu 6 giây | tàng hình 4 giây | Moon Spin: hai con mèo ném cả mặt trăng xuống |
-| J + K | Swole Doge: to, chậm, rung sàn; sóng BONK, húc tàu hoả, đạp từ trên trời | không có | Day Job: kỹ sư đánh xa bằng thước gấp, bản vẽ, con dấu REJECTED, thước dây kéo người, dàn giáo, máy bay giấy, Deadline, cà phê | OIIA Overdrive: mèo vàng, W + U chớp ra sau lưng ba lần |
+| J + K | Swole Doge: to, chậm, rung sàn; sóng BONK, húc tàu hoả, đạp từ trên trời | không có | Day Job: kỹ sư đánh xa bằng thước gấp, thước dây kéo người lại, bản vẽ, con dấu khổng lồ, dàn giáo đội lên trời, quả tạ, máy bay giấy | OIIA Overdrive: mèo vàng, W + U chớp ra sau lưng ba lần |
 
 ## Sân đấu
 

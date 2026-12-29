@@ -32,5 +32,18 @@ export const FX_ART = {
   /** kính đã nứt, còn nguyên trên khung */
   pane: ['shatter2'],
   shards: ['shatter3', 'shatter4', 'shatter5', 'shatter6'],
+  // thế giới két vàng của Safecracker
+  goldDial: frames('goldDial'),
+  dialTurn: frames('goldDial', 3),
+  backDoor: frames('goldDial'), // TAM
+  coinRain: ['coinRain1'],
+  jackpot: frames('jackpot'),
+  chainWrap: ['chainLock6'],
+  vaultOuter: ['vaultPart1'],
+  vaultGear: ['vaultPart2'],
+  vaultInner: ['vaultPart3'],
+  vaultWheel: ['vaultPart4'],
+  vaultLight: ['vaultPart5'],
+  tinySafe: ['vaultPart6'],
 } as const satisfies Record<string, readonly string[]>;
 export type FxName = keyof typeof FX_ART;

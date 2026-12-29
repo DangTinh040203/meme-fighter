@@ -151,16 +151,19 @@ test('Gigachad bấm phím thật: gồng đấm, bế tới tường, chụp tr
   expect(g.errors).toEqual([]);
 });
 
-test('Safecracker bấm phím thật: Back Door, két khoá người, Nobody Home, móc đu, Child Lock, Day Job ném ba bản vẽ và thước dây', async ({
+test('Safecracker bấm phím thật: Back Door giữ U, két khoá người, Nobody Home, móc lên trời, Child Lock, Day Job ném ba bản vẽ và thước dây', async ({
   page,
 }) => {
   const g = await enter(page, 2);
   await page.evaluate(`${state}.rules.arena = null`); // bài dài: xe giao hàng của sân chạy ngang là hỏng nhịp
   await g.place(200);
-  await g.chord('KeyD', 'KeyU');
+  await page.keyboard.down('KeyD');
+  await page.keyboard.down('KeyU'); // giữ luôn: ra sau lưng, đạp cửa, rồi núm vô hình tự nối
   await g.until('me.x > foe.x');
-  await page.keyboard.press('KeyU', { delay: 40 }); // chụp hình ở đây là lỡ nhịp bấm tiếp
   await g.until(`me.move === 'extra'`);
+  await page.keyboard.up('KeyU');
+  await page.keyboard.up('KeyD');
+  await g.until('foe.y > 0 && foe.hp < 1100');
   await g.photo('lock-extra');
   await g.calm();
   await g.place(300);
@@ -178,9 +181,9 @@ test('Safecracker bấm phím thật: Back Door, két khoá người, Nobody Hom
   await g.calm();
   await g.photo('lock-stealth');
   await g.until('me.stealth === 0');
-  await g.place(300);
+  await g.place(100);
   await g.chord('KeyW', 'KeyU');
-  await g.until(`me.move === 'upS' && me.y > 4000`);
+  await g.until(`me.move === 'upS' && me.y > 4000 && foe.y > 4000`);
   await g.photo('lock-grapple');
   await g.calm();
   await g.place(200);

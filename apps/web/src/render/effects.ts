@@ -9,8 +9,16 @@ interface Words {
   /** chiêu nào trúng thì nổ gió xoáy thay cho tia lửa cam */
   sparks?: Partial<Record<MoveId, Spark>>;
 }
-export type Spark = 'wind' | 'goldWind';
-const SPARK_TINT: Readonly<Record<Spark, number>> = { wind: 0x7fdcff, goldWind: 0xffd860 };
+export type Spark = 'wind' | 'goldWind' | CleanSpark;
+/** Tia của Safecracker và Day Job: một hình vẽ riêng nằm gọn trên người, không kèm tia lửa. */
+type CleanSpark = 'lockWrap' | 'goldHit' | 'inkHit';
+const CLEAN: Readonly<Record<CleanSpark, { scale: number; grow: number; frames: number }>> = {
+  lockWrap: { scale: 1.3, grow: 0.95, frames: 34 },
+  goldHit: { scale: 0.5, grow: 0.8, frames: 16 },
+  inkHit: { scale: 0.55, grow: 0.95, frames: 18 },
+};
+const isClean = (s: Spark): s is CleanSpark => s in CLEAN;
+const SPARK_TINT: Readonly<Record<Exclude<Spark, CleanSpark>, number>> = { wind: 0x7fdcff, goldWind: 0xffd860 };
 const seq = (name: string, n: number) => Array.from({ length: n }, (_, i) => `${name}${i + 1}`);
 /** Các hình lần lượt của mỗi loại hiệu ứng, chia đều cho cả đoạn. */
 export const SPRITES = {
@@ -36,6 +44,10 @@ export const SPRITES = {
   windChip: seq('windHit', 6).slice(3),
   goldWindChip: seq('goldWindHit', 6).slice(3),
   aura: seq('aura', 6),
+  /** xích quấn quanh người, ổ khoá ở giữa */
+  lockWrap: seq('chainLock', 6).slice(3),
+  goldHit: seq('goldDial', 6).slice(3),
+  inkHit: seq('inkHit', 6),
   ground: seq('ground', 6),
 } as const;
 export interface EffectSpec {
@@ -120,6 +132,8 @@ function allEffects(e: GameEvent, pair: readonly [Words, Words], hit: Impact): E
         spark = e.move ? pair[e.fighter].sparks?.[e.move] : undefined;
       const word: EffectSpec[] =
         BIG.includes(e.move) && !hit.midway && !hit.prop ? [{ kind: 'word', ...at, frames: 40, text: own ?? w[e.frame % w.length]! }] : [];
+      if (spark && isClean(spark))
+        return [{ kind: spark, ...blow, ...CLEAN[spark], angle: 0, side: 0, ...(spark === 'lockWrap' ? { up: 44 } : {}) }, ...word];
       if (spark) {
         const last = n === 3 && !hit.midway;
         return [
@@ -236,6 +250,7 @@ function allEffects(e: GameEvent, pair: readonly [Words, Words], hit: Impact): E
         { kind: 'word', ...at, frames: 48, text: own ?? 'GOTCHA!', size: 24 },
       ];
     case 'teleport':
+      if (e.move && pair[e.fighter].sparks?.[e.move] === 'goldHit') return []; // Safecracker đi qua cửa, không cần khói
       return [
         { kind: 'smoke', ...at, frames: 20, scale: 0.65, grow: 0.85 },
         ...both({ kind: 'kick', frames: 16, scale: 0.9, tint: 0x6a5a86 }),

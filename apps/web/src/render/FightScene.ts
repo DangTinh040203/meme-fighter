@@ -14,7 +14,7 @@ import { SPRITES, effectsFor, impactOf } from './effects.ts';
 import type { EffectSpec } from './effects.ts';
 import { FighterView, fxFrame, FX, fxImage } from './fighterView.ts';
 import { cutInOf, fxOf, wordsOf } from './forms.ts';
-import { starts } from './moveFx.ts';
+import { anchorOf, starts } from './moveFx.ts';
 import type { Showing } from './moveFx.ts';
 import { fxAt, hasFx } from './fxSheets.ts';
 import type { FxLook } from './fxSheets.ts';
@@ -378,10 +378,13 @@ export class FightScene extends Phaser.Scene {
           return;
         }
         const fresh = starts((img.getData('showing') as Showing | undefined) ?? null, x, t);
-        if (fresh) img.setData({ x: f.x / 100, y: f.y / 100, facing: f.facing });
+        const foe = s.fighters[i ? 0 : 1],
+          base = anchorOf(x, { x: f.x / 100, y: f.y / 100 }, f.facing, { x: foe.x / 100, y: foe.y / 100 }),
+          slip = this.#slip((x.foe === undefined ? i : 1 - i) as 0 | 1);
+        if (fresh) img.setData({ ...base, facing: f.facing });
         img.setData('showing', { fx: x, t } satisfies Showing);
         const from = x.follow
-          ? { x: f.x / 100 + this.#slip(i as 0 | 1).x, y: f.y / 100 + this.#slip(i as 0 | 1).y, facing: f.facing }
+          ? { x: base.x + slip.x, y: base.y + slip.y, facing: f.facing }
           : { x: img.getData('x') as number, y: img.getData('y') as number, facing: img.getData('facing') as number };
         const n = x.each ? Math.trunc(t / x.each) % x.sprites.length : Math.trunc((t * x.sprites.length) / x.frames),
           look = this.#look(i as 0 | 1, x.sprites[n]!, x.self),

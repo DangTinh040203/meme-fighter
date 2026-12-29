@@ -178,9 +178,9 @@ export const CHARS: Readonly<Record<CharacterId, CharParams>> = {
   locksmith: {
     near: 80,
     far: 180,
-    zeal: { easy: 72, normal: 60, hard: 100 },
+    zeal: { easy: 66, normal: 44, hard: 60 },
     openers: [
-      ['neutralS', 100, 600, 11], // trúng là khoá U
+      ['neutralS', 100, 600, 8], // trúng là trói đứng và khoá U
       ['dash', 90, 300, 6],
       ['jump', 85, 165, 2],
       ['forwardS', 100, 420, 3],
@@ -191,22 +191,24 @@ export const CHARS: Readonly<Record<CharacterId, CharParams>> = {
       ['sweep', 40, 92, 4],
       ['downS', 40, 110, 3],
     ],
-    punish: ['super', 'ult', 'launch', 'sweep', 'j1', 'downS'],
+    punish: ['super', 'ult', 'j1', 'neutralS', 'launch', 'sweep'],
     follow: {
       j1: ['j2'],
       j2: ['j3'],
-      j3: ['super', 'ult', 'launch', 'j4', 'downS', 'forwardS'],
+      j3: ['super', 'ult', 'upS', 'neutralS', 'forwardS', 'downS', 'j4'],
       dashJ: ['j2'],
-      sweep: ['ult', 'downS', 'neutralS'],
+      sweep: ['ult', 'neutralS', 'upS'],
+      neutralS: ['super', 'ult', 'forwardS', 'upS'],
       forwardS: ['extra'],
-      extra: ['ult', 'downS'],
-      downS: ['super'],
-      airJ2: ['airS'],
+      extra: ['super', 'ult', 'upS', 'downS'],
+      downS: ['super', 'ult', 'upS'],
+      airJ2: ['airUlt', 'airS'],
+      airS: ['j1'],
     },
     tricks: [
       TRANSFORM,
       ['support', 45, (v) => !v.stealth && v.bars >= 1 && !v.down && v.gap > 130],
-      ['upS', 25, (v) => !v.down && v.coming && v.gap < 90], // đu dây thoát thân
+      ['upS', 10, (v) => !v.down && v.coming && v.gap < 90], // móc người đang lao tới
       ['downS', 30, (v) => !v.placed && (v.down ? v.gap < 220 : v.gap > 110 && v.gap < 340)],
     ],
     form: {
@@ -230,12 +232,15 @@ export const CHARS: Readonly<Record<CharacterId, CharParams>> = {
         j2: ['j3'],
         j3: ['super', 'ult', 'forwardS', 'neutralS', 'downS'],
         neutralS: ['extra'],
-        forwardS: ['super', 'ult', 'neutralS'],
-        downS: ['neutralS'],
+        extra: ['super', 'ult', 'upS', 'downS'],
+        forwardS: ['super', 'ult', 'upS', 'neutralS'],
+        downS: ['launch', 'upS'],
+        airJ2: ['airUlt', 'airS'],
+        airS: ['launch', 'forwardS'],
       },
       tricks: [
         ['support', 40, (v) => !v.haste && v.bars >= 1 && (v.down || v.gap > 220)],
-        ['downS', 30, (v) => !v.placed && v.down && v.gap < 180],
+        ['downS', 25, (v) => !v.down && v.gap > 90 && v.gap < 240], // quả tạ quét ngang
       ],
     },
   },

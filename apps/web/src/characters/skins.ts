@@ -27,13 +27,17 @@ import catOrbit from '../art/scenes/catorbit.webp';
 import catStorm from '../art/scenes/catstorm.webp';
 import crater from '../art/scenes/crater.webp';
 import gym from '../art/scenes/gym.webp';
+import l3burst from '../art/scenes/l3burst.webp';
+import l3calm from '../art/scenes/l3calm.webp';
+import l3door from '../art/scenes/l3door.webp';
+import l3fall from '../art/scenes/l3fall.webp';
+import l3hall from '../art/scenes/l3hall.webp';
 import moon from '../art/scenes/moon.webp';
 import sky from '../art/scenes/sky.webp';
 import space from '../art/scenes/space.webp';
 import temple from '../art/scenes/temple.webp';
 import launchpad from '../art/stages/launchpad.webp';
 import { boneRain } from '../render/airUlts/boneRain.ts';
-import { makeItRain } from '../render/airUlts/makeItRain.ts';
 import { loadingPunch } from '../render/airUlts/loadingPunch.ts';
 import { sigmaMeteor } from '../render/airUlts/sigmaMeteor.ts';
 import type { CharacterArt } from '../render/animation.ts';
@@ -49,7 +53,6 @@ import type { MovePaintTable } from '../render/movePaint.ts';
 import { dogeFx, swoleFx } from './dogeFx.ts';
 import { gigachadFx } from './gigachadFx.ts';
 import { dayJobFx, locksmithFx } from './locksmithFx.ts';
-import { dayJobPaint, locksmithPaint } from './locksmithPaint.ts';
 import { goldenFx, oiiaFx } from './oiiaFx.ts';
 export interface Look {
   color: number;
@@ -186,8 +189,8 @@ export const skins: Record<CharacterId, Skin> = {
       neutralS: 'CHILD LOCK!',
       forwardS: 'BEHIND YOU!',
       extra: 'CLICK!',
-      upS: 'SWING BY!',
-      downS: 'GOTCHA!',
+      upS: 'GOING UP!',
+      downS: '', // két tự nói bằng hình
       support: 'NOBODY HOME',
       transform: 'CLOCKING IN!!!',
       throwJ: 'IN YOU GO!',
@@ -198,9 +201,9 @@ export const skins: Record<CharacterId, Skin> = {
     winQuote: 'Forgot your password? Call me.',
     art: lockArt,
     fx: locksmithFx,
-    paint: { ...locksmithPaint, airUlt: makeItRain },
+    sparks: { neutralS: 'lockWrap', forwardS: 'goldHit', upS: 'goldHit', airS: 'goldHit' },
     cinematic: play(locksmithScene),
-    scenery: {},
+    scenery: { 'scene-l3fall': l3fall, 'scene-l3hall': l3hall, 'scene-l3door': l3door, 'scene-l3burst': l3burst, 'scene-l3calm': l3calm },
     looks: [
       { color: 0xd13a40, sprites: lockSprites, portrait: lockPortrait },
       { color: 0x2563eb, sprites: lockSpritesP2, portrait: lockPortraitP2 },
@@ -208,7 +211,7 @@ export const skins: Record<CharacterId, Skin> = {
     form: {
       ...formArt('locksmith'),
       fx: dayJobFx,
-      paint: dayJobPaint,
+      sparks: Object.fromEntries((['j1', 'j2', 'j3', 'sweep', 'airJ', 'airJ2', 'neutralS', 'extra', 'forwardS', 'upS', 'downS', 'airS', 'ult', 'airUlt', 'super'] as const).map((m) => [m, 'inkHit'])),
       aura: 0x7fd4ff,
       moveWords: {
         neutralS: 'REVISED!',

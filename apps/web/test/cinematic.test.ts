@@ -46,6 +46,7 @@ test('ai có đại chiêu dạng cảnh phim thì có cảnh, ai không thì th
 /** Phim nào làm xong bản êm thì ghi tên vào đây. */
 const CALM_FILMS: readonly CharacterId[] = [
   'oiia',
+  'locksmith',
 ];
 test.each(CALM_FILMS)('phim của %s xem không chóng mặt: đoạn nào cũng đủ dài, máy quay lướt êm, nền là tranh vẽ', (me) => {
   const { shots } = scenes[me]({ me, foe: 'doge', calm: false });
