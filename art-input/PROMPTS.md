@@ -15,7 +15,7 @@ Tấm hỏng thì tạo lại: hai dáng dính nhau, nền không phải xanh l�
 
 ```text
 Photorealistic full-body image of a funny fighter for a 2D fighting game: a real Shiba Inu dog standing upright on its two hind legs like a person, in a playful boxing stance with both front paws raised.
-Classic "doge" attitude: chubby cream cheeks, raised eyebrows, suspicious side-eye glance, small smug smile. Natural golden-tan and cream fur with fine fur detail, curled tail, red collar with a round gold tag showing a paw print.
+Classic "doge" attitude: chubby cream cheeks, raised eyebrows, suspicious side-eye glance, small smug smile. Natural golden-tan and cream fur with fine fur detail, curled tail, red collar with a round gold tag showing a paw print. He wears shiny red satin boxing shorts with a thick white waistband that fully cover the hips and lower belly, with a hole for the tail.
 Real dog anatomy, slightly chubby, short legs, big head. Looks like a real photo cut out for a meme sticker.
 Three-quarter side view facing RIGHT, full body visible from ears to feet, centered, soft even studio light.
 Background is one perfectly flat solid pure green (#00FF00). No shadow, no floor, no text. No green on the dog. Square image.
@@ -24,7 +24,7 @@ Background is one perfectly flat solid pure green (#00FF00). No shadow, no floor
 ### doge-1.png: Đứng, chạy, nhảy, đỡ, trúng đòn
 
 ```text
-Use the attached image as the exact character reference: same face, same body, same colors, same art style, same lighting.
+Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
 Create ONE sprite sheet for a 2D fighting game: landscape image, 3 columns x 2 rows, 6 separate full-body poses of this same character.
 Rules:
 - Side view, the character always faces RIGHT (toward the opponent).
@@ -45,7 +45,7 @@ Poses, left to right, top row first:
 ### doge-2.png: Bay, nằm, chóng mặt, thắng, đấm, tát
 
 ```text
-Use the attached image as the exact character reference: same face, same body, same colors, same art style, same lighting.
+Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
 Create ONE sprite sheet for a 2D fighting game: landscape image, 3 columns x 2 rows, 6 separate full-body poses of this same character.
 Rules:
 - Side view, the character always faces RIGHT (toward the opponent).
@@ -66,7 +66,7 @@ Poses, left to right, top row first:
 ### doge-3.png: Các đòn đánh thường
 
 ```text
-Use the attached image as the exact character reference: same face, same body, same colors, same art style, same lighting.
+Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
 Create ONE sprite sheet for a 2D fighting game: landscape image, 3 columns x 2 rows, 6 separate full-body poses of this same character.
 Rules:
 - Side view, the character always faces RIGHT (toward the opponent).
@@ -87,7 +87,7 @@ Poses, left to right, top row first:
 ### doge-4.png: Các chiêu
 
 ```text
-Use the attached image as the exact character reference: same face, same body, same colors, same art style, same lighting.
+Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
 Create ONE sprite sheet for a 2D fighting game: landscape image, 3 columns x 2 rows, 6 separate full-body poses of this same character.
 Rules:
 - Side view, the character always faces RIGHT (toward the opponent).
@@ -108,7 +108,7 @@ Poses, left to right, top row first:
 ### doge-5.png: Dạng cơ bắp và phi hành gia
 
 ```text
-Use the attached image as the exact character reference: same face, same body, same colors, same art style, same lighting.
+Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
 Create ONE sprite sheet for a 2D fighting game: landscape image, 3 columns x 2 rows, 6 separate full-body poses of this same character.
 Rules:
 - Side view, the character always faces RIGHT (toward the opponent).
@@ -118,7 +118,7 @@ Rules:
 - No green anywhere on the character or props.
 - Exaggerated, readable, funny poses with strong facial expressions.
 Poses, left to right, top row first:
-1. Transformed: hugely muscular bodybuilder version of the same dog on two legs, giant arms and chest covered in fur, tiny legs, red headband, blue gym tank top, double biceps flex, same small dog face.
+1. Transformed: hugely muscular bodybuilder version of the same dog on two legs, giant arms and chest covered in fur, tiny legs, red headband, blue gym tank top, the same red shorts, double biceps flex, same small dog face.
 2. The same muscular version throwing a giant straight punch to the right with the near arm.
 3. The same muscular version throwing a giant hook punch to the right with the far arm.
 4. The same muscular version swinging a wooden baseball bat down to the right with both hands, huge follow-through.
@@ -142,7 +142,7 @@ Background is one perfectly flat solid pure green (#00FF00). No shadow, no floor
 ### chad-1.png: Đứng, chạy, nhảy, đỡ, trúng đòn
 
 ```text
-Use the attached image as the exact character reference: same face, same body, same colors, same art style, same lighting.
+Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
 Create ONE sprite sheet for a 2D fighting game: landscape image, 3 columns x 2 rows, 6 separate full-body poses of this same character.
 Rules:
 - Side view, the character always faces RIGHT (toward the opponent).
@@ -163,7 +163,7 @@ Poses, left to right, top row first:
 ### chad-2.png: Bay, nằm, chóng mặt, thắng, chọc, gồng
 
 ```text
-Use the attached image as the exact character reference: same face, same body, same colors, same art style, same lighting.
+Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
 Create ONE sprite sheet for a 2D fighting game: landscape image, 3 columns x 2 rows, 6 separate full-body poses of this same character.
 Rules:
 - Side view, the character always faces RIGHT (toward the opponent).
@@ -184,7 +184,7 @@ Poses, left to right, top row first:
 ### chad-3.png: Các đòn đánh thường
 
 ```text
-Use the attached image as the exact character reference: same face, same body, same colors, same art style, same lighting.
+Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
 Create ONE sprite sheet for a 2D fighting game: landscape image, 3 columns x 2 rows, 6 separate full-body poses of this same character.
 Rules:
 - Side view, the character always faces RIGHT (toward the opponent).
@@ -205,7 +205,7 @@ Poses, left to right, top row first:
 ### chad-4.png: Các chiêu
 
 ```text
-Use the attached image as the exact character reference: same face, same body, same colors, same art style, same lighting.
+Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
 Create ONE sprite sheet for a 2D fighting game: landscape image, 3 columns x 2 rows, 6 separate full-body poses of this same character.
 Rules:
 - Side view, the character always faces RIGHT (toward the opponent).
@@ -226,7 +226,7 @@ Poses, left to right, top row first:
 ### chad-5.png: Tuyệt chiêu và tạo dáng
 
 ```text
-Use the attached image as the exact character reference: same face, same body, same colors, same art style, same lighting.
+Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
 Create ONE sprite sheet for a 2D fighting game: landscape image, 3 columns x 2 rows, 6 separate full-body poses of this same character.
 Rules:
 - Side view, the character always faces RIGHT (toward the opponent).
