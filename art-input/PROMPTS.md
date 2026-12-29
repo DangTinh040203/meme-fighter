@@ -549,6 +549,96 @@ The 6 cells are 6 CONSECUTIVE ANIMATION FRAMES of ONE single action, evenly spac
 The action: getting up from the ground: 1 lying flat on its belly, 2 lifting the head, 3 pushing up on front paws, 4 sitting, shaking the head, 5 standing up on two legs, bent, 6 boxing stance.
 ```
 
+### dseq-jump.png: Nhảy
+
+```text
+Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
+Create ONE PHOTOREALISTIC contact sheet: 6 frames from a high-speed video of this exact same real dog, landscape image, 3 columns x 2 rows, one full-body pose per cell.
+It must look like real photography: real fur strands, real satin fabric, natural studio light, exactly like the reference photos. NOT a cartoon, NOT a drawing, NOT an illustration, no outlines.
+In EVERY pose the dog wears the same shiny red satin boxing shorts with the thick white waistband and the same red collar with the gold paw tag. Unless a pose says "all fours", the dog stands upright on two hind legs like a person.
+Rules:
+- Side view, the character always faces RIGHT (toward the opponent).
+- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
+- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
+- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
+- No green anywhere on the character or props.
+- Exaggerated, readable, funny poses with strong facial expressions.
+The 6 cells are 6 CONSECUTIVE ANIMATION FRAMES of ONE single action, evenly spaced in time, in reading order (top row first), so that playing them in order looks smooth. The change between neighbours is small and natural. Same size, same camera and same ground line in all 6 frames. Exactly 6 figures.
+The action: jumping straight up on its hind legs: deep crouch, pushing off with paws raised, rising stretched tall in the air, floating at the top with paws tucked and a silly surprised face, falling with ears blown up, landing in a soft crouch. Feet are off the ground in frames 2 to 5.
+```
+
+### dseq-hurt.png: Trúng đòn
+
+```text
+Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
+Create ONE PHOTOREALISTIC contact sheet: 6 frames from a high-speed video of this exact same real dog, landscape image, 3 columns x 2 rows, one full-body pose per cell.
+It must look like real photography: real fur strands, real satin fabric, natural studio light, exactly like the reference photos. NOT a cartoon, NOT a drawing, NOT an illustration, no outlines.
+In EVERY pose the dog wears the same shiny red satin boxing shorts with the thick white waistband and the same red collar with the gold paw tag. Unless a pose says "all fours", the dog stands upright on two hind legs like a person.
+Rules:
+- Side view, the character always faces RIGHT (toward the opponent).
+- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
+- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
+- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
+- No green anywhere on the character or props.
+- Exaggerated, readable, funny poses with strong facial expressions.
+The 6 cells are 6 CONSECUTIVE ANIMATION FRAMES of ONE single action, evenly spaced in time, in reading order (top row first), so that playing them in order looks smooth. The change between neighbours is small and natural. Same size, same camera and same ground line in all 6 frames. Exactly 6 figures.
+The action: standing on hind legs and getting punched in the face by nobody visible: normal stance, head snapping back with eyes shut, body bent backward with paws flailing, stumbling with one hind leg lifted, swaying dizzy with crossed eyes, recovering to the stance. No injuries, no blood.
+```
+
+### dseq-guard.png: Đỡ
+
+```text
+Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
+Create ONE PHOTOREALISTIC contact sheet: 6 frames from a high-speed video of this exact same real dog, landscape image, 3 columns x 2 rows, one full-body pose per cell.
+It must look like real photography: real fur strands, real satin fabric, natural studio light, exactly like the reference photos. NOT a cartoon, NOT a drawing, NOT an illustration, no outlines.
+In EVERY pose the dog wears the same shiny red satin boxing shorts with the thick white waistband and the same red collar with the gold paw tag. Unless a pose says "all fours", the dog stands upright on two hind legs like a person.
+Rules:
+- Side view, the character always faces RIGHT (toward the opponent).
+- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
+- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
+- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
+- No green anywhere on the character or props.
+- Exaggerated, readable, funny poses with strong facial expressions.
+The 6 cells are 6 CONSECUTIVE ANIMATION FRAMES of ONE single action, evenly spaced in time, in reading order (top row first), so that playing them in order looks smooth. The change between neighbours is small and natural. Same size, same camera and same ground line in all 6 frames. Exactly 6 figures.
+The action: standing on hind legs and blocking: paws rising, both paws crossed in front of the snout, braced low behind the crossed paws, pushed back leaning, still braced peeking over the paws, paws lowering.
+```
+
+### dseq-win.png: Ăn mừng
+
+```text
+Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
+Create ONE PHOTOREALISTIC contact sheet: 6 frames from a high-speed video of this exact same real dog, landscape image, 3 columns x 2 rows, one full-body pose per cell.
+It must look like real photography: real fur strands, real satin fabric, natural studio light, exactly like the reference photos. NOT a cartoon, NOT a drawing, NOT an illustration, no outlines.
+In EVERY pose the dog wears the same shiny red satin boxing shorts with the thick white waistband and the same red collar with the gold paw tag. Unless a pose says "all fours", the dog stands upright on two hind legs like a person.
+Rules:
+- Side view, the character always faces RIGHT (toward the opponent).
+- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
+- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
+- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
+- No green anywhere on the character or props.
+- Exaggerated, readable, funny poses with strong facial expressions.
+The 6 cells are 6 CONSECUTIVE ANIMATION FRAMES of ONE single action, evenly spaced in time, in reading order (top row first), so that playing them in order looks smooth. The change between neighbours is small and natural. Same size, same camera and same ground line in all 6 frames. Exactly 6 figures.
+The action: a victory dance on hind legs: paws on hips, hopping with one paw in the air, spinning seen from behind, hopping with the other paw up, both paws up cheering with tongue out, proud pose with closed smiling eyes.
+```
+
+### dseq-fly.png: Bay ngã
+
+```text
+Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
+Create ONE PHOTOREALISTIC contact sheet: 6 frames from a high-speed video of this exact same real dog, landscape image, 3 columns x 2 rows, one full-body pose per cell.
+It must look like real photography: real fur strands, real satin fabric, natural studio light, exactly like the reference photos. NOT a cartoon, NOT a drawing, NOT an illustration, no outlines.
+In EVERY pose the dog wears the same shiny red satin boxing shorts with the thick white waistband and the same red collar with the gold paw tag. Unless a pose says "all fours", the dog stands upright on two hind legs like a person.
+Rules:
+- Side view, the character always faces RIGHT (toward the opponent).
+- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
+- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
+- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
+- No green anywhere on the character or props.
+- Exaggerated, readable, funny poses with strong facial expressions.
+The 6 cells are 6 CONSECUTIVE ANIMATION FRAMES of ONE single action, evenly spaced in time, in reading order (top row first), so that playing them in order looks smooth. The change between neighbours is small and natural. Same size, same camera and same ground line in all 6 frames. Exactly 6 figures.
+The action: knocked away and tumbling through the air toward the LEFT while still facing right: hit in the belly and folding, flying backward with paws forward, upside down, rolling over with paws up, falling on its back, bouncing off the ground on its back. No blood.
+```
+
 ### mseq-punch.png: Doge cơ bắp đấm
 
 ```text
@@ -727,6 +817,86 @@ Rules:
 - Exaggerated, readable, funny poses with strong facial expressions.
 The 6 cells are 6 CONSECUTIVE ANIMATION FRAMES of ONE single action, evenly spaced in time, in reading order (top row first), so that playing them in order looks smooth. The change between neighbours is small and natural. Same size, same camera and same ground line in all 6 frames. Exactly 6 figures.
 The action: getting up: 1 lying flat on his back, 2 lifting head and shoulders, 3 sitting up, 4 on one knee, 5 rising, 6 standing, dusting off his shoulder.
+```
+
+### cseq-jump.png: Nhảy
+
+```text
+Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
+Create ONE sprite sheet for a 2D fighting game: landscape image, 3 columns x 2 rows, 6 separate full-body poses of this same character.
+Rules:
+- Side view, the character always faces RIGHT (toward the opponent).
+- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
+- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
+- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
+- No green anywhere on the character or props.
+- Exaggerated, readable, funny poses with strong facial expressions.
+The 6 cells are 6 CONSECUTIVE ANIMATION FRAMES of ONE single action, evenly spaced in time, in reading order (top row first), so that playing them in order looks smooth. The change between neighbours is small and natural. Same size, same camera and same ground line in all 6 frames. Exactly 6 figures.
+The action: jumping straight up: deep crouch, pushing off with arms swinging up, rising with one knee up, floating at the top calm with a raised eyebrow, falling with arms out, landing in a crouch. Feet are off the ground in frames 2 to 5.
+```
+
+### cseq-hurt.png: Trúng đòn
+
+```text
+Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
+Create ONE sprite sheet for a 2D fighting game: landscape image, 3 columns x 2 rows, 6 separate full-body poses of this same character.
+Rules:
+- Side view, the character always faces RIGHT (toward the opponent).
+- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
+- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
+- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
+- No green anywhere on the character or props.
+- Exaggerated, readable, funny poses with strong facial expressions.
+The 6 cells are 6 CONSECUTIVE ANIMATION FRAMES of ONE single action, evenly spaced in time, in reading order (top row first), so that playing them in order looks smooth. The change between neighbours is small and natural. Same size, same camera and same ground line in all 6 frames. Exactly 6 figures.
+The action: standing and getting punched in the face by nobody visible: normal stance, head snapping back, upper body bent backward with arms loose, stumbling back a step, holding his chin with an offended look, back to the stance. No injuries, no blood.
+```
+
+### cseq-guard.png: Đỡ
+
+```text
+Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
+Create ONE sprite sheet for a 2D fighting game: landscape image, 3 columns x 2 rows, 6 separate full-body poses of this same character.
+Rules:
+- Side view, the character always faces RIGHT (toward the opponent).
+- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
+- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
+- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
+- No green anywhere on the character or props.
+- Exaggerated, readable, funny poses with strong facial expressions.
+The 6 cells are 6 CONSECUTIVE ANIMATION FRAMES of ONE single action, evenly spaced in time, in reading order (top row first), so that playing them in order looks smooth. The change between neighbours is small and natural. Same size, same camera and same ground line in all 6 frames. Exactly 6 figures.
+The action: blocking: arms rising, forearms crossed in front of the face, braced low behind the forearms, pushed back leaning, bored look over the crossed forearms, arms lowering.
+```
+
+### cseq-win.png: Ăn mừng
+
+```text
+Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
+Create ONE sprite sheet for a 2D fighting game: landscape image, 3 columns x 2 rows, 6 separate full-body poses of this same character.
+Rules:
+- Side view, the character always faces RIGHT (toward the opponent).
+- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
+- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
+- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
+- No green anywhere on the character or props.
+- Exaggerated, readable, funny poses with strong facial expressions.
+The 6 cells are 6 CONSECUTIVE ANIMATION FRAMES of ONE single action, evenly spaced in time, in reading order (top row first), so that playing them in order looks smooth. The change between neighbours is small and natural. Same size, same camera and same ground line in all 6 frames. Exactly 6 figures.
+The action: a slow confident victory: arms crossed nodding, stroking his beard, slowly flexing one arm, kissing his biceps, double biceps flex, pointing at the viewer with a smirk.
+```
+
+### cseq-fly.png: Bay ngã
+
+```text
+Use the attached image as the exact character reference: same face, same body, same clothes (always fully dressed as in the reference unless a pose says otherwise), same colors, same art style, same lighting.
+Create ONE sprite sheet for a 2D fighting game: landscape image, 3 columns x 2 rows, 6 separate full-body poses of this same character.
+Rules:
+- Side view, the character always faces RIGHT (toward the opponent).
+- Same scale in every cell. Feet on the same ground line within each row, unless the pose is in the air.
+- Leave a wide empty gap between poses. Nothing touches or crosses into another cell. Nothing is cropped.
+- Background is one perfectly flat solid pure green (#00FF00). No shadows, no floor, no ground line, no horizontal lines, no grid lines, no text, no numbers, no labels, no motion lines.
+- No green anywhere on the character or props.
+- Exaggerated, readable, funny poses with strong facial expressions.
+The 6 cells are 6 CONSECUTIVE ANIMATION FRAMES of ONE single action, evenly spaced in time, in reading order (top row first), so that playing them in order looks smooth. The change between neighbours is small and natural. Same size, same camera and same ground line in all 6 frames. Exactly 6 figures.
+The action: knocked away and tumbling through the air toward the LEFT while still facing right: folded at the belly, flying backward with arms forward, upside down, rolling over with legs up, falling on his back, bouncing off the ground on his back. No blood.
 ```
 
 ## Hiệu ứng (không đính kèm)
