@@ -21,6 +21,7 @@ export function fieldContact(s: GameState, i: PlayerIndex): Contact | null {
     countsAsMove: n === 0,
     knockdown: n === b.hits - 1,
     launch: 0,
+    last: n === b.hits - 1,
     projectileId: null,
   };
 }

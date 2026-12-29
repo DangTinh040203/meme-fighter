@@ -9,3 +9,5 @@ export { findBehavior } from './behaviors/find.ts';
 export { projectileRect } from './behaviors/projectile.ts';
 export { cleanInput } from './input.ts';
 export { step } from './step.ts';
+export { COMBOS, stepKeys, stepReady } from './combos.ts';
+export type { Combo, ComboStep } from './combos.ts';

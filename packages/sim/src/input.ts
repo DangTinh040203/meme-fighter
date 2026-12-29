@@ -1,4 +1,4 @@
-import { BUFFER_FRAMES, LENIENCY_FRAMES, METER_BAR, METER_MAX } from './constants.ts';
+import { BUFFER_FRAMES, GUARD_BUFFER_FRAMES, LENIENCY_FRAMES, METER_BAR, METER_MAX } from './constants.ts';
 import { findBehavior } from './behaviors/find.ts';
 import { defOf, otherPlayer } from './state.ts';
 import { Btn } from './types.ts';
@@ -39,7 +39,7 @@ export function ageBuffers(s: GameState): void {
   for (const f of s.fighters)
     if (f.bufButton) {
       f.bufAge++;
-      if (f.bufAge > BUFFER_FRAMES) f.bufButton = 0;
+      if (f.bufAge > (f.action === 'blockstun' ? GUARD_BUFFER_FRAMES : BUFFER_FRAMES)) f.bufButton = 0;
     }
 }
 export function canStart(s: GameState, i: PlayerIndex, id: MoveId): boolean {
@@ -61,9 +61,8 @@ export function chainedMove(f: FighterState): MoveId | null {
 export function canThrow(s: GameState, i: PlayerIndex): boolean {
   const f = s.fighters[i];
   const o = s.fighters[otherPlayer(i)];
-  const free = isGrabbable(o, false);
   const dist = (o.x - f.x) * (sideOf(f) || f.facing);
-  return free && dist >= 0 && dist <= (findBehavior(defOf(f).moves.throwJ, 'commandGrab')?.range ?? 0);
+  return o.throwable && dist >= 0 && dist <= (findBehavior(defOf(f).moves.throwJ, 'commandGrab')?.range ?? 0);
 }
 export const isGrabbable = (o: FighterState, inHitstun: boolean): boolean =>
   o.y === 0 &&

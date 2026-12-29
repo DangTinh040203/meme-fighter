@@ -1,7 +1,7 @@
 import { isAirMove, toNeutral } from './actions.ts';
 import { dashStep } from './behaviors/dash.ts';
 import { overlaps, pushRect } from './boxes.ts';
-import { STAGE_LEFT, STAGE_RIGHT } from './constants.ts';
+import { STAGE_LEFT, STAGE_RIGHT, WALL_BOUNCE_VY } from './constants.ts';
 import { findBehavior } from './behaviors/find.ts';
 import { defOf, emit, moveOf, otherPlayer } from './state.ts';
 import type { GameState, PlayerIndex } from './types.ts';
@@ -47,7 +47,12 @@ export function moveFighter(s: GameState, i: PlayerIndex): void {
     const o = s.fighters[otherPlayer(i)];
     if (rest !== 0 && f.pushRebound && o.y === 0) o.x = clampX(o.x - rest);
   }
-  f.x = clampX(f.x);
+  const x = clampX(f.x);
+  if (x !== f.x && f.action === 'hitstun' && f.y > 0 && f.vx !== 0) {
+    f.vx = 0; // văng vào tường: nảy lên một lần, đủ lâu để đánh tiếp
+    f.vy = Math.max(f.vy, WALL_BOUNCE_VY);
+  }
+  f.x = x;
 }
 export function separate(s: GameState): void {
   const [a, b] = s.fighters;

@@ -14,6 +14,15 @@ import type {
 export const otherPlayer = (i: PlayerIndex): PlayerIndex => (i === 0 ? 1 : 0);
 export const defOf = (f: FighterState): CharacterDef => characters[f.char];
 export const moveOf = (f: FighterState): MoveDef | null => (f.action === 'move' && f.move ? defOf(f).moves[f.move] : null);
+const ONCE: readonly MoveId[] = ['j4', 'launch', 'sweep', 'dashJ', 'airJ2', 'neutralS', 'forwardS', 'upS', 'downS', 'airS', 'throwJ'];
+/** Bit của đòn trong `comboUsed`; 0 = đòn nhẹ và tuyệt chiêu, dùng lại thoải mái. */
+export const onceBit = (id: MoveId): number => (ONCE.includes(id) ? 1 << ONCE.indexOf(id) : 0);
+/** Bắt đầu đếm combo lại từ đầu. */
+export function clearCombo(f: FighterState): void {
+  f.comboHits = 0;
+  f.comboMoves = 0;
+  f.comboUsed = 0;
+}
 export function createFighter(char: CharacterId, i: PlayerIndex, meter: number): FighterState {
   return {
     char,
@@ -44,12 +53,14 @@ export function createFighter(char: CharacterId, i: PlayerIndex, meter: number):
     pushRebound: false,
     comboHits: 0,
     comboMoves: 0,
+    comboUsed: 0,
     input: 0,
     bufButton: 0,
     bufDir: 0,
     bufAge: 0,
     chainFrom: null,
     chainLeft: 0,
+    throwable: true,
   };
 }
 export function createMatch(p1: CharacterId, p2: CharacterId, rules: Partial<Rules> = {}): GameState {

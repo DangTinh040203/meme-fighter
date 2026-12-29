@@ -14,6 +14,7 @@ export interface LevelParams {
   step: number;
   think: readonly [number, number];
   combo: number; // % mỗi lần quyết định; khung giữa hai lần; số đòn tối đa một chuỗi
+  route: number; // % mỗi lần mở màn: theo một combo mẫu của sim (COMBOS) nếu đòn đầu trúng
 }
 export const LEVELS: Readonly<Record<AiLevel, LevelParams>> = {
   easy: {
@@ -28,6 +29,7 @@ export const LEVELS: Readonly<Record<AiLevel, LevelParams>> = {
     step: 30,
     think: [26, 48],
     combo: 1,
+    route: 6,
   },
   normal: {
     delay: 15,
@@ -41,6 +43,7 @@ export const LEVELS: Readonly<Record<AiLevel, LevelParams>> = {
     step: 35,
     think: [26, 48],
     combo: 3,
+    route: 35,
   },
   hard: {
     delay: 8,
@@ -54,6 +57,7 @@ export const LEVELS: Readonly<Record<AiLevel, LevelParams>> = {
     step: 15,
     think: [8, 18],
     combo: 6,
+    route: 60,
   },
 };
 
@@ -64,11 +68,14 @@ export interface CharParams {
   openers: readonly (readonly [move: OpenerMove, from: number, to: number, weight: number])[];
   punish: readonly MoveId[];
   follow: Partial<Record<MoveId, readonly MoveId[]>>;
+  /** nhân % ra đòn ở từng mức, để hai nhân vật ngang sức nhau */
+  zeal?: Partial<Record<AiLevel, number>>;
 }
 export const CHARS: Readonly<Record<CharacterId, CharParams>> = {
   doge: {
     near: 90,
     far: 280,
+    zeal: { normal: 92 },
     openers: [
       ['neutralS', 100, 600, 9],
       ['dash', 100, 330, 5],
@@ -95,6 +102,7 @@ export const CHARS: Readonly<Record<CharacterId, CharParams>> = {
   gigachad: {
     near: 0,
     far: 52,
+    zeal: { easy: 85 },
     openers: [
       ['neutralS', 90, 250, 4],
       ['dash', 90, 330, 6],

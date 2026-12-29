@@ -30,7 +30,7 @@ function drill(mode: DummyMode, key: number, me: CharacterId = 'doge') {
 
 test.each([
   ['guardAll', RIGHT | SKILL, 'forwardS', 'block', -10],
-  ['guardAll', DOWN | SKILL, 'downS', 'block', 2],
+  ['guardAll', DOWN | SKILL, 'downS', 'block', -2],
   ['guardAll', ATTACK, 'j1', 'block', 1],
   ['stand', ATTACK, 'j1', 'hit', 6],
   ['stand', DOWN | SKILL, 'downS', 'hit', 8],
