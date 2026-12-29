@@ -211,7 +211,6 @@ export class FightScene extends Phaser.Scene {
     this.#dust.forEach((img, i) => {
       const p = runDust(s, i as 0 | 1);
       img.setVisible(!!p);
-      if (p?.heavy) this.#quake(4, s.frame);
       if (p)
         img
           .setFrame(fxFrame(p.sprite), false, false)

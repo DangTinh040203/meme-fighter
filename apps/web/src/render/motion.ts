@@ -117,8 +117,6 @@ export function ghostsAt(s: Readonly<GameState>, i: PlayerIndex): Ghost[] {
 }
 
 export interface Puff {
-  /** bước chân nặng: rung màn hình nhẹ */
-  heavy?: boolean;
   sprite: string;
   x: number;
   y: number;
@@ -142,7 +140,6 @@ export function runDust(s: Readonly<GameState>, i: PlayerIndex): Puff | null {
     // Swole Doge: bước nào cũng nện sàn
     scale: heavy ? 0.95 : 0.4,
     alpha: 1 - t / (PUFF + 4),
-    ...(heavy && { heavy }),
   };
 }
 
