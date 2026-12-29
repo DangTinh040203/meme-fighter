@@ -37,6 +37,9 @@ export class App {
       this.#screen?.onKey?.(e.code);
     });
   }
+  get playing(): boolean {
+    return this.#match !== null;
+  }
   show(screen: Screen | null): void {
     this.#screen?.dispose?.();
     this.#screen?.el.remove();

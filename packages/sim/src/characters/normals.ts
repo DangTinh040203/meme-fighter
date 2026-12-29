@@ -2,7 +2,7 @@ import type { Box, MoveDef, NormalId } from '../types.ts';
 type Base = Omit<MoveDef, 'hitboxes' | 'behaviors'> & { box: Box };
 const base: Record<NormalId, Base> = {
   j1: {
-    name: 'Đánh 1',
+    name: 'Attack 1',
     kind: 'light',
     startup: 4,
     active: 2,
@@ -19,7 +19,7 @@ const base: Record<NormalId, Base> = {
     box: { x: 8, y: 34, w: 42, h: 18 },
   },
   j2: {
-    name: 'Đánh 2',
+    name: 'Attack 2',
     kind: 'light',
     startup: 5,
     active: 2,
@@ -36,7 +36,7 @@ const base: Record<NormalId, Base> = {
     box: { x: 8, y: 28, w: 48, h: 22 },
   },
   j3: {
-    name: 'Đánh 3',
+    name: 'Attack 3',
     kind: 'light',
     startup: 6,
     active: 3,
@@ -53,7 +53,7 @@ const base: Record<NormalId, Base> = {
     box: { x: 8, y: 20, w: 52, h: 30 },
   },
   j4: {
-    name: 'Đánh 4',
+    name: 'Attack 4',
     kind: 'heavy',
     startup: 9,
     active: 3,
@@ -70,7 +70,7 @@ const base: Record<NormalId, Base> = {
     box: { x: 8, y: 24, w: 60, h: 36 },
   },
   launch: {
-    name: 'Hất Tung',
+    name: 'Launcher',
     kind: 'heavy',
     startup: 7,
     active: 4,
@@ -87,7 +87,7 @@ const base: Record<NormalId, Base> = {
     box: { x: 0, y: 20, w: 48, h: 76 },
   },
   sweep: {
-    name: 'Quét Chân',
+    name: 'Sweep',
     kind: 'heavy',
     startup: 7,
     active: 3,
@@ -104,7 +104,7 @@ const base: Record<NormalId, Base> = {
     box: { x: 8, y: 0, w: 62, h: 16 },
   },
   dashJ: {
-    name: 'Lướt Đánh',
+    name: 'Dash Attack',
     kind: 'heavy',
     startup: 6,
     active: 4,
@@ -121,7 +121,7 @@ const base: Record<NormalId, Base> = {
     box: { x: 8, y: 30, w: 58, h: 26 },
   },
   airJ: {
-    name: 'Đánh Trên Không',
+    name: 'Air Attack',
     kind: 'light',
     startup: 4,
     active: 5,
@@ -138,7 +138,7 @@ const base: Record<NormalId, Base> = {
     box: { x: 0, y: 2, w: 36, h: 42 },
   },
   airJ2: {
-    name: 'Đập Xuống',
+    name: 'Air Slam',
     kind: 'heavy',
     startup: 7,
     active: 5,

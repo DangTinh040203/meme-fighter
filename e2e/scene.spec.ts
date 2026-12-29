@@ -12,7 +12,7 @@ test('tuyệt chiêu của cả hai, KO rồi đánh lại: đủ hình, không 
   const photo = (name: string) => page.screenshot({ path: `test-results/${name}.png` });
   await page.goto('/?debug=1');
   await photo('title');
-  await page.getByRole('button', { name: '2 người 1 máy' }).click();
+  await page.getByRole('button', { name: '2 Players' }).click();
   await photo('select');
   await page.keyboard.press('KeyJ');
   await page.keyboard.press('Comma');
@@ -32,7 +32,7 @@ test('tuyệt chiêu của cả hai, KO rồi đánh lại: đủ hình, không 
     await page.waitForFunction(`!${state}.cinematic && ${state}.fighters.every((f) => f.action === 'idle')`);
   }
   await page.evaluate(`${meme}.skip(20000)`);
-  await page.getByRole('button', { name: 'Đánh lại' }).click();
+  await page.getByRole('button', { name: 'Rematch' }).click();
   await page.waitForFunction(`${state}.phase === 'intro'`);
   await page.evaluate(`${meme}.skip(250)`);
   await page.keyboard.down('KeyD');

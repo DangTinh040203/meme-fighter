@@ -13,7 +13,7 @@ const PUNCHES: HitWindow[] = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => ({ from: 14 + 4
 export const doge: CharacterDef = {
   id: 'doge',
   name: 'Doge',
-  tagline: 'Nhanh, đánh xa, rất wow',
+  tagline: 'Fast, long range, very wow',
   maxHp: 940,
   run: 430,
   dash: 720,
@@ -27,10 +27,10 @@ export const doge: CharacterDef = {
     ...base,
     // J J J J leo thang: chọc mũi, tát, lắc mông, rồi lôi khúc xương to hơn cả người ra
     j1: own(base.j1, { name: 'Boop' }),
-    j2: own(base.j2, { name: 'Much Tát' }),
-    j3: own(base.j3, { name: 'Lắc Mông' }),
+    j2: own(base.j2, { name: 'Much Slap' }),
+    j3: own(base.j3, { name: 'Butt Wiggle' }),
     j4: own(base.j4, {
-      name: 'Very Xương',
+      name: 'Very Bone',
       active: 11,
       recovery: 20,
       hitstun: 22,
@@ -40,11 +40,11 @@ export const doge: CharacterDef = {
         { from: 18, to: 20, box: { x: 8, y: 24, w: 53, h: 36 }, damage: 38 },
       ],
     }),
-    launch: own(base.launch, { name: 'Hất Bát Cơm' }),
-    sweep: own(base.sweep, { name: 'Đào Đất' }),
+    launch: own(base.launch, { name: 'Food Bowl Flip' }),
+    sweep: own(base.sweep, { name: 'Dig Dig Dig' }),
     dashJ: own(base.dashJ, { name: 'Song Phi' }),
-    airJ: own(base.airJ, { name: 'Bơi Chó' }),
-    airJ2: own(base.airJ2, { name: 'Ổ Bánh Mì Rơi' }),
+    airJ: own(base.airJ, { name: 'Doggy Paddle' }),
+    airJ2: own(base.airJ2, { name: 'Falling Loaf' }),
     neutralS: {
       name: 'Such Wow',
       kind: 'special',
@@ -86,7 +86,7 @@ export const doge: CharacterDef = {
       behaviors: [{ type: 'dash', from: 9, to: 22, dx: 16000, dy: 0, stopOnContact: true }],
     },
     upS: {
-      name: 'Tên Lửa Nhà Làm',
+      name: 'Homemade Rocket',
       kind: 'special',
       startup: 3,
       active: 10,
@@ -130,7 +130,7 @@ export const doge: CharacterDef = {
       behaviors: [],
     },
     throwJ: {
-      name: 'Liếm Phát Ném Luôn',
+      name: 'Lick and Yeet',
       kind: 'heavy',
       startup: 4,
       active: 2,
@@ -166,7 +166,7 @@ export const doge: CharacterDef = {
       behaviors: [{ type: 'invuln', from: 1, to: 14 }],
     },
     airS: {
-      name: 'Sao Băng Bonk',
+      name: 'Meteor Bonk',
       kind: 'special',
       startup: 8,
       active: 22,
@@ -184,7 +184,7 @@ export const doge: CharacterDef = {
       behaviors: [{ type: 'dash', from: 9, to: 30, dx: 7000, dy: -26000, stopOnContact: false }],
     },
     ult: {
-      name: 'GỒNG!!!',
+      name: 'SWOLE MODE!!!',
       kind: 'super',
       startup: 13,
       active: 52,
@@ -205,7 +205,7 @@ export const doge: CharacterDef = {
       ],
     },
     super: {
-      name: 'BAY LÊN TRĂNG',
+      name: 'TO THE MOON',
       kind: 'super',
       startup: 6,
       active: 3,

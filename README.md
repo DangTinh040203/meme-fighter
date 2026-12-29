@@ -33,7 +33,9 @@ Cách bấm theo kiểu Bleach vs Naruto.
 - **S + L**: áp sát đối thủ, cũng dùng để huỷ động tác giữa combo; trên không thì lao xuống. **W + L**: lướt chéo lên.
 - Combo mẫu: J J, W + J, K, J, K, J J.
 - Chỉ đỡ được phía trước mặt; đang giữ S thì bấm A hoặc D để quay. Đỡ và lướt tốn thể lực (thanh xanh lá), đỡ tới cạn thì vỡ thủ và choáng.
-- `Esc` tạm dừng, `F1` hiện khung va chạm. Tắt Unikey trước khi chơi. Đổi phím trong Cài đặt.
+- `Esc` tạm dừng, `F1` hiện khung va chạm. Tắt Unikey trước khi chơi. Đổi phím trong Settings.
+- Phím tắt của trình duyệt bị chặn khi chơi. Riêng Ctrl+W, Ctrl+T, Ctrl+N chỉ chặn được khi bấm **Fullscreen** (Chrome, Edge); giữ `Esc` để thoát toàn màn hình.
+- Chữ trong game là tiếng Anh. Đỡ đòn cũng được cộng nộ.
 
 ## Kiểm tra
 

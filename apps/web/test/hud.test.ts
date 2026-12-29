@@ -49,14 +49,14 @@ test('đồng hồ và chữ giữa màn hình', () => {
     show = (change: Partial<GameState>) => new HudModel().update(Object.assign(s, change));
   expect(show({ phaseFrame: 0 })).toMatchObject({ clock: '99', banner: '3' });
   expect(show({ phaseFrame: 149 }).banner).toBe('1');
-  expect(show({ phase: 'fight', phaseFrame: 44, timer: 61 })).toMatchObject({ clock: '2', banner: 'ĐÁNH!' });
+  expect(show({ phase: 'fight', phaseFrame: 44, timer: 61 })).toMatchObject({ clock: '2', banner: 'FIGHT!' });
   expect(show({ phaseFrame: 45 }).banner).toBeNull();
-  expect(show({ phase: 'roundEnd', roundWinner: 0 }).banner).toBe('HẾT GIỜ');
+  expect(show({ phase: 'roundEnd', roundWinner: 0 }).banner).toBe('TIME UP');
   s.fighters[1].hp = 0;
-  expect(show({}).banner).toBe('CÒN ĐÚNG CÁI NỊT');
+  expect(show({}).banner).toBe('FLAWLESS. WOW.');
   s.fighters[0].hp = 10;
-  expect(show({}).banner).toBe('TOANG!');
-  expect(show({ phase: 'matchEnd', winner: 1 }).banner).toBe('GIGACHAD THẮNG');
+  expect(show({}).banner).toBe('REKT!');
+  expect(show({ phase: 'matchEnd', winner: 1 }).banner).toBe('GIGACHAD WINS');
   expect(show({ rules: { infiniteTime: true, autoRefill: true } }).clock).toBe('∞');
 });
 test('đòn mạnh bay chữ meme của người đánh, đòn nhẹ thì không', () => {

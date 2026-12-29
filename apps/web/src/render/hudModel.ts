@@ -69,19 +69,19 @@ export class HudModel {
 }
 export function bannerFor(s: Readonly<GameState>): string | null {
   if (s.phase === 'intro') return s.phaseFrame < 150 ? String(3 - Math.trunc(s.phaseFrame / 50)) : null;
-  if (s.phase === 'fight') return s.phaseFrame < 45 ? 'ĐÁNH!' : null;
+  if (s.phase === 'fight') return s.phaseFrame < 45 ? 'FIGHT!' : null;
   if (s.phase === 'roundEnd') {
-    if (s.fighters.every((f) => f.hp > 0)) return 'HẾT GIỜ';
+    if (s.fighters.every((f) => f.hp > 0)) return 'TIME UP';
     const w = s.roundWinner;
     return w === 0 || w === 1
       ? s.fighters[w].hp === characters[s.fighters[w].char].maxHp
-        ? 'CÒN ĐÚNG CÁI NỊT'
-        : 'TOANG!'
-      : 'CÙNG TOANG!';
+        ? 'FLAWLESS. WOW.'
+        : 'REKT!'
+      : 'DOUBLE REKT!';
   }
   return s.winner === 'draw'
-    ? 'HOÀ'
+    ? 'DRAW'
     : s.winner === null
       ? null
-      : `${characters[s.fighters[s.winner].char].name.toUpperCase()} THẮNG`;
+      : `${characters[s.fighters[s.winner].char].name.toUpperCase()} WINS`;
 }

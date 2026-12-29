@@ -9,13 +9,13 @@ const own = (id: NormalId, name: string, box: HitWindow['box'], more: Partial<Mo
   ...more,
 });
 const normals: Record<NormalId, MoveDef> = {
-  j1: own('j1', 'Một Ngón Là Đủ', { x: 8, y: 34, w: 50, h: 18 }),
-  j2: own('j2', 'Con Chuột Chào Bạn', { x: 8, y: 26, w: 50, h: 44 }),
-  j3: own('j3', 'Ưỡn Ngực', { x: 8, y: 20, w: 56, h: 34 }),
+  j1: own('j1', 'One Finger Is Enough', { x: 8, y: 34, w: 50, h: 18 }),
+  j2: own('j2', 'Bicep Says Hi', { x: 8, y: 26, w: 50, h: 44 }),
+  j3: own('j3', 'Chest Bump', { x: 8, y: 20, w: 56, h: 34 }),
   // hai búa: búa một tay rồi mới tới búa hai tay
   j4: own(
     'j4',
-    'Búa Kép',
+    'Double Hammer',
     { x: 8, y: 18, w: 66, h: 50 },
     {
       active: 13,
@@ -29,16 +29,16 @@ const normals: Record<NormalId, MoveDef> = {
       ],
     },
   ),
-  launch: own('launch', 'Cuốn Tạ Người', { x: 0, y: 20, w: 54, h: 80 }),
-  sweep: own('sweep', 'Hít Đất Một Cái', { x: 8, y: 0, w: 76, h: 26 }),
-  dashJ: own('dashJ', 'Hích Vai Vuốt Tóc', { x: 8, y: 20, w: 60, h: 44 }),
-  airJ: own('airJ', 'Nằm Võng', { x: 0, y: 2, w: 44, h: 36 }),
-  airJ2: own('airJ2', 'Úp Rổ', { x: -4, y: -6, w: 52, h: 54 }),
+  launch: own('launch', 'Human Curl', { x: 0, y: 20, w: 54, h: 80 }),
+  sweep: own('sweep', 'One Push-Up', { x: 8, y: 0, w: 76, h: 26 }),
+  dashJ: own('dashJ', 'Hair Flip Tackle', { x: 8, y: 20, w: 60, h: 44 }),
+  airJ: own('airJ', 'Hammock Kick', { x: 0, y: 2, w: 44, h: 36 }),
+  airJ2: own('airJ2', 'Slam Dunk', { x: -4, y: -6, w: 52, h: 54 }),
 };
 export const gigachad: CharacterDef = {
   id: 'gigachad',
   name: 'Gigachad',
-  tagline: 'Chậm, trâu, cằm là vũ khí',
+  tagline: 'Slow, tanky, chin is a weapon',
   maxHp: 1100,
   run: 330,
   dash: 630,
@@ -76,7 +76,7 @@ export const gigachad: CharacterDef = {
       ],
     },
     forwardS: {
-      name: 'Tạ Người 3 Hiệp',
+      name: 'Human Barbell, 3 Sets',
       kind: 'special',
       startup: 6,
       active: 2,
@@ -134,7 +134,7 @@ export const gigachad: CharacterDef = {
       behaviors: [{ type: 'counter', from: 3, to: 25, damage: 100, recovery: 26 }],
     },
     throwJ: {
-      name: 'Nhấc Nhẹ',
+      name: 'Light Lift',
       kind: 'heavy',
       startup: 4,
       active: 2,
@@ -170,7 +170,7 @@ export const gigachad: CharacterDef = {
       behaviors: [{ type: 'invuln', from: 1, to: 14 }],
     },
     airS: {
-      name: 'Rơi Như GDP',
+      name: 'Falling Like GDP',
       kind: 'special',
       startup: 8,
       active: 24,

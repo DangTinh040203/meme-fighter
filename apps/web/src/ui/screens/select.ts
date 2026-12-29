@@ -29,7 +29,11 @@ export function selectScreen(app: App, o: { mode: Mode; onDone(p1: CharacterId, 
   });
   const draw = () => {
     h.textContent =
-      picked[0] && o.mode !== 'versus' ? (o.mode === 'cpu' ? 'Chọn nhân vật cho máy' : 'Chọn bù nhìn') : 'Chọn nhân vật';
+      picked[0] && o.mode !== 'versus'
+        ? o.mode === 'cpu'
+          ? 'Choose the CPU fighter'
+          : 'Choose the dummy'
+        : 'Choose your fighter';
     buttons.forEach((b, i) => {
       b.classList.toggle('p1', cursor[0] === i);
       b.classList.toggle('p2', cursor[1] === i);

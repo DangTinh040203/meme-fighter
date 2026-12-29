@@ -3,16 +3,16 @@ import { keyLabel } from '../../settings/keyLabel.ts';
 import { DEFAULTS, rebind } from '../../settings/settings.ts';
 import type { App, Screen } from '../app.ts';
 const ROWS: readonly [Action, string][] = [
-  ['left', 'Trái'],
-  ['right', 'Phải'],
-  ['up', 'Lên'],
-  ['down', 'Đỡ'],
-  ['attack', 'Đánh'],
-  ['jump', 'Nhảy'],
-  ['dash', 'Lướt'],
-  ['skill', 'Chiêu'],
-  ['super', 'Tuyệt chiêu'],
-  ['burst', 'Thoát combo'],
+  ['left', 'Left'],
+  ['right', 'Right'],
+  ['up', 'Up'],
+  ['down', 'Guard'],
+  ['attack', 'Attack'],
+  ['jump', 'Jump'],
+  ['dash', 'Dash'],
+  ['skill', 'Skill'],
+  ['super', 'Super'],
+  ['burst', 'Combo escape'],
 ];
 export function settingsScreen(app: App, o: { back(): void }): Screen {
   const el = document.createElement('div');
@@ -23,12 +23,12 @@ export function settingsScreen(app: App, o: { back(): void }): Screen {
     const s = store.value;
     el.replaceChildren();
     const h = document.createElement('h1');
-    h.textContent = 'Cài đặt';
+    h.textContent = 'Settings';
     el.append(h);
     for (const [k, name] of [
-      ['master', 'Âm lượng chung'],
-      ['music', 'Nhạc'],
-      ['sfx', 'Hiệu ứng'],
+      ['master', 'Master volume'],
+      ['music', 'Music'],
+      ['sfx', 'Effects'],
     ] as const) {
       const l = document.createElement('label');
       l.textContent = `${name} `;
@@ -46,12 +46,12 @@ export function settingsScreen(app: App, o: { back(): void }): Screen {
     c.type = 'checkbox';
     c.checked = s.muted;
     c.onchange = () => store.update({ muted: c.checked });
-    mute.append(c, ' Tắt tiếng');
+    mute.append(c, ' Mute');
     el.append(mute);
     const d = document.createElement('label');
-    d.textContent = 'Độ trễ phím khi online ';
+    d.textContent = 'Online input delay ';
     const sel = document.createElement('select');
-    for (let i = 0; i <= 4; i++) sel.append(new Option(`${i} khung`, String(i), false, i === s.inputDelay));
+    for (let i = 0; i <= 4; i++) sel.append(new Option(`${i} frames`, String(i), false, i === s.inputDelay));
     sel.onchange = () => store.update({ inputDelay: Number(sel.value) });
     d.append(sel);
     el.append(d);
@@ -63,10 +63,10 @@ export function settingsScreen(app: App, o: { back(): void }): Screen {
       grid.append(t);
       for (const p of [0, 1] as const) {
         const b = document.createElement('button');
-        const keys = s.keys[p][a].map(keyLabel).join(' hoặc ');
+        const keys = s.keys[p][a].map(keyLabel).join(' or ');
         const on = waiting?.p === p && waiting.a === a;
-        b.textContent = on ? 'Bấm phím mới…' : keys;
-        b.setAttribute('aria-label', `Người ${p + 1}, ${name}: ${on ? 'đang chờ' : keys}`);
+        b.textContent = on ? 'Press a key…' : keys;
+        b.setAttribute('aria-label', `Player ${p + 1}, ${name}: ${on ? 'waiting' : keys}`);
         b.onclick = () => {
           waiting = { p, a };
           draw();
@@ -76,13 +76,13 @@ export function settingsScreen(app: App, o: { back(): void }): Screen {
     }
     el.append(grid);
     const reset = document.createElement('button');
-    reset.textContent = 'Đặt lại mặc định';
+    reset.textContent = 'Reset to defaults';
     reset.onclick = () => {
       store.update(DEFAULTS);
       draw();
     };
     const done = document.createElement('button');
-    done.textContent = 'Xong';
+    done.textContent = 'Done';
     done.onclick = o.back;
     el.append(reset, done);
   };

@@ -2,6 +2,7 @@ import type { CharacterId } from '@meme/sim';
 import { AnySource, GamepadSource, padsForVersus } from '../../input/gamepad.ts';
 import { KeyboardSource } from '../../input/keyboard.ts';
 import type { InputSource } from '../../input/keyboard.ts';
+import { toggleFullscreen } from '../../input/shortcuts.ts';
 import { keyLabel } from '../../settings/keyLabel.ts';
 import { LocalMatch } from '../../match/match.ts';
 import { AdvantageMeter } from '../../training/advantageMeter.ts';
@@ -21,15 +22,15 @@ function keyHelp(app: App): HTMLElement {
   el.className = 'help';
   const line = (p: 0 | 1) => {
     const k = app.settings.value.keys[p];
-    const name = (a: keyof typeof k) => k[a].map(keyLabel).join(' hoặc ');
-    return `Người ${p + 1}: ${name('left')} ${name('right')} chạy · ${name('down')} đỡ · ${name('attack')} đánh · ${name('jump')} nhảy · ${name('dash')} lướt · ${name('skill')} chiêu · ${name('super')} tuyệt chiêu · ${name('burst')} thoát combo`;
+    const name = (a: keyof typeof k) => k[a].map(keyLabel).join(' or ');
+    return `Player ${p + 1}: ${name('left')} ${name('right')} run · ${name('down')} guard · ${name('attack')} attack · ${name('jump')} jump · ${name('dash')} dash · ${name('skill')} skill · ${name('super')} super · ${name('burst')} combo escape`;
   };
   el.textContent = [
     line(0),
     line(1),
-    'Tuyệt chiêu: 1 vạch nộ, thêm Xuống: đại chiêu 3 vạch · Thoát combo: 1 vạch · Sát đối thủ, hướng + Đánh: vật · Bị ngã, Lướt: bật dậy',
-    'Đánh liên tục: chuỗi 4 đòn · Lên + Đánh: hất tung rồi nhảy theo đánh tiếp · Xuống + Đánh: quét chân',
-    'Nhảy hai lần được · Xuống + Lướt: áp sát · Lên + Lướt: bay chéo · hướng + Chiêu: chiêu khác, trên không cũng có',
+    'Super: 1 bar · Down + Super: 3 bars · Combo escape: 1 bar · Up close, direction + Attack: throw · Knocked down, Dash: quick rise',
+    'Mash Attack: 4-hit chain · Up + Attack: launch, then jump after them · Down + Attack: sweep · Guarding also fills your bar',
+    'Double jump · Down + Dash: rush in · Up + Dash: fly up · Direction + Skill: other skills, one more in the air',
   ].join('\n');
   return el;
 }
@@ -46,7 +47,7 @@ export function titleScreen(app: App): Screen {
     const meter = new AdvantageMeter();
     const panel = document.createElement('div');
     panel.className = 'panel';
-    panel.textContent = cpu ? `Máy: ${LEVEL_NAMES[level]}` : 'Luyện tập';
+    panel.textContent = cpu ? `CPU: ${LEVEL_NAMES[level]}` : 'Training';
     app.startMatch({
       create: () =>
         new LocalMatch({
@@ -68,10 +69,11 @@ export function titleScreen(app: App): Screen {
     });
   };
   const el = menu('MEME FIGHTER', [
-    ['Đánh với máy', () => app.show(levelScreen({ onPick: (level) => choose('cpu', level), back: home }))],
-    ['2 người 1 máy', () => choose('versus')],
-    ['Luyện tập', () => choose('training')],
-    ['Cài đặt', () => app.show(settingsScreen(app, { back: home }))],
+    ['VS CPU', () => app.show(levelScreen({ onPick: (level) => choose('cpu', level), back: home }))],
+    ['2 Players', () => choose('versus')],
+    ['Training', () => choose('training')],
+    ['Fullscreen', () => void toggleFullscreen().catch(() => undefined)],
+    ['Settings', () => app.show(settingsScreen(app, { back: home }))],
   ]);
   el.append(keyHelp(app));
   return { el };

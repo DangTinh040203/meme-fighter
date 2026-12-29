@@ -10,7 +10,7 @@ test('Doge: mọi chiêu và cảnh cung trăng đủ hình, không lỗi', asyn
     if (m.type() === 'error' || /texture|frame/i.test(m.text())) problems.push(m.text());
   });
   await page.goto('/?debug=1');
-  await page.getByRole('button', { name: '2 người 1 máy' }).click();
+  await page.getByRole('button', { name: '2 Players' }).click();
   await page.keyboard.press('KeyJ');
   await page.keyboard.press('Comma');
   await page.waitForFunction(`window.__meme?.match && ${state}.frame > 5`);

@@ -11,13 +11,13 @@ export function resultScreen(
   const who = w === 0 || w === 1 ? o.state.fighters[w].char : null;
   return {
     el: menu(
-      who ? `${characters[who].name} thắng` : 'Hoà',
+      who ? `${characters[who].name} wins` : 'Draw',
       [
-        ['Đánh lại', o.again],
-        ['Chọn lại nhân vật', o.reselect],
-        ['Về màn chính', o.home],
+        ['Rematch', o.again],
+        ['Change characters', o.reselect],
+        ['Main menu', o.home],
       ],
-      who ? skins[who].winQuote : 'Hai bên cùng toang.',
+      who ? skins[who].winQuote : 'Both got rekt.',
     ),
   };
 }

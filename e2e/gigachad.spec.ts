@@ -8,7 +8,7 @@ test('Gigachad: mọi chiêu và cả cảnh đại chiêu chạy trọn, đủ 
     if (m.type() === 'error' || /texture|frame/i.test(m.text())) problems.push(m.text());
   });
   await page.goto('/?debug=1');
-  await page.getByRole('button', { name: '2 người 1 máy' }).click();
+  await page.getByRole('button', { name: '2 Players' }).click();
   await page.keyboard.press('KeyD');
   await page.keyboard.press('KeyJ');
   await page.keyboard.press('Comma');

@@ -100,20 +100,23 @@ button:hover {
   font-size: 15px;
 }
 .settings {
-  gap: 8px;
-  padding: 16px 40px;
+  gap: 4px;
+  padding: 8px 40px;
+  max-height: 100vh;
+  overflow-y: auto;
+  font-size: 17px;
 }
 .settings h1 {
   font-size: 36px;
   margin: 0;
 }
 .settings button {
-  padding: 4px 14px;
+  padding: 2px 14px;
 }
 .keys {
   display: grid;
-  grid-template-columns: 90px 1fr 1fr;
-  gap: 6px 10px;
+  grid-template-columns: 130px 1fr 1fr;
+  gap: 4px 10px;
   align-items: center;
   text-align: left;
 }

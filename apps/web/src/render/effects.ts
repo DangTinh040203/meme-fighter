@@ -118,13 +118,13 @@ export function effectsFor(e: GameEvent, pair: readonly [Words, Words], hit: Imp
         ? [
             { kind: 'flash', ...at, frames: 6, shake: 6 },
             { kind: 'ring', ...at, frames: 14, up: 45, scale: 0.4, grow: 2.2 },
-            { kind: 'word', ...at, frames: 40, text: 'THOÁT!' },
+            { kind: 'word', ...at, frames: 40, text: 'NOPE!' },
           ]
         : [];
     case 'guardBreak':
       return [
         { kind: 'flash', ...at, frames: 6, shake: 6, punch: 1 },
-        { kind: 'word', ...at, frames: 50, text: 'VỠ THỦ!' },
+        { kind: 'word', ...at, frames: 50, text: 'GUARD BREAK!' },
       ];
     case 'dash':
       return [{ kind: 'kick', ...at, frames: 14, scale: 1.4, dir: hit.dir }];

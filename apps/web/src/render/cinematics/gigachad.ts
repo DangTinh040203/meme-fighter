@@ -18,10 +18,10 @@ const BEAT = 24,
   H = 360,
   FLOOR = 318;
 const CAPTIONS: readonly (readonly [fan: string, enjoyer: string])[] = [
-  ['đi tập 6 buổi / tuần', 'tạ tự tới nhà xin nâng'],
-  ['gồng để chụp hình', 'máy ảnh tự gồng'],
-  ['bấm nát bàn phím', 'đứng yên cũng trúng'],
-  ['tìm cách thoát combo', 'không biết thoát là gì'],
+  ['goes to the gym', 'the gym comes to him'],
+  ['flexes for the camera', 'the camera flexes for him'],
+  ['mashes every button', 'stands still, still wins'],
+  ['looks for a combo breaker', 'IS the combo'],
 ];
 type Ctx = CanvasRenderingContext2D;
 
@@ -453,7 +453,7 @@ export const gigachadCinematic: MakeCinematic = (scene, start, attacker) => {
       c.globalAlpha = 0.4;
       glass(c, at(414), 178, out(span(stuck, 0, 5)));
       c.globalAlpha = 1;
-      text(c, 'BÚNG NHẸ THÔI MÀ', W / 2, lerp(H + 40, 300, back(span(stuck, 1, 8))), 30, '#ffffff');
+      text(c, 'JUST A LITTLE FLICK', W / 2, lerp(H + 40, 300, back(span(stuck, 1, 8))), 30, '#ffffff');
     }
     c.restore();
     if (t < 3 || (stuck >= 0 && stuck < 2)) {

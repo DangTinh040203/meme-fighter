@@ -257,7 +257,7 @@ export const dogeCinematic: MakeCinematic = (scene, s, attacker) => {
     if (f < 9) shout('3', f, 0, 9, 180, 150, '#ffe27a', 1.6);
     else if (f < 18) shout('2', f, 9, 18, 180, 150, '#ff9a3c', 1.7);
     else if (f < LIFT) shout('1', f, 18, LIFT, 180, 150, '#ff5a3c', 1.8);
-    else shout('PHÓÓÓNG!', f, LIFT, 45, 320, 90, '#ffffff');
+    else shout('LIFTOFF!', f, LIFT, 45, 320, 90, '#ffffff');
     words([['such seatbelt', 6, 28, 480, 120]], f);
   };
   const stonks = (f: number) => {
@@ -363,7 +363,7 @@ export const dogeCinematic: MakeCinematic = (scene, s, attacker) => {
     smoke(LAND, f, 400, surface + 4, 14, 120);
     smoke(PLANT, f, 330, surface + 4, 10, 90);
     if (!panic) {
-      shout('RẦM!', f, LAND, LAND + 14, 470, 130, '#fff04a', 1.1);
+      shout('CRASH!', f, LAND, LAND + 14, 470, 130, '#fff04a', 1.1);
       words(
         [
           ['one small boop', PLANT + 2, CRASH, 170, 150],
@@ -424,7 +424,7 @@ export const dogeCinematic: MakeCinematic = (scene, s, attacker) => {
       [
         ['very gravity', FALL + 2, FALL + 22, 130, 130],
         ['no refund', FALL + 9, BOOM, 520, 120],
-        ['mẹ ơiii', FALL + 15, BOOM, 480, 250],
+        ['MOMMYYY', FALL + 15, BOOM, 480, 250],
       ],
       f,
     );
@@ -477,7 +477,7 @@ export const dogeCinematic: MakeCinematic = (scene, s, attacker) => {
         .setAngle(k * (i % 2 ? 9 : -9));
     });
     words([], f);
-    shout('BÙMMM!!!', f, BOOM, END + 1, 320, 120, '#ffe27a', 1.5);
+    shout('KABOOM!!!', f, BOOM, END + 1, 320, 120, '#ffe27a', 1.5);
   };
 
   return {

@@ -5,7 +5,7 @@ test('bấm phím thật: J J J J, hất tung rồi đánh trên không, lướt
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.goto('/?debug=1');
-  await page.getByRole('button', { name: '2 người 1 máy' }).click();
+  await page.getByRole('button', { name: '2 Players' }).click();
   await page.keyboard.press('KeyJ');
   await page.keyboard.press('Comma');
   await page.waitForFunction(`window.__meme?.match && ${state}.frame > 5`);

@@ -8,7 +8,7 @@ test('mở trang, vào trận, đi được, không có lỗi console', async ({
     if (m.type() === 'error') errors.push(m.text());
   });
   await page.goto('/?debug=1');
-  await page.getByRole('button', { name: '2 người 1 máy' }).click();
+  await page.getByRole('button', { name: '2 Players' }).click();
   await page.keyboard.press('KeyJ');
   await page.keyboard.press('Comma');
   await page.waitForFunction(`window.__meme?.match && ${state}.phase === 'fight'`, null, { timeout: 15_000 });
