@@ -1,12 +1,14 @@
 // node tools/art/stages.mjs: art-input/map-*.png -> ảnh sân nén sẵn cho game (ảnh gốc không nằm trên GitHub nên bước này chạy tay)
-/* global URL, console, Image, document, Buffer */
+/* global URL, console, Image, document, Buffer, process */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
-const root = fileURLToPath(new URL('../../', import.meta.url)), maps = { 'map-1': 'alley', 'map-2': 'gym', 'map-3': 'launchpad' };
+const root = fileURLToPath(new URL('../../', import.meta.url)), maps = { 'map-1': 'alley', 'map-2': 'gym', 'map-3': 'launchpad', 'map-4': 'rink', 'map-5': 'flood', 'map-6': 'fine' };
+const from = process.env.ART_INPUT ?? `${root}art-input`, only = process.argv.slice(2); // tên sân cần làm; không ghi thì làm hết
 const browser = await chromium.launch({ channel: 'chrome' }), page = await browser.newPage();
-for (const [from, to] of Object.entries(maps)) {
-  const src = `${root}art-input/${from}.png`; if (!existsSync(src)) { console.log('chưa có', from); continue; }
+for (const [map, to] of Object.entries(maps)) {
+  if (only.length && !only.includes(to)) continue;
+  const src = `${from}/${map}.png`; if (!existsSync(src)) { console.log('chưa có', map); continue; }
   const data = readFileSync(src).toString('base64');
   for (const [name, w, h, q] of [[to, 1600, 900, 0.86], [`${to}-thumb`, 320, 180, 0.8]]) {
     const out = await page.evaluate(async ({ data, w, h, q }) => {

@@ -19,7 +19,7 @@ const fresh = () => createMatch('doge', 'gigachad');
 test('có đủ file cho mọi bài nhạc và mọi câu hô, không thừa file nào', () => {
   const have = readdirSync(new URL('../src/sounds/', import.meta.url)).sort();
   expect(have).toEqual([...TRACKS.map((t) => `music-${t}.mp3`), ...VOICES.map((v) => `voice-${v}.mp3`)].sort());
-  for (const s of stages) expect(TRACKS as readonly string[]).toContain(s.id);
+  for (const s of stages) expect(TRACKS as readonly string[]).toContain(s.music ?? s.id);
 });
 test('tiếng tổng hợp: kêu được, không vỡ tiếng, tắt hẳn ở cuối, lần nào cũng giống nhau', () => {
   for (const name of SFX) {

@@ -169,7 +169,7 @@ class Sound {
   }
   hear(e: GameEvent, s: Readonly<GameState>, strength: 1 | 2 | 3): void {
     if (s.frame - e.frame > 6) return; // vừa tua nhanh: chuyện cũ thì thôi
-    for (const c of cuesFor(e, strength)) this.play(c.sfx, c.gain, c.rate);
+    for (const c of cuesFor(e, strength, s.rules.arena)) this.play(c.sfx, c.gain, c.rate);
     const f = s.fighters[e.fighter],
       shout = shoutFor(e, f.char, f.form);
     if (shout) void this.say(shout, true);

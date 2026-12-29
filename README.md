@@ -48,6 +48,19 @@ Cách bấm theo kiểu Bleach vs Naruto.
 | W + I | ăn vặt, hồi 150 máu | đau hơn 20%, hút máu 6 giây | tàng hình 4 giây | Moon Spin: hai con mèo ném cả mặt trăng xuống |
 | J + K | Swole Doge: to, chậm, rung sàn; sóng BONK, húc tàu hoả, đạp từ trên trời | không có | Day Job: ba bản vẽ, thước dây, két bập liền | OIIA Overdrive: mèo vàng, W + U chớp ra sau lưng ba lần |
 
+## Sân đấu
+
+Đánh với máy và 2 người thì mỗi sân có luật riêng; luyện tập là sân phẳng. Thứ của sân đỡ được bằng S, không bao giờ là đòn kết liễu.
+
+| Sân | Luật |
+|---|---|
+| Iced Tea Alley | xe giao hàng chạy ngang, có báo trước: đỡ hoặc nhảy qua |
+| Okayest Gym | sàn là băng chuyền, chạy một lúc, nghỉ, rồi đổi chiều |
+| To The Moon | trọng lực thấp, nhảy bổng |
+| Brain Freeze Mart | sàn băng trơn, còn đà trượt |
+| Soggy Street | lội nước, chạy và lướt chậm |
+| Totally Fine | phòng cháy: máu rỉ dần (không xuống dưới 60), cột lửa phụt hai bên |
+
 ## Kiểm tra
 
 ```bash

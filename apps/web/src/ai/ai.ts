@@ -9,11 +9,14 @@ import {
   PX,
   STAGE_LEFT,
   STAGE_RIGHT,
+  arenaOf,
   costOf,
   restOf,
   defFor,
   defOf,
   findBehavior,
+  hazardsAt,
+  hurtRect,
   isActionable,
   landedAll,
   runOf,
@@ -67,6 +70,9 @@ const REPEAT = 3; // không mở màn quá 3 lần liền bằng cùng một đ�
 const BLAST = 72 * PX; // Doge giả nổ tới chừng này kể từ tâm nó tới tâm đối thủ
 const HAZARD = 50 * PX; // tâm mình vào gần hơn chừng này là chạm phải Doge giả hoặc két
 const BLINK = 20; // từ lúc bấm hiện ra sau lưng tới lúc đòn thứ hai chạm
+/** % số lần máy để ý lời báo trước của sân và tránh */
+const DODGE: Record<AiLevel, number> = { easy: 35, normal: 75, hard: 98 };
+const GUARD_EARLY = 45; // thứ của sân còn chừng này khung thì thôi ra đòn mới, giữ sẵn thế đỡ (đòn dài nhất cũng cỡ đó)
 const HELPLESS: readonly string[] = ['hitstun', 'blockstun', 'dizzy', 'falling', 'knockdown', 'grabbed', 'ko'];
 
 /** Đang ở đúng bước này của combo mẫu. Áp sát xong rồi bấm J thì ra dashJ hoặc j1 tuỳ khoảng cách, coi như một. */
@@ -164,6 +170,53 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
     }
     if (seen.action === 'prejump' && before?.action !== 'prejump') antiAirNow = chance(p.antiAir);
     before = seen;
+  }
+
+  let spotted = -1,
+    heeds = false; // lần báo trước nào đã tung, và có tránh không
+  /** Sân có thứ gây đòn (xe, lửa): đỡ hoặc bước ra khi sắp tới, và không đi vào lửa. Lịch của sân ai cũng thấy, nhưng vẫn phải đủ giờ phản ứng. */
+  function heed(s: Readonly<GameState>, keys: InputFrame): InputFrame {
+    const h = arenaOf(s).hazard,
+      self = s.fighters[me];
+    if (!h) return keys;
+    const body = hurtRect(self);
+    let out = keys;
+    for (const spot of hazardsAt(s)) {
+      if (spot.age < p.delay || s.arenaStruck[me] === spot.n) continue;
+      const id = s.round * 1000 + spot.n;
+      if (id !== spotted) {
+        spotted = id;
+        heeds = chance(DODGE[o.level]);
+      }
+      if (!heeds || keys & Btn.BURST) continue;
+      const left = spot.x - h.half,
+        right = spot.x + h.half,
+        soon = spot.live ? 0 : h.warn - spot.age;
+      const guard = (spot.x > self.x ? Btn.RIGHT : Btn.LEFT) | Btn.DOWN;
+      if (spot.kind === 'bike') {
+        const ahead = spot.dir === 1 ? body.left - right : left - body.right,
+          passed = spot.dir === 1 ? left > body.right : right < body.left;
+        const eta = soon + Math.max(0, Math.trunc((ahead * h.life) / (STAGE_RIGHT + STAGE_LEFT + 18_000)));
+        if (!passed && eta <= GUARD_EARLY) return guard;
+        continue;
+      }
+      const inside = body.right > left && body.left < right;
+      const away = self.x >= spot.x ? Btn.RIGHT : Btn.LEFT;
+      if (inside) {
+        const need = away === Btn.RIGHT ? right - body.left : body.right - left,
+          pace = Math.trunc((runOf(self) * (arenaOf(s).speed ?? 100)) / 100);
+        // kịp thì bước ra, không kịp thì đỡ
+        if (ready(self) && self.y === 0 && need / pace + 8 < soon) return away;
+        if (soon <= GUARD_EARLY) return guard;
+        if (ready(self)) out = away;
+        continue;
+      }
+      // đứng ngoài: đừng đi, lướt hay nhảy về phía lửa
+      const towards = self.x >= spot.x ? Btn.LEFT : Btn.RIGHT,
+        gap = towards === Btn.RIGHT ? left - body.right : body.left - right;
+      if ((out & towards && gap < 4000) || (out & Btn.DASH && gap < 12_000)) out = 0;
+    }
+    return out;
   }
 
   function decide(s: Readonly<GameState>, seen: Seen, dt: number): InputFrame {
@@ -290,7 +343,7 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
       (seen.action === 'hitstun' && here.y > 0) ||
       (seen.action === 'knockdown' && theirFrame < KNOCKDOWN_FRAMES - 6);
     const teleports = !!findBehavior(mine.moves.forwardS, 'teleport'),
-      run = runOf(self);
+      run = Math.trunc((runOf(self) * (arenaOf(s).speed ?? 100)) / 100); // lội nước thì chậm
     /** Đối thủ tàng hình: chỉ biết chỗ thấy họ lần cuối, nên đoán là họ đang tới, thủ, nhảy, hay vung bừa. */
     const grope = (): InputFrame => {
       if (s.frame < guessUntil) return guess;
@@ -420,8 +473,9 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
       });
     let incoming = false;
     for (const q of flights) {
-      const shot = findBehavior(their.moves[q.move], 'projectile')!,
-        flown = Math.max(0, q.flown) * shot.speed;
+      const shot = findBehavior(their.moves[q.move], 'projectile');
+      if (!shot) continue; // đối thủ vừa đổi dạng: viên đạn cũ không còn trong bộ đòn đang dùng
+      const flown = Math.max(0, q.flown) * shot.speed;
       const distance = (self.x - q.x) * q.dir - flown - (shot.box.x + shot.box.w) * PX - (mine.stand.w * PX) / 2;
       const arrives = Math.trunc(distance / shot.speed) + Math.max(0, -q.flown);
       if (arrives < -8 || distance > q.left - flown) continue;
@@ -594,7 +648,7 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
       }
       lastPhase = s.phase;
       lastFrame = s.frame;
-      lastOut = s.phase === 'fight' ? decide(s, seen, dt) : 0;
+      lastOut = s.phase === 'fight' ? heed(s, decide(s, seen, dt)) : 0;
       return lastOut;
     },
     dispose() {},

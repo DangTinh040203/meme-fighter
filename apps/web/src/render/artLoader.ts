@@ -1,6 +1,8 @@
 /** Tải hình cho trận. Ảnh lớn được giải nén ở luồng nền (createImageBitmap), nên vào trận không bị khựng. */
 import Phaser from 'phaser';
 import type { CharacterId } from '@meme/sim';
+import arenaSheet from '../art/fx/arena.json' with { type: 'json' };
+import arenaSprites from '../art/fx/arena.webp';
 import fxSheet from '../art/fx/sheet.json' with { type: 'json' };
 import fxSprites from '../art/fx/sprites.webp';
 import moreSheet from '../art/fx/more.json' with { type: 'json' };
@@ -53,6 +55,7 @@ export function artFor(chars: readonly [CharacterId, CharacterId], stage: Stage)
     { key: 'fx', url: fxSprites, sheet: fxSheet },
     { key: 'fx-super', url: superSprites, sheet: superSheet },
     { key: 'fx-more', url: moreSprites, sheet: moreSheet },
+    { key: 'fx-arena', url: arenaSprites, sheet: arenaSheet },
   );
   return [...new Map(all.map((a) => [a.key, a])).values()];
 }

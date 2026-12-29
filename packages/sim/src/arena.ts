@@ -36,7 +36,7 @@ export const ARENAS = {
   alley: { hazard: { kind: 'bike', first: 480, every: 840, warn: 75, life: 90, damage: 60, half: 3000, high: 4200 } },
   gym: { belt: { push: 75, every: 420, rest: 90 } },
   launchpad: { gravity: 68 },
-  rink: { grip: 14 },
+  rink: { grip: 18 },
   flood: { speed: 66 },
   fine: { drain: { every: 40, floor: 60 }, hazard: { kind: 'fire', first: 360, every: 420, warn: 60, life: 40, damage: 70, half: 1700, high: 15000 } },
 } as const satisfies Record<string, Arena>;
