@@ -1,6 +1,7 @@
 import { characterIds } from '@meme/sim';
 import type { CharacterId } from '@meme/sim';
 import { createAi } from '../ai/ai.ts';
+import { sound } from '../audio/sound.ts';
 import type { AiLevel } from '../ai/params.ts';
 import { AnySource, GamepadSource, padsForVersus } from '../input/gamepad.ts';
 import { KeyboardSource } from '../input/keyboard.ts';
@@ -28,6 +29,7 @@ export const sideNames = (mode: Mode): readonly [string, string] =>
 let last: SelectStart = { cursor: [0, 1], stage: 0, level: 'easy' };
 export const home = (app: App): void => app.go(titleScreen(app));
 export function choose(app: App, mode: Mode): void {
+  void sound.say('ready', true);
   app.go(
     selectScreen(app, {
       mode,

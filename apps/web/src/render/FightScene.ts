@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { sound } from '../audio/sound.ts';
 import { characters, hitRect, hurtRect, projectileRect } from '@meme/sim';
 import { skins } from '../characters/skins.ts';
 import { FixedTicker } from '../loop/fixedTicker.ts';
@@ -105,7 +106,11 @@ export class FightScene extends Phaser.Scene {
       if (!e.repeat) this.showBoxes = !this.showBoxes;
     };
     window.addEventListener('keydown', onKey);
-    this.events.once('shutdown', () => window.removeEventListener('keydown', onKey));
+    sound.begin(this.#match.state, this.#stage.id);
+    this.events.once('shutdown', () => {
+      window.removeEventListener('keydown', onKey);
+      sound.music('menu');
+    });
   }
   override update(time: number): void {
     this.#ticker.pump(time, () => {
@@ -136,6 +141,7 @@ export class FightScene extends Phaser.Scene {
       const at = onVictim ? s.fighters[e.fighter === 0 ? 1 : 0] : e;
       if (e.type === 'land') this.#landed[e.fighter] = e.frame;
       const impact = onVictim ? impactOf(s, e) : { strength: 1 as const, dir: s.fighters[e.fighter].facing, up: 45, angle: 0 };
+      sound.hear(e, s, impact.strength);
       for (const x of effectsFor(e, pair, impact)) {
         if (s.frame - e.frame >= x.frames) continue; // vừa nhảy cóc nhiều khung: chuyện đã qua thì thôi
         const gap = x.kind === 'word' ? 24 : x.kind === 'ring' ? 8 : 0; // đòn nhiều nhịp thì đừng chồng chữ và vòng sóng
@@ -146,6 +152,7 @@ export class FightScene extends Phaser.Scene {
         if (x.punch) this.#blow = { at: e.frame, x: at.x / 100, y: VIEW.floorY - at.y / 100 - 45, power: x.punch };
       }
     }
+    sound.watch(s, this.#stage.id);
     const shot = shotAt(s.frame, s.cinematic ? null : this.#blow);
     this.cameras.main.setZoom(VIEW.zoom * shot.zoom).centerOn(shot.x, shot.y);
     this.#views.forEach((v, i) => v.update(s, s.frame - this.#landed[i as 0 | 1], this.#slip(i as 0 | 1)));
