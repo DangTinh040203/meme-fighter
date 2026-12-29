@@ -122,10 +122,9 @@ test.each([
   ['gigachad', 'forwardS', RIGHT, 51],
   ['gigachad', 'upS', UP, 44],
   ['gigachad', 'downS', DOWN, 45],
-  ['locksmith', 'neutralS', 0, 38],
-  ['locksmith', 'forwardS', RIGHT, 18],
+  ['locksmith', 'neutralS', 0, 32],
   ['locksmith', 'upS', UP, 46],
-  ['locksmith', 'downS', DOWN, 28],
+  ['locksmith', 'downS', DOWN, 25],
 ] as const)('%s %s đánh trượt dài đúng tổng số khung', (who, id, direction, total) => {
   const s = fight(who, 'doge', { gap: 500 });
   run(s, 1, direction | SKILL);

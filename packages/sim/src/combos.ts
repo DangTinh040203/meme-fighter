@@ -1,4 +1,5 @@
 import { isActionable, landedAll } from './actions.ts';
+import { findBehavior } from './behaviors/find.ts';
 import { dogeCombos } from './combos/doge.ts';
 import { gigachadCombos } from './combos/gigachad.ts';
 import { locksmithCombos } from './combos/locksmith.ts';
@@ -77,6 +78,7 @@ export function stepReady(s: Readonly<GameState>, i: PlayerIndex, prev: ComboSte
   const m = moveOf(f);
   if (m?.frees && f.move === prev && f.contact === 'hit' && (next === 'launch' || next === 'jump')) return landedAll(f, m);
   if (m?.freeInAir && f.contact === 'hit') return false; // bay theo đối thủ: hết động tác mới đánh tiếp trên không
+  if (f.y > 0 && next !== 'airUlt' && next !== 'jump' && findBehavior(m, 'landing')) return false; // còn đang rơi: chạm đất rồi mới nối đòn mặt đất, bấm sớm quá thì nút bị quên
   const link = defOf(f).moves[prev].kind !== 'light' && prev !== 'dashJ' && isNormal(next); // đòn nặng không huỷ sang đòn thường: chờ hết động tác
   if (link || !m) return free || (f.y > 0 && f.action === 'jump');
   return f.move === prev && f.contact === 'hit' && landedAll(f, m);

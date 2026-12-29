@@ -96,7 +96,9 @@ export function startMove(s: GameState, i: PlayerIndex, id: MoveId): void {
   const m = defOf(f).moves[id];
   const o = s.fighters[otherPlayer(i)];
   // giữ hướng nào thì đánh hướng đó, không giữ thì tự quay về phía đối thủ
-  f.facing = sideOf(f) || (o.x === f.x || !sees(s, i) ? f.facing : o.x > f.x ? 1 : -1);
+  // đòn thứ hai (giữ U) thì luôn quay về phía họ: D + U vừa đưa mình ra sau lưng, hướng đang giữ đã thành hướng quay đi
+  const held = id === 'extra' || id === 'extra2' ? 0 : sideOf(f);
+  f.facing = held || (o.x === f.x || !sees(s, i) ? f.facing : o.x > f.x ? 1 : -1);
   f.ambush = f.stealth > 0 && strikes(m);
   if (f.ambush) reveal(s, i);
   f.stamina -= m.stamina ?? 0;
