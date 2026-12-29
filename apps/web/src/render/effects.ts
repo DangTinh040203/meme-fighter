@@ -6,7 +6,11 @@ const css = (c: number): string => `#${c.toString(16).padStart(6, '0')}`;
 interface Words {
   hitWords: readonly string[];
   moveWords?: Partial<Record<MoveId, string>>;
+  /** chiêu nào trúng thì nổ gió xoáy thay cho tia lửa cam */
+  sparks?: Partial<Record<MoveId, Spark>>;
 }
+export type Spark = 'wind' | 'goldWind';
+const SPARK_TINT: Readonly<Record<Spark, number>> = { wind: 0x7fdcff, goldWind: 0xffd860 };
 const seq = (name: string, n: number) => Array.from({ length: n }, (_, i) => `${name}${i + 1}`);
 /** Các hình lần lượt của mỗi loại hiệu ứng, chia đều cho cả đoạn. */
 export const SPRITES = {
@@ -25,6 +29,12 @@ export const SPRITES = {
   boom: seq('boom', 6),
   kaboom: ['dogeKaboom'],
   spit: seq('trapSpit', 3),
+  /** quả cầu gió nổ trên người, gốc ở giữa hình */
+  wind: seq('windHit', 6),
+  goldWind: seq('goldWindHit', 6),
+  /** nhịp giữa: chỉ sợi gió và tia văng ra, không thêm quả cầu nào nữa */
+  windChip: seq('windHit', 6).slice(3),
+  goldWindChip: seq('goldWindHit', 6).slice(3),
   aura: seq('aura', 6),
   ground: seq('ground', 6),
 } as const;
@@ -106,7 +116,28 @@ function allEffects(e: GameEvent, pair: readonly [Words, Words], hit: Impact): E
   switch (e.type) {
     case 'hit': {
       const w = pair[e.fighter].hitWords;
-      const n = hit.strength;
+      const n = hit.strength,
+        spark = e.move ? pair[e.fighter].sparks?.[e.move] : undefined;
+      const word: EffectSpec[] =
+        BIG.includes(e.move) && !hit.midway && !hit.prop ? [{ kind: 'word', ...at, frames: 40, text: own ?? w[e.frame % w.length]! }] : [];
+      if (spark) {
+        const last = n === 3 && !hit.midway;
+        return [
+          {
+            kind: last ? spark : `${spark}Chip`,
+            ...blow,
+            angle: (e.frame * 47) % 360,
+            frames: last ? 26 : 12,
+            shake: last ? 5 : 0,
+            side: hit.dir * 10,
+            scale: last ? 0.8 : 0.45,
+            grow: last ? 1.5 : 0.95,
+            punch: last ? 0.7 : 0,
+          },
+          { kind: 'streak', ...blow, frames: 8 + n * 2, scale: 0.3 + 0.15 * n, grow: 0.5 + 0.2 * n, tint: SPARK_TINT[spark] },
+          ...word,
+        ];
+      }
       return [
         // mỗi cú một góc khác nhau cho đỡ lặp, nhưng luôn tính từ số khung nên tua lại vẫn y hệt
         {
@@ -122,7 +153,7 @@ function allEffects(e: GameEvent, pair: readonly [Words, Words], hit: Impact): E
         ...(n > 1 ? [{ kind: 'chip' as const, ...blow, frames: 10 + n * 2, scale: 0.8 + 0.2 * n }] : []),
         ...(n > 2 ? [{ kind: 'ring' as const, ...blow, angle: 0, frames: 12, scale: 0.35, grow: 1.15 }] : []),
         // chữ chỉ dành cho cú chốt của tuyệt chiêu, đòn thường và chiêu thì để hình nói
-        ...(BIG.includes(e.move) && !hit.midway && !hit.prop ? [{ kind: 'word' as const, ...at, frames: 40, text: own ?? w[e.frame % w.length]! }] : []),
+        ...word,
       ];
     }
     case 'block':

@@ -16,8 +16,8 @@ test('intro dài 150 khung, bỏ qua nút bấm, rồi phát sự kiện fight',
   run(s, INTRO_FRAMES - 1, Btn.ATTACK);
   expect(s.phase).toBe('intro');
   expect(run(s, 1, Btn.ATTACK).map((e) => e.type)).toEqual(['fight']);
-  run(s, 5, Btn.ATTACK); // giữ nút từ trước thì không tính là vừa bấm
-  expect([s.phase, s.fighters[0].move, s.timer]).toEqual(['fight', null, 5935]);
+  run(s, 1, Btn.ATTACK); // giữ nút từ trước cũng tính là đánh, ra đòn ngay khung đầu
+  expect([s.phase, s.fighters[0].move, s.timer]).toEqual(['fight', 'j1', 5939]);
 });
 
 test('bản sao giống hệt và không dùng chung object nào', () => {

@@ -21,6 +21,7 @@ function extend(from: GameState, prev: ComboStep | undefined, next: ComboStep): 
   const { keys, sided } = stepKeys(next),
     before = v.comboMoves;
   const flying = a.action === 'jump';
+  if ((next === 'rush' || next === 'dash') && a.action === 'dash') return null; // đang lướt rồi, bấm nữa không thêm được gì
   let started = false;
   for (let i = 0; i < 110; i++) {
     step(s, i ? 0 : keys | (sided ? (v.x > a.x ? RIGHT : LEFT) : 0), prev ? guard(s) : 0);

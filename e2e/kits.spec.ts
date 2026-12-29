@@ -175,7 +175,7 @@ test('Spin Cat bấm phím thật: kẹp sandwich, phân thân móc, hiện trê
   await g.calm();
   await g.place(90, 1200);
   await g.chord('KeyS', 'KeyI');
-  await g.until(`me.move === 'super' && me.actionFrame > 40`);
+  await g.until('s.cinematic && s.cinematic.frame > 215');
   await g.photo('cat-super');
   await g.calm();
   await g.place(300, 1200);
@@ -186,5 +186,29 @@ test('Spin Cat bấm phím thật: kẹp sandwich, phân thân móc, hiện trê
   await g.chord('KeyW', 'KeyU');
   await g.until('me.x > foe.x');
   await g.photo('cat-gold');
+  expect(g.errors).toEqual([]);
+});
+
+test('giữ phím cũng là dùng chiêu, D D là lướt', async ({ page }) => {
+  const g = await enter(page, 3);
+  await g.place(60);
+  await page.keyboard.down('KeyJ'); // giữ J: chuỗi đánh thường tự chạy tới đòn cuối
+  await g.until(`me.move === 'j4'`);
+  await page.keyboard.up('KeyJ');
+  await g.calm();
+  await g.place(60);
+  await page.keyboard.down('KeyW');
+  await page.keyboard.down('KeyU'); // giữ W + U: phần hai tự ra
+  await g.until(`me.move === 'extra2'`);
+  await page.keyboard.up('KeyU');
+  await page.keyboard.up('KeyW');
+  await g.calm();
+  await g.place(300);
+  const dashed = g.until(`me.action === 'dash'`);
+  await page.keyboard.press('KeyD', { delay: 40 });
+  await page.waitForTimeout(50);
+  await page.keyboard.press('KeyD', { delay: 40 });
+  await dashed;
+  expect(await page.evaluate(`${state}.fighters[0].stamina`)).toBeLessThan(1000);
   expect(g.errors).toEqual([]);
 });

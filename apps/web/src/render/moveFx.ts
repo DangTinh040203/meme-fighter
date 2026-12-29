@@ -31,6 +31,10 @@ export interface MoveFx {
   /** `y` tính từ mặt sàn chứ không từ bàn chân: người ra đòn đang bay mà hiệu ứng nổ dưới đất */
   ground?: boolean;
   fade?: boolean;
+  /** cộng ánh sáng vào nền thay vì che nền: quầng sáng, chớp */
+  glow?: boolean;
+  /** độ đậm, 1 nếu bỏ trống */
+  alpha?: number;
   /** rung màn hình lúc bắt đầu, cùng thang với effects.ts */
   shake?: number;
   /** kêu lúc bắt đầu, kể cả khi đánh hụt */

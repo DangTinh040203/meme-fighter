@@ -10,6 +10,7 @@ import {
   STAGE_LEFT,
   STAGE_RIGHT,
   costOf,
+  restOf,
   defFor,
   defOf,
   findBehavior,
@@ -203,7 +204,7 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
     const thrifty = saving && !inForm && self.hp * 100 > mine.maxHp * 30;
     const usable = (id: MoveId): boolean => {
       const m = mine.moves[id];
-      if (self.meter < costOf(id) || self.stamina < (m.stamina ?? 0)) return false;
+      if (self.meter < costOf(id) || self.stamina < (m.stamina ?? 0) || restOf(s, self, id)) return false;
       if ((id === 'ult' || id === 'airUlt') && (!ultNow || thrifty)) return false;
       if ((id === 'super' || (id === 'support' && self.hp * 2 > mine.maxHp)) && thrifty) return false;
       if (id === 'extra') return chasing || (self.move !== null && stepReady(s, me, self.move, 'extra'));
@@ -339,7 +340,8 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
         self.action === 'jump'
           ? busy
           : caught && p.combo > 1 && self.move === 'airJ2' && self.contact === 'hit' && landedAll(self, mine.moves.airJ2);
-      if (linked && !self.airUltUsed && usable('airUlt') && contactFrame(mine, 'airUlt', their, foeAt, self.y) > 0) {
+      const above = here.y - self.y > 30 * PX; // họ bay cao hơn hẳn thì đòn bổ xuống sẽ hụt
+      if (linked && !above && !self.airUltUsed && usable('airUlt') && contactFrame(mine, 'airUlt', their, foeAt, self.y) > 0) {
         ultNow = chance(50);
         return press('airUlt');
       }

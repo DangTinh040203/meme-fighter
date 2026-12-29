@@ -20,6 +20,11 @@ import catPortraitP2 from '../art/oiia/portrait-p2.webp';
 import catPortrait from '../art/oiia/portrait.webp';
 import catSpritesP2 from '../art/oiia/sprites-p2.webp';
 import catSprites from '../art/oiia/sprites.webp';
+import catBoom from '../art/scenes/catboom.webp';
+import catCrater from '../art/scenes/catcrater.webp';
+import catEyes from '../art/scenes/cateyes.webp';
+import catOrbit from '../art/scenes/catorbit.webp';
+import catStorm from '../art/scenes/catstorm.webp';
 import crater from '../art/scenes/crater.webp';
 import gym from '../art/scenes/gym.webp';
 import moon from '../art/scenes/moon.webp';
@@ -36,7 +41,9 @@ import { dogeScene } from '../render/cinematics/doge.ts';
 import { gigachadScene } from '../render/cinematics/gigachad.ts';
 import { play } from '../render/cinematics/player.ts';
 import { locksmithScene } from '../render/cinematics/locksmith.ts';
+import { oiiaScene } from '../render/cinematics/oiia.ts';
 import type { MakeCinematic } from '../render/cinematics/types.ts';
+import type { Spark } from '../render/effects.ts';
 import type { MoveFxTable } from '../render/moveFx.ts';
 import type { MovePaintTable } from '../render/movePaint.ts';
 import { dogeFx, swoleFx } from './dogeFx.ts';
@@ -52,6 +59,8 @@ export interface Skin {
   color: number;
   hitWords: readonly string[];
   moveWords?: Partial<Record<MoveId, string>>;
+  /** chiêu trúng thì nổ gió xoáy thay cho tia lửa cam */
+  sparks?: Partial<Record<MoveId, Spark>>;
   winQuote: string;
   art: CharacterArt;
   fx: MoveFxTable;
@@ -72,6 +81,7 @@ export interface FormSkin {
   fx?: Partial<MoveFxTable>;
   /** chữ bay riêng của dạng này, đè lên chữ thường; chuỗi rỗng = không có chữ */
   moveWords?: Partial<Record<MoveId, string>>;
+  sparks?: Partial<Record<MoveId, Spark>>;
   scale?: number;
   /** màu hào quang quanh người */
   aura: number;
@@ -190,10 +200,18 @@ export const skins: Record<CharacterId, Skin> = {
       super: 'EVERY CAT EVER!!!',
       transform: 'OVERDRIVE!!!',
     },
+    sparks: { upS: 'wind', extra2: 'wind', support: 'wind', ult: 'wind', super: 'wind' },
     winQuote: 'o i i a i o i i i a i.',
     art: catArt,
     fx: oiiaFx,
-    scenery: {},
+    cinematic: play(oiiaScene),
+    scenery: {
+      'scene-catstorm': catStorm,
+      'scene-catorbit': catOrbit,
+      'scene-cateyes': catEyes,
+      'scene-catboom': catBoom,
+      'scene-catcrater': catCrater,
+    },
     looks: [
       { color: 0xe0483f, sprites: catSprites, portrait: catPortrait },
       { color: 0x2f7be8, sprites: catSpritesP2, portrait: catPortraitP2 },
@@ -202,6 +220,16 @@ export const skins: Record<CharacterId, Skin> = {
       ...formArt('oiia'),
       fx: goldenFx,
       aura: 0xffd23c,
+      sparks: {
+        neutralS: 'goldWind',
+        upS: 'goldWind',
+        extra: 'goldWind',
+        extra2: 'goldWind',
+        airS: 'goldWind',
+        support: 'goldWind',
+        ult: 'goldWind',
+        super: 'goldWind',
+      },
       moveWords: {
         neutralS: 'GOLDEN SPIN!',
         upS: 'BEHIND YOU!',

@@ -15,6 +15,12 @@ export const FX_ART = {
   speed: frames('speed'),
   explosion: frames('smash'),
   exhaust: frames('flame'),
+  // gió xoáy của Spin Cat
+  orb: frames('orb'),
+  gather: frames('gather'),
+  gust: frames('windHit'),
+  /** ba hình khí xoáy đều nhau, lặp mãi được */
+  swirl: ['gather2', 'gather3', 'gather4'],
   // hiệu ứng khổng lồ
   nuke: frames('nuke'),
   launch: frames('launch'),

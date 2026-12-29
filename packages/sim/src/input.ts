@@ -1,4 +1,14 @@
-import { BUFFER_FRAMES, CHORD_FRAMES, GUARD_BUFFER_FRAMES, LENIENCY_FRAMES, METER_BAR, METER_MAX } from './constants.ts';
+import {
+  BUFFER_FRAMES,
+  CHORD_FRAMES,
+  DASH_COST,
+  GUARD_BUFFER_FRAMES,
+  HOLD_BUFFER_FRAMES,
+  HOLD_FRAMES,
+  LENIENCY_FRAMES,
+  METER_BAR,
+  SUPER_COST,
+} from './constants.ts';
 import { findBehavior } from './behaviors/find.ts';
 import { forms } from './characters/index.ts';
 import { defFor, defOf, moveOf, otherPlayer } from './state.ts';
@@ -30,34 +40,78 @@ export function readInput(s: GameState, i: PlayerIndex, raw: InputFrame): void {
   f.input = inp;
   f.ageJ = pressed & Btn.ATTACK ? 0 : Math.min(99, f.ageJ + 1);
   f.ageK = pressed & Btn.JUMP ? 0 : Math.min(99, f.ageK + 1);
+  f.heldJ = inp & Btn.ATTACK ? Math.min(99, f.heldJ + 1) : 0;
+  f.heldU = inp & Btn.SKILL ? Math.min(99, f.heldU + 1) : 0;
   if (s.phase !== 'fight') {
     f.bufButton = 0;
     return;
   }
   const b = PRIORITY.find((x) => pressed & x);
-  if (b === undefined) return;
+  if (b === undefined) {
+    keepHeld(s, i);
+    return;
+  }
+  f.bufHeld = false;
   // K rồi I, hay K và I cùng lúc: nút I đó thuộc về cú nhảy, không bao giờ thành tuyệt chiêu mặt đất
   f.bufJump = b === Btn.SUPER && ((pressed & Btn.JUMP) !== 0 || f.bufButton === Btn.JUMP);
   f.bufButton = b;
   f.bufDir = directionOf(inp);
   f.bufAge = 0;
 }
+/** Giữ J hay U = bấm liên tục, theo hướng đang giữ. Giữ cả hai thì nút bấm sau được trước, trừ khi chiêu đó chưa ra được. */
+function keepHeld(s: GameState, i: PlayerIndex): void {
+  const f = s.fighters[i];
+  const dir = directionOf(f.input);
+  if (f.bufButton && !f.bufHeld) {
+    if (f.bufAge > BUFFER_FRAMES) f.bufDir = dir; // giữ sẵn lâu rồi thì tính hướng lúc này
+    return;
+  }
+  const j = f.heldJ >= HOLD_FRAMES;
+  let u = f.heldU >= HOLD_FRAMES;
+  if (u && j) {
+    const id = wantsFollowUp(f, dir) ? followUpMove(f) : f.y > 0 ? 'airS' : skillOf(f, dir);
+    u = f.heldU <= f.heldJ && id !== null && canStart(s, i, id);
+  }
+  f.bufButton = u ? Btn.SKILL : j ? Btn.ATTACK : 0;
+  f.bufHeld = f.bufButton !== 0;
+  if (!f.bufHeld) return;
+  f.bufDir = dir;
+  f.bufAge = 0;
+  f.bufJump = false;
+}
+/** Đang ra đòn mà bấm K, L hay I rồi giữ luôn: nhớ tới lúc nối được. */
+function keeps(f: FighterState): boolean {
+  if (f.action !== 'move' || !(f.input & f.bufButton)) return false;
+  if (f.bufButton === Btn.JUMP) return true;
+  return f.bufButton === Btn.DASH ? f.stamina >= DASH_COST : f.bufButton === Btn.SUPER && f.meter >= METER_BAR;
+}
 export function ageBuffers(s: GameState): void {
   for (const f of s.fighters)
     if (f.bufButton) {
       f.bufAge++;
-      if (f.bufAge > (f.action === 'blockstun' ? GUARD_BUFFER_FRAMES : BUFFER_FRAMES)) f.bufButton = 0;
+      if (f.bufAge > (f.action === 'blockstun' ? GUARD_BUFFER_FRAMES : keeps(f) ? HOLD_BUFFER_FRAMES : BUFFER_FRAMES)) f.bufButton = 0;
     }
+}
+/** Đòn thường, thoát combo và biến hình thì không phải chờ. */
+const NO_REST: readonly MoveId[] = ['j1', 'j2', 'j3', 'j4', 'j5', 'dashJ', 'airJ', 'airJ2', 'burst', 'transform'];
+const restKey = (f: FighterState, id: MoveId): MoveId => defOf(f).sameAs?.[id] ?? id;
+/** Còn bao nhiêu khung nữa mới ra lại được chiêu này; 0 = ra được. */
+export const restOf = (s: Readonly<Pick<GameState, 'arenaClock'>>, f: Readonly<FighterState>, id: MoveId): number =>
+  Math.max(0, (f.readyAt[restKey(f, id)] ?? 0) - s.arenaClock);
+/** Chiêu này phải nghỉ tới khung `until`; 0 = coi như chưa ra. */
+export function restUntil(f: FighterState, id: MoveId, until: number): void {
+  if (!NO_REST.includes(id)) f.readyAt = { ...f.readyAt, [restKey(f, id)]: until };
 }
 /** Nộ phải trả cho một chiêu. */
 export const costOf = (id: MoveId): number =>
-  id === 'super' || id === 'transform' ? METER_MAX : id === 'ult' || id === 'airUlt' || id === 'support' ? METER_BAR : 0;
+  id === 'super' || id === 'transform' ? SUPER_COST : id === 'ult' || id === 'airUlt' || id === 'support' ? METER_BAR : 0;
 export function canStart(s: GameState, i: PlayerIndex, id: MoveId): boolean {
   const f = s.fighters[i];
   const m = defOf(f).moves[id];
   if (id === 'transform' && (f.form || !forms[f.char])) return false;
   if (f.meter < costOf(id) || f.stamina < (m.stamina ?? 0)) return false;
   if (f.sealed && SKILLS.includes(id)) return false;
+  if (restOf(s, f, id)) return false;
   if (!findBehavior(m, 'projectile')) return true;
   // đạn còn bay thì chưa ném tiếp được; `blocksSkill: false` chỉ cấm ném lại chính chiêu đó
   return !s.projectiles.some((p) => p.owner === i && (p.move === id || findBehavior(defFor(f.char, p.form).moves[p.move], 'projectile')?.blocksSkill !== false));
@@ -112,7 +166,7 @@ export function bufferedMove(s: GameState, i: PlayerIndex): MoveId | null {
   if (id) return id;
   if (f.bufButton === Btn.SUPER) {
     if (f.bufJump) return null; // đang chờ nhảy
-    id = f.bufDir === 3 && f.meter >= METER_MAX ? 'super' : f.bufDir === 2 ? 'support' : 'ult';
+    id = f.bufDir === 3 && f.meter >= SUPER_COST ? 'super' : f.bufDir === 2 ? 'support' : 'ult';
   } else if (f.bufButton === Btn.SKILL) id = skillOf(f, f.bufDir);
   else if (f.bufButton === Btn.ATTACK)
     id =
@@ -122,7 +176,7 @@ export function bufferedMove(s: GameState, i: PlayerIndex): MoveId | null {
           ? 'sweep'
           : f.action === 'dash'
             ? 'dashJ'
-            : f.bufDir === 1 && canThrow(s, i)
+            : f.bufDir === 1 && canThrow(s, i) && !restOf(s, f, 'throwJ')
               ? 'throwJ'
               : 'j1';
   return id && canStart(s, i, id) ? id : null;

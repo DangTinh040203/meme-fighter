@@ -21,7 +21,7 @@ for (const [name, sheet, wide, origin, fix] of big ? huge : more ? swirls : pain
     const X = (i % 3) * cw, Y = Math.trunc(i / 3) * ch; let l = cw, t = ch, r = 0, b = 0; const out = new Uint8Array(cw * ch * 4);
     for (let y = 0; y < ch * (fix?.until ?? 1); y++) for (let x = 0; x < cw; x++) {
       const s = ((Y + y) * width + X + (fix?.flip ? cw - 1 - x : x)) * 4, a = Math.max(pixels[s]!, pixels[s + 1]!, pixels[s + 2]!); if (a < 14) continue; // nền đen: sáng bao nhiêu thì đục bấy nhiêu
-      const o = (y * cw + x) * 4, z = Math.round(Math.min(255, (a - 13) * 1.12) * (fix?.fade ? Math.min(1, Math.min(x, cw - 1 - x) / (cw * 0.12)) : 1)); for (const c of [0, 1, 2]) out[o + c] = Math.min(255, Math.round((pixels[s + c]! * 255) / a)); out[o + 3] = z; if (fix?.gold) out.set(gild(out[o]!, out[o + 1]!, out[o + 2]!), o);
+      const o = (y * cw + x) * 4, z = Math.round(Math.min(255, (a - 13) * 1.12) * (fix?.fade ? Math.min(1, Math.min(x, cw - 1 - x) / (cw * 0.12)) : fix?.round ? Math.max(0, Math.min(1, (0.5 - Math.hypot(x - cw / 2, y - ch / 2) / cw) / 0.09)) : 1)); for (const c of [0, 1, 2]) out[o + c] = Math.min(255, Math.round((pixels[s + c]! * 255) / a)); out[o + 3] = z; if (fix?.deep) { const v = Math.min(1, Math.max(0, 1 - out[o]! / 235) * 2.2); out[o] = Math.round(out[o]! * (1 - 0.62 * v)); out[o + 1] = Math.round(out[o + 1]! * (1 - 0.2 * v)); } if (fix?.gold) out.set(gild(out[o]!, out[o + 1]!, out[o + 2]!), o);
       if (z > 24) { l = Math.min(l, x); r = Math.max(r, x + 1); t = Math.min(t, y); b = Math.max(b, y + 1); }
     }
     return r ? { out, l, t, r, b } : { out, l: 0, t: 0, r: 4, b: 4 };
@@ -57,7 +57,7 @@ for (const i of items) await page.evaluate(({ i, at }) => {
 const webp = await page.evaluate(() => document.querySelector<HTMLCanvasElement>('#sheet')!.toDataURL('image/webp', 0.86).split(',')[1]!);
 if (big) {
   mkdirSync(`${root}apps/web/src/art/scenes`, { recursive: true });
-  for (const name of ['sky', 'space', 'moon', 'gym', 'temple', 'crater']) {
+  for (const name of ['sky', 'space', 'moon', 'gym', 'temple', 'crater', 'catstorm', 'catorbit', 'cateyes', 'catboom', 'catcrater']) {
     const out = await page.evaluate(async (data) => { const i = new Image(); i.src = 'data:image/png;base64,' + data; await i.decode(); const c = document.createElement('canvas'); c.width = 1600; c.height = Math.round((1600 * i.height) / i.width); const x = c.getContext('2d')!; x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, c.width, c.height); return c.toDataURL('image/webp', 0.84).split(',')[1]!; }, readFileSync(`${from}/sc-${name}.png`).toString('base64'));
     writeFileSync(`${root}apps/web/src/art/scenes/${name}.webp`, Buffer.from(out, 'base64')); console.log(name, `${Math.round((out.length * 0.75) / 1024)} KB`);
   }
