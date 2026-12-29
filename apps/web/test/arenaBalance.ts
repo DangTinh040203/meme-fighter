@@ -6,7 +6,7 @@ import type { Tally } from './arenaPlay.ts';
 /**
  * Tỉ lệ thắng của từng nhân vật trên sân so với sân phẳng, máy Khó đấu nhau, cùng hạt giống.
  * Thường chạy 12 hạt giống cho nhanh (sai số chừng ±8). Sân nào lệch gần mức 20 thì chạy nhiều hơn để khỏi đỏ vì may rủi:
- * mặt trăng lệch 13 điểm khi đo với 30 hạt giống, vì mèo giỏi đánh trên không.
+ * mặt trăng lệch tới 14 điểm khi đo với 30 hạt giống.
  */
 export function arenaBalance(arenas: readonly ArenaId[], seeds = 12): void {
   let plain: Tally | undefined;

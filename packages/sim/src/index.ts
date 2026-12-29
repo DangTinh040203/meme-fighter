@@ -4,7 +4,7 @@ export { characters, characterIds, forms } from './characters/index.ts';
 export { createMatch, cloneState, hashState, dashOf, defFor, defOf, moveOf, runOf } from './state.ts';
 export { BUFFS, strikes } from './status.ts';
 export { objectRect } from './behaviors/objects.ts';
-export { isActionable } from './actions.ts';
+export { isActionable, isAirMove } from './actions.ts';
 export { hurtRect, hitRect, pushRect } from './boxes.ts';
 export type { Rect } from './boxes.ts';
 export { findBehavior } from './behaviors/find.ts';

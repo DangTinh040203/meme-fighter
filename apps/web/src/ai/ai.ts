@@ -17,6 +17,7 @@ import {
   findBehavior,
   hazardsAt,
   hurtRect,
+  isAirMove,
   isActionable,
   landedAll,
   runOf,
@@ -226,12 +227,13 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
   function decide(s: Readonly<GameState>, seen: Seen, dt: number): InputFrame {
     const self = s.fighters[me],
       { gravity } = arenaOf(s),
-      theirs = defFor(s.fighters[foe].char, seen.form),
-      mine = floaty(defOf(self), gravity),
-      their = floaty(theirs, gravity),
+      mine = defOf(self),
+      their = defFor(s.fighters[foe].char, seen.form),
+      aloft = floaty(mine, gravity), // sân nhẹ trọng lực chỉ áp dụng lúc nhảy và đánh trên không (xem `weighted` trong arena.ts)
+      foeFloats = seen.action === 'jump' || (seen.action === 'move' && isAirMove(seen.move)),
       plan = (self.form === 1 && CHARS[self.char].form) || CHARS[self.char];
-    // sân nhẹ trọng lực không áp dụng cho người đang dính đòn (xem `weighted` trong arena.ts)
-    const path = predict(seen, seen.action === 'hitstun' || seen.action === 'falling' ? theirs : their, dt + LOOK),
+    const foeNow = foeFloats ? floaty(their, gravity) : their,
+      path = predict(seen, foeNow, dt + LOOK),
       at = (n: number) => path[Math.min(dt + n, dt + LOOK)]!,
       here = at(0);
     const side = here.x > self.x || (here.x === self.x && self.facing === 1) ? 1 : -1,
@@ -399,7 +401,10 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
           ? busy
           : caught && p.combo > 1 && self.move === 'airJ2' && self.contact === 'hit' && landedAll(self, mine.moves.airJ2);
       const above = here.y - self.y > 30 * PX; // họ bay cao hơn hẳn thì đòn bổ xuống sẽ hụt
-      if (linked && !above && !self.airUltUsed && usable('airUlt') && contactFrame(mine, 'airUlt', their, foeAt, self.y) > 0) {
+      // họ đang vung đòn ngay bên dưới: tuyệt chiêu chưa kịp ra đã bị đánh rớt
+      const swinging =
+        seen.action === 'move' && !!seen.move && self.y < 70 * PX && seen.actionFrame + dt <= lastActive(their.moves[seen.move]) && contactFrame(their, seen.move, mine, gap, self.y) > 0;
+      if (linked && !above && !swinging && !self.airUltUsed && usable('airUlt') && contactFrame(aloft, 'airUlt', their, foeAt, self.y) > 0) {
         ultNow = chance(50);
         return press('airUlt');
       }
@@ -409,7 +414,7 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
       const juggle = here.y > 0 && Math.abs(here.y - self.y) < 50 * PX;
       return !self.airAttackUsed &&
         gap < 60 * PX &&
-        (juggle || framesToLand(self.y, self.vy, mine.gravity) <= mine.moves.airJ.startup + 6)
+        (juggle || framesToLand(self.y, self.vy, aloft.gravity) <= mine.moves.airJ.startup + 6)
         ? press('airJ')
         : hold;
     }
@@ -457,7 +462,7 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
       attacking &&
       !jumping &&
       !findBehavior(theirMove, 'projectile') &&
-      contactFrame(their, seen.move!, mine, Math.max(0, gap - 6 * PX), here.y) > 0
+      contactFrame(foeNow, seen.move!, mine, Math.max(0, gap - 6 * PX), here.y) > 0
     ) {
       if (guardNow) return theirMove.guard === 'unblockable' ? jump(back) : guard;
       open = true;
@@ -493,7 +498,7 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
       if (arrives < -8 || distance > q.left - flown) continue;
       incoming = true;
       if (q.blink && teleports && usable('forwardS') && gap > 110 * PX && arrives > 9) return start('forwardS', true); // hiện ra sau lưng người vừa ném
-      const lead = framesToRise(mine, (shot.box.y + shot.box.h) * PX);
+      const lead = framesToRise(aloft, (shot.box.y + shot.box.h) * PX);
       if (q.hop && arrives >= lead && arrives <= lead + 8) return jump(toward);
       if (arrives > 6) continue;
       if (q.guard) return guard;

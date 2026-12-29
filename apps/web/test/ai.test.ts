@@ -110,7 +110,8 @@ test('Vừa và Khó có dùng tuyệt chiêu trên không, và phần lớn là
     for (const me of characterIds) {
       let used = 0,
         landed = 0;
-      for (let seed = 1; seed <= 24; seed++) {
+      // đánh tới khi đủ 16 lần dùng: Gigachad ít khi dùng, vài trận thì tỉ lệ chỉ là may rủi
+      for (let seed = 1; seed <= 72 && used < 16; seed++) {
         let open = false;
         play([me, 'gigachad'], ai(level), ai(level), seed * 7919, (s) => {
           for (const e of s.events) {

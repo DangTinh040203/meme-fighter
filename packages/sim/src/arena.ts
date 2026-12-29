@@ -1,4 +1,4 @@
-import { knockDown } from './actions.ts';
+import { isAirMove, knockDown } from './actions.ts';
 import { isInvulnerable } from './behaviors/defense.ts';
 import { hurtRect, overlaps } from './boxes.ts';
 import type { Rect } from './boxes.ts';
@@ -12,7 +12,7 @@ export interface Arena {
   speed?: number;
   /** sàn trơn: mỗi khung chỉ đổi được chừng này vận tốc */
   grip?: number;
-  /** % trọng lực, trừ người đang dính đòn */
+  /** % trọng lực lúc nhảy; người đang dính đòn và chiêu tự bay lên thì rơi như mọi sân */
   gravity?: number;
   /** sàn tự chạy: đẩy `push` subpixel mỗi khung, cứ `every` khung thì nghỉ `rest` khung rồi đổi chiều */
   belt?: { push: number; every: number; rest: number };
@@ -35,7 +35,7 @@ export interface Hazard {
 export const ARENAS = {
   alley: { hazard: { kind: 'bike', first: 480, every: 840, warn: 75, life: 90, damage: 60, half: 3000, high: 4200 } },
   gym: { belt: { push: 75, every: 420, rest: 90 } },
-  launchpad: { gravity: 68 },
+  launchpad: { gravity: 60 },
   rink: { grip: 18 },
   flood: { speed: 66 },
   fine: { drain: { every: 40, floor: 60 }, hazard: { kind: 'fire', first: 360, every: 420, warn: 60, life: 40, damage: 70, half: 1700, high: 15000 } },
@@ -47,7 +47,7 @@ export const arenaOf = (s: Readonly<Pick<GameState, 'rules'>>): Arena => (s.rule
 const pct = (v: number, p = 100): number => Math.trunc((v * p) / 100);
 export const paced = (s: Readonly<GameState>, v: number): number => pct(v, arenaOf(s).speed);
 export const weighted = (s: Readonly<GameState>, f: Readonly<FighterState>, g: number): number =>
-  f.action === 'hitstun' || f.action === 'falling' ? g : pct(g, arenaOf(s).gravity);
+  f.action === 'hitstun' || f.action === 'falling' || (f.action === 'move' && !isAirMove(f.move)) ? g : pct(g, arenaOf(s).gravity);
 /** Vận tốc khung này khi muốn đạt `want`. Sàn thường thì được ngay. */
 export function eased(s: Readonly<GameState>, now: number, want: number): number {
   const { grip } = arenaOf(s);
