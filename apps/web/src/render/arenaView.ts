@@ -1,13 +1,16 @@
 import Phaser from 'phaser';
-import { ARENAS, beltAt, hazardsAt, hurtRect } from '@meme/sim';
+import { ARENAS, hazardsAt, hurtRect } from '@meme/sim';
 import type { GameState, HazardSpot } from '@meme/sim';
 import { VIEW } from './coords.ts';
 import { fxFrame, fxImage } from './fighterView.ts';
 import { fxAt } from './fxSheets.ts';
 import { pillarAt } from './pillar.ts';
+import { beltRide } from './scenery.ts';
 
-/** Bề ngang một bước mũi tên trên băng chuyền, px */
-const STEP = 40;
+/** Một đoạn băng chuyền trong ảnh dài chừng này, px; hai đầu khớp nhau nên nối mãi được. */
+const BELT = 320;
+/** mép trên của mặt băng trong tranh nền */
+const BELT_TOP = 283;
 /** Sâu: hạt trang trí nằm sau nhân vật và dưới màn tối, xe với lửa ngay sau lưng nhân vật, nước che cổ chân. */
 const DEPTH = { floor: 4, sign: 9.2, prop: 9.4, water: 11.5 } as const;
 const wrap = (v: number, n: number): number => ((v % n) + n) % n;
@@ -26,6 +29,7 @@ export class ArenaView {
   #floor: Phaser.GameObjects.Graphics;
   #sign: Phaser.GameObjects.Graphics;
   #water: Phaser.GameObjects.Graphics;
+  #belts: Phaser.GameObjects.Image[];
   #props: Phaser.GameObjects.Image[];
   #splash: Phaser.GameObjects.Image[];
   #marks: Phaser.GameObjects.Text[];
@@ -37,6 +41,7 @@ export class ArenaView {
     this.#floor = scene.add.graphics().setDepth(DEPTH.floor);
     this.#sign = scene.add.graphics().setDepth(DEPTH.sign);
     this.#water = scene.add.graphics().setDepth(DEPTH.water);
+    this.#belts = [0, 1, 2].map(() => fxImage(scene).setDepth(DEPTH.floor).setVisible(false));
     this.#props = [0, 1].map(() => fxImage(scene).setDepth(DEPTH.prop).setVisible(false));
     this.#splash = [0, 1].map(() =>
       fxImage(scene)
@@ -70,13 +75,13 @@ export class ArenaView {
       g = this.#floor.clear(),
       sign = this.#sign.clear(),
       water = this.#water.clear();
-    for (const o of [...this.#props, ...this.#splash, ...this.#marks]) o.setVisible(false);
+    for (const o of [...this.#belts, ...this.#props, ...this.#splash, ...this.#marks]) o.setVisible(false);
     this.#rule.setVisible(!!id && s.phase === 'intro' && s.round === 1);
     if (this.#rule.visible) this.#rule.setText(rule);
     if (!id || s.cinematic) return;
     const t = calm ? 0 : s.frame,
       floor = VIEW.floorY;
-    if (id === 'gym') this.#belt(g, s);
+    if (id === 'gym') this.#belt(s);
     if (id === 'launchpad') {
       for (let i = 0; i < (calm ? 8 : 18); i++) {
         const x = wrap(i * 149 + Math.sin(t / 90 + i) * 14, VIEW.width),
@@ -97,25 +102,18 @@ export class ArenaView {
     hazardsAt(s).forEach((p, i) => (p.kind === 'bike' ? this.#bike(sign, p, calm) : this.#fire(sign, p, i, calm)));
   }
 
-  #belt(g: Phaser.GameObjects.Graphics, s: Readonly<GameState>): void {
-    const dir = beltAt(s),
-      y = VIEW.floorY - 3,
-      offset = wrap(Math.trunc(s.arenaClock * (ARENAS.gym.belt.push / 100) * (dir || 1)), STEP);
-    g.fillStyle(0x15121c, 0.72).fillRect(0, y, VIEW.width, 24);
-    g.fillStyle(0xb8a8d8, 0.55)
-      .fillRect(0, y, VIEW.width, 1.5)
-      .fillRect(0, y + 22.5, VIEW.width, 1.5);
-    for (let x = offset - STEP; x < VIEW.width + STEP; x += STEP) {
-      g.lineStyle(1.5, 0x6a5f86, 0.7).lineBetween(x, y + 2, x, y + 22);
-      if (!dir) continue; // đang nghỉ: không có mũi tên
-      const m = x + STEP / 2;
-      g.lineStyle(3, 0xffd23f, 0.8)
-        .beginPath()
-        .moveTo(m - 4 * dir, y + 6)
-        .lineTo(m + 4 * dir, y + 12)
-        .lineTo(m - 4 * dir, y + 18)
-        .strokePath();
-    }
+  /** Mặt băng cuộn đúng tốc độ đẩy người; lúc nghỉ thì đứng im, tối đi, mũi tên quay sẵn sang chiều sắp chạy. */
+  #belt(s: Readonly<GameState>): void {
+    const { dir, moving, travel, rest } = beltRide(s),
+      shift = wrap(dir * travel, BELT);
+    this.#belts.forEach((img, i) => {
+      show(img, 'belt', dir);
+      img
+        .setVisible(true)
+        .setPosition(shift + (i - 1 + (dir === 1 ? 0 : 1)) * BELT, BELT_TOP)
+        .setTint(moving ? 0xffffff : 0x8c8c98)
+        .setAlpha(moving ? 1 : Math.min(1, rest / 12));
+    });
   }
 
   #ice(g: Phaser.GameObjects.Graphics, near: Phaser.GameObjects.Graphics, s: Readonly<GameState>, t: number): void {
@@ -147,22 +145,14 @@ export class ArenaView {
   }
 
   #flood(g: Phaser.GameObjects.Graphics, s: Readonly<GameState>, t: number): void {
-    const top = VIEW.floorY - 6;
-    g.fillGradientStyle(0x4a86c8, 0x4a86c8, 0x14233f, 0x14233f, 0.38, 0.38, 0.55, 0.55).fillRect(
+    // bóng đèn trong nước là của tranh nền (`sceneryView.ts`); ở đây chỉ thêm chút xanh cho chân chìm hẳn xuống
+    const top = VIEW.floorY - 4;
+    g.fillGradientStyle(0x3a6ab0, 0x3a6ab0, 0x0c1830, 0x0c1830, 0.06, 0.06, 0.3, 0.3).fillRect(
       0,
       top,
       VIEW.width,
       VIEW.height - top,
     );
-    // mép nước gợn liền một đường, và vài vệt sáng trôi
-    g.lineStyle(1.2, 0xcfe4ff, 0.6).beginPath().moveTo(0, top);
-    for (let x = 0; x <= VIEW.width; x += 16) g.lineTo(x, top + Math.sin(t / 18 + x / 23) * 1.4);
-    g.strokePath();
-    for (let i = 0; i < 7; i++) {
-      const x = wrap(i * 101 + t * 0.15, VIEW.width + 40) - 20,
-        y = VIEW.floorY + 10 + ((i * 17) % 40);
-      g.lineStyle(1, 0xbfd8ff, 0.22).lineBetween(x, y, x + 22, y);
-    }
     s.fighters.forEach((f, k) => {
       const i = k as 0 | 1,
         air = f.y > 0;
@@ -267,6 +257,7 @@ export class ArenaView {
         const up = wrap(p.age + n * 8, 30) / 30;
         g.fillStyle(0xffb53a, (1 - up) * k).fillCircle(x + (n - 1.5) * 8, floor - up * 30 * (0.4 + k), 1.4);
       }
+      this.#warning(g, i, x, floor - 100, calm || Math.trunc(p.age / 10) % 2 === 0); // sàn quán nướng vốn đã rực, nên treo thêm biển trên đầu
       return;
     }
     const t = p.age - h.warn;
@@ -274,8 +265,9 @@ export class ArenaView {
     const pillar = this.#props[i]!;
     pillar
       .setVisible(true)
-      .setPosition(x, floor + 3)
+      .setPosition(x, floor + 8)
       .setAlpha(0.92);
     show(pillar, pillarAt(t, h.life), i ? -1 : 1);
+    pillar.scaleX *= 0.8; // tranh vẽ chân lửa rộng hơn vùng trúng
   }
 }

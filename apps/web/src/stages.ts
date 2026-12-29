@@ -2,14 +2,14 @@ import type { ArenaId, Rules } from '@meme/sim';
 import type { Track } from './audio/cues.ts';
 import alley from './art/stages/alley.webp';
 import alleyThumb from './art/stages/alley-thumb.webp';
+import banyan from './art/stages/banyan.webp';
+import banyanThumb from './art/stages/banyan-thumb.webp';
 import fine from './art/stages/fine.webp';
 import fineThumb from './art/stages/fine-thumb.webp';
 import flood from './art/stages/flood.webp';
 import floodThumb from './art/stages/flood-thumb.webp';
 import gym from './art/stages/gym.webp';
 import gymThumb from './art/stages/gym-thumb.webp';
-import launchpad from './art/stages/launchpad.webp';
-import launchpadThumb from './art/stages/launchpad-thumb.webp';
 import rink from './art/stages/rink.webp';
 import rinkThumb from './art/stages/rink-thumb.webp';
 
@@ -29,33 +29,33 @@ export interface Stage {
 export const stages: readonly [Stage, ...Stage[]] = [
   {
     id: 'alley',
-    name: 'Iced Tea Alley',
-    rule: 'Delivery bike coming through. Jump it or block!',
+    name: 'Honk Honk Alley',
+    rule: 'A goose delivers today. Jump it or block!',
     image: alley,
     thumb: alleyThumb,
   },
-  { id: 'gym', name: 'Okayest Gym', rule: 'The floor moves. Leg day is every day.', image: gym, thumb: gymThumb },
-  { id: 'launchpad', name: 'To The Moon', rule: 'Low gravity. Much float. Very moon.', image: launchpad, thumb: launchpadThumb },
+  { id: 'gym', name: 'Sack Race Mill', rule: 'The floor is a conveyor. You are the rice.', image: gym, thumb: gymThumb },
+  { id: 'launchpad', name: 'Banyan Moon', rule: 'Low gravity. Even the buffalo floats.', image: banyan, thumb: banyanThumb },
   {
     id: 'rink',
-    name: 'Brain Freeze Mart',
-    rule: 'Icy floor. Stopping is optional.',
+    name: 'Frozen Paddy',
+    rule: 'Frozen rice field. Stopping is optional.',
     music: 'launchpad',
     image: rink,
     thumb: rinkThumb,
   },
   {
     id: 'flood',
-    name: 'Soggy Street',
-    rule: 'Ankle-deep water. Everyone is slow.',
+    name: 'Soggy Old Town',
+    rule: 'Ankle-deep water. Slow, but very romantic.',
     music: 'heist',
     image: flood,
     thumb: floodThumb,
   },
   {
     id: 'fine',
-    name: 'Totally Fine',
-    rule: 'Room on fire. Health drains. This is fine.',
+    name: 'Totally Fine Grill',
+    rule: 'Health drains. Pork burns. This is fine.',
     music: 'mode',
     image: fine,
     thumb: fineThumb,

@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { sound } from '../audio/sound.ts';
 import { ArenaView } from './arenaView.ts';
+import { SceneryView } from './sceneryView.ts';
 import { defOf, hitRect, hurtRect, objectRect, projectileRect } from '@meme/sim';
 import { skins } from '../characters/skins.ts';
 import { FixedTicker } from '../loop/fixedTicker.ts';
@@ -47,6 +48,7 @@ export class FightScene extends Phaser.Scene {
   #heal = new HealMeter();
   #props!: PropView;
   #arena!: ArenaView;
+  #scenery!: SceneryView;
   #draw!: HudDraw;
   #dark!: Phaser.GameObjects.Rectangle;
   #cut!: Phaser.GameObjects.Image;
@@ -97,12 +99,13 @@ export class FightScene extends Phaser.Scene {
   }
   create(): void {
     this.cameras.main.setZoom(VIEW.zoom).centerOn(320, 180);
-    this.add.image(0, 0, `stage-${this.#stage.id}`).setOrigin(0).setDisplaySize(VIEW.width, VIEW.height).setDepth(0);
+    this.add.image(0, 0, `map-${this.#stage.id}`).setOrigin(0).setDisplaySize(VIEW.width, VIEW.height).setDepth(0);
     this.#dark = this.add.rectangle(320, 180, 660, 380, 0x000000, 0.6).setDepth(6).setVisible(false);
     this.#cut = this.add.image(0, 0, 'fx').setOrigin(0.5, 1).setDepth(8).setVisible(false);
     this.#views = [new FighterView(this, 0), new FighterView(this, 1)];
     this.#props = new PropView(this);
     this.#arena = new ArenaView(this);
+    this.#scenery = new SceneryView(this, this.#stage.id);
     this.#dust = [fxImage(this).setDepth(12), fxImage(this).setDepth(12)];
     this.#rays = this.add.graphics().setDepth(7);
     this.#ink = [this.add.graphics().setDepth(7.5), this.add.graphics().setDepth(21)];
@@ -223,6 +226,7 @@ export class FightScene extends Phaser.Scene {
     });
     this.#props.update(s, still);
     this.#arena.update(s, this.#stage.rule, still);
+    this.#scenery.update(s.frame, !!s.cinematic, still);
     this.#dark.setVisible(s.freeze > 0 || !!s.cinematic);
     this.#cutIn();
     this.#cinema();
@@ -282,7 +286,7 @@ export class FightScene extends Phaser.Scene {
       this.#scene?.destroy();
       this.#scene = null;
     } else {
-      this.#scene ??= skins[s.fighters[c.attacker].char].cinematic?.(this, s, c.attacker, `stage-${this.#stage.id}`) ?? null;
+      this.#scene ??= skins[s.fighters[c.attacker].char].cinematic?.(this, s, c.attacker, `map-${this.#stage.id}`) ?? null;
       // cũng như #slip: vẽ từ nhịp trước trôi dần tới nhịp này
       if (!this.paused) this.#scene?.update(c.frame - 1 + this.#ticker.alpha);
     }
