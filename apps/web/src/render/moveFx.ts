@@ -19,6 +19,8 @@ export interface MoveFx {
   spin?: number;
   /** dính theo nhân vật, hay nằm lại chỗ lúc sinh ra */
   follow?: boolean;
+  /** hình có chữ: không lật gương khi quay mặt sang trái */
+  upright?: boolean;
   behind?: boolean;
   fade?: boolean;
   /** rung màn hình lúc bắt đầu, cùng thang với effects.ts */
