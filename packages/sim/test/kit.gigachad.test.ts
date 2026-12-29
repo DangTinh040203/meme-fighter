@@ -71,7 +71,7 @@ describe.each([0, 1] as const)('người chơi %i', (me) => {
 
   test('Loading... Punch: đang gồng thì ăn được một đòn; bị đỡ thì hắn chậm tay hơn; đấm gió thì không trúng gì', () => {
     const k = setup(me, 45);
-    k.go(5, SKILL);
+    k.go(11, SKILL);
     const events = k.go(12, SKILL, ATTACK);
     expect(of(events, 'armor', me)).toHaveLength(1);
     expect(k.g.action).toBe('move');

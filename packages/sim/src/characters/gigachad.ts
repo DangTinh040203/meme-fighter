@@ -71,7 +71,7 @@ const plain: CharacterDef = {
       plant: 1000,
       hitboxes: [{ from: 15, to: 18, box: { x: 8, y: 24, w: 68, h: 56 } }],
       behaviors: [
-        { type: 'armor', from: 1, to: 18, hits: 1 },
+        { type: 'armor', from: 11, to: 18, hits: 1 },
         // gồng đứng ở khung 12; lướt một khung đặt đúng khung đó nên gồng bao lâu thì bước tới bấy lâu
         { type: 'charge', at: 12, max: 45, pct: 200, fullLaunch: 1000, quick: true },
         { type: 'dash', from: 12, to: 12, dx: 130, dy: 0, stopOnContact: false },
