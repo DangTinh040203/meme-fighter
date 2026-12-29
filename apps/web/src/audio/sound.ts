@@ -1,6 +1,6 @@
 import type { GameEvent, GameState } from '@meme/sim';
 import type { Settings, SettingsStore } from '../settings/settings.ts';
-import { TRACKS, cuesFor, levels, linesFor, shoutFor, trackFor } from './cues.ts';
+import { TRACKS, cuesFor, levels, linesFor, SHOUT, shoutFor, trackFor } from './cues.ts';
 import type { Track, Voice } from './cues.ts';
 import { RATE, SFX, synth } from './synth.ts';
 import type { Sfx } from './synth.ts';
@@ -151,11 +151,12 @@ class Sound {
     this.#said = '';
     this.music(stage);
     if (!this.#ctx) return;
-    for (const v of ['round1', 'fight', 'ko', 'bonk', 'moon', 'mode', 'gong', 'slash'] satisfies Voice[])
-      void this.#load(`voice-${v}`);
+    for (const v of ['round1', 'fight', 'ko', 'bonk'] satisfies Voice[]) void this.#load(`voice-${v}`);
     for (const f of s.fighters) {
       void this.#load(`voice-${f.char}`);
-      void this.#load(f.char === 'doge' ? 'music-moon' : 'music-mode');
+      const own = SHOUT[f.char];
+      for (const v of [own.ult, own.airUlt, own.super]) void this.#load(`voice-${v}`);
+      void this.#load(`music-${own.track}`);
     }
   }
   hear(e: GameEvent, s: Readonly<GameState>, strength: 1 | 2 | 3): void {

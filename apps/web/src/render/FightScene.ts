@@ -192,9 +192,10 @@ export class FightScene extends Phaser.Scene {
       img.setVisible(!!p);
       if (!p) return;
       const kind = characters[s.fighters[p.owner].char].moves[p.move].behaviors.find((b) => b.type === 'projectile'),
+        shot = s.fighters[p.owner].char === 'locksmith' ? 'locksmithLock' : kind?.range === null ? 'wow' : 'wave',
         n = Math.trunc(p.traveled / 1800) % 3;
       img
-        .setFrame(fxFrame(`${kind?.range === null ? 'wow' : 'wave'}${n + 1}`), false, false)
+        .setFrame(fxFrame(`${shot}${n + 1}`), false, false)
         .setPosition(Math.round(p.x / 50) / 2, VIEW.floorY + (p.move === 'ult' ? 30 : 0)) // đạn tuyệt chiêu to gấp 1,8
         .setScale(p.dir * FX * (p.move === 'ult' ? 1.8 : 1), FX * (p.move === 'ult' ? 1.8 : 1));
     });

@@ -6,7 +6,7 @@ import { drawnAt, lookOf, poseAt, spriteAt } from './animation.ts';
 import { VIEW } from './coords.ts';
 import { ghostsAt, warpAt } from './motion.ts';
 
-const arts = { doge: skins.doge.art, gigachad: skins.gigachad.art };
+const arts = { doge: skins.doge.art, gigachad: skins.gigachad.art, locksmith: skins.locksmith.art };
 export function fxFrame(name: string): number {
   const i = fxSheet.poses.indexOf(name);
   if (i < 0) throw new Error(`fx không có "${name}"`);

@@ -208,15 +208,18 @@ export const makeItRain: MovePaint = (back, front, { f, x, y, floor, facing, cal
       const cy = floor - size * 0.6 - (6 + 6 * noise(i + 500)) * t + 0.3 * t * t;
       if (cy < floor) coin(front, sx + (noise(i + 520) - 0.5) * 15 * t, cy, 5 + 6 * noise(i + 540), Math.cos(t * 0.4 + i));
     }
-    if (out < 26)
-      shape(
-        front,
-        sx + facing * 7 * out,
-        floor - 70 - 9 * out + 0.36 * out * out,
-        facing * 0.3 * out,
-        box(-48 + out, -48 + out, 48 - out, 48 - out),
-        0x525b72,
-      );
+    if (out < 26) {
+      const h = 34 * (1 - span(out, 14, 26)),
+        dx = sx + facing * (30 + 9 * out),
+        dy = floor - 60 - 8 * out + 0.34 * out * out,
+        turn = facing * 0.28 * out;
+      shape(front, dx, dy, turn, box(-h - 2.5, -h - 2.5, h + 2.5, h + 2.5), INK);
+      shape(front, dx, dy, turn, box(-h, -h, h, h), 0x6d778f);
+      shape(front, dx, dy, turn, box(-h * 0.8, -h * 0.8, h * 0.8, h * 0.8), 0x525b72);
+      shape(front, dx, dy, turn, box(h * 0.4, -h * 0.35, h * 0.6, h * 0.35), 0xe0393e);
+      front.fillStyle(INK, 1).fillCircle(dx, dy, h * 0.36);
+      front.fillStyle(0xdfe5ee, 1).fillCircle(dx, dy, h * 0.28);
+    }
   }
   debris(front, f, {
     from: SLAM + 1,

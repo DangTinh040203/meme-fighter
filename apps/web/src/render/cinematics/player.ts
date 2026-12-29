@@ -6,6 +6,7 @@ import { lookOf } from '../animation.ts';
 import type { CharacterArt } from '../animation.ts';
 import dogeCuts from '../../../../../tools/art/pictures/doge.cuts.json' with { type: 'json' };
 import chadCuts from '../../../../../tools/art/pictures/gigachad.cuts.json' with { type: 'json' };
+import lockCuts from '../../../../../tools/art/pictures/locksmith.cuts.json' with { type: 'json' };
 import { cameraOf, compose, frameAt, isOn, pictureAt, shotAt, spotOf } from './engine.ts';
 import type { Cast, Layer, Scene, Shot, Spot } from './engine.ts';
 import { fxAt } from '../fxSheets.ts';
@@ -16,6 +17,7 @@ import type { MakeCinematic } from './types.ts';
 export const PICTURES: Readonly<Record<CharacterId, readonly string[]>> = {
   doge: Object.keys(dogeCuts),
   gigachad: Object.keys(chadCuts),
+  locksmith: Object.keys(lockCuts),
 };
 export type WriteScene = (c: Cast) => Scene;
 type Image = Phaser.GameObjects.Image;

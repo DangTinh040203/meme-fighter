@@ -64,6 +64,8 @@ const scenes: [name: string, p1: CharacterId, p2: CharacterId, start: FightOptio
   ['Gigachad Mode', 'gigachad', 'doge', { gap: 60, meter: [METER_MAX, 0] }, [[1, SUPER, 0]], 'cinematicEnd'],
   ['BAY LÊN TRĂNG', 'doge', 'gigachad', { gap: 80, meter: [METER_MAX, 0] }, [[1, SUPER, 0]], 'cinematicEnd'],
   ['GỒNG', 'doge', 'gigachad', { gap: 110, meter: [METER_MAX, 0] }, [[1, Btn.SUPER, 0]], 'hit'],
+  ['Safecracker đoán mật khẩu', 'locksmith', 'doge', { gap: 60, meter: [METER_MAX, 0] }, [[1, SUPER, 0]], 'cinematicEnd'],
+  ['Safecracker cạy liên hoàn', 'locksmith', 'gigachad', { gap: 80, meter: [METER_MAX, 0] }, [[1, Btn.SUPER, 0]], 'hit'],
   ['đạn chạm đạn', 'doge', 'gigachad', { gap: 200 }, [[1, SKILL, SKILL]], 'projectileClash'],
   ['cùng ra tuyệt chiêu', 'doge', 'gigachad', { gap: 60, meter: [METER_MAX, METER_MAX] }, [[1, SUPER, SUPER]], 'superFreeze'],
 ];
@@ -84,7 +86,7 @@ test.each(scenes)('%s: tua lại 8 khung ở mọi thời điểm đều ra như
   expect([...seen]).toContain(must);
 });
 
-test('hai bên bấm đối xứng thì trận đối xứng, với đủ 38 đòn', () => {
+test('hai bên bấm đối xứng thì trận đối xứng, với đủ 57 đòn', () => {
   const KEYS = [
     0,
     RIGHT,
@@ -107,7 +109,7 @@ test('hai bên bấm đối xứng thì trận đối xứng, với đủ 38 đ�
     JUMP,
   ];
   const started = new Set<string>();
-  for (const c of ['doge', 'gigachad'] as const)
+  for (const c of ['doge', 'gigachad', 'locksmith'] as const)
     for (let seed = 1; seed <= 4; seed++) {
       const s = createMatch(c, c, { infiniteTime: true, autoRefill: true }),
         r = rng(seed * 977);
@@ -123,6 +125,6 @@ test('hai bên bấm đối xứng thì trận đối xứng, với đủ 38 đ�
         expect(p, `${c}, seed ${seed}, khung ${i}`).toEqual(q);
       }
     }
-  const all = (['doge', 'gigachad'] as const).flatMap((c) => Object.keys(characters[c].moves).map((m) => `${c} ${m}`));
+  const all = (['doge', 'gigachad', 'locksmith'] as const).flatMap((c) => Object.keys(characters[c].moves).map((m) => `${c} ${m}`));
   expect(all.filter((m) => !started.has(m))).toEqual([]);
 });

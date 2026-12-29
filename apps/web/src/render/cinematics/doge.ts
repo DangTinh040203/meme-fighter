@@ -84,7 +84,7 @@ const probe = (g: Pen): void => {
 export const dogeScene = ({ foe, calm }: Cast): Scene => {
   /** Gigachad cao hơn Doge nên vẽ nhỏ lại một chút, để người nào cũng nằm vừa bụng tên lửa. */
   const k = foe === 'doge' ? 1 : 0.82,
-    panic = foe === 'doge' ? 'panic' : 'fall',
+    panic = foe === 'gigachad' ? 'fall' : 'panic',
     scared = foe === 'doge' ? 'fall' : 'dizzy',
     /** miệng của ảnh `panic`, tính từ giữa người */
     mouth = foe === 'doge' ? { x: -14, y: -23, angle: -115 } : { x: 7, y: -23, angle: -75 };

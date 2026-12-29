@@ -1,11 +1,16 @@
 // apps/web/test/ai.test.ts
 import { expect, test } from 'vitest';
-import { Btn, COMBOS, cloneState, createMatch, hashState, step } from '@meme/sim';
+import { characterIds, Btn, COMBOS, cloneState, createMatch, hashState, step } from '@meme/sim';
 import { fight } from '../../../packages/sim/test/helpers.ts';
 import { createAi } from '../src/ai/ai.ts';
 import { PAIRS, ai, beginner, drill, masher, play, spam, winRate } from './bots.ts';
 import type { Player } from './bots.ts';
 const LEVELS = ['easy', 'normal', 'hard'] as const;
+const LOCK_PAIRS = [
+  ['locksmith', 'doge'],
+  ['gigachad', 'locksmith'],
+  ['locksmith', 'locksmith'],
+] as const;
 
 test.each(LEVELS)('%s: chỉ đọc state, cùng seed bấm y hệt, khác seed thì khác', (level) => {
   const record = (seed: number) => {
@@ -87,7 +92,7 @@ test('không đứng đơ, không nép tường, không lặp một đòn', { ti
   const nobody: Player = () => () => 0;
   for (const level of LEVELS)
     for (const foe of [nobody, beginner, masher])
-      for (const pair of PAIRS) {
+      for (const pair of [...PAIRS, ...LOCK_PAIRS]) {
         let still = 0,
           wall = 0,
           stillMax = 0,
@@ -118,6 +123,10 @@ test.each([
   ['gigachad', 'neutralS', 220],
   ['gigachad', 'upS', 60],
   ['gigachad', 'airJ', 120],
+  ['locksmith', 'forwardS', 170],
+  ['locksmith', 'neutralS', 600],
+  ['locksmith', 'upS', 60],
+  ['locksmith', 'airJ', 150],
 ] as const)('lặp một đòn không thắng được Khó: %s %s', (who, id, range) => {
   let won = 0;
   for (const me of ['doge', 'gigachad'] as const)
@@ -162,7 +171,7 @@ test('hai nhân vật ngang sức ở mọi mức; Dễ hiếm khi ra combo mẫ
 });
 test('Vừa và Khó có dùng tuyệt chiêu trên không, và phần lớn là trúng', { timeout: 30_000 }, () => {
   for (const level of ['normal', 'hard'] as const)
-    for (const me of ['doge', 'gigachad'] as const) {
+    for (const me of characterIds) {
       let used = 0,
         landed = 0;
       for (let seed = 1; seed <= 10; seed++) {
@@ -183,4 +192,24 @@ test('Vừa và Khó có dùng tuyệt chiêu trên không, và phần lớn là
       expect(used, `${level} ${me}`).toBeGreaterThanOrEqual(3);
       expect(landed / used, `${level} ${me}`).toBeGreaterThanOrEqual(0.6);
     }
+});
+// 48 trận thì sai số đã chừng ±14%, nên ở đây chỉ bắt lệch lớn; đo riêng 200-400 trận mỗi cặp thì mọi mức đều trong 43-58%
+test('Safecracker ngang sức với cả hai người kia ở mọi mức, và có dùng đủ bộ đòn', { timeout: 60_000 }, () => {
+  for (const level of LEVELS) {
+    const used = new Set<string>();
+    for (const foe of ['doge', 'gigachad'] as const) {
+      let won = 0;
+      for (let i = 0; i < 24; i++)
+        for (const side of [0, 1] as const) {
+          const pair = side ? ([foe, 'locksmith'] as const) : (['locksmith', foe] as const);
+          const end = play(pair, ai(level), ai(level), 1 + i * 7919 + side * 104729, (s) => {
+            for (const e of s.events) if (e.type === 'moveStart' && e.fighter === side) used.add(e.move!);
+          });
+          if (end.winner === side) won++;
+        }
+      expect((100 * won) / 48, `${level}: % thắng ${foe}`).toBeGreaterThanOrEqual(30);
+      expect((100 * won) / 48, `${level}: % thắng ${foe}`).toBeLessThanOrEqual(70);
+    }
+    expect(used.size, level).toBe(19);
+  }
 });

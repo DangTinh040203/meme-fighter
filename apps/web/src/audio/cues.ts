@@ -21,9 +21,13 @@ export const VOICES = [
   'slash',
   'bonk',
   'ready',
+  'locksmith',
+  'cracked',
+  'rain',
+  'password',
 ] as const;
 export type Voice = (typeof VOICES)[number];
-export const TRACKS = ['menu', 'alley', 'gym', 'launchpad', 'moon', 'mode'] as const;
+export const TRACKS = ['menu', 'alley', 'gym', 'launchpad', 'moon', 'mode', 'heist'] as const;
 export type Track = (typeof TRACKS)[number];
 export interface Cue {
   sfx: Sfx;
@@ -32,9 +36,10 @@ export interface Cue {
   rate: number;
 }
 /** Giọng hô và nhạc riêng của từng nhân vật khi ra tuyệt chiêu. */
-const SHOUT: Record<CharacterId, { ult: Voice; airUlt: Voice; super: Voice; track: Track }> = {
+export const SHOUT: Record<CharacterId, { ult: Voice; airUlt: Voice; super: Voice; track: Track }> = {
   doge: { ult: 'gong', airUlt: 'doge', super: 'moon', track: 'moon' },
   gigachad: { ult: 'slash', airUlt: 'gigachad', super: 'mode', track: 'mode' },
+  locksmith: { ult: 'cracked', airUlt: 'rain', super: 'password', track: 'heist' },
 };
 export function cuesFor(e: GameEvent, strength: 1 | 2 | 3): Cue[] {
   const rate = 0.92 + ((e.frame * 37) % 17) / 100, // mỗi cú một cao độ cho đỡ lặp
@@ -84,8 +89,12 @@ export function linesFor(s: Readonly<GameState>): readonly Voice[] {
     return over === 'FINAL ROUND' ? ['final'] : over === 'ROUND 1' ? ['round1'] : over === 'ROUND 2' ? ['round2'] : [];
   }
   if (s.phase === 'fight') return s.phaseFrame < 45 ? ['fight'] : [];
-  if (s.phase === 'matchEnd')
-    return s.winner === 'draw' ? ['draw'] : s.winner === null ? [] : [s.fighters[s.winner].char, 'wins'];
+  if (s.phase === 'matchEnd') {
+    if (s.winner === 'draw') return ['draw'];
+    if (s.winner === null) return [];
+    const who = s.fighters[s.winner].char;
+    return (VOICES as readonly string[]).includes(who) ? [who as Voice, 'wins'] : ['wins'];
+  }
   const text = bannerFor(s);
   if (text === 'TIME UP') return ['time'];
   if (text === 'K.O.') return ['ko'];
@@ -93,7 +102,7 @@ export function linesFor(s: Readonly<GameState>): readonly Voice[] {
   return (w === 0 || w === 1) && s.fighters[w].hp === characters[s.fighters[w].char].maxHp ? ['perfect'] : [];
 }
 export const trackFor = (s: Readonly<GameState>, stage: Track): Track =>
-  s.cinematic ? SHOUT[s.fighters[s.cinematic.attacker].char].track : stage;
+  (s.cinematic && SHOUT[s.fighters[s.cinematic.attacker].char].track) || stage;
 /** 0..1 cho mỗi loa; thanh trượt bình phương để tai nghe thấy đều tay */
 export const levels = (v: { volume: { master: number; music: number; sfx: number }; muted: boolean }) => {
   const k = (n: number) => (n / 100) ** 2;

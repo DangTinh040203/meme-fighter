@@ -1,4 +1,4 @@
-export type CharacterId = 'doge' | 'gigachad';
+export type CharacterId = 'doge' | 'gigachad' | 'locksmith';
 export type PlayerIndex = 0 | 1;
 export type InputFrame = number;
 export const Btn = {

@@ -12,7 +12,7 @@ const landed = (move: string) => (s: GameState) => s.events.some((e) => e.type =
 const mash = (s: GameState, key: InputFrame, times: number, foe: InputFrame = 0) =>
   Array.from({ length: times }, () => [...run(s, 3, key, foe), ...run(s, 5, 0, foe)]).flat();
 
-describe.each(['doge', 'gigachad'] as const)('%s', (who) => {
+describe.each(['doge', 'gigachad', 'locksmith'] as const)('%s', (who) => {
   test('J J J J: bốn đòn khác nhau rồi quay lại đòn đầu, kể cả đánh hụt', () => {
     for (const gap of [45, 400])
       expect(moves(mash(fight(who, 'gigachad', { gap }), ATTACK, 18)).slice(0, 5), `cách ${gap}`).toEqual([

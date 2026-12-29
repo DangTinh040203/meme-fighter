@@ -45,6 +45,12 @@ const COMBO_NOTES: Record<string, string> = {
   'Jawline Tax': 'Drop the beat, pay the chin.',
   'Final Form': 'Talk less. Flex more.',
   'Sigma Landing': 'The dinosaurs skipped leg day too.',
+  'Wrong Password': 'Tried everything. Even the crowbar.',
+  'Upstairs Neighbor': 'Sorry about the noise. And the safe.',
+  'Lost and Found': 'Found your ankles instead.',
+  'Breaking and Entering': 'Door was open. Still used the crowbar.',
+  Jackpot: 'It was 1234 all along.',
+  'Make It Rain': 'Gold is heavy. So is the safe.',
 };
 const BUTTON_OF: readonly [number, Action][] = [
   [Btn.UP, 'up'],
@@ -89,7 +95,7 @@ export function howToScreen(app: App, o: { back(): void }): Screen {
   const pages = (['moves', ...characterIds] as const).map((id) => ({
     id,
     tab: button(
-      id === 'moves' ? 'Moves' : `${characters[id].name} combos`,
+      id === 'moves' ? 'Moves' : characters[id].name,
       () => {
         page = id;
         draw();
