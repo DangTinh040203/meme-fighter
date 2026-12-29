@@ -1,6 +1,7 @@
-import { knockDown } from './actions.ts';
+import { knockDown, toAir } from './actions.ts';
 import { stopDashOnContact } from './behaviors/dash.ts';
 import { absorbs, applyArmor, applyCounter, counters, isInvulnerable } from './behaviors/defense.ts';
+import { findBehavior } from './behaviors/find.ts';
 import { fieldContact } from './behaviors/field.ts';
 import { resolveGrabs } from './behaviors/grab.ts';
 import { objectContact, settleObjects, shutTrap } from './behaviors/objects.ts';
@@ -24,7 +25,7 @@ import {
 import { dealDamage, gainMeter, loseHp } from './damage.ts';
 import type { Contact } from './damage.ts';
 import { clearCombo, emit, moveOf, onceBit, otherPlayer } from './state.ts';
-import { reveal } from './status.ts';
+import { reveal, seal } from './status.ts';
 import type { GameState, PlayerIndex } from './types.ts';
 export type Outcome = 'hit' | 'block' | 'armor' | 'counter';
 export function outcomeOf(s: GameState, c: Contact): Outcome {
@@ -45,8 +46,14 @@ function applyContact(s: GameState, c: Contact, outcome: Outcome): void {
   s.hitstop = Math.max(s.hitstop, c.last && outcome === 'hit' ? (m.finishStop ?? m.hitstop) : m.hitstop);
   if (c.melee) a.hitDone = true;
   if (c.projectileId !== null) {
-    s.projectiles = s.projectiles.filter((p) => p.id !== c.projectileId);
-    for (const p of s.projectiles) if (p.owner === c.attacker) p.lead = false; // cả loạt tính là một đòn
+    const shot = s.projectiles.find((p) => p.id === c.projectileId);
+    const b = findBehavior(m, 'projectile');
+    if (shot && b) {
+      shot.struck++;
+      if (shot.struck < (b.hits ?? 1)) shot.wait = Math.max(1, b.interval ?? 1);
+      else if (!b.returns) s.projectiles = s.projectiles.filter((p) => p !== shot);
+    }
+    for (const p of s.projectiles) if (p.owner === c.attacker && p.move === c.moveId) p.lead = false; // cả loạt tính là một đòn
   }
   if (outcome === 'counter') {
     applyCounter(s, c);
@@ -75,7 +82,7 @@ function applyContact(s: GameState, c: Contact, outcome: Outcome): void {
     push(pull === null ? m.pushBlock : Math.trunc(pull / 2));
     d.stamina = Math.max(0, d.stamina - c.base * GUARD_COST);
     emit(s, 'block', c.attacker, c.moveId, c.base);
-    if (d.stamina === 0) {
+    if (d.stamina === 0 || m.guardBreak) {
       d.action = 'dizzy';
       d.stun = DIZZY_FRAMES;
       d.stamina = Math.trunc(STAMINA_MAX / 2);
@@ -114,8 +121,13 @@ function applyContact(s: GameState, c: Contact, outcome: Outcome): void {
       }
     }
     emit(s, 'hit', c.attacker, c.moveId, d.comboHits);
+    seal(s, otherPlayer(c.attacker), m);
   }
-  if (c.melee && m.hitboxes.length < 2) stopDashOnContact(a, m);
+  if (c.melee && m.bounceUp && a.y > 0 && outcome === 'hit') {
+    toAir(a);
+    a.airAttackUsed = false;
+    a.vy = m.bounceUp;
+  } else if (c.melee && m.hitboxes.length < 2) stopDashOnContact(a, m);
 }
 export function strikeContact(s: GameState, i: PlayerIndex): Contact | null {
   const a = s.fighters[i];
@@ -124,16 +136,18 @@ export function strikeContact(s: GameState, i: PlayerIndex): Contact | null {
   if (!m || !a.move || !w || a.hitDone) return null;
   if (!overlaps(worldRect(w.box, a.x, a.y, a.facing), hurtRect(s.fighters[otherPlayer(i)]))) return null;
   const last = w === m.hitboxes[m.hitboxes.length - 1];
+  const c = findBehavior(m, 'charge');
+  const pct = c ? 100 + Math.trunc(((c.pct - 100) * a.charge) / c.max) : 100;
   return {
     attacker: i,
     moveId: a.move,
     move: m,
-    base: w.damage ?? m.damage,
+    base: Math.trunc(((w.damage ?? m.damage) * pct) / 100),
     fromX: a.x,
     melee: true,
     countsAsMove: a.contact === 'none',
     knockdown: m.knockdown && !m.juggle && last,
-    launch: last ? m.launch : 0,
+    launch: !last ? 0 : c && a.charge >= c.max ? (c.fullLaunch ?? m.launch) : m.launch,
     last,
     projectileId: null,
   };

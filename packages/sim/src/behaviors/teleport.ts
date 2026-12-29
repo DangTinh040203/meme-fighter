@@ -4,29 +4,46 @@ import { emit, moveOf, otherPlayer } from '../state.ts';
 import type { GameState } from '../types.ts';
 import { findBehavior } from './find.ts';
 /** Hiện ra sau lưng đối thủ và quay mặt về họ. Sau lưng họ là tường thì đẩy họ ra cho đủ chỗ.
+ * `reach`: xa quá thì chỉ tới được ngần ấy. `to: 'shot'`: tới chỗ viên đạn của mình và cầm lấy nó, không có đạn thì đứng yên.
  * Hai người cùng làm một khung thì cả hai nhìn vào chỗ cũ của nhau, không ai được xét trước. */
 export function stepTeleports(s: GameState): void {
-  const gapOf = (i: 0 | 1): number | null => {
+  const now = ([0, 1] as const).map((i) => {
     const f = s.fighters[i];
     const b = findBehavior(moveOf(f), 'teleport');
-    return b && b.frame === f.actionFrame ? b.gap * PX : null;
-  };
-  const gaps = [gapOf(0), gapOf(1)] as const;
-  const was = s.fighters.map(({ x, facing }) => ({ x, facing }));
+    return b && b.frame === f.actionFrame ? b : null;
+  });
+  const was = s.fighters.map(({ x, y, facing }) => ({ x, y, facing }));
   for (const i of [0, 1] as const) {
-    const gap = gaps[i];
     const j = otherPlayer(i);
-    const old = was[j];
-    if (gap === null || !old) continue;
+    const b = now[i];
+    const me = was[i];
+    const foe = was[j];
+    if (!b || !me || !foe) continue;
+    let gap = b.gap * PX;
+    let x = foe.x - foe.facing * gap;
+    let y = b.rise === undefined ? 0 : foe.y + b.rise * PX;
+    let facing = foe.facing;
+    const limit = b.reach === undefined ? null : b.reach * PX;
+    const shot = b.to === 'shot' ? s.projectiles.find((p) => p.owner === i) : undefined;
+    if (b.to === 'shot') {
+      if (!shot) continue;
+      s.projectiles = s.projectiles.filter((p) => p !== shot);
+      x = shot.x;
+      y = shot.y;
+    } else if (limit !== null && Math.abs(x - me.x) > limit) x = me.x + Math.sign(x - me.x) * limit;
+    if (shot || x !== foe.x - foe.facing * gap) {
+      gap = 0; // không đứng sát sau lưng họ: quay mặt về phía họ, không đẩy ai
+      facing = foe.x === x ? me.facing : foe.x > x ? 1 : -1;
+    }
     const f = s.fighters[i];
     const o = s.fighters[j];
     emit(s, 'teleport', i, f.move, 0);
-    f.x = clampX(old.x - old.facing * gap);
-    f.y = 0;
+    f.x = clampX(x);
+    f.y = y;
     f.vx = 0;
     f.vy = 0;
-    f.facing = old.facing;
-    if (gaps[j] === null && Math.abs(o.x - f.x) < gap) o.x = clampX(f.x + old.facing * gap);
+    f.facing = facing;
+    if (!now[j] && Math.abs(o.x - f.x) < gap) o.x = clampX(f.x + foe.facing * gap);
     emit(s, 'teleport', i, f.move, 1);
   }
 }

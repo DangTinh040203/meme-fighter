@@ -7,14 +7,14 @@ import data from './locksmith-form.cuts.json' with { type: 'json' };
 
 /** DAY JOB: dạng biến hình của Safecracker. Đòn thường vươn xa hơn vì có thước dây. */
 export const cuts: Cuts = data;
-const def = forms.locksmith;
+const def = forms.locksmith!;
 const hit = (m: MoveId, art: string, move: Vec = [0, 0], rot = 0, scale: number | Vec = 1, most = 34) => strike(cuts, def, m, pic(art, move, rot, scale), most);
 const row = <K extends string>(m: MoveId, art: K, frames: readonly number[], peak: number, most = 34) => sequence(cuts, def, m, art, frames, peak, most);
 const flat = (art: string, frames: readonly number[]) => Object.fromEntries(frames.map((i) => [`${art}${i}`, pic(`${art}_${i}`)]));
 export const source: PictureSource = {
   rig: pictureRig(cuts),
   poses: {
-    idle1: pic('idle_0'), ...flat('idle', [2, 3, 4, 5, 6, 7]), idle8: pic('idle_1'), ...flat('win', [0, 1, 2, 4, 5, 6, 7]), ...flat('run', [0, 1, 2, 3, 4, 5, 6]),
+    idle1: pic('idle_0'), ...flat('win', [0, 1, 2, 4, 5, 6, 7]), ...flat('run', [0, 1, 2, 3, 4, 5, 6]),
     dash1: pic('dash_0', [4, 0]), dash2: pic('dash_1', [0, -8]), dive: pic('dash_1', [0, -4], 32),
     crouch: pic('jump_0'), ...flat('jump', [1, 2, 3]), jump4: pic('win_7'), jump5: pic('kick_7'), land: pic('jump_4'), land2: pic('jump_5'), jumpEnd: pic('jump_7'),
     guard: pic('hurt_0', [-2, 0]), guard2: pic('hurt_0', [-2, 0], 0, [1.02, 0.98]), guardLow: pic('hurt_1', [-5, 0]),
@@ -37,7 +37,7 @@ export const source: PictureSource = {
     crack1: hit('super', 'grab_5', [0, 0], 0, 1.04),
   },
   actions: {
-    idle: { poses: ['idle1', 'idle8', 'idle2', 'idle3', 'idle4', 'idle5', 'idle6', 'idle7'], each: 8 }, run: { poses: ['run0', 'run1', 'run2', 'run3', 'run4', 'run5', 'run6', 'run3'], each: 3 }, dash: ['dash1', 'dash2', 'dive'], dizzy: { poses: ['dizzy1', 'dizzy2'], each: 14 },
+    idle: ['idle1'], run: { poses: ['run0', 'run1', 'run2', 'run3', 'run4', 'run5', 'run6', 'run3'], each: 3 }, dash: ['dash1', 'dash2', 'dive'], dizzy: { poses: ['dizzy1', 'dizzy2'], each: 14 },
     guard: { poses: ['guard', 'guard2'], each: 14 }, prejump: ['crouch'], jump: ['jump1', 'jump2', 'jump3', 'jump4', 'jump5'], hitstun: ['hurt', 'hurt1', 'hurt2'], blockstun: ['guardLow'], falling: ['fall0', 'fall1', 'fall2'],
     knockdown: ['down', 'lie', 'lie', 'up1', 'up2', 'up3'], grabbed: ['held'], ko: ['lie'], win: { poses: ['win0', 'win1', 'win2', 'win7', 'win4', 'win5', 'win6', 'win7'], each: 14 },
   },

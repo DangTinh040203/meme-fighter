@@ -4,7 +4,7 @@ import type { FighterState, GameEvent, GameState } from '@meme/sim';
 import { skins } from '../src/characters/skins.ts';
 import { effectsFor, impactOf } from '../src/render/effects.ts';
 import { HudModel } from '../src/render/hudModel.ts';
-import { REST, activation, ghostsAt, glide, join, pushFor, runDust, shotAt, speedLines, warpAt } from '../src/render/motion.ts';
+import { REST, activation, breathAt, ghostsAt, glide, join, pushFor, runDust, shotAt, speedLines, warpAt } from '../src/render/motion.ts';
 
 const scene = (one: Partial<FighterState>, two: Partial<FighterState> = {}, more: Partial<GameState> = {}) => {
   const s = Object.assign(createMatch('doge', 'gigachad'), { phase: 'fight' }, more);
@@ -19,7 +19,7 @@ test('chạm đất thì bẹp rồi nảy lại, đứng yên thì đúng cỡ 
   expect(warpAt(idle, 0, 0).sy).toBeLessThan(0.9);
   expect(warpAt(idle, 0, 0).sx).toBeGreaterThan(1.05);
   expect(warpAt(idle, 0, 5).sy).toBeGreaterThan(1);
-  expect(warpAt(idle, 0, 99)).toEqual({ dx: 0, sx: 1, sy: 1 });
+  expect(warpAt(idle, 0, 99)).toEqual({ dx: 0, sx: 1, sy: 1, lean: 0 });
   expect(warpAt(scene({ action: 'jump', vy: 1000, y: 100 }), 0, 99).sy).toBeCloseTo(1.1);
 });
 test('khựng hình: chỉ người ăn đòn rung, rung đổi bên, hết khựng thì thôi, không quá 3 px', () => {
@@ -111,4 +111,15 @@ test('bảng điểm nhớ lúc combo tăng, lúc mất máu', () => {
   expect(hud.update(s)).toMatchObject({ comboAge: 0, hurtAge: [119, 0] });
   Object.assign(s, { frame: 26 });
   expect(hud.update(s)).toMatchObject({ comboAge: 6, hurtAge: [125, 6] });
+});
+test('đứng yên thì thở đều: mỗi khung chỉ nhích một chút, không bao giờ nhảy hình', () => {
+  const at = (frame: number) => breathAt(scene({ action: 'idle', actionFrame: frame }, {}, { frame }), 0);
+  const seen = Array.from({ length: 400 }, (_, k) => at(k + 1));
+  for (let k = 1; k < seen.length; k++) {
+    expect(Math.abs(seen[k]!.sy - seen[k - 1]!.sy)).toBeLessThan(0.0018); // 92 px cao: dưới 0,17 px mỗi khung
+    expect(Math.abs(seen[k]!.lean - seen[k - 1]!.lean)).toBeLessThan(0.06);
+  }
+  expect(Math.max(...seen.map((x) => x.sy)) - Math.min(...seen.map((x) => x.sy))).toBeGreaterThan(0.03);
+  expect(breathAt(scene({ action: 'move' }, {}, { frame: 21 }), 0)).toEqual({ sx: 1, sy: 1, lean: 0 });
+  for (const id of ['doge', 'gigachad', 'locksmith'] as const) expect(new Set(skins[id].art.actions.idle.poses).size, id).toBe(1);
 });

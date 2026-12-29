@@ -70,6 +70,8 @@ export function stepRoundEnd(s: GameState): void {
   n1.input = g.input;
   s.fighters = [n0, n1];
   s.round++;
+  s.arenaClock = 0;
+  s.arenaStruck = [0, 0];
   s.phase = 'intro';
   s.phaseFrame = 0;
   s.timer = ROUND_FRAMES;

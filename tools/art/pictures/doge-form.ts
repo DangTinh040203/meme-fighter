@@ -7,14 +7,14 @@ import data from './doge-form.cuts.json' with { type: 'json' };
 
 /** Swole Doge: mọi dáng đều vẽ sẵn, chỉ dời và nghiêng nhẹ cho các khung khác nhau. */
 export const cuts: Cuts = data;
-const hit = (m: MoveId, art: string, move: Vec = [0, 0], rot = 0, scale: number | Vec = 1, most?: number) => strike(cuts, forms.doge, m, pic(art, move, rot, scale), most);
-const run = <K extends string>(m: MoveId, art: K, frames: readonly number[], peak: number, most?: number) => sequence(cuts, forms.doge, m, art, frames, peak, most);
+const hit = (m: MoveId, art: string, move: Vec = [0, 0], rot = 0, scale: number | Vec = 1, most?: number) => strike(cuts, forms.doge!, m, pic(art, move, rot, scale), most);
+const run = <K extends string>(m: MoveId, art: K, frames: readonly number[], peak: number, most?: number) => sequence(cuts, forms.doge!, m, art, frames, peak, most);
 /** cả chuỗi giữ nguyên: tên0, tên1... */
 const all = (name: string, art: string, frames: readonly number[], move: Vec = [0, 0], rot = 0) => Object.fromEntries(frames.map((i) => [`${name}${i}`, pic(`${art}_${i}`, move, rot)]));
 export const source: PictureSource = {
   rig: pictureRig(cuts),
   poses: {
-    idle1: pic('idle_0'), idle2: pic('idle_1'), idle3: pic('idle_2'), idle4: pic('idle_3'), ...all('guard', 'guard', [0, 1, 2]),
+    idle1: pic('idle_0'), ...all('guard', 'guard', [0, 1, 2]),
     ...all('run', 'run', [0, 1, 4]), run2: pic('run_2', [0, -4]), run3: pic('run_3', [0, -4]),
     ...all('jump', 'jump', [0, 1, 2, 3, 4, 5]), land: pic('jump_6'), rise: pic('jump_7'),
     ...all('hurt', 'hurt', [0, 1, 2]), dizzy1: pic('dizzy_0', [-1, 0], -4), dizzy2: pic('dizzy_1', [2, 0], 4), held: pic('hurt_3', [0, -6], -14),
@@ -32,7 +32,7 @@ export const source: PictureSource = {
     punch1: hit('ult', 'mega_0', [0, 0], 2), punch2: hit('ult', 'mega_3'), punch3: hit('ult', 'mega_1', [0, 0], 4), punch4: hit('ult', 'mega_2'), punch5: hit('ult', 'upper', [0, 0], 14), call: pic('call'), mega0: pic('megaUp', [-8, 0], -24), mega1: hit('ult', 'megaHit', [0, 0], 4), megaRest: pic('megaHit', [0, 0], -3),
   },
   actions: {
-    idle: { poses: ['idle1', 'idle2', 'idle3', 'idle4'], each: 10 }, run: { poses: ['run0', 'run1', 'run2', 'run3', 'run4'], each: 4 }, dash: ['dash0', 'up45', 'dive'], dizzy: { poses: ['dizzy1', 'dizzy2'], each: 12 },
+    idle: ['idle1'], run: { poses: ['run0', 'run1', 'run2', 'run3', 'run4'], each: 4 }, dash: ['dash0', 'up45', 'dive'], dizzy: { poses: ['dizzy1', 'dizzy2'], each: 12 },
     guard: { poses: ['guard0', 'guard2'], each: 14 }, prejump: ['jump0'], jump: ['jump1', 'jump2', 'jump3', 'jump4', 'jump5'], hitstun: ['hurt0', 'hurt1', 'hurt2'], blockstun: ['guard1'], falling: ['fly0', 'fly1', 'fly2', 'fly3'],
     knockdown: ['bump', 'flat', 'lie', 'up0', 'up1', 'up2', 'up3', 'up4'], grabbed: ['held'], ko: ['ko'], win: { poses: ['win1', 'win2', 'win3', 'win2'], each: 16 },
   },

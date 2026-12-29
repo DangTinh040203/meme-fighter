@@ -1,9 +1,12 @@
 import { BUFFER_FRAMES, CHORD_FRAMES, GUARD_BUFFER_FRAMES, LENIENCY_FRAMES, METER_BAR, METER_MAX } from './constants.ts';
 import { findBehavior } from './behaviors/find.ts';
-import { defOf, moveOf, otherPlayer } from './state.ts';
+import { forms } from './characters/index.ts';
+import { defFor, defOf, moveOf, otherPlayer } from './state.ts';
 import { Btn } from './types.ts';
 import type { FighterState, GameState, InputFrame, MoveId, PlayerIndex } from './types.ts';
 const specialByDir: readonly MoveId[] = ['neutralS', 'forwardS', 'upS', 'downS'];
+/** mọi chiêu của nút U */
+const SKILLS: readonly MoveId[] = [...specialByDir, 'airS', 'extra', 'extra2'];
 /** Nút nào được ưu tiên khi bấm cùng một khung. */
 const PRIORITY = [Btn.BURST, Btn.SUPER, Btn.SKILL, Btn.DASH, Btn.JUMP, Btn.ATTACK] as const;
 export function cleanInput(raw: InputFrame): InputFrame {
@@ -52,21 +55,25 @@ export const costOf = (id: MoveId): number =>
 export function canStart(s: GameState, i: PlayerIndex, id: MoveId): boolean {
   const f = s.fighters[i];
   const m = defOf(f).moves[id];
-  if (id === 'transform' && f.form) return false;
+  if (id === 'transform' && (f.form || !forms[f.char])) return false;
   if (f.meter < costOf(id) || f.stamina < (m.stamina ?? 0)) return false;
-  return !(findBehavior(m, 'projectile') && s.projectiles.some((p) => p.owner === i));
+  if (f.sealed && SKILLS.includes(id)) return false;
+  if (!findBehavior(m, 'projectile')) return true;
+  // đạn còn bay thì chưa ném tiếp được; `blocksSkill: false` chỉ cấm ném lại chính chiêu đó
+  return !s.projectiles.some((p) => p.owner === i && (p.move === id || findBehavior(defFor(f.char, p.form).moves[p.move], 'projectile')?.blocksSkill !== false));
 }
 /** Chiêu đang ra có đòn thứ hai: U không kèm hướng, hoặc vẫn còn giữ hướng của chiêu đó. Hướng khác thì ra chiêu của hướng đó. */
 export function wantsFollowUp(f: FighterState, dir: number): boolean {
   const b = findBehavior(moveOf(f), 'followUp');
-  return !!b && (!b.onHit || f.contact === 'hit') && (dir === 0 || specialByDir[dir] === f.move);
+  return !!b && (!b.onHit || f.contact === 'hit') && (dir === 0 || specialByDir[dir] === f.move || f.move === 'extra');
 }
+export const followUpMove = (f: FighterState): 'extra' | 'extra2' => findBehavior(moveOf(f), 'followUp')?.into ?? 'extra';
 /** Đã tới lúc ra đòn thứ hai chưa. */
 export const followsUp = (f: FighterState, dir = 0): boolean =>
   wantsFollowUp(f, dir) && f.actionFrame >= (findBehavior(moveOf(f), 'followUp')?.from ?? 0);
 /** U kèm hướng ra chiêu nào, tính cả đòn thứ hai. */
 function skillOf(f: FighterState, dir: number): MoveId | null {
-  if (followsUp(f, dir)) return 'extra';
+  if (followsUp(f, dir)) return followUpMove(f);
   const id = specialByDir[dir];
   const buff = id && defOf(f).moves[id].whenBuffed;
   return buff && f[buff] ? 'extra' : (id ?? null);
@@ -74,13 +81,16 @@ function skillOf(f: FighterState, dir: number): MoveId | null {
 /** J và K vừa bấm gần như cùng lúc. */
 export const pressedChord = (f: FighterState): boolean =>
   f.ageJ <= CHORD_FRAMES && f.ageK <= CHORD_FRAMES && (f.input & Btn.ATTACK) !== 0 && (f.input & Btn.JUMP) !== 0;
-const chains: Partial<Record<MoveId, MoveId>> = { j1: 'j2', j2: 'j3', j3: 'j4', dashJ: 'j2', airJ: 'airJ2' };
+const defaultChain: readonly MoveId[] = ['j1', 'j2', 'j3', 'j4'];
 /** Đòn kế tiếp nếu vừa bấm lại J mà không kèm lên/xuống, và còn kịp. */
 export function chainedMove(f: FighterState): MoveId | null {
-  const next = f.chainFrom ? chains[f.chainFrom] : undefined;
-  if (!next || f.chainLeft <= 0 || f.bufButton !== Btn.ATTACK) return null;
-  if (f.y > 0) return next === 'airJ2' ? next : null;
-  return next !== 'airJ2' && f.bufDir < 2 ? next : null;
+  if (!f.chainFrom || f.chainLeft <= 0 || f.bufButton !== Btn.ATTACK) return null;
+  if (f.y > 0) return f.chainFrom === 'airJ' ? 'airJ2' : null;
+  if (f.bufDir >= 2) return null;
+  const chain = defOf(f).chain ?? defaultChain;
+  if (f.chainFrom === 'dashJ') return chain[1] ?? null;
+  const idx = chain.indexOf(f.chainFrom);
+  return idx < 0 ? null : (chain[idx + 1] ?? null);
 }
 /** Đối thủ đứng sát trước mặt và đang vật được. */
 export function canThrow(s: GameState, i: PlayerIndex): boolean {
@@ -89,9 +99,10 @@ export function canThrow(s: GameState, i: PlayerIndex): boolean {
   const dist = (o.x - f.x) * (sideOf(f) || f.facing);
   return o.throwable && dist >= 0 && dist <= (findBehavior(defOf(f).moves.throwJ, 'commandGrab')?.range ?? 0);
 }
-export const isGrabbable = (o: FighterState, inHitstun: boolean): boolean =>
-  o.y === 0 &&
-  !['prejump', 'blockstun', 'falling', 'knockdown', 'grabbed', 'ko', ...(inHitstun ? [] : ['hitstun'])].includes(o.action);
+/** `air`: chỉ bắt người đang ở trên không, kể cả đang bị tung. */
+export const isGrabbable = (o: FighterState, inHitstun: boolean, air = false): boolean =>
+  o.y > 0 === air &&
+  !['prejump', 'blockstun', 'falling', 'knockdown', 'grabbed', 'ko', ...(inHitstun || air ? [] : ['hitstun'])].includes(o.action);
 /** Đang muốn nhảy: K, hoặc I đi kèm K. */
 export const wantsJump = (f: FighterState): boolean => f.bufButton === Btn.JUMP || (f.bufButton === Btn.SUPER && f.bufJump);
 /** Đòn mặt đất ứng với nút đang chờ. */

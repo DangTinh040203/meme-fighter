@@ -63,6 +63,8 @@ export class FightScene extends Phaser.Scene {
   #landed: [number, number] = [-99, -99];
   #armored: [number, number] = [-99, -99];
   #blow: Blow | null = null;
+  /** khung rung máy gần nhất */
+  #shaken = -999;
   /** máy quay đang trôi tới tuyệt chiêu; `#now` là giờ của lần vẽ trước */
   #push: Shot = REST;
   #now = 0;
@@ -167,6 +169,13 @@ export class FightScene extends Phaser.Scene {
       now = s.fighters[i].actionFrame;
     return b && !this.paused && s.frame === b.frame + 1 && now === b.moves[i] + 1 ? b.moves[i] + this.#ticker.alpha : now;
   }
+  /** Rung máy: chỉ cú thật mạnh, rung nhỏ và ngắn, và mỗi giây rưỡi nhiều nhất một lần, để combo dài không chóng mặt. */
+  #quake(power: number, frame: number): void {
+    const since = frame - this.#shaken;
+    if (power < 4 || (since >= 0 && since < 90)) return;
+    this.#shaken = frame;
+    this.cameras.main.shake(130, (Math.min(10, power) / 9000) * (calm() ? 0.3 : 1), true);
+  }
   render(): void {
     const s = this.#match.state,
       pair = [wordsOf(s.fighters[0]), wordsOf(s.fighters[1])] as const;
@@ -181,11 +190,12 @@ export class FightScene extends Phaser.Scene {
       sound.hear(e, s, impact.strength);
       for (const x of effectsFor(e, pair, impact)) {
         if (s.frame - e.frame >= x.frames) continue; // vừa nhảy cóc nhiều khung: chuyện đã qua thì thôi
-        const gap = x.kind === 'word' ? 24 : x.kind === 'ring' ? 8 : 0; // đòn nhiều nhịp thì đừng chồng chữ và vòng sóng
+        const gap = x.kind === 'word' ? 45 : x.kind === 'ring' ? 8 : 0; // đòn nhiều nhịp thì đừng chồng chữ và vòng sóng
         const crowded = gap > 0 && this.#live.some((l) => l.spec.kind === x.kind && e.frame - l.born < gap && l.born < e.frame);
         if (!crowded) this.#spawn(x, at.x / 100, at.y / 100, e.frame);
-        if (x.shake) this.cameras.main.shake(Math.min(400, x.frames * 12), (x.shake / 4000) * (still ? 0.3 : 1), true);
-        if (x.kind === 'flash' && !still) this.cameras.main.flash(x.frames * 16, 255, 255, 255, true);
+        if (x.shake) this.#quake(x.shake, e.frame);
+        // chớp cả màn hình chỉ dành cho lúc ra tuyệt chiêu, biến hình và KO
+        if (x.kind === 'flash' && x.frames >= 8 && !still) this.cameras.main.flash(x.frames * 12, 255, 255, 255, true);
         if (x.punch) this.#blow = { at: e.frame, x: at.x / 100, y: VIEW.floorY - at.y / 100 - 45, power: x.punch };
       }
     }
@@ -349,7 +359,7 @@ export class FightScene extends Phaser.Scene {
           z = big * ((x.scale ?? 1) + ((x.scaleTo ?? x.scale ?? 1) - (x.scale ?? 1)) * p);
         // trễ vài khung thì vẫn kêu và rung, trễ quá thì thôi
         if (fresh && t < 5) {
-          if (x.shake) this.cameras.main.shake(150, (x.shake / 4000) * (calm() ? 0.3 : 1), true);
+          if (x.shake) this.#quake(x.shake, s.frame);
           if (x.sfx) sound.play(x.sfx, 0.8);
           if (x.voice) void sound.say(x.voice, true);
         }

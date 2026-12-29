@@ -13,6 +13,13 @@ export function reveal(s: GameState, i: PlayerIndex): void {
   f.stealth = 0;
   emit(s, 'reveal', i);
 }
+/** Khoá nút U. Đang bị khoá thì không cộng thêm giờ. */
+export function seal(s: GameState, i: PlayerIndex, m: MoveDef): void {
+  const f = s.fighters[i];
+  if (!m.seal || f.sealed || f.hp <= 0) return;
+  f.sealed = m.seal;
+  emit(s, 'sealed', i);
+}
 /** Đếm lùi các tác dụng. Hết giờ biến hình mà đang dở đòn thì đợi xong đòn. */
 export function tickStatus(s: GameState): void {
   for (const i of [0, 1] as const) {
@@ -24,6 +31,7 @@ export function tickStatus(s: GameState): void {
     }
     if (f.haste) f.haste--;
     if (f.power) f.power--;
+    if (f.sealed) f.sealed--;
     if (f.stealth === 1) reveal(s, i);
     else if (f.stealth) f.stealth--;
     if (f.formLeft) f.formLeft--;

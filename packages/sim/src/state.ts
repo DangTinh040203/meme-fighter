@@ -13,14 +13,14 @@ import type {
 } from './types.ts';
 export const otherPlayer = (i: PlayerIndex): PlayerIndex => (i === 0 ? 1 : 0);
 /** Số liệu của nhân vật ở dạng đang dùng. */
-export const defFor = (char: CharacterId, form: 0 | 1): CharacterDef => (form ? forms : characters)[char];
+export const defFor = (char: CharacterId, form: 0 | 1): CharacterDef => (form ? forms[char] : undefined) ?? characters[char];
 export const defOf = (f: FighterState): CharacterDef => defFor(f.char, f.form);
 const percent = (v: number, p: number): number => Math.trunc((v * p) / 100);
 export const runOf = (f: FighterState): number =>
   percent(percent(defOf(f).run, f.haste ? HASTE_RUN : 100), f.power ? POWER_RUN : 100);
 export const dashOf = (f: FighterState): number => percent(defOf(f).dash, f.haste ? HASTE_DASH : 100);
 export const moveOf = (f: FighterState): MoveDef | null => (f.action === 'move' && f.move ? defOf(f).moves[f.move] : null);
-const ONCE: readonly MoveId[] = ['j4', 'launch', 'sweep', 'dashJ', 'airJ2', 'neutralS', 'forwardS', 'upS', 'downS', 'airS', 'throwJ', 'extra'];
+const ONCE: readonly MoveId[] = ['j4', 'j5', 'launch', 'sweep', 'dashJ', 'airJ2', 'neutralS', 'forwardS', 'upS', 'downS', 'airS', 'throwJ', 'extra', 'extra2'];
 /** Bit của đòn trong `comboUsed`; 0 = đòn nhẹ và tuyệt chiêu, dùng lại thoải mái. */
 export const onceBit = (id: MoveId): number => (ONCE.includes(id) ? 1 << ONCE.indexOf(id) : 0);
 /** Bắt đầu đếm combo lại từ đầu. */
@@ -81,6 +81,9 @@ export function createFighter(char: CharacterId, i: PlayerIndex, meter: number):
     ageK: 99,
     hurt: false,
     throwable: true,
+    sealed: 0,
+    charge: 0,
+    gains: 0,
   };
 }
 export function createMatch(p1: CharacterId, p2: CharacterId, rules: Partial<Rules> = {}): GameState {
@@ -96,8 +99,10 @@ export function createMatch(p1: CharacterId, p2: CharacterId, rules: Partial<Rul
     hitstop: 0,
     freeze: 0,
     cinematic: null,
-    rules: { infiniteTime: false, autoRefill: false, ...rules },
+    rules: { infiniteTime: false, autoRefill: false, arena: null, ...rules },
     fighters: [createFighter(p1, 0, 0), createFighter(p2, 1, 0)],
+    arenaClock: 0,
+    arenaStruck: [0, 0],
     projectiles: [],
     objects: [],
     nextProjectileId: 1,
@@ -110,6 +115,7 @@ export function cloneState(s: GameState): GameState {
     wins: [s.wins[0], s.wins[1]],
     cinematic: s.cinematic ? { ...s.cinematic } : null,
     rules: { ...s.rules },
+    arenaStruck: [s.arenaStruck[0], s.arenaStruck[1]],
     fighters: [{ ...s.fighters[0] }, { ...s.fighters[1] }],
     projectiles: s.projectiles.map((p) => ({ ...p })),
     objects: s.objects.map((o) => ({ ...o })),

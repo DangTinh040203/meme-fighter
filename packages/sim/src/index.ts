@@ -14,3 +14,5 @@ export { cleanInput, costOf } from './input.ts';
 export { step } from './step.ts';
 export { COMBOS, stepKeys, stepReady } from './combos.ts';
 export type { Combo, ComboStep } from './combos.ts';
+export { ARENAS, arenaIds, arenaOf, beltAt, hazardRect, hazardsAt } from './arena.ts';
+export type { Arena, ArenaId, Hazard, HazardSpot } from './arena.ts';

@@ -26,7 +26,7 @@ test('Gigachad: mọi chiêu và cả cảnh đại chiêu chạy trọn, đủ 
   ] as const) {
     await page.waitForFunction(`!${state}.cinematic && ${state}.fighters.every((f) => f.action === 'idle')`);
     await page.evaluate(
-      `${state}.fighters[0].x = 26000; ${state}.fighters[1].x = 31000; for (const f of ${state}.fighters) { f.hp = 900; f.meter = 1200; }`,
+      `${state}.fighters[0].x = 26000; ${state}.fighters[1].x = 31000; for (const f of ${state}.fighters) { f.hp = 900; f.meter = 1200; f.gains = 0; }`,
     );
     for (const k of keys) await page.keyboard.down(k);
     await page.waitForFunction(`${state}.fighters[0].move === '${move}'`);

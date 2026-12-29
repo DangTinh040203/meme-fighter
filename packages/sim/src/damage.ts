@@ -47,6 +47,7 @@ export function dealDamage(
   // tác dụng kéo dài không cộng vào tuyệt chiêu: tuyệt chiêu đã đau sẵn
   if (m.kind !== 'super' && a.power) n = Math.trunc((n * POWER_DAMAGE) / 100);
   if (m.kind !== 'super' && a.ambush) n = Math.trunc((n * AMBUSH_DAMAGE) / 100);
+  n = Math.trunc((n * (100 + a.gains * (defOf(a).gains?.pct ?? 0))) / 100);
   n = Math.trunc((n * (defOf(d).takes ?? 100)) / 100);
   loseHp(s, d, n);
   if (a.power) a.steal += Math.trunc((n * POWER_STEAL) / 100);

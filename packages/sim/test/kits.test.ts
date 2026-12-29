@@ -113,16 +113,18 @@ describe('Gigachad', () => {
     runUntil(s, has('heal', 0));
     expect(s.fighters[0].hp).toBe(600 + Math.trunc(dealt * 0.3));
   });
-  test('Ascended: to hơn, bớt 15% sát thương phải nhận, lì một cú, không nhảy hai lần', () => {
-    const s = formed('gigachad', 'doge');
-    expect(defOf(s.fighters[0]).stand.h).toBe(115);
-    const t = formed('gigachad', 'doge', 60);
-    run(t, 1, 0, ATTACK);
-    runUntil(t, has('hit', 1));
-    expect(1100 - t.fighters[0].hp).toBe(Math.trunc(28 * 0.85));
-    run(s, 1, JUMP);
-    runUntil(s, (q) => q.fighters[0].y > 3000);
-    expect([...run(s, 1, JUMP), ...run(s, 5)].some((e) => e.type === 'airJump')).toBe(false);
+  test('không biến hình được dù đủ nộ; vật trúng thì đau dần lên tới hết hiệp', () => {
+    const s = fight('gigachad', 'doge', { gap: 300, meter: [METER_MAX, 0] });
+    run(s, 40, ATTACK | JUMP);
+    expect([s.fighters[0].form, s.fighters[0].meter]).toEqual([0, METER_MAX]);
+    expect(forms.gigachad).toBeUndefined();
+    const g = characters.gigachad.gains!;
+    const t = fight('gigachad', 'doge', { gap: 40 });
+    t.fighters[0].gains = g.max;
+    const hp = t.fighters[1].hp;
+    run(t, 1, ATTACK);
+    runUntil(t, has('hit', 0));
+    expect(hp - t.fighters[1].hp).toBe(Math.trunc((gigaJ1 * (100 + g.max * g.pct)) / 100));
   });
 });
 const gigaJ1 = characters.gigachad.moves.j1.damage;
@@ -226,7 +228,7 @@ describe('Safecracker', () => {
 });
 
 describe('biến hình', () => {
-  test.each(characterIds)('%s: J + K đủ ba vạch thì biến hình 12 giây rồi về như cũ', (who) => {
+  test.each(characterIds.filter((id) => forms[id]))('%s: J + K đủ ba vạch thì biến hình 12 giây rồi về như cũ', (who) => {
     const s = formed(who);
     expect([s.fighters[0].form, s.fighters[0].meter]).toEqual([1, 0]);
     expect(defOf(s.fighters[0])).toBe(forms[who]);
@@ -239,6 +241,27 @@ describe('biến hình', () => {
       run(s, 2, first);
       run(s, 30, ATTACK | JUMP);
       expect(s.fighters[0].move).toBe('transform');
+    }
+  });
+  test.each([0, 1] as const)('người chơi %i biến hình được lúc đang nhảy, bấm cùng lúc hay lệch hai khung', (me) => {
+    for (const first of [ATTACK | JUMP, ATTACK, JUMP]) {
+      const s = fight('doge', 'gigachad', { gap: 300 });
+      if (me === 1) Object.assign(s, fight('gigachad', 'doge', { gap: 300 }));
+      const f = s.fighters[me],
+        go = (n: number, key: number) => run(s, n, me ? 0 : key, me ? key : 0);
+      go(1, JUMP);
+      go(14, 0);
+      f.meter = METER_MAX;
+      expect(f.y).toBeGreaterThan(0);
+      go(2, first);
+      const e = go(3, ATTACK | JUMP);
+      expect([f.move, f.meter]).toEqual(['transform', 0]);
+      const y = f.y;
+      e.push(...go(40, 0));
+      expect([f.move, f.y]).toEqual(['transform', y]); // treo tại chỗ tới lúc biến xong
+      e.push(...go(60, 0));
+      expect([f.form, e.some((x) => x.type === 'transform')]).toEqual([1, true]);
+      runUntil(s, () => f.y === 0 && f.action === 'idle');
     }
   });
   test('thiếu nộ thì J vẫn đánh, K vẫn nhảy', () => {
@@ -281,7 +304,7 @@ describe('biến hình', () => {
     const s = formed('doge', 'gigachad', 40);
     run(s, 1, ATTACK);
     runUntil(s, has('hit', 0));
-    expect(s.fighters[0].meter).toBe(Math.trunc(forms.doge.moves.j1.damage / 2));
+    expect(s.fighters[0].meter).toBe(Math.trunc(forms.doge!.moves.j1.damage / 2));
   });
 });
 

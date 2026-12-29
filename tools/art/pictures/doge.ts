@@ -27,7 +27,7 @@ const all = <K extends string>(art: K, frames: readonly number[], lift: Readonly
 export const source: PictureSource = {
   rig: { ink: '', line: 0, picture: true, limbs: {}, parts: { body: { at: [0, 0], z: 0, art: Object.fromEntries(Object.keys(cuts).map((k) => [k, { shape: '' }])) } } },
   poses: {
-    idle1: pic('idle'), idle2: pic('idle', [1, 0], 1.5, [1.02, 0.965]), idleM: pic('idle', [0, 0], -1, [0.995, 1.01]),
+    idle1: pic('idle'),
     run0: pic('run_0', [0, -5]), run1: pic('run_1', [0, -2]), run2: pic('run_2', [0, 0]), run3: pic('run_3', [0, 0]), run4: pic('run_4', [0, -1]), run5: pic('run_5', [0, -4]), dash1: pic('zoom', [4, -5], -3, [1.1, 0.94]), dive: pic('zoom', [0, -6], 28),
     crouch: pic('jump_0', [0, 0], 0, [1.04, 0.92]), jumpUp: pic('jump_1', [0, 0], -4), jump2: pic('jump_2'), jump3: pic('jump_3'), jumpDown: pic('jump_4'),
     guard: pic('guard_3', [-2, 0]), guard2: pic('guard_5', [-2, 0]), guardLow: pic('guard_4', [-6, 0], -6), hurt: pic('hurt_2', [-4, 0], -2), hurt1: pic('hurt_1', [-4, 0], -3), hurt3: pic('hurt_4', [-3, 0]), dizzy1: pic('dizzy', [-2, 0], -7), dizzy2: pic('dizzy', [2, 0], 7),
@@ -58,7 +58,7 @@ export const source: PictureSource = {
     leash0: pic('crouch', [-6, 0], -8), leash1: hit('super', 'grab', [0, 0], 4, [1.12, 1], 30),
   },
   actions: {
-    idle: { poses: ['idle1', 'idleM', 'idle2', 'idleM'], each: 11 }, run: { poses: ['run0', 'run1', 'run2', 'run3', 'run4', 'run5'], each: 3 }, dash: ['dash1', 'jumpUp', 'dive'], dizzy: { poses: ['dizzy1', 'dizzy2'], each: 12 },
+    idle: ['idle1'], run: { poses: ['run0', 'run1', 'run2', 'run3', 'run4', 'run5'], each: 3 }, dash: ['dash1', 'jumpUp', 'dive'], dizzy: { poses: ['dizzy1', 'dizzy2'], each: 12 },
     guard: { poses: ['guard', 'guard2'], each: 14 }, prejump: ['crouch'], jump: ['jumpUp', 'jump2', 'jump3', 'jumpDown'], hitstun: ['hurt', 'hurt1', 'hurt3'], blockstun: ['guardLow'], falling: ['fall0', 'fall1', 'fall2', 'fall3', 'fall4'], knockdown: ['down', 'down', 'lie', 'up3', 'up4', 'up5', 'up6'], grabbed: ['held'], ko: ['ko'], win: { poses: ['win1', 'win2', 'win3', 'win4', 'win5', 'win6'], each: 10 },
   },
   moves: {

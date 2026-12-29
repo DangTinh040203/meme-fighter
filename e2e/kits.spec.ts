@@ -55,11 +55,19 @@ test('Doge bấm phím thật: Zoomies, Much Zoom, Doge giả, Snack Break, Swol
   await g.until('me.form === 1');
   await g.photo('doge-form');
   await g.calm();
+  await page.evaluate(`Object.assign(${state}.fighters[0], { form: 0, formLeft: 0 })`);
+  await g.place(300, 1200);
+  await page.keyboard.press('KeyK', { delay: 40 });
+  await g.until('me.y > 3000');
+  await g.chord('KeyJ', 'KeyK'); // biến hình ngay lúc đang nhảy
+  await g.until('me.form === 1 && me.y > 0');
+  await g.photo('doge-form-air');
+  await g.calm();
   await g.photo('doge-swole');
   expect(g.errors).toEqual([]);
 });
 
-test('Gigachad bấm phím thật: Gravity rồi đấm tiếp, Sigma Grindset, Ascended', async ({ page }) => {
+test('Gigachad bấm phím thật: Gravity rồi đấm tiếp, Sigma Grindset; đủ nộ vẫn không biến hình', async ({ page }) => {
   const g = await enter(page, 1);
   await g.place(220);
   await g.chord('KeyW', 'KeyU');
@@ -75,10 +83,8 @@ test('Gigachad bấm phím thật: Gravity rồi đấm tiếp, Sigma Grindset, 
   await g.calm();
   await g.place(300, 1200);
   await g.chord('KeyJ', 'KeyK');
-  await g.until('me.form === 1');
-  await g.photo('chad-form');
-  await g.calm();
-  await g.photo('chad-ascended');
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(`[${state}.fighters[0].form, ${state}.fighters[0].meter]`)).toEqual([0, 1200]);
   expect(g.errors).toEqual([]);
 });
 

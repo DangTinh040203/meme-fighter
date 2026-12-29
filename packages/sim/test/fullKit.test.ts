@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import { Btn, METER_MAX, characters, cloneState, createMatch, hashState, step } from '../src/index.ts';
-import type { CharacterId, GameEventType, GameState } from '../src/index.ts';
+import { Btn, METER_MAX, characters, forms, cloneState, createMatch, hashState, step } from '../src/index.ts';
+import type { CharacterId, GameEventType, GameState, MoveId } from '../src/index.ts';
 import { fight, rng } from './helpers.ts';
 import type { FightOptions } from './helpers.ts';
 const { LEFT, RIGHT, UP, DOWN, ATTACK, JUMP, SKILL, DASH } = Btn;
@@ -86,7 +86,7 @@ test.each(scenes)('%s: tua lại 8 khung ở mọi thời điểm đều ra như
   expect([...seen]).toContain(must);
 });
 
-test('hai bên bấm đối xứng thì trận đối xứng, với đủ 66 đòn', () => {
+test('hai bên bấm đối xứng thì trận đối xứng, với đủ mọi đòn ra được', () => {
   const KEYS = [
     0,
     RIGHT,
@@ -121,6 +121,7 @@ test('hai bên bấm đối xứng thì trận đối xứng, với đủ 66 đ�
         if (i % 500 >= 100 && i % 500 < 170) a = i % 500 < 103 ? JUMP : i % 8 < 3 ? ATTACK : 0; // và chuỗi trên không
         if (i % 500 >= 200 && i % 500 < 230) a = i % 500 < 203 ? DASH : i % 500 < 208 ? ATTACK : 0;
         if (i % 500 >= 300 && i % 500 < 345) a = i % 500 < 303 ? DOWN | DASH : i % 500 === 340 ? RIGHT | ATTACK : 0; // áp sát rồi vật
+        if (i % 500 >= 400 && i % 500 < 450) a = i % 500 < 403 ? UP | SKILL : i % 8 < 3 ? SKILL : 0; // W + U rồi bấm U tiếp
         step(s, a, flip(a));
         for (const e of s.events) if (e.type === 'moveStart') started.add(`${c} ${e.move}`);
         const [p, q] = s.fighters.map((f, k) => [k === 0 ? f.x : 64000 - f.x, f.y, f.hp, f.meter, f.action]);
@@ -128,5 +129,13 @@ test('hai bên bấm đối xứng thì trận đối xứng, với đủ 66 đ�
       }
     }
   const all = (['doge', 'gigachad', 'locksmith'] as const).flatMap((c) => Object.keys(characters[c].moves).map((m) => `${c} ${m}`));
-  expect(all.filter((m) => !started.has(m))).toEqual([]);
+  // hai người cùng ra một đòn thì cùng dính đòn, nên đòn hai đòi phải trúng (`onHit`) hiếm khi ra ở đây: các test khác lo phần đó
+  const reachable = (m: string) => {
+    const [c, id] = m.split(' ') as [CharacterId, MoveId];
+    if (id === 'transform') return !!forms[c];
+    if (id === 'j5') return characters[c].chain?.includes('j5') ?? false;
+    if (id !== 'extra' && id !== 'extra2') return true;
+    return Object.values(characters[c].moves).some((d) => d.behaviors.some((b) => b.type === 'followUp' && !b.onHit && (b.into ?? 'extra') === id));
+  };
+  expect(all.filter((m) => reachable(m) && !started.has(m))).toEqual([]);
 });

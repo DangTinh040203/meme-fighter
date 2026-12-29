@@ -1,6 +1,6 @@
 import type { Box, MoveDef, NormalId } from '../types.ts';
 type Base = Omit<MoveDef, 'hitboxes' | 'behaviors'> & { box: Box };
-const base: Record<NormalId, Base> = {
+const base: Record<Exclude<NormalId, 'j5'>, Base> = {
   j1: {
     name: 'Attack 1',
     kind: 'light',
@@ -157,9 +157,9 @@ const base: Record<NormalId, Base> = {
     box: { x: -4, y: -12, w: 46, h: 52 },
   },
 };
-export function makeNormals(o: { damagePct: number; startupAdd: number; reachPct: number }): Record<NormalId, MoveDef> {
-  const out = {} as Record<NormalId, MoveDef>;
-  for (const id of Object.keys(base) as NormalId[]) {
+export function makeNormals(o: { damagePct: number; startupAdd: number; reachPct: number }): Record<NormalId | 'extra2', MoveDef> {
+  const out = {} as Record<NormalId | 'extra2', MoveDef>;
+  for (const id of Object.keys(base) as (keyof typeof base)[]) {
     const { box, ...m } = base[id];
     const startup = m.startup + o.startupAdd;
     const w = Math.trunc(((box.x + box.w) * o.reachPct) / 100) - box.x;
@@ -171,5 +171,8 @@ export function makeNormals(o: { damagePct: number; startupAdd: number; reachPct
       behaviors: [],
     };
   }
+  // chỉ người có `chain` dài năm đòn, hay `followUp.into: 'extra2'`, mới ra tới hai đòn này
+  out.j5 = { ...out.j4, name: 'Finisher' };
+  out.extra2 = { ...out.j1, name: 'Second Follow-Up' };
   return out;
 }

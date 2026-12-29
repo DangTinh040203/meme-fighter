@@ -1,4 +1,4 @@
-import { Btn, COMBOS, characterIds, characters, stepKeys } from '@meme/sim';
+import { Btn, COMBOS, characterIds, characters, forms, stepKeys } from '@meme/sim';
 import type { CharacterId, Combo, ComboStep, MoveId } from '@meme/sim';
 import type { Action } from '../../input/keyboard.ts';
 import { keyLabel } from '../../settings/keyLabel.ts';
@@ -64,7 +64,6 @@ const KIT_NOTES: Readonly<Record<CharacterId, Partial<Record<MoveId, string>>>> 
     extra: 'After the pull lands: chin, meet chin.',
     airS: 'Sits on you from above.',
     support: '6 seconds: hits harder and heals on hit.',
-    transform: '12 seconds: huge, hard to stop, no double jump.',
   },
   locksmith: {
     neutralS: 'Throws a padlock. Hits from anywhere.',
@@ -116,7 +115,7 @@ export function comboPages(id: CharacterId): readonly { title: string; combos: r
   const groups: readonly [string, readonly Combo[]][] = [
     ['Start here', all.filter((c) => c.guide && !c.form)],
     ['More combos', all.filter((c) => !c.guide && !c.form)],
-    [`${characters[id].moves.transform.name} only`, all.filter((c) => c.form)],
+    [`${forms[id]?.moves.transform.name ?? ''} only`, all.filter((c) => c.form)],
   ];
   return groups.flatMap(([title, list]) =>
     Array.from({ length: Math.ceil(list.length / PAGE_SIZE) }, (_, k) => ({
@@ -251,7 +250,7 @@ export function howToScreen(app: App, o: { back(): void }): Screen {
     if (page !== 'moves' && view === 'kit') {
       const who = page;
       list.replaceChildren(
-        ...KIT_KEYS.map(([id, parts]) =>
+        ...KIT_KEYS.filter(([id]) => KIT_NOTES[who][id]).map(([id, parts]) =>
           h(
             'div',
             { className: 'move kit' },

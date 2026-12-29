@@ -90,13 +90,13 @@ export class FighterView {
       for (const img of [this.#img, ...this.#ghosts, ...this.#halos]) img.setTexture(mine.key).setOrigin(c.x / c.w, c.y / c.h);
     }
     /** Đặt một hình vào đúng dáng `p`, to thêm `grow` lần, lệch (x, y). */
-    const place = (img: Phaser.GameObjects.Image, p: Drawn, grow = 1, x = 0, y = 0, warp = { sx: 1, sy: 1 }) =>
+    const place = (img: Phaser.GameObjects.Image, p: Drawn, grow = 1, x = 0, y = 0, warp = { sx: 1, sy: 1, lean: 0 }) =>
       img
         .setVisible(true)
         .setFrame(p.frame, false, false)
         .setPosition(v.x + x + p.x * mine.scale * v.flip, VIEW.floorY - v.y - y + p.y * mine.scale)
         .setScale(v.flip * px * grow * warp.sx * p.sx, px * grow * warp.sy * p.sy)
-        .setAngle(v.angle + p.angle * v.flip);
+        .setAngle(v.angle + (p.angle + warp.lean) * v.flip);
     const white = v.flash || armored < ARMOR_FLASH;
     place(this.#img, d, 1, w.dx + trapped(s, this.#i), 0, w)
       .setAlpha(visibility(f))

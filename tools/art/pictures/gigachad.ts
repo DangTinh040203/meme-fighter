@@ -16,7 +16,7 @@ const SETS: readonly (readonly [pose: string, x: number, y: number, angle: numbe
 export const source: PictureSource = {
   rig: pictureRig(cuts),
   poses: {
-    idle1: pic('idle'), idle2: pic('idle', [0, 0], 0.8, [1.02, 0.98]), idleM: pic('idle', [0, 0], -0.4, [1.008, 1]),
+    idle1: pic('idle'),
     ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7].map((i) => [`run${i}`, pic(`run_${i}`)])), dash1: pic('dash_0', [4, 0], 3, [1.05, 0.98]), rise: pic('jump_1', [0, 0], 8), swoop: pic('dive_2', [0, -14], 42),
     crouch: pic('jump_0'), jump1: pic('jump_1'), jump2: pic('jump_2'), jump3: pic('jump_3', [0, -8]), jump4: pic('jump_4', [0, -4]), jumpDown: pic('jump_5'),
     guard: pic('guard_1', [-2, 0]), guard2: pic('guard_1', [-2, 0], -1, [1.015, 0.985]), guardLow: pic('guard_2', [-5, 0]), hurt: pic('hurt_0', [-4, 0], -7), hurt1: pic('hurt_1', [-3, 0]), hurt2: pic('hurt_2', [-4, 0]), dizzy1: pic('dizzy_0', [-2, 0], -5), dizzy2: pic('dizzy_1', [2, 0], 4),
@@ -55,7 +55,7 @@ export const source: PictureSource = {
     grind0: pic('grind_1'), grind1: pic('grind_3'), grind2: pic('grind_6', [0, 0], 0, 1.06), grind3: pic('grind_7'), mode0: pic('pose_4', [0, 0], 0, 1.04), mode1: hit('super', 'grab_1', [0, 0], 2, 1.06, 26),
   },
   actions: {
-    idle: { poses: ['idle1', 'idleM', 'idle2', 'idleM'], each: 13 }, run: { poses: ['run0', 'run1', 'run2', 'run3', 'run4', 'run5', 'run6', 'run7'], each: 3 }, dash: ['dash1', 'rise', 'swoop'], dizzy: { poses: ['dizzy1', 'dizzy2'], each: 14 },
+    idle: ['idle1'], run: { poses: ['run0', 'run1', 'run2', 'run3', 'run4', 'run5', 'run6', 'run7'], each: 3 }, dash: ['dash1', 'rise', 'swoop'], dizzy: { poses: ['dizzy1', 'dizzy2'], each: 14 },
     guard: { poses: ['guard', 'guard2'], each: 16 }, prejump: ['crouch'], jump: ['jump1', 'jump2', 'jump3', 'jump4', 'jumpDown'], hitstun: ['hurt', 'hurt1', 'hurt2'], blockstun: ['guardLow'], falling: ['fall0', 'fall1', 'fall2', 'fall3'],
     knockdown: ['bump', 'lie', 'lie', 'up0', 'up1', 'up2', 'up3', 'up4'], grabbed: ['held'], ko: ['ko'], win: { poses: ['win0', 'win1', 'win2', 'win3', 'win4', 'win5'], each: 18 },
   },

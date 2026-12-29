@@ -8,7 +8,9 @@ const own = (id: NormalId, name: string, box: HitWindow['box'], more: Partial<Mo
   hitboxes: [{ ...base[id].hitboxes[0]!, box }],
   ...more,
 });
-const normals: Record<NormalId, MoveDef> = {
+const normals: Record<NormalId | 'extra2', MoveDef> = {
+  j5: base.j5,
+  extra2: base.extra2,
   j1: own('j1', 'One Finger Is Enough', { x: 8, y: 26, w: 50, h: 56 }),
   j2: own('j2', 'Bicep Says Hi', { x: 8, y: 20, w: 50, h: 64 }),
   j3: own('j3', 'Chest Bump', { x: 8, y: 14, w: 56, h: 70 }),
@@ -39,6 +41,7 @@ const normals: Record<NormalId, MoveDef> = {
   airJ2: own('airJ2', 'Slam Dunk', { x: -4, y: -10, w: 52, h: 62 }),
 };
 export const gigachad: CharacterDef = {
+  gains: { max: 5, pct: 5 },
   id: 'gigachad',
   name: 'Gigachad',
   tagline: 'Slow, tanky, chin is a weapon',

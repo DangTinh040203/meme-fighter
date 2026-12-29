@@ -23,6 +23,17 @@ export interface Warp {
   dx: number;
   sx: number;
   sy: number;
+  /** nghiêng quanh bàn chân, độ; dương = ngả về phía trước mặt */
+  lean: number;
+}
+/** Nhịp thở lúc đứng yên hay thủ: một hình duy nhất co giãn liên tục mỗi khung, nên không bao giờ giật. Hai người lệch nhịp nhau. */
+export function breathAt(s: Readonly<GameState>, i: PlayerIndex): { sx: number; sy: number; lean: number } {
+  const f = s.fighters[i],
+    k = f.action === 'idle' ? 1 : f.action === 'guard' ? 0.35 : 0;
+  if (!k || f.y > 0) return { sx: 1, sy: 1, lean: 0 };
+  const t = ((s.frame + i * 37) * Math.PI * 2) / 84,
+    ease = k * Math.min(1, f.actionFrame / 14); // vừa đứng lại thì vào nhịp từ từ
+  return { sx: 1 - 0.008 * ease * Math.sin(t), sy: 1 + 0.017 * ease * Math.sin(t), lean: 0.7 * ease * Math.sin(t / 2 + 0.6) };
 }
 /** `landed`: số khung từ lúc chạm đất gần nhất. */
 export function warpAt(s: Readonly<GameState>, i: PlayerIndex, landed: number): Warp {
@@ -32,7 +43,7 @@ export function warpAt(s: Readonly<GameState>, i: PlayerIndex, landed: number): 
   const reeling = f.action === 'hitstun' || f.action === 'falling' || f.action === 'blockstun';
   if (reeling && f.actionFrame === 0 && s.hitstop > 0) {
     // khựng hình: người ăn đòn rung tại chỗ, đòn càng nặng rung càng rộng
-    const wide = Math.min(3, 1 + s.hitstop / 5) * (f.action === 'blockstun' ? 0.5 : 1);
+    const wide = Math.min(1.5, 0.5 + s.hitstop / 10) * (f.action === 'blockstun' ? 0.5 : 1);
     dx = Math.trunc(s.hitstop / 2) % 2 ? wide : -wide;
   }
   if (f.action === 'hitstun') squash = 0.09 * spring(f.actionFrame);
@@ -50,7 +61,8 @@ export function warpAt(s: Readonly<GameState>, i: PlayerIndex, landed: number): 
     const hit = moveOf(f)?.hitboxes.findLast((h) => h.from <= f.actionFrame);
     if (hit) dx = f.facing * 8 * Math.exp((hit.from - f.actionFrame) / 2.2);
   } else if (f.y === 0 && (f.action === 'idle' || f.action === 'run' || f.action === 'guard')) squash = 0.17 * spring(landed);
-  return { dx, sx: 1 + squash * 0.8, sy: 1 - squash };
+  const b = breathAt(s, i);
+  return { dx, sx: (1 + squash * 0.8) * b.sx, sy: (1 - squash) * b.sy, lean: b.lean };
 }
 
 export interface Ghost {
@@ -147,7 +159,7 @@ export function shotAt(frame: number, b: Blow | null): Shot {
   const t = b ? frame - b.at : -1;
   if (!b || t < 0 || t >= 22) return REST;
   const k = t < 3 ? (t + 1) / 3 : t < 7 ? 1 : 1 - easeOut((t - 7) / 15),
-    zoom = 1 + 0.045 * Math.min(2, b.power) * k,
+    zoom = 1 + 0.025 * Math.min(2, b.power) * k,
     room = (size: number) => (size / 2) * (1 - 1 / zoom),
     pull = (to: number, size: number) => size / 2 + Math.max(-room(size), Math.min(room(size), to - size / 2));
   return { zoom, x: pull(b.x, VIEW.width), y: pull(b.y, VIEW.height) };
@@ -164,7 +176,7 @@ export function pushFor(s: Readonly<GameState>): Shot | null {
   const foe = s.fighters[who === s.fighters[0] ? 1 : 0],
     apart = Math.abs(foe.x - who.x) / 100;
   if (who.y > 0) return { zoom: 1.06, x: (who.x + foe.x) / 200, y: VIEW.height / 2 }; // đang ở trên cao: thấy cả trời lẫn sàn
-  return { zoom: Math.max(1, Math.min(1.3, 460 / (apart + 260))), x: (who.x + foe.x) / 200, y: VIEW.floorY - 70 };
+  return { zoom: Math.max(1, Math.min(1.12, 460 / (apart + 260))), x: (who.x + foe.x) / 200, y: VIEW.floorY - 70 };
 }
 /** Trôi từ `a` về phía `b` (null = toàn cảnh) trong `ms`. */
 export function glide(a: Shot, b: Shot | null, ms: number): Shot {

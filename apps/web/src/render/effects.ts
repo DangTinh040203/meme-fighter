@@ -88,6 +88,8 @@ export function impactOf(s: Readonly<GameState>, e: GameEvent): Impact {
     angle: m?.launch ? -60 : e.move === 'airJ2' || e.move === 'airS' || e.move === 'airUlt' ? 40 : 0,
   };
 }
+/** các đòn tốn nộ: chỉ chúng mới được hiện chữ và rung máy */
+const BIG: readonly (MoveId | null)[] = ['ult', 'airUlt', 'super'];
 const PLAIN: Impact = { strength: 3, dir: 1, up: 45, angle: 0 };
 /** nâng chữ lên trên các chữ vẽ sẵn của chính chiêu đó (POOF, so fake...) */
 const WORD_UP = 40;
@@ -103,7 +105,6 @@ function allEffects(e: GameEvent, pair: readonly [Words, Words], hit: Impact): E
     ([1, -1] as const).map((dir) => ({ ...at, ...x, dir, side: -dir * 8 }));
   switch (e.type) {
     case 'hit': {
-      const heavy = e.move !== 'j1' && e.move !== 'j2' && e.move !== 'j3' && e.move !== 'airJ';
       const w = pair[e.fighter].hitWords;
       const n = hit.strength;
       return [
@@ -113,14 +114,15 @@ function allEffects(e: GameEvent, pair: readonly [Words, Words], hit: Impact): E
           ...blow,
           angle: (e.frame * 47) % 360,
           frames: 12 + n * 4,
-          shake: heavy ? 4 : 0,
+          shake: BIG.includes(e.move) && !hit.midway ? 4 : 0,
           scale: [0.6, 0.85, 1][n - 1]!,
-          punch: n === 3 ? 1 : 0,
+          punch: n === 3 && !hit.midway ? 0.5 : 0,
         },
         { kind: 'streak', ...blow, frames: 8 + n * 2, scale: 0.3 + 0.15 * n, grow: 0.5 + 0.2 * n },
         ...(n > 1 ? [{ kind: 'chip' as const, ...blow, frames: 10 + n * 2, scale: 0.8 + 0.2 * n }] : []),
         ...(n > 2 ? [{ kind: 'ring' as const, ...blow, angle: 0, frames: 12, scale: 0.35, grow: 1.15 }] : []),
-        ...(heavy && !hit.midway && !hit.prop ? [{ kind: 'word' as const, ...at, frames: 40, text: own ?? w[e.frame % w.length]! }] : []),
+        // chữ chỉ dành cho cú chốt của tuyệt chiêu, đòn thường và chiêu thì để hình nói
+        ...(BIG.includes(e.move) && !hit.midway && !hit.prop ? [{ kind: 'word' as const, ...at, frames: 40, text: own ?? w[e.frame % w.length]! }] : []),
       ];
     }
     case 'block':
@@ -135,13 +137,13 @@ function allEffects(e: GameEvent, pair: readonly [Words, Words], hit: Impact): E
       ];
     case 'counter':
       return [
-        { kind: 'flash', ...at, frames: 6, shake: 6, punch: 1.3 },
+        { kind: 'flash', ...at, frames: 6, shake: 5, punch: 1 },
         { kind: 'word', ...at, frames: 50, text: 'SIGMA' },
       ];
     case 'moveStart':
       return e.move === 'burst'
         ? [
-            { kind: 'flash', ...at, frames: 6, shake: 6 },
+            { kind: 'flash', ...at, frames: 6 },
             { kind: 'ring', ...at, frames: 14, up: 45, scale: 0.4, grow: 2.2 },
             { kind: 'word', ...at, frames: 40, text: 'NOPE!' },
           ]
@@ -160,7 +162,7 @@ function allEffects(e: GameEvent, pair: readonly [Words, Words], hit: Impact): E
     case 'knockdown':
       return [
         ...both({ kind: 'kick', frames: 16, scale: 1.5 }),
-        { kind: 'ring', ...at, frames: 12, scale: 0.4, grow: 1.3, flat: 0.25, shake: 3 },
+        { kind: 'ring', ...at, frames: 12, scale: 0.4, grow: 1.3, flat: 0.25 },
       ];
     case 'superFreeze':
       return [
@@ -173,7 +175,6 @@ function allEffects(e: GameEvent, pair: readonly [Words, Words], hit: Impact): E
       return [
         ...both({ kind: 'kick', frames: 14, scale: 1.1 }),
         { kind: 'ring', ...at, frames: 12, scale: 0.25, grow: 0.8, flat: 0.3 },
-        ...(e.value === 0 ? [{ kind: 'word' as const, ...at, frames: 40, up: WORD_UP, text: own ?? 'COPY!' }] : []),
       ];
     case 'objectBlow':
       return [
@@ -208,7 +209,6 @@ function allEffects(e: GameEvent, pair: readonly [Words, Words], hit: Impact): E
         { kind: 'smoke', ...at, frames: 24, scale: 1, grow: 1.25 },
         ...both({ kind: 'kick', frames: 16, scale: 1.3, tint: 0x6a5a86 }),
         { kind: 'ring', ...at, frames: 10, up: 36, scale: e.value ? 1.2 : 0.5, grow: e.value ? 0.3 : 1.2 },
-        ...(e.value ? [{ kind: 'word' as const, ...at, frames: 34, up: WORD_UP, text: own ?? 'BEHIND YOU!' }] : []),
       ];
     case 'buff': {
       const id = BUFFS[e.value] ?? 'haste',
@@ -246,7 +246,6 @@ function allEffects(e: GameEvent, pair: readonly [Words, Words], hit: Impact): E
       return [
         { kind: 'smoke', ...at, frames: 24, scale: 1, grow: 1.3 },
         ...both({ kind: 'kick', frames: 16, scale: 1.4 }),
-        { kind: 'word', ...at, frames: 36, text: 'phew...', size: 16, color: '#fff4dc' },
       ];
     case 'ko':
       return [{ kind: 'flash', ...at, frames: 10, shake: 8, punch: 2 }];

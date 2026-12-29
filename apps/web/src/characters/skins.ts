@@ -126,7 +126,6 @@ export const skins: Record<CharacterId, Skin> = {
       { color: 0x3f86e0, sprites: chadSprites, portrait: chadPortrait },
       { color: 0xe0483f, sprites: chadSpritesP2, portrait: chadPortraitP2 },
     ],
-    form: { ...formArt('gigachad'), scale: 1.25, aura: 0xfff1b8 },
   },
   locksmith: {
     color: 0xd13a40,

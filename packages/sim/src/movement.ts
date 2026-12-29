@@ -1,4 +1,5 @@
 import { isAirMove, toNeutral } from './actions.ts';
+import { arenaOf, weighted } from './arena.ts';
 import { dashStep } from './behaviors/dash.ts';
 import { hoverStep, landMove } from './behaviors/hover.ts';
 import { overlaps, pushRect } from './boxes.ts';
@@ -9,6 +10,8 @@ import type { GameState, PlayerIndex } from './types.ts';
 export const clampX = (x: number): number => Math.max(STAGE_LEFT, Math.min(STAGE_RIGHT, x));
 export function moveFighter(s: GameState, i: PlayerIndex): void {
   const f = s.fighters[i];
+  // bắt nhau trên không, hay biến hình trên không: treo tại chỗ tới lúc xong
+  if (f.y > 0 && (f.action === 'grabbed' || f.holdLeft > 0 || f.move === 'transform')) return;
   if (hoverStep(f)) return;
   if (dashStep(f)) {
     f.x = clampX(f.x);
@@ -20,10 +23,11 @@ export function moveFighter(s: GameState, i: PlayerIndex): void {
     }
     return;
   }
+  const drift = f.vx;
   f.x += f.vx;
   if (f.y > 0 || f.vy > 0) {
     f.y += f.vy;
-    if (f.action !== 'dash') f.vy -= defOf(f).gravity;
+    if (f.action !== 'dash') f.vy -= weighted(s, f, defOf(f).gravity);
     if (f.y <= 0) {
       f.y = 0;
       f.vy = 0;
@@ -38,6 +42,7 @@ export function moveFighter(s: GameState, i: PlayerIndex): void {
       } else if (landMove(f)) emit(s, 'land', i);
       else if (f.action === 'jump' || f.action === 'dash' || isAirMove(f.move)) {
         toNeutral(f);
+        if (arenaOf(s).grip) f.vx = drift; // sàn trơn: chạm đất vẫn còn đà
         emit(s, 'land', i);
       }
     }

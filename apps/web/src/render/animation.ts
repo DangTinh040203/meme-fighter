@@ -35,7 +35,8 @@ export interface CharacterArt extends SheetInfo {
   /** nhân vật bằng ảnh: mỗi dáng là [hình thứ mấy, dời x, dời y (xuống), nghiêng, giãn x, giãn y] quanh bàn chân */
   turns?: readonly (readonly number[])[];
   actions: Record<ActionClip, Clip>;
-  moves: Record<MoveId, MoveClip>;
+  /** `j5` và `extra2` chỉ người nào có mới vẽ, xem `clipOf` */
+  moves: Record<Exclude<MoveId, 'j5' | 'extra2'>, MoveClip> & Partial<Record<'j5' | 'extra2', MoveClip>>;
 }
 export interface SpriteState {
   frame: number;
@@ -69,6 +70,9 @@ export function pick(c: Clip, k: number, n: number): number {
     : Math.min(c.poses.length - 1, Math.trunc((Math.max(0, k) * c.poses.length) / n));
   return c.poses[i]!;
 }
+/** Động tác của một đòn; thiếu hình riêng thì mượn đòn gần giống nhất. */
+export const clipOf = (art: CharacterArt, id: MoveId): MoveClip =>
+  id === 'j5' ? (art.moves.j5 ?? art.moves.j4) : id === 'extra2' ? (art.moves.extra2 ?? art.moves.extra) : art.moves[id];
 const find = <T extends Behavior['type']>(f: FighterState, type: T): Extract<Behavior, { type: T }> | undefined =>
   f.move ? defOf(f).moves[f.move].behaviors.find((b): b is Extract<Behavior, { type: T }> => b.type === type) : undefined;
 
@@ -83,7 +87,7 @@ export function poseAt(art: CharacterArt, s: Readonly<GameState>, i: PlayerIndex
   const f = s.fighters[i],
     a = art.actions;
   if (f.action === 'move' && f.move) {
-    const m = art.moves[f.move],
+    const m = clipOf(art, f.move),
       d = defOf(f).moves[f.move],
       h = holding(s, i);
     if (h && m.hold) return pick(m.hold, h.k, h.n);
@@ -131,7 +135,7 @@ export function spriteAt(arts: Arts, s: Readonly<GameState>, i: PlayerIndex): Sp
   const flash = s.hitstop >= 5 && f.actionFrame === 0 && (f.action === 'hitstun' || f.action === 'falling');
   const half = (v: number) => Math.round(v / 50) / 2; // bội của 0,5 px logic = đúng một px thật
   const h = f.action === 'grabbed' && by.move ? holding(s, o) : null,
-    m = h && by.move ? artOf(by).moves[by.move] : null;
+    m = h && by.move ? clipOf(artOf(by), by.move) : null;
   if (h && m?.hold && m.victim) {
     const v =
       m.victim[

@@ -148,22 +148,24 @@ describe('hồi máu', () => {
 });
 
 describe('dạng biến hình', () => {
-  test('hình riêng chỉ dùng khi đã tải; Gigachad lớn dần tới đúng 1,25', () => {
-    const s = fight('gigachad', { form: 1, formLeft: 720 });
-    expect(outfitOf(s, 0, () => false)).toMatchObject({ key: 'gigachad', scale: 1, aura: skins.gigachad.form!.aura });
+  test('hình riêng chỉ dùng khi đã tải; Swole Doge lớn dần tới đúng cỡ', () => {
+    const { aura, scale } = skins.doge.form!;
+    const s = fight('doge', { form: 1, formLeft: 720 });
+    expect(outfitOf(s, 0, () => false)).toMatchObject({ key: 'doge', scale: 1, aura });
     s.fighters[0].formLeft = 600;
-    expect(outfitOf(s, 0, () => false).scale).toBeCloseTo(1.25);
-    expect(outfitOf(s, 0, () => true).key).toBe(skins.gigachad.form!.art ? 'gigachad-form' : 'gigachad');
+    expect(outfitOf(s, 0, () => false).scale).toBeCloseTo(scale!);
+    expect(outfitOf(s, 0, () => true).key).toBe('doge-form');
     s.fighters[0].form = 0;
-    expect(outfitOf(s, 0, () => true)).toMatchObject({ key: 'gigachad', scale: 1, aura: null });
+    expect(outfitOf(s, 0, () => true)).toMatchObject({ key: 'doge', scale: 1, aura: null });
     expect(growth(0)).toBeCloseTo(0);
     expect(Math.max(...Array.from({ length: 16 }, (_, k) => growth(k)))).toBeGreaterThan(1.05);
   });
   test('ai cũng có hào quang, có tên dạng, và mọi chiêu của dạng đều tra được hiệu ứng', () => {
     for (const id of characterIds) {
-      expect(skins[id].form).toBeDefined();
+      expect(!!skins[id].form, id).toBe(!!forms[id]); // không biến hình được thì cũng không có bộ hình thừa
+      if (!forms[id]) continue;
       const f = fight(id, { form: 1, formLeft: 100 }).fighters[0];
-      expect(nameOf(f)).toBe(forms[id].moves.transform.name);
+      expect(nameOf(f)).toBe(forms[id]!.moves.transform.name);
       expect(nameOf({ ...f, form: 0 })).toBe(characters[id].name);
       for (const move of Object.keys(characters[id].moves) as (keyof (typeof characters)[typeof id]['moves'])[])
         expect(Array.isArray(fxOf(f, move))).toBe(true);
@@ -173,7 +175,8 @@ describe('dạng biến hình', () => {
     for (const id of characterIds)
       for (const [move, list] of Object.entries(skins[id].form?.fx ?? {})) {
         const f = fight(id, { form: 1, formLeft: 100 }).fighters[0];
-        expect(fxOf(f, move as MoveId)).toBe(list);
+        const loud = ['ult', 'airUlt', 'super', 'transform'].includes(move);
+        expect(fxOf(f, move as MoveId)).toEqual(loud ? list : list.filter((x) => !x.text));
         for (const x of list) for (const n of x.sprites) expect(hasFx(n), `${id} ${move}: ${n}`).toBe(true);
       }
   });
@@ -213,7 +216,7 @@ describe('vật trên sàn', () => {
   });
   test('đạn vẽ theo người bắn và dạng của họ lúc bắn', () => {
     const shot = (char: 'doge' | 'gigachad' | 'locksmith', form: 0 | 1) =>
-      shotSprites(fight(char), { id: 1, owner: 0, move: 'neutralS', x: 0, y: 0, dir: 1, traveled: 0, form, lead: true })[0];
+      shotSprites(fight(char), { id: 1, owner: 0, move: 'neutralS', x: 0, y: 0, dir: 1, traveled: 0, age: 0, struck: 0, wait: 0, back: false, form, lead: true })[0];
     expect([shot('doge', 0), shot('gigachad', 0), shot('locksmith', 0), shot('locksmith', 1)]).toEqual([
       'wow1',
       'wave1',
@@ -249,15 +252,21 @@ describe('hiệu ứng của các sự kiện mới', () => {
     expect(blow).toEqual(expect.arrayContaining(['boom', 'kaboom']));
     expect(blow).not.toContain('word');
   });
-  test('dạng biến hình có chữ riêng, chữ rỗng thì không bay chữ nào', () => {
+  test('chỉ chiêu tốn nộ mới bay chữ: đòn thường và chiêu U không chữ, không rung', () => {
     const words = (char: 'doge' | 'locksmith', form: FighterState['form'], move: MoveId) => {
       const own = wordsOf({ char, form });
       return effectsFor(event({ move }), [own, own]).flatMap((x) => (x.kind === 'word' ? [x.text] : []));
     };
-    expect([words('doge', 0, 'downS'), words('doge', 1, 'downS')]).toEqual([['such copy, wow'], []]);
-    expect([words('doge', 0, 'extra'), words('doge', 1, 'extra')]).toEqual([['much zoom'], ['very bull']]);
-    expect(words('doge', 1, 'airS')).toEqual(['BONK!']); // không ghi riêng thì dùng chữ thường
-    expect(words('locksmith', 1, 'neutralS')).toEqual(['REVISED!']);
+    for (const who of ['doge', 'locksmith'] as const)
+      for (const form of [0, 1] as const)
+        for (const move of Object.keys(characters[who].moves) as MoveId[]) {
+          const big = move === 'ult' || move === 'airUlt' || move === 'super';
+          if (!big) expect(words(who, form, move), `${who} ${move}`).toEqual([]);
+          const shake = Math.max(0, ...effectsFor(event({ move }), pair).map((x) => x.shake ?? 0));
+          expect(shake, `${who} ${move}`).toBeLessThanOrEqual(big ? 4 : 0);
+          if (!big && move !== 'transform') expect(fxOf({ ...fight(who).fighters[0], form }, move).some((x) => x.text)).toBe(false);
+        }
+    expect(words('doge', 0, 'airUlt')).toEqual(['BONE RAIN!']);
   });
   test('lửa lúc tăng sức nằm sau lưng, không che động tác', () => {
     BUFFS.forEach((id, value) => {
@@ -268,9 +277,9 @@ describe('hiệu ứng của các sự kiện mới', () => {
     const big = effectsFor(event({ type: 'transform', move: 'transform' }), pair).filter((x) => x.kind === 'aura' || x.kind === 'kick');
     expect(big.map((x) => x.behind)).toEqual([true, true, true]);
   });
-  test('hiện ra sau lưng mới có chữ, lúc biến mất thì chỉ có khói', () => {
+  test('dịch chuyển chỉ có khói, không chữ', () => {
     const words = (value: number) => effectsFor(event({ type: 'teleport', move: 'forwardS', value }), pair).filter((x) => x.kind === 'word');
-    expect([words(0).length, words(1)[0]?.text]).toEqual([0, 'BEHIND YOU!']);
+    expect([words(0).length, words(1).length]).toEqual([0, 0]);
   });
   test('biến hình có chữ to nhất trận; đòn của két và Doge giả không chồng hai chữ', () => {
     const big = effectsFor(event({ type: 'transform', move: 'transform' }), pair).find((x) => x.kind === 'word')!;

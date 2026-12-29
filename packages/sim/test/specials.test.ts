@@ -133,9 +133,9 @@ test.each([
   expect(runUntil(s, (q) => isActionable(q.fighters[0]))).toBe(total);
 });
 
-test('nhân vật nào cũng đủ 22 đòn, hitbox nằm đúng trong khung active', () => {
+test('nhân vật nào cũng đủ 24 đòn, hitbox nằm đúng trong khung active', () => {
   for (const c of [...Object.values(characters), ...Object.values(forms)]) {
-    expect(Object.keys(c.moves)).toHaveLength(22);
+    expect(Object.keys(c.moves)).toHaveLength(24);
     for (const id of Object.keys(c.moves) as MoveId[])
       for (const w of c.moves[id].hitboxes)
         expect([id, w.from > c.moves[id].startup, w.to <= c.moves[id].startup + c.moves[id].active]).toEqual([id, true, true]);

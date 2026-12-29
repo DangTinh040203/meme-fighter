@@ -17,7 +17,7 @@ const ALL = [0, 1, 2, 3, 4, 5, 6, 7];
 export const source: PictureSource = {
   rig: pictureRig(cuts),
   poses: {
-    idle1: pic('idle_0'), ...flat('idle', [2, 3, 4, 5, 6, 7]), idle8: pic('idle_1'), ...flat('win', ALL), ...flat('run', ALL),
+    idle1: pic('idle_0'), ...flat('win', ALL), ...flat('run', ALL),
     dash1: pic('dash_1', [4, 0]), dash2: pic('dash_7', [0, -8]), dive: pic('dash_6', [0, -4]),
     crouch: pic('jump_0'), ...flat('jump', [1, 2, 3, 4, 5]), land: pic('jump_6'), jumpEnd: pic('jump_7'),
     guard: pic('guard_1', [-2, 0]), guard2: pic('guard_1', [-2, 0], 0, [1.02, 0.98]), guardLow: pic('guard_1', [-6, 0], -6, [1.03, 0.96]),
@@ -47,7 +47,7 @@ export const source: PictureSource = {
     crack0: pic('mask_2', [-4, 0], -5), crack1: hit('super', 'grab_1', [0, 0], 0, 1.04),
   },
   actions: {
-    idle: { poses: ['idle1', 'idle8', 'idle2', 'idle3', 'idle4', 'idle5', 'idle6', 'idle7'], each: 8 }, run: { poses: ALL.map((i) => `run${i}`), each: 3 }, dash: ['dash1', 'dash2', 'dive'], dizzy: { poses: ['dizzy1', 'dizzy2'], each: 14 },
+    idle: ['idle1'], run: { poses: ALL.map((i) => `run${i}`), each: 3 }, dash: ['dash1', 'dash2', 'dive'], dizzy: { poses: ['dizzy1', 'dizzy2'], each: 14 },
     guard: { poses: ['guard', 'guard2'], each: 14 }, prejump: ['crouch'], jump: ['jump1', 'jump2', 'jump3', 'jump4', 'jump5'], hitstun: ['hurt', 'hurt1', 'hurt2'], blockstun: ['guardLow'], falling: ['fall0', 'fall1', 'fall2'],
     knockdown: ['fall4', 'down', 'lie', 'up0', 'up1', 'up2', 'up3', 'up4', 'up7'], grabbed: ['held'], ko: ['ko'],
     win: { poses: ALL.map((i) => `win${i}`), each: 14 },

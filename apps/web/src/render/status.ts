@@ -17,7 +17,7 @@ export const STATUS_COLOR: Readonly<Record<BuffId, number>> = { haste: 0x35d0ff,
 /** Tác dụng này kéo dài bao lâu, lấy từ chính chiêu tạo ra nó. */
 export function buffLength(char: CharacterId, id: BuffId): number {
   for (const def of [characters[char], forms[char]])
-    for (const m of Object.values(def.moves))
+    for (const m of Object.values(def?.moves ?? {}))
       for (const b of m.behaviors) if (b.type === 'buff' && b.buff === id) return b.duration;
   return 1;
 }

@@ -1,6 +1,6 @@
 // apps/web/test/ai.test.ts
 import { expect, test } from 'vitest';
-import { Btn, METER_BAR, METER_MAX, characterIds, cloneState, createMatch, hashState, step } from '@meme/sim';
+import { Btn, METER_BAR, METER_MAX, characterIds, forms, cloneState, createMatch, hashState, step } from '@meme/sim';
 import type { CharacterId } from '@meme/sim';
 import { fight } from '../../../packages/sim/test/helpers.ts';
 import { createAi } from '../src/ai/ai.ts';
@@ -110,7 +110,7 @@ test('Vừa và Khó có dùng tuyệt chiêu trên không, và phần lớn là
     for (const me of characterIds) {
       let used = 0,
         landed = 0;
-      for (let seed = 1; seed <= 10; seed++) {
+      for (let seed = 1; seed <= 16; seed++) {
         let open = false;
         play([me, 'gigachad'], ai(level), ai(level), seed * 7919, (s) => {
           for (const e of s.events) {
@@ -141,7 +141,7 @@ test('Khó dùng đủ bộ chiêu mới, và có tự cho Doge giả nổ', { t
           if (e.type === 'moveStart') used.add(e.move!);
         }
       });
-    for (const id of ['forwardS', 'upS', 'downS', 'extra', 'support', 'transform']) expect(used, `${me} ${id}`).toContain(id);
+    for (const id of ['forwardS', 'upS', 'downS', 'extra', 'support', ...(forms[me] ? ['transform'] : [])]) expect(used, `${me} ${id}`).toContain(id);
     if (me === 'doge') expect(seen).toContain('objectBlow');
     if (me === 'locksmith') expect(seen).toContain('trapShut');
   }
@@ -193,7 +193,7 @@ test('đủ ba vạch, đối thủ ở xa: Khó biến hình', () => {
     for (let i = 0; i < 260 && !s.fighters[1].form; i++) step(s, 0, brain.read(s));
     return s.fighters[1].form;
   };
-  for (const me of characterIds) {
+  for (const me of characterIds.filter((id) => forms[id])) {
     let turned = 0;
     for (let seed = 1; seed <= 10; seed++) turned += formOf(me, seed);
     expect(turned, me).toBeGreaterThanOrEqual(6);

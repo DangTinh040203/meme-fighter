@@ -65,7 +65,7 @@ export interface Tweened { poses: Poses; actions: Record<ActionClip, NamedClip>;
 const slowIn = (t: number) => t * t, slowOut = (t: number) => 1 - (1 - t) ** 3, smooth = (t: number) => t * t * (3 - 2 * t), wave = (t: number) => (1 - Math.cos(Math.PI * t)) / 2;
 const list = (c: ClipSource) => ('poses' in c ? c.poses : c), round = (v: number) => Math.round(v * 10) / 10;
 /** đòn này thường nối từ dáng ra đòn của đòn nào */
-const AFTER: Partial<Record<MoveId, MoveId>> = { j2: 'j1', j3: 'j2', j4: 'j3', airJ2: 'airJ' };
+const AFTER: Partial<Record<MoveId, MoveId>> = { j2: 'j1', j3: 'j2', j4: 'j3', j5: 'j4', airJ2: 'airJ' };
 
 /** `px`: cứ dịch chừng này px thì có một hình xen giữa. Số càng lớn thì càng ít hình. */
 export function tween(src: Omit<CharacterSource, 'p2' | 'portrait'>, def: CharacterDef, px: number): Tweened {
@@ -131,7 +131,7 @@ export function tween(src: Omit<CharacterSource, 'p2' | 'portrait'>, def: Charac
   const move = (id: MoveId, m: MoveSource, d: MoveDef): NamedMove => {
     const S = list(m.startup), A = list(m.active), R = list(m.recovery), first = A[0]!, last = A.at(-1)!, back = AFTER[id];
     const air = id === 'airJ' || id === 'airJ2', rest = air ? down : idle;
-    const from = d.kind === 'super' ? S[0]! : back ? list(src.moves[back].active).at(-1)! : id === 'burst' ? hurt : id === 'dashJ' ? flat[0]! : air ? up : id === 'airS' ? down : idle; // đại chiêu đứng hình ngay ở khung 1 nên phải đủ dáng luôn
+    const from = d.kind === 'super' ? S[0]! : back ? list(src.moves[back]!.active).at(-1)! : id === 'burst' ? hurt : id === 'dashJ' ? flat[0]! : air ? up : id === 'airS' ? down : idle; // đại chiêu đứng hình ngay ở khung 1 nên phải đủ dáng luôn
     // lấy đà: vào dáng nhanh rồi chậm dần; một, hai khung cuối đã vút về phía dáng ra đòn
     let startup: NamedClip;
     if ('each' in m.startup) startup = loop(m.startup.poses, m.startup.each);

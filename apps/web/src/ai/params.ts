@@ -159,7 +159,7 @@ export const CHARS: Readonly<Record<CharacterId, CharParams>> = {
       neutralS: ['upS'],
       sweep: ['neutralS'],
     },
-    tricks: [TRANSFORM, ['support', 45, (v) => !v.power && v.bars >= 1 && (v.down || v.gap > 230)]],
+    tricks: [['support', 45, (v) => !v.power && v.bars >= 1 && (v.down || v.gap > 230)]],
   },
   locksmith: {
     near: 80,

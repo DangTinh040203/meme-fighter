@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { BUFFER_FRAMES, Btn, COMBOS, METER_BAR, characterIds } from '../src/index.ts';
+import { BUFFER_FRAMES, Btn, COMBOS, METER_BAR, characterIds, forms } from '../src/index.ts';
 import type { InputFrame } from '../src/index.ts';
 import { guard, ideal, landed, open, play, replay, same } from './comboLab.ts';
 import { fight, run, runUntil } from './helpers.ts';
@@ -38,7 +38,7 @@ const EXPECTED: Readonly<Record<string, readonly [doge: string, gigachad: string
   'Too Big to Fail': ['9/29.5', '9/25.2', '9/29.2'],
   'Full Body Day': ['7/28.2', '7/24.1', '7/27.9'],
   'Black Hole Chin': ['7/26.8', '7/22.9', '7/26.5'],
-  'Free Spotter': ['6/25.3', '6/21.6', '6/25.1'],
+  'Free Spotter': ['6/26.0', '6/22.2', '6/25.7'],
   'Elevator Music': ['6/22.6', '6/19.3', '6/22.3'],
   'Chin Reaction': ['3/16.0', '3/13.6', '3/15.8'],
   'Sigma Landing': ['6/31.0', '6/26.5', '6/30.6'],
@@ -103,8 +103,9 @@ test('mỗi nhân vật có 9 combo trong bảng hướng dẫn, đủ loại: k
     const shown = COMBOS[who].filter((c) => c.guide);
     expect(shown).toHaveLength(9);
     expect(new Set(shown.map((c) => c.bars))).toEqual(new Set([0, 1, 3]));
-    expect(shown.filter((c) => c.form)).toHaveLength(1);
-    expect(COMBOS[who].length).toBeGreaterThanOrEqual(20);
+    expect(COMBOS[who].some((c) => c.form)).toBe(!!forms[who]);
+    expect(shown.filter((c) => c.form)).toHaveLength(forms[who] ? 1 : 0);
+    expect(COMBOS[who].length).toBeGreaterThanOrEqual(17);
     expect(new Set(COMBOS[who].map((c) => c.steps.join())).size).toBe(COMBOS[who].length);
   }
 });

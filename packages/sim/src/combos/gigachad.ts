@@ -1,0 +1,20 @@
+import type { Combo } from '../combos.ts';
+export const gigachadCombos: readonly Combo[] = [
+  { name: 'Three Sets', bars: 0, guide: true, steps: ['j1', 'j2', 'forwardS'] },
+  { name: 'Leg Day', bars: 0, guide: true, steps: ['j1', 'j2', 'j3', 'j4', 'upS', 'extra'] },
+  { name: 'Alley-Oop', bars: 0, guide: true, steps: ['j1', 'launch', 'jump', 'airJ', 'airJ2', 'airS'] },
+  { name: 'Come Here, Bro', bars: 0, guide: true, steps: ['j1', 'j2', 'upS', 'forwardS'] },
+  { name: 'Drop and Give Me One', bars: 0, guide: true, steps: ['sweep', 'neutralS', 'rush', 'dashJ', 'upS', 'extra'] },
+  { name: 'Pre-Workout', bars: 1, guide: true, steps: ['j1', 'j2', 'upS', 'support', 'j1', 'launch', 'jump', 'airJ', 'airJ2', 'airS'] },
+  { name: 'Jawline Tax', bars: 1, guide: true, steps: ['j1', 'j2', 'neutralS', 'rush', 'dashJ', 'ult'] },
+  { name: 'Final Form', bars: 3, guide: true, steps: ['j1', 'j2', 'neutralS', 'upS', 'super'] },
+  { name: 'Full Body Day', bars: 0, guide: true, steps: ['j1', 'j2', 'neutralS', 'upS', 'forwardS'] },
+  { name: 'Black Hole Chin', bars: 0, steps: ['sweep', 'neutralS', 'upS', 'extra'] },
+  { name: 'Free Spotter', bars: 0, steps: ['throwJ', 'j1', 'j2', 'upS', 'extra'] },
+  { name: 'Elevator Music', bars: 0, steps: ['launch', 'neutralS', 'upS', 'extra'] },
+  { name: 'Chin Reaction', bars: 0, steps: ['upS', 'extra'] },
+  { name: 'Sigma Landing', bars: 1, steps: ['j1', 'launch', 'jump', 'airJ', 'airJ2', 'airUlt'] },
+  { name: 'Chin Check', bars: 1, steps: ['j1', 'j2', 'j3', 'j4', 'upS', 'ult'] },
+  { name: 'Gains Goblin', bars: 1, steps: ['j1', 'j2', 'upS', 'support', 'launch', 'jump', 'airJ', 'airJ2', 'airS'] },
+  { name: 'Wall Sit', bars: 0, corner: true, steps: ['j1', 'j2', 'j3', 'j4', 'j1', 'j2', 'upS', 'extra'] },
+];

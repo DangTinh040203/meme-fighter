@@ -85,7 +85,7 @@ test('không màn nào bị cắt nội dung ở các cỡ cửa sổ hay gặp'
             await page.getByRole('button', { name: tab }).click();
             await page.getByRole('button', { name: keys }).click();
             await page.getByRole('button', { name: 'Skills', exact: true }).click();
-            await expect(page.locator('.kit')).toHaveCount(8);
+            await expect(page.locator('.kit')).toHaveCount(tab === 'Gigachad' ? 7 : 8); // Gigachad không có biến hình
             expect(await outside(), `${tab} chiêu, ${keys} ${width}`).toEqual([]);
             await page.getByRole('button', { name: 'Combos', exact: true }).click();
             const leaves = Number(/\/(\d+)\)/.exec(await page.locator('.leaf').innerText())?.[1]);

@@ -31,7 +31,7 @@ describe.each(sets)('$id', ({ id, look, source: src, cuts }) => {
   });
   test('khung đầu và mọi khung có hitbox là đúng dáng ra đòn, chỗ nối không nhảy cóc', () => {
     for (const [m, clip] of moves) {
-      const d = def.moves[m], a = art.moves[m], pose = (c: Clip, k: number, n: number) => art.poses[pick(c, k, n)]!, keys = names(clip.active); expect(pose(a.active, 0, d.active), m).toBe(keys[0]);
+      const d = def.moves[m], a = art.moves[m]!, pose = (c: Clip, k: number, n: number) => art.poses[pick(c, k, n)]!, keys = names(clip.active); expect(pose(a.active, 0, d.active), m).toBe(keys[0]);
       for (let k = 0; k < d.active; k++) { const at = d.startup + 1 + k, now = pose(a.active, k, d.active); if (d.hitboxes.some((h) => at >= h.from && at <= h.to)) expect('each' in clip.active ? keys.some((p) => now.includes(p)) : keys.includes(now), `${m} khung ${at}: ${now}`).toBe(true); }
       expect(a.victim?.length, m).toBe(a.hold?.poses.length);
     }

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { createMatch } from '@meme/sim';
-import type { GameEvent, GameState } from '@meme/sim';
+import type { GameEvent, GameState, MoveId } from '@meme/sim';
 import { skins } from '../src/characters/skins.ts';
 import { effectKey, effectsFor } from '../src/render/effects.ts';
 import { HudModel } from '../src/render/hudModel.ts';
@@ -91,14 +91,12 @@ test('đồng hồ và chữ giữa màn hình', () => {
   s.fighters[0].hp = 10;
   expect(show({}).banner).toBe('REKT!');
   expect(show({ phase: 'matchEnd', winner: 1 }).banner).toBe('GIGACHAD WINS');
-  expect(show({ rules: { infiniteTime: true, autoRefill: true } }).clock).toBe('∞');
+  expect(show({ rules: { infiniteTime: true, autoRefill: true, arena: null } }).clock).toBe('∞');
 });
-test('đòn mạnh bay chữ meme của người đánh, đòn nhẹ thì không', () => {
-  expect(
-    effectsFor(event({}), pair)
-      .map((x) => x.text)
-      .filter(Boolean),
-  ).toEqual([skins.doge.hitWords[7 % 5]]);
+test('chỉ cú chốt của tuyệt chiêu mới bay chữ meme, đòn thường và chiêu thì không', () => {
+  const words = (move: MoveId) => effectsFor(event({ move }), pair).flatMap((x) => (x.kind === 'word' ? [x.text] : []));
+  expect(words('launch')).toEqual([]);
+  expect(words('ult')).toHaveLength(1);
   expect(effectsFor(event({ move: 'j1' }), pair).some((x) => x.kind === 'word')).toBe(false);
   expect(effectKey(event({}))).toBe('7:hit:0:launch');
 });

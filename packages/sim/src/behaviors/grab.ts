@@ -1,8 +1,10 @@
 import { knockDown } from '../actions.ts';
+import { AIR_GRAB_HEIGHT, PX } from '../constants.ts';
 import { dealDamage } from '../damage.ts';
 import { isGrabbable } from '../input.ts';
-import { clearCombo, emit, moveOf, onceBit, otherPlayer } from '../state.ts';
-import { reveal } from '../status.ts';
+import { clampX } from '../movement.ts';
+import { clearCombo, defOf, emit, moveOf, onceBit, otherPlayer } from '../state.ts';
+import { reveal, seal } from '../status.ts';
 import type { GameState, PlayerIndex } from '../types.ts';
 import { isInvulnerable } from './defense.ts';
 import { findBehavior } from './find.ts';
@@ -12,7 +14,8 @@ function reaches(s: GameState, i: PlayerIndex): boolean {
   const m = moveOf(a);
   const g = findBehavior(m, 'commandGrab');
   if (!m || !g || a.hitDone || a.actionFrame <= m.startup || a.actionFrame > m.startup + m.active) return false;
-  if (isInvulnerable(d) || !isGrabbable(d, g.grabsHitstun)) return false;
+  if (isInvulnerable(d) || !isGrabbable(d, g.grabsHitstun, g.air)) return false;
+  if (g.air && (Math.abs(d.y - a.y) > AIR_GRAB_HEIGHT || (d.action === 'hitstun' && a.move && d.comboUsed & onceBit(a.move)))) return false;
   const dist = (d.x - a.x) * a.facing;
   return dist >= 0 && dist <= g.range;
 }
@@ -55,6 +58,11 @@ function release(s: GameState, i: PlayerIndex): void {
   const d = s.fighters[otherPlayer(i)];
   a.moveEnd = a.actionFrame + (findBehavior(m, 'commandGrab')?.recovery ?? 0);
   knockDown(d, a.facing);
+  if (m) seal(s, otherPlayer(i), m);
+  if (a.gains < (defOf(a).gains?.max ?? 0)) {
+    a.gains++;
+    emit(s, 'gains', i);
+  }
   if (!m?.launch || d.hp <= 0) return;
   d.action = 'hitstun'; // vật nhẹ: tung lên cho đánh tiếp
   d.vx = a.facing * 60;
@@ -66,8 +74,21 @@ export function stepHolds(s: GameState): void {
     const m = moveOf(a);
     if (a.holdLeft === 0 || !m) continue;
     a.holdLeft--;
+    const g = findBehavior(m, 'commandGrab');
+    let pct = 100;
+    if (g?.carry) {
+      const d = s.fighters[otherPlayer(i)];
+      const want = Math.trunc((g.carry * PX) / g.lock) * a.facing;
+      const dx = clampX(d.x + want) - d.x;
+      d.x += dx;
+      a.x = clampX(a.x + dx);
+      if (dx !== want) {
+        a.holdLeft = 0; // tới tường
+        pct = g.wallPct ?? 100;
+      }
+    }
     if (a.holdLeft === 0) {
-      dealDamage(s, i, m, m.damage, 'newMove');
+      dealDamage(s, i, m, Math.trunc((m.damage * pct) / 100), 'newMove');
       emit(s, 'hit', i, a.move, s.fighters[otherPlayer(i)].comboHits);
       release(s, i);
     }

@@ -77,3 +77,5 @@ export const FORM_METER = 50;
 export const DECOY_FUSE = 6;
 /** phím J và K cách nhau không quá chừng này khung thì là J + K */
 export const CHORD_FRAMES = 2;
+/** bắt trên không: hai người lệch cao thấp quá mức này (subpixel) thì hụt */
+export const AIR_GRAB_HEIGHT = 12000;

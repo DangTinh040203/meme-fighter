@@ -8,7 +8,7 @@ import type { MoveFx, MoveFxTable } from '../src/render/moveFx.ts';
 const WORDS = /^doge(Wow|Fight|Skill|Ouch|Fast|Yum|Boop|Bonk|Fake|Hehe|Nom2?|Heal|Power|Strong|Swole|Kaboom)$/;
 const TABLES = [
   ['thường', dogeFx, characters.doge],
-  ['Swole Doge', swoleFx, forms.doge],
+  ['Swole Doge', swoleFx, forms.doge!],
 ] as const;
 const list = (table: MoveFxTable) => Object.entries(table) as [MoveId, readonly MoveFx[]][];
 
@@ -19,7 +19,8 @@ test.each(TABLES)('%s: hình có chữ thì không lật gương khi quay mặt 
 });
 test.each(TABLES)('%s: chiêu nào cũng có hiệu ứng, hình nào cũng có thật, bắt đầu trước khi hết động tác', (_, table, def) => {
   const moves = Object.keys(def.moves) as MoveId[];
-  expect(moves.filter((m) => !table[m]?.length)).toEqual([]);
+  const reachable = (m: MoveId) => (m !== 'j5' || def.chain?.includes('j5')) && (m !== 'extra2' || moves.some((x) => def.moves[x].behaviors.some((b) => b.type === 'followUp' && b.into === 'extra2')));
+  expect(moves.filter((m) => reachable(m) && !table[m]?.length)).toEqual([]);
   for (const [m, all] of list(table)) {
     const { startup, active, recovery } = def.moves[m];
     for (const x of all) {

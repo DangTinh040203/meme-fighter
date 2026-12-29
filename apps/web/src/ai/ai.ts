@@ -35,6 +35,7 @@ const KEYS: Record<MoveId, InputFrame> = {
   j2: Btn.ATTACK,
   j3: Btn.ATTACK,
   j4: Btn.ATTACK,
+  j5: Btn.ATTACK,
   launch: Btn.UP | Btn.ATTACK,
   sweep: Btn.DOWN | Btn.ATTACK,
   dashJ: Btn.ATTACK,
@@ -51,6 +52,7 @@ const KEYS: Record<MoveId, InputFrame> = {
   airUlt: Btn.SUPER,
   super: Btn.DOWN | Btn.SUPER,
   extra: Btn.SKILL,
+  extra2: Btn.SKILL,
   support: Btn.UP | Btn.SUPER,
   transform: Btn.ATTACK | Btn.JUMP,
 };

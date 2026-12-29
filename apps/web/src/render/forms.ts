@@ -40,10 +40,19 @@ export function outfitOf(s: Readonly<GameState>, i: PlayerIndex, has: (key: stri
     aura: form?.aura ?? null,
   };
 }
+const LOUD: readonly MoveId[] = ['ult', 'airUlt', 'super', 'transform'];
+const quieted = new WeakMap<readonly MoveFx[], readonly MoveFx[]>();
+/** Chữ vẽ sẵn (wow, such...) chỉ giữ ở chiêu tốn nộ, chỗ khác bỏ hết cho đỡ rối mắt. */
+function quiet(list: readonly MoveFx[], move: MoveId): readonly MoveFx[] {
+  if (LOUD.includes(move)) return list;
+  let out = quieted.get(list);
+  if (!out) quieted.set(list, (out = list.filter((x) => !x.text)));
+  return out;
+}
 /** Hiệu ứng của chiêu ở dạng đang dùng; chiêu nào dạng biến hình không vẽ riêng thì lấy của dạng thường. */
 export function fxOf(f: Readonly<FighterState>, move: MoveId): readonly MoveFx[] {
   const skin = skins[f.char];
-  return (f.form ? skin.form?.fx?.[move] : undefined) ?? skin.fx[move] ?? [];
+  return quiet((f.form ? skin.form?.fx?.[move] : undefined) ?? skin.fx[move] ?? [], move);
 }
 /** Chữ bay của người chơi ở dạng đang dùng. */
 export function wordsOf(f: Readonly<Pick<FighterState, 'char' | 'form'>>): Pick<Skin, 'hitWords' | 'moveWords'> {

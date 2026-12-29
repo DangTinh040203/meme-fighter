@@ -17,7 +17,9 @@ const INGOTS: HitWindow[] = [0, 1, 2, 3, 4].map((k) => ({
   damage: 12,
 }));
 
-const normals: Record<NormalId, MoveDef> = {
+const normals: Record<NormalId | 'extra2', MoveDef> = {
+  j5: base.j5,
+  extra2: base.extra2,
   j1: own('j1', 'Knuckle Padlock', { x: 8, y: 22, w: 44, h: 52 }),
   j2: own('j2', 'Combination Hook', { x: 8, y: 16, w: 48, h: 64 }),
   j3: own('j3', 'Golden Key Says Hi', { x: 8, y: 14, w: 52, h: 56 }),

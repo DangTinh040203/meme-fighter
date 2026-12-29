@@ -26,9 +26,11 @@ import {
   SUPPORT_FREEZE_FRAMES,
   ULT_FREEZE_FRAMES,
 } from './constants.ts';
+import { arenaOf, eased, paced } from './arena.ts';
+import { findBehavior } from './behaviors/find.ts';
 import { waitsToLand } from './behaviors/hover.ts';
 import { lightDecoy } from './behaviors/objects.ts';
-import { bufferedMove, canStart, chainedMove, costOf, followsUp, lateDirection, pressedChord, sideOf, wantsFollowUp, wantsJump } from './input.ts';
+import { bufferedMove, canStart, chainedMove, costOf, followUpMove, followsUp, lateDirection, pressedChord, sideOf, wantsFollowUp, wantsJump } from './input.ts';
 import { clearCombo, dashOf, defOf, emit, moveOf, otherPlayer, runOf } from './state.ts';
 import { reveal, sees, strikes } from './status.ts';
 import { Btn } from './types.ts';
@@ -89,12 +91,13 @@ export function startMove(s: GameState, i: PlayerIndex, id: MoveId): void {
   f.armorUsed = 0;
   f.holdLeft = 0;
   f.dashLeft = 0;
+  f.charge = 0;
   f.bufButton = 0;
   f.chainFrom = id;
   f.chainLeft = f.moveEnd + CHAIN_FRAMES;
   f.jumpGrace = false;
   if (id !== 'airJ' && id !== 'airJ2') {
-    f.vx = 0;
+    f.vx = arenaOf(s).grip && f.y === 0 ? f.vx : 0; // sàn trơn: vừa đánh vừa trôi
     f.vy = id === 'airS' ? AIR_SKILL_VY : 0;
   }
   emit(s, 'moveStart', i, id);
@@ -126,7 +129,7 @@ function startDash(s: GameState, i: PlayerIndex): boolean {
   f.actionFrame = 1;
   f.move = null;
   f.contact = 'none';
-  f.vx = f.facing * dashOf(f);
+  f.vx = f.facing * paced(s, dashOf(f));
   f.vy = 0;
   f.dashLeft = DASH_FRAMES;
   f.airDashUsed = air || f.bufDir === 2;
@@ -205,12 +208,9 @@ function decide(s: GameState, i: PlayerIndex): void {
   }
   const side = sideOf(f);
   if (side) f.facing = side;
-  f.vx = 0;
-  if (f.input & Btn.DOWN) setAction(f, 'guard');
-  else if (side) {
-    setAction(f, 'run');
-    f.vx = runOf(f) * side;
-  } else setAction(f, 'idle');
+  const walks = side && !(f.input & Btn.DOWN);
+  f.vx = eased(s, f.vx, walks ? paced(s, runOf(f)) * side : 0);
+  setAction(f, walks ? 'run' : f.input & Btn.DOWN ? 'guard' : 'idle');
 }
 /** Trên không I (có giữ S hay không) là tuyệt chiêu trên không, mỗi lần nhảy một lần. */
 function tryAirUlt(s: GameState, i: PlayerIndex): boolean {
@@ -221,9 +221,28 @@ function tryAirUlt(s: GameState, i: PlayerIndex): boolean {
   return true;
 }
 /** Nối đòn trên không: đòn trúng thì nối được mọi thứ; bị đỡ thì chỉ đòn thường nối được sang tuyệt chiêu, như dưới đất. */
+/** Bấm U lần hai giữa chiêu, dưới đất hay trên không. `false`: bấm sớm thì chờ tới lúc; `null`: nút đang bấm không phải để ra đòn thứ hai. */
+function secondHit(s: GameState, i: PlayerIndex): MoveId | false | null {
+  const f = s.fighters[i];
+  if (f.bufButton !== Btn.SKILL || !wantsFollowUp(f, f.bufDir)) return null;
+  const id = followUpMove(f);
+  return followsUp(f, f.bufDir) && canStart(s, i, id) ? id : false;
+}
+/** Giữ nút của đòn đang ra thì đứng gồng ở khung `at`. */
+function charges(f: FighterState): boolean {
+  const m = moveOf(f);
+  const c = findBehavior(m, 'charge');
+  if (!m || !c || f.actionFrame !== c.at || f.charge >= c.max) return false;
+  if (!(f.input & (m.kind === 'light' || m.kind === 'heavy' ? Btn.ATTACK : Btn.SKILL))) return false;
+  f.charge++;
+  return true;
+}
 function cancelInAir(s: GameState, i: PlayerIndex): boolean {
   const f = s.fighters[i];
   const m = moveOf(f);
+  const second = f.y > 0 ? secondHit(s, i) : null;
+  if (second) startMove(s, i, second);
+  if (second !== null) return !!second;
   if (!m || f.y === 0 || !f.bufButton || !isAirMove(f.move) || m.kind === 'super' || f.contact === 'none') return false;
   if (f.bufButton === Btn.SUPER) return (f.contact === 'hit' || m.kind !== 'special') && landedAll(f, m) && tryAirUlt(s, i);
   return f.contact === 'hit' && decideAir(s, i);
@@ -246,7 +265,7 @@ function decideAir(s: GameState, i: PlayerIndex): boolean {
     startMove(s, i, id);
     return true;
   }
-  if (f.bufButton === Btn.SKILL && (!f.airAttackUsed || (f.move === 'airJ2' && f.contact === 'hit'))) {
+  if (f.bufButton === Btn.SKILL && !f.sealed && (!f.airAttackUsed || (f.move === 'airJ2' && f.contact === 'hit'))) {
     f.airAttackUsed = true;
     startMove(s, i, 'airS');
     return true;
@@ -278,7 +297,8 @@ function cancelInto(s: GameState, i: PlayerIndex): MoveId | null {
   if (!m || f.y > 0) return null;
   const chained = chainedMove(f);
   if (chained && (f.contact !== 'none' || f.actionFrame > m.startup + m.active)) return chained; // đánh hụt vẫn nối được
-  if (f.bufButton === Btn.SKILL && wantsFollowUp(f, f.bufDir)) return followsUp(f, f.bufDir) && canStart(s, i, 'extra') ? 'extra' : null; // bấm sớm thì chờ tới lúc
+  const second = secondHit(s, i);
+  if (second !== null) return second || null;
   if (f.contact === 'none') {
     if (f.actionFrame > LENIENCY_FRAMES || m.kind === 'super') return null;
     return lateDirection(s, i);
@@ -305,10 +325,10 @@ function cancelByMoving(s: GameState, i: PlayerIndex): boolean {
 /** J + K, đủ ba vạch, đứng dưới đất: biến hình. Phím nào tới trước một hai khung thì bỏ động tác vừa chớm ra. */
 function tryTransform(s: GameState, i: PlayerIndex): boolean {
   const f = s.fighters[i];
-  if (!pressedChord(f) || f.y > 0 || !canStart(s, i, 'transform')) return false;
+  if (!pressedChord(f) || !canStart(s, i, 'transform')) return false;
   const early = f.actionFrame <= CHORD_FRAMES + 1 && f.contact === 'none';
-  const slip = f.action === 'prejump' || f.move === 'j1' || f.move === 'throwJ';
-  if (!isActionable(f) && !(early && slip)) return false;
+  const slip = f.action === 'prejump' || f.move === 'j1' || f.move === 'throwJ' || f.move === 'airJ';
+  if (!isActionable(f) && f.action !== 'jump' && !(early && slip)) return false;
   startMove(s, i, 'transform');
   return true;
 }
@@ -402,7 +422,9 @@ export function advanceFighter(s: GameState, i: PlayerIndex): void {
       else {
         if (f.approach) f.vx = approachSpeed(s, i);
         if (f.dashLeft <= 0 || f.vx === 0) {
+          const drift = f.approach || !arenaOf(s).grip ? 0 : Math.trunc(f.vx / 2);
           toNeutral(f);
+          f.vx = drift;
           decide(s, i);
         }
       }
@@ -416,12 +438,13 @@ export function advanceFighter(s: GameState, i: PlayerIndex): void {
       }
       if (cancelByMoving(s, i)) return;
       if (cancelInAir(s, i)) return;
-      if (waitsToLand(f)) return;
+      if (f.y === 0 && arenaOf(s).grip) f.vx = f.contact === 'none' ? eased(s, f.vx, 0) : 0; // trúng rồi thì thôi trôi, để combo đúng như ở sân thường
+      if (waitsToLand(f) || charges(f)) return;
       f.actionFrame++;
       if (f.hitDone && moveOf(f)?.hitboxes.some((h, k) => k > 0 && h.from === f.actionFrame)) f.hitDone = false; // nhịp kế tiếp
       if (f.actionFrame <= f.moveEnd) return;
       if (f.y > 0) {
-        if (isAirMove(f.move)) toAir(f);
+        if (isAirMove(f.move) || moveOf(f)?.freeInAir || f.move === 'transform') toAir(f);
       } else {
         toNeutral(f);
         decide(s, i);
