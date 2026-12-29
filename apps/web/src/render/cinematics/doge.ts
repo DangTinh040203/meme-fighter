@@ -4,7 +4,7 @@ import { arc, lerp, noise, outCubic, read, smooth, span, spring, sum, sway } fro
 import type { Actor, Cast, Layer, Pen, Scene, Shot, Spot } from './engine.ts';
 
 /** "TO THE MOON". Sáu mốc này là sáu nhịp mất máu: phải khớp với `hits` của super trong packages/sim/src/characters/doge.ts. */
-export const HITS = { slam: 84, zap: 208, satellite: 266, land: 318, plant: 342, boom: 426 } as const;
+export const HITS = { slam: 84, zap: 208, satellite: 266, land: 318, plant: 342, boom: 412 } as const;
 export const LENGTH = 480;
 const { slam, zap, satellite, land, plant, boom } = HITS;
 const YANK = 42,
@@ -13,8 +13,8 @@ const YANK = 42,
   CLIMB = 174,
   SPACE = 238,
   MOON = 300,
-  FALL = 386,
-  TOUCH = 462, // nạn nhân rơi xuống nằm
+  FALL = 376,
+  TOUCH = 446, // nạn nhân rơi xuống nằm
   FLOOR = 305;
 
 /** Ảnh `ride`: thân tên lửa chếch 17° so với phương ngang. */

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { SUPER_FREEZE_FRAMES, characters, createMatch } from '@meme/sim';
+import { SUPER_FREEZE_FRAMES, ULT_FREEZE_FRAMES, characters, createMatch } from '@meme/sim';
 import type { FighterState, GameEvent, GameState } from '@meme/sim';
 import { skins } from '../src/characters/skins.ts';
 import { effectsFor, impactOf } from '../src/render/effects.ts';
@@ -61,7 +61,7 @@ test('tuyệt chiêu: bóng của cú trước lưu lại sau lưng, máy quay t
   const ghosts = ghostsAt(at(30), 0);
   expect(ghosts.map((g) => g.back)).toEqual([3, 6, 9]);
   for (const g of ghosts) expect(g.x).toBeLessThan(0);
-  expect(warpAt(at(18), 0, 99).dx).toBeGreaterThan(warpAt(at(21), 0, 99).dx);
+  expect(warpAt(at(20), 0, 99).dx).toBeGreaterThan(warpAt(at(23), 0, 99).dx);
   expect(pushFor(scene({}))).toBeNull();
   let v = REST;
   for (let i = 0; i < 60; i++) {
@@ -79,8 +79,8 @@ test('đứng hình tung chiêu: đúng người, đúng độ dài của từng
   const at = (move: 'ult' | 'super', freeze: number) =>
     activation(scene({}, { action: 'move', move, actionFrame: 1 }, { freeze }));
   expect(at('super', SUPER_FREEZE_FRAMES)).toMatchObject({ who: 1, t: 0 });
-  expect(at('ult', 16)).toMatchObject({ who: 1, t: 0, n: 16 });
-  expect(at('ult', 1)).toMatchObject({ t: 15 });
+  expect(at('ult', ULT_FREEZE_FRAMES)).toMatchObject({ who: 1, t: 0, n: ULT_FREEZE_FRAMES });
+  expect(at('ult', 1)).toMatchObject({ t: ULT_FREEZE_FRAMES - 1 });
   expect(at('ult', 0)).toBeNull();
   expect(speedLines(100, 200, 5)).toEqual(speedLines(100, 200, 5));
 });

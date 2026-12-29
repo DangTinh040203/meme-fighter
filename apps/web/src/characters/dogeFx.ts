@@ -234,9 +234,9 @@ export const dogeFx: MoveFxTable = {
     puff(80, 64, -2, 6, 1.1),
     puff(80, 104, 2.4, 6, 1.1),
     // xì hơi
-    puff(108, -20, -2.6, 60, 0.6),
-    puff(113, -20, -2.8, 46, 0.6),
-    puff(118, -16, -2.4, 30, 0.6),
+    puff(114, -20, -2.6, 60, 0.6),
+    puff(119, -20, -2.8, 46, 0.6),
+    puff(124, -16, -2.4, 30, 0.6),
   ],
   super: [{ at: 7, frames: 8, sprites: BARK, x: 60, y: 42, vx: 3, scale: 0.7, scaleTo: 1.4, fade: true }],
 };

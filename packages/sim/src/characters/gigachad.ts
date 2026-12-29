@@ -196,7 +196,7 @@ export const gigachad: CharacterDef = {
       kind: 'super',
       startup: 14,
       active: 66,
-      recovery: 24,
+      recovery: 20,
       damage: 85,
       guard: 'mid',
       hitstun: 36, // từ nhát ba tới nhát cuối là 24 khung
