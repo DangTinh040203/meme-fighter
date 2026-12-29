@@ -62,7 +62,7 @@ const j3 = braced(
 );
 
 /** Sóng lửa kéo người về phía mình: Swole Doge chậm, để đối thủ tự tới. */
-const WAVE: Box = { x: -24, y: 0, w: 56, h: 74 };
+const WAVE: Box = { x: -18, y: 0, w: 46, h: 64 };
 const neutralS = braced(
   special({
     name: 'BONK Wave',
@@ -76,7 +76,7 @@ const neutralS = braced(
     bounce: 660,
     // sóng đầu không khoá đợt sóng thứ hai
     behaviors: [
-      { type: 'projectile', frame: 14, box: WAVE, speed: 560, range: 26000, x: 30, blocksSkill: false },
+      { type: 'projectile', frame: 14, box: WAVE, speed: 640, range: 26000, x: 30, blocksSkill: false },
       { type: 'followUp', from: 22, onHit: false },
     ],
   }),
@@ -94,7 +94,7 @@ const extra = braced(
     hitstop: 11,
     knockdown: true,
     juggle: true,
-    launch: 900,
+    launch: 820,
     pullTo: 56,
     behaviors: [{ type: 'projectile', frame: 15, box: { x: -34, y: 0, w: 76, h: 100 }, speed: 680, range: 28000, x: 34 }],
   }),
@@ -131,7 +131,7 @@ const upS = braced(
   special({
     name: 'Tornado Tail',
     startup: 10,
-    active: 31,
+    active: 32,
     recovery: 24,
     damage: 26,
     hitstun: 30,
@@ -191,9 +191,9 @@ const downS = braced(
     hitstop: 12,
     knockdown: true,
     juggle: true,
-    launch: 700,
+    launch: 640,
     stamina: 180,
-    hitboxes: [{ from: 22, to: 27, box: { x: -86, y: 0, w: 172, h: 76 } }],
+    hitboxes: [{ from: 22, to: 27, box: { x: -70, y: 0, w: 140, h: 54 } }],
     behaviors: [
       { type: 'teleport', frame: 8, gap: 8, rise: 180, reach: 260 },
       { type: 'dash', from: 9, to: 20, dx: 0, dy: -20000, stopOnContact: false },
@@ -206,8 +206,8 @@ const downS = braced(
 const airS = braced(
   special({
     name: 'Belly Flop',
-    startup: 9,
-    active: 14,
+    startup: 8,
+    active: 15,
     recovery: 18,
     damage: 66,
     hitstun: 30,

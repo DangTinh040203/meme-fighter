@@ -4,7 +4,7 @@ import { HP, fight, run } from './helpers.ts';
 const { UP, DOWN, SKILL, SUPER } = Btn;
 const count = (events: { type: string }[], type: string) => events.filter((e) => e.type === type).length;
 
-test('GỒNG: tám cú đấm rồi BONK, đủ 180 máu, hất bay cao', () => {
+test('GỒNG: mười một cú đấm rồi BONK, đủ 180 máu, hất bay cao', () => {
   for (const gap of [40, 80, 120]) {
     const s = fight('doge', 'gigachad', { gap, meter: [METER_BAR, 0] });
     run(s, 1, SUPER);
@@ -14,7 +14,7 @@ test('GỒNG: tám cú đấm rồi BONK, đủ 180 máu, hất bay cao', () => 
       hits += count(run(s, 1), 'hit');
       top = Math.max(top, s.fighters[1].y);
     }
-    expect([gap, hits, HP.gigachad - s.fighters[1].hp, top > 8000]).toEqual([gap, 9, 180, true]);
+    expect([gap, hits, HP.gigachad - s.fighters[1].hp, top > 8000]).toEqual([gap, 12, 180, true]);
   }
 });
 test('GỒNG bị đỡ thì chỉ mòn chút máu', () => {
@@ -40,9 +40,9 @@ test('các mốc đánh của cảnh tăng dần và nằm trong cảnh', () => 
   expect(at).toEqual([...at].sort((a, b) => a - b));
   expect(at.at(-1)).toBeLessThan(c.duration);
 });
-test('tên lửa: trúng gần thì đủ ba nhịp', () => {
+test('tên lửa: trúng gần thì đủ năm nhịp, đối thủ bám theo suốt đường bay', () => {
   const s = fight('doge', 'gigachad', { gap: 40 });
   run(s, 1, UP | SKILL);
   const events = run(s, 90);
-  expect([count(events, 'hit'), HP.gigachad - s.fighters[1].hp]).toEqual([3, 110]);
+  expect([count(events, 'hit'), HP.gigachad - s.fighters[1].hp]).toEqual([5, 80]);
 });

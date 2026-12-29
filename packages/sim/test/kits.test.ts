@@ -19,27 +19,27 @@ const formed = (who: CharacterId, foe: CharacterId = 'gigachad', gap = 200) => {
 };
 
 describe('Doge', () => {
-  test('Zoomies: chạy nhanh hơn 40% trong 5 giây, bấm lại không cộng dồn', () => {
+  test('Zoomies: húc xong còn chạy nhanh hơn 40%, bấm lại không cộng dồn', () => {
     const s = fight('doge', 'gigachad', { gap: 400 });
     expect(runOf(s.fighters[0])).toBe(430);
     cast(s, RIGHT | SKILL);
     expect(runOf(s.fighters[0])).toBe(602);
     const left = s.fighters[0].haste;
-    expect(left).toBeGreaterThan(280);
+    expect(left).toBeGreaterThan(240); // vừa húc vừa hăng: còn hơn bốn giây sau khi chạy xong
     run(s, left);
     expect([s.fighters[0].haste, runOf(s.fighters[0])]).toEqual([0, 430]);
   });
   test('Doge giả: đối thủ chạm vào thì nổ, đỡ được, mỗi người một con', () => {
     const s = fight('doge', 'gigachad', { gap: 200 });
     cast(s, DOWN | SKILL);
-    expect([s.objects.length, px(s)]).toEqual([1, 260]);
+    expect([s.objects.length, px(s)]).toEqual([1, 230]);
     runUntil(s, has('hit', 0), 0, LEFT);
     expect([s.fighters[1].y > 0, s.objects.length]).toEqual([true, 0]);
-    expect(characters.gigachad.maxHp - s.fighters[1].hp).toBe(60);
+    expect(characters.gigachad.maxHp - s.fighters[1].hp).toBe(52);
     const t = fight('doge', 'gigachad', { gap: 40 });
     run(t, 1, DOWN | SKILL, DOWN);
     runUntil(t, has('block'), 0, DOWN);
-    expect(t.fighters[1].hp).toBe(characters.gigachad.maxHp - 6);
+    expect(t.fighters[1].hp).toBe(characters.gigachad.maxHp - 5);
   });
   test('đạn đối thủ bắn trúng Doge giả thì cả hai cùng mất, không nổ', () => {
     const s = fight('doge', 'doge', { gap: 300 });
@@ -283,7 +283,7 @@ describe('biến hình', () => {
 
 describe('chỗ dễ hỏng', () => {
   test('hai bên cùng đặt vật: mỗi người một cái, nổ đúng khung hết hiệp không làm hỏng trận', () => {
-    const s = fight('doge', 'doge', { gap: 260, hp: [60, 60] });
+    const s = fight('doge', 'doge', { gap: 260, hp: [50, 50] });
     run(s, 1, DOWN | SKILL, DOWN | SKILL);
     run(s, 40);
     expect(s.objects.map((o) => o.owner)).toEqual([0, 1]);

@@ -8,7 +8,7 @@ const firstTouch = (events: { type: string }[]) => events.find((e) => e.type ===
 
 // phím, khung chạm, tổng số khung, sát thương, lời khi trúng (null = ngã hoặc bay), lời khi bị đỡ
 describe.each([
-  ['doge', 'j1', ATTACK, 4, 13, 24, 6, 1],
+  ['doge', 'j1', ATTACK, 4, 13, 24, 9, 1],
   ['doge', 'launch', UP | ATTACK, 8, 33, 36, null, -12],
   ['doge', 'sweep', DOWN | ATTACK, 8, 31, 36, null, -6],
   ['gigachad', 'j1', ATTACK, 7, 16, 33, 6, 1],

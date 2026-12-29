@@ -12,8 +12,8 @@ const lastTouch = (type: 'hit' | 'block', who: CharacterId, key: number) => {
 };
 // lời khi trúng, lời khi bị đỡ, chạm ở khoảng cách 40 px
 test.each([
-  ['doge', SKILL, -3, -9],
-  ['doge', UP | SKILL, null, -17],
+  ['doge', SKILL, 14, -7], // trúng xương là đủ giờ chạy tới đánh tiếp
+  ['doge', UP | SKILL, null, -16],
   ['gigachad', SKILL, 1, -7],
   ['locksmith', SKILL, -2, -8],
 ] as const)('%s, phím %i: đúng lời/thiệt', (who, key, onHit, onBlock) => {
