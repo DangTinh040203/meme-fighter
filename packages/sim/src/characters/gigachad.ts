@@ -216,6 +216,35 @@ export const gigachad: CharacterDef = {
       ],
       behaviors: [{ type: 'armor', from: 1, to: 56, hits: 3 }],
     },
+    airUlt: {
+      name: 'Sigma Meteor',
+      kind: 'super',
+      startup: 20,
+      active: 32,
+      recovery: 28,
+      damage: 110,
+      guard: 'mid',
+      hitstun: 36,
+      blockstun: 20,
+      pushHit: 0,
+      pushBlock: 8,
+      hitstop: 6,
+      finishStop: 24,
+      knockdown: true,
+      launch: 0,
+      bounce: 0, // người đang bay rơi theo, vẫn còn trong tầm cột chấn động
+      // thân lao trúng một lần, chạm đất thì chấn động nổ ra hai bên
+      hitboxes: [
+        { from: 21, to: 46, box: { x: -20, y: -14, w: 72, h: 90 }, damage: 55 },
+        { from: 48, to: 52, box: { x: -90, y: 0, w: 180, h: 170 } },
+      ],
+      behaviors: [
+        { type: 'armor', from: 8, to: 46, hits: 3 },
+        { type: 'hover', from: 1, to: 20, minY: 9000 },
+        { type: 'dash', from: 21, to: 46, dx: 22000, dy: -32000, stopOnContact: false },
+        { type: 'landing', frame: 47 },
+      ],
+    },
     super: {
       name: 'Gigachad Mode',
       kind: 'super',

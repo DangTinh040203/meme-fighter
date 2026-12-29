@@ -31,6 +31,8 @@ export function readInput(s: GameState, i: PlayerIndex, raw: InputFrame): void {
   }
   const b = PRIORITY.find((x) => pressed & x);
   if (b === undefined) return;
+  // K rồi I, hay K và I cùng lúc: nút I đó thuộc về cú nhảy, không bao giờ thành tuyệt chiêu mặt đất
+  f.bufJump = b === Btn.SUPER && ((pressed & Btn.JUMP) !== 0 || f.bufButton === Btn.JUMP);
   f.bufButton = b;
   f.bufDir = directionOf(inp);
   f.bufAge = 0;
@@ -44,7 +46,7 @@ export function ageBuffers(s: GameState): void {
 }
 export function canStart(s: GameState, i: PlayerIndex, id: MoveId): boolean {
   if (id === 'super') return s.fighters[i].meter >= METER_MAX;
-  if (id === 'ult') return s.fighters[i].meter >= METER_BAR;
+  if (id === 'ult' || id === 'airUlt') return s.fighters[i].meter >= METER_BAR;
   return !(
     defOf(s.fighters[i]).moves[id].behaviors.some((b) => b.type === 'projectile') && s.projectiles.some((p) => p.owner === i)
   );
@@ -67,13 +69,17 @@ export function canThrow(s: GameState, i: PlayerIndex): boolean {
 export const isGrabbable = (o: FighterState, inHitstun: boolean): boolean =>
   o.y === 0 &&
   !['prejump', 'blockstun', 'falling', 'knockdown', 'grabbed', 'ko', ...(inHitstun ? [] : ['hitstun'])].includes(o.action);
+/** Đang muốn nhảy: K, hoặc I đi kèm K. */
+export const wantsJump = (f: FighterState): boolean => f.bufButton === Btn.JUMP || (f.bufButton === Btn.SUPER && f.bufJump);
 /** Đòn mặt đất ứng với nút đang chờ. */
 export function bufferedMove(s: GameState, i: PlayerIndex): MoveId | null {
   const f = s.fighters[i];
   let id: MoveId | null = chainedMove(f);
   if (id) return id;
-  if (f.bufButton === Btn.SUPER) id = f.bufDir === 3 && f.meter >= METER_MAX ? 'super' : 'ult';
-  else if (f.bufButton === Btn.SKILL) id = specialByDir[f.bufDir] ?? null;
+  if (f.bufButton === Btn.SUPER) {
+    if (f.bufJump) return null; // đang chờ nhảy
+    id = f.bufDir === 3 && f.meter >= METER_MAX ? 'super' : 'ult';
+  } else if (f.bufButton === Btn.SKILL) id = specialByDir[f.bufDir] ?? null;
   else if (f.bufButton === Btn.ATTACK)
     id =
       f.bufDir === 2

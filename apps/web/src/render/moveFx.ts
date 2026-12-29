@@ -1,4 +1,6 @@
 import type { MoveId } from '@meme/sim';
+import type { Voice } from '../audio/cues.ts';
+import type { Sfx } from '../audio/synth.ts';
 /** Một hình hiệu ứng (tên pose trong tools/art/fx.ts) gắn với một chiêu. Toạ độ px logic so với chân người ra đòn, x về phía trước mặt, y hướng lên. */
 export interface MoveFx {
   /** bắt đầu từ actionFrame này và hiện trong `frames` khung */
@@ -20,9 +22,16 @@ export interface MoveFx {
   /** dính theo nhân vật, hay nằm lại chỗ lúc sinh ra */
   follow?: boolean;
   behind?: boolean;
+  /** hình là chữ: quay mặt bên nào cũng không lật ngược */
+  text?: true;
+  /** `y` tính từ mặt sàn chứ không từ bàn chân: người ra đòn đang bay mà hiệu ứng nổ dưới đất */
+  ground?: boolean;
   fade?: boolean;
   /** rung màn hình lúc bắt đầu, cùng thang với effects.ts */
   shake?: number;
+  /** kêu lúc bắt đầu, kể cả khi đánh hụt */
+  sfx?: Sfx;
+  voice?: Voice;
 }
 /** Các khung liên tiếp của một hiệu ứng vẽ tay: tên1, tên2... */
 export const frames = (name: string, n = 6): string[] => Array.from({ length: n }, (_, i) => `${name}${i + 1}`);

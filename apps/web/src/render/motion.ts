@@ -151,11 +151,12 @@ export function pushFor(s: Readonly<GameState>): Shot | null {
   if (s.cinematic || s.freeze > 0) return null; // lúc đứng hình thì chân dung đang chiếm màn hình
   const who = s.fighters.find((f) => {
     const m = moveOf(f);
-    return f.action === 'move' && f.move === 'ult' && !!m && f.actionFrame <= m.startup + m.active + 8;
+    return f.action === 'move' && (f.move === 'ult' || f.move === 'airUlt') && !!m && f.actionFrame <= m.startup + m.active + 8;
   });
   if (!who) return null;
   const foe = s.fighters[who === s.fighters[0] ? 1 : 0],
     apart = Math.abs(foe.x - who.x) / 100;
+  if (who.y > 0) return { zoom: 1.06, x: (who.x + foe.x) / 200, y: VIEW.height / 2 }; // đang ở trên cao: thấy cả trời lẫn sàn
   return { zoom: Math.max(1, Math.min(1.3, 460 / (apart + 260))), x: (who.x + foe.x) / 200, y: VIEW.floorY - 70 };
 }
 /** Trôi từ `a` về phía `b` (null = toàn cảnh) trong `ms`. */

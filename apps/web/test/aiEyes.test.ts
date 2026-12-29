@@ -1,11 +1,11 @@
 // apps/web/test/aiEyes.test.ts
 import { expect, test } from 'vitest';
-import { Btn, characters, cloneState, step } from '@meme/sim';
+import { Btn, METER_BAR, characters, cloneState, step } from '@meme/sim';
 import type { MoveId } from '@meme/sim';
 import { fight } from '../../../packages/sim/test/helpers.ts';
 import { contactFrame } from '../src/ai/frameData.ts';
 import { Memory, predict } from '../src/ai/memory.ts';
-const { RIGHT, UP, DOWN, ATTACK, JUMP, SKILL } = Btn;
+const { RIGHT, UP, DOWN, ATTACK, JUMP, SKILL, SUPER } = Btn;
 const KEYS: [MoveId, number][] = [
   ['j1', ATTACK],
   ['launch', UP | ATTACK],
@@ -57,5 +57,40 @@ test('Memory chỉ đưa ra hình ảnh cũ đúng delay khung', () => {
     const { seen, dt } = m.look(s);
     if (i >= 15) expect([seen.x, dt]).toEqual([xs[i - 15], 15]);
     step(s, RIGHT, 0);
+  }
+});
+test('contactFrame của tuyệt chiêu trên không khớp với luật thật ở mọi độ cao và khoảng cách', () => {
+  const wrong: string[] = [];
+  for (const a of ['doge', 'gigachad'] as const)
+    for (const d of ['doge', 'gigachad'] as const)
+      for (const at of [6, 10, 16, 24, 32])
+        for (let gap = 0; gap <= 300; gap += 12) {
+          const s = fight(a, d, { gap: 400, meter: [METER_BAR, 0] });
+          for (let i = 0; i < at; i++) step(s, JUMP, 0);
+          s.fighters[1].x = s.fighters[0].x + gap * 100;
+          const height = s.fighters[0].y;
+          let real = 0;
+          for (let i = 1; i <= 160 && !real; i++) {
+            step(s, i === 1 ? SUPER : 0, 0);
+            if (i === 1) s.freeze = 0;
+            if (s.events.some((e) => e.type === 'hit' && e.move === 'airUlt')) real = i;
+          }
+          if (contactFrame(characters[a], 'airUlt', characters[d], gap * 100, height) !== real) wrong.push(`${a} ${d} ${at} ${gap}`);
+        }
+  expect(wrong).toEqual([]);
+});
+test.each(['doge', 'gigachad'] as const)('predict: %s đang ra tuyệt chiêu trên không, đoán đúng chỗ lơ lửng và chỗ rơi', (who) => {
+  for (const wait of [2, 30, 58]) {
+    const s = fight(who, 'doge', { gap: 500, meter: [METER_BAR, 0] });
+    for (let i = 0; i < 16; i++) step(s, JUMP, 0);
+    step(s, SUPER, 0);
+    s.freeze = 0;
+    for (let i = 0; i < wait; i++) step(s, 0, 0);
+    const path = predict(new Memory(1, 0).look(s).seen, characters[who], 40),
+      c = cloneState(s);
+    for (let k = 1; k <= 40 && c.fighters[0].action === 'move'; k++) {
+      step(c, 0, 0);
+      expect(Math.abs(path[k]!.x - c.fighters[0].x) + Math.abs(path[k]!.y - c.fighters[0].y)).toBeLessThanOrEqual(30);
+    }
   }
 });

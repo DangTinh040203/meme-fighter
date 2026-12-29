@@ -8,6 +8,22 @@ import data from './gigachad.cuts.json' with { type: 'json' };
 export const cuts: Cuts = data;
 const hit = (m: MoveId, art: string, move: Vec = [0, 0], rot = 0, scale: number | Vec = 1, most?: number) => strike(cuts, characters.gigachad, m, pic(art, move, rot, scale), most);
 const six = <K extends string>(m: MoveId, art: K, frames: readonly number[], peak: number, most?: number) => sequence(cuts, characters.gigachad, m, art, frames, peak, most);
+/**
+ * ===== TRANH CỦA TUYỆT CHIÊU TRÊN KHÔNG (airUlt) =====
+ * Đang dùng tạm tranh có sẵn. Khi đã có `air_0`..`air_5` thì chỉ cần sửa đúng bảng này:
+ * thay bằng 0: ['air_0'], 1: ['air_1'], ... 5: ['air_5'], bỏ các số dời, nghiêng đi kèm (chúng chỉ để nắn tranh tạm).
+ * Mỗi dòng: [tên tranh, dời, nghiêng, giãn].
+ */
+const AIR: readonly (readonly [art: string, move?: Vec, rot?: number, scale?: number | Vec])[] = [
+  ['jump_1', [0, 0], -4], // 0 bật lên
+  ['jump_3', [0, 0], 0, 1.06], // 1 lơ lửng, gồng hai tay
+  ['jump_0', [0, -14], 14, [1, 0.88]], // 2 co tròn người
+  ['push_3', [-18, -44], 48], // 3 lao xuống, nắm đấm đi trước
+  ['push_3', [-18, -44], 54, 1.04], // 4 giữ thế lao
+  ['jump_4'], // 5 rơi xuống
+];
+/** tranh thứ `i` của chuỗi, nắn thêm một chút cho các khung khác nhau */
+const air = (i: number, move: Vec = [0, 0], rot = 0) => { const [art, at = [0, 0], turn = 0, scale = 1] = AIR[i]!; return pic(art, [at[0] + move[0], at[1] + move[1]], turn + rot, scale); };
 export const source: PictureSource = {
   rig: { ink: '', line: 0, picture: true, limbs: {}, parts: { body: { at: [0, 0], z: 0, art: Object.fromEntries(Object.keys(cuts).map((k) => [k, { shape: '' }])) } } },
   poses: {
@@ -34,6 +50,8 @@ export const source: PictureSource = {
     nah1: pic('sigma', [0, 0], -3, 1.08), sit0: pic('jump', [0, -4], -8), sit1: pic('sit', [0, 0], 0, [1.08, 1.04]), land: pic('sit', [0, 0], 0, [1.12, 0.88]),
     // JAWLINE SLASH
     turn0: pic('coil', [-8, 0], -8), cutA: hit('ult', 'slash', [0, 0], 4, 1.03), turnA: pic('coil', [0, 0], 0), cutB: hit('ult', 'slash', [0, 0], -10, 1.08), windX: pic('coil', [-12, 0], -14, 1.08), cutX: pic('slash', [14, 0], 12, 1.2), smirk1: pic('slash_4', [8, 0]), smirk2: pic('slash_5', [3, 0]), cool: pic('shades', [0, 0], 0),
+    // SIGMA METEOR
+    air0: air(0), air1: air(1), air1b: air(1, [0, -2], 2), air2: air(2), meteor1: air(3), meteor2: air(4), crash: pic('hammer_3', [4, 0], 4, [1.1, 0.96]), crash2: pic('hammer_3', [2, 0], 0),
     mode1: hit('super', 'grab', [0, 0], 4, 1.08, 26),
   },
   actions: {
@@ -60,6 +78,8 @@ export const source: PictureSource = {
     burst: { startup: ['flex0'], active: ['nah1'], recovery: ['nah1', 'sigma3', 'idle1'] },
     airS: { startup: ['sit0'], active: ['sit1'], recovery: ['land', 'land', 'crouch'] },
     ult: { startup: ['turn0'], active: ['cutA', 'turnA', 'cutB', 'turnA', 'cutA', 'windX', 'windX', 'windX', 'cutX', 'cutX', 'cutX'], recovery: ['cutX', 'smirk1', 'smirk2', 'cool', 'idle1'] },
+    // lao ở 26 khung đầu của phần ra đòn (13 ô), chạm đất là sang ô thứ 14
+    airUlt: { startup: ['air0', 'air1', 'air1b', 'air2'], active: [...Array.from({ length: 13 }, (_, i) => (i < 3 ? 'meteor1' : 'meteor2')), 'crash', 'crash', 'crash'], recovery: ['crash', 'crash2', 'up3', 'dust', 'dust', 'idle1'] },
     super: { startup: ['nah1'], active: ['mode1'], recovery: ['mode1', 'grabMiss', 'comb2', 'idle1'], hit: ['toss', 'dust'] },
   },
 };

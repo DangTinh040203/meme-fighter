@@ -160,3 +160,27 @@ test('hai nhân vật ngang sức ở mọi mức; Dễ hiếm khi ra combo mẫ
   expect(rate[0]).toBeGreaterThan(0);
   expect(Math.min(rate[1]!, rate[2]!)).toBeGreaterThan(2 * rate[0]!); // Khó gặp đối thủ đỡ giỏi hơn nên không cần hơn Vừa
 });
+test('Vừa và Khó có dùng tuyệt chiêu trên không, và phần lớn là trúng', { timeout: 30_000 }, () => {
+  for (const level of ['normal', 'hard'] as const)
+    for (const me of ['doge', 'gigachad'] as const) {
+      let used = 0,
+        landed = 0;
+      for (let seed = 1; seed <= 10; seed++) {
+        let open = false;
+        play([me, 'gigachad'], ai(level), ai(level), seed * 7919, (s) => {
+          for (const e of s.events) {
+            if (e.fighter !== 0 || e.move !== 'airUlt') continue;
+            if (e.type === 'moveStart') {
+              used++;
+              open = true;
+            } else if (e.type === 'hit' && open) {
+              landed++;
+              open = false;
+            }
+          }
+        });
+      }
+      expect(used, `${level} ${me}`).toBeGreaterThanOrEqual(3);
+      expect(landed / used, `${level} ${me}`).toBeGreaterThanOrEqual(0.6);
+    }
+});

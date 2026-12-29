@@ -20,6 +20,8 @@ export const BURST_COST = 300;
 export const QUICK_RISE_FRAMES = 6;
 export const ULT_FREEZE_FRAMES = 36;
 export const AIR_SKILL_VY = 350;
+/** tuyệt chiêu trên không bấm lúc còn sát đất: mỗi khung bay lên chừng này tới khi đủ cao */
+export const HOVER_RISE = 900;
 export const DIZZY_FRAMES = 75;
 /** đỡ một đòn mất thể lực bằng sát thương nhân số này */
 export const GUARD_COST = 3;

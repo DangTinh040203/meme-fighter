@@ -13,6 +13,7 @@ import {
   characters,
   findBehavior,
   isActionable,
+  landedAll,
   stepKeys,
   stepReady,
 } from '@meme/sim';
@@ -44,6 +45,7 @@ const KEYS: Record<MoveId, InputFrame> = {
   throwJ: Btn.ATTACK,
   burst: Btn.BURST,
   ult: Btn.SUPER,
+  airUlt: Btn.SUPER,
   super: Btn.DOWN | Btn.SUPER,
 };
 const BUTTONS = Btn.ATTACK | Btn.JUMP | Btn.SKILL | Btn.DASH | Btn.SUPER | Btn.BURST;
@@ -163,7 +165,7 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
     const usable = (id: MoveId): boolean =>
       id === 'super'
         ? self.meter >= METER_MAX
-        : id === 'ult'
+        : id === 'ult' || id === 'airUlt'
           ? self.meter >= METER_BAR && ultNow
           : !findBehavior(mine.moves[id], 'projectile') || !s.projectiles.some((q) => q.owner === me);
     const fresh = (keys: InputFrame): InputFrame => (keys & BUTTONS & self.input ? keys & ~BUTTONS : keys); // nút còn đang giữ thì nhả ra trước đã
@@ -241,6 +243,17 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
     if (self.action === 'prejump') return jumpKeys;
     if (self.y > 0 && (self.action === 'jump' || self.action === 'move')) {
       const hold = gap > 20 * PX ? jumpKeys & (Btn.LEFT | Btn.RIGHT) : 0;
+      // tuyệt chiêu trên không: nối sau đòn đá trúng, hoặc bổ xuống người đang dở tay; không ném vào người đang rảnh vì sẽ bị đỡ
+      const caught = seen.action === 'hitstun' || seen.action === 'dizzy',
+        busy = caught || (theirMove !== null && !findBehavior(theirMove, 'counter') && seen.moveEnd - theirFrame >= 14);
+      const linked =
+        self.action === 'jump'
+          ? busy
+          : caught && p.combo > 1 && self.move === 'airJ2' && self.contact === 'hit' && landedAll(self, mine.moves.airJ2);
+      if (linked && !self.airUltUsed && usable('airUlt') && contactFrame(mine, 'airUlt', their, foeAt, self.y) > 0) {
+        ultNow = chance(50);
+        return press('airUlt');
+      }
       if (self.action === 'move') return self.contact !== 'none' && self.move === 'airJ' && p.combo > 1 ? press('airJ2') : hold;
       if (airSkill && !self.airAttackUsed && self.vy < 0 && here.y === 0 && self.y < 80 * PX && gap < 60 * PX)
         return press('airS');
@@ -279,7 +292,7 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
       attacking &&
       !jumping &&
       !findBehavior(theirMove, 'projectile') &&
-      contactFrame(their, seen.move!, mine, Math.max(0, gap - 6 * PX)) > 0
+      contactFrame(their, seen.move!, mine, Math.max(0, gap - 6 * PX), here.y) > 0
     ) {
       if (guardNow) return theirMove.guard === 'unblockable' ? jump(back) : guard;
       open = true;

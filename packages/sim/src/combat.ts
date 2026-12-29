@@ -100,7 +100,7 @@ function applyContact(s: GameState, c: Contact, outcome: Outcome): void {
         d.vx = m.launchVx ? dir * m.launchVx : 0;
         if (d.y === 0) d.y = 1;
       } else if (d.y > 0) {
-        d.vy = Math.max(0, JUGGLE_VY - decay * DECAY_VY);
+        d.vy = Math.max(0, (m.bounce ?? JUGGLE_VY) - decay * DECAY_VY);
         if (a.y > 0 && c.melee) a.vy = d.vy; // hai người nảy cùng nhau, đòn sau vẫn với tới
       }
     }

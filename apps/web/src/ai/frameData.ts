@@ -1,4 +1,4 @@
-import { PREJUMP_FRAMES, PX, findBehavior } from '@meme/sim';
+import { HOVER_RISE, PREJUMP_FRAMES, PX, findBehavior } from '@meme/sim';
 import type { CharacterDef, MoveDef, MoveId } from '@meme/sim';
 
 export interface Spot {
@@ -6,12 +6,51 @@ export interface Spot {
   y: number;
 } // subpixel; gap > 0 là ở phía trước mặt
 
-/** actionFrame đầu tiên mà đòn chạm được người đứng ở `at` (khoảng cách cố định, hoặc vị trí theo khung); 0 = không chạm. */
+/** Đòn phải chạm đất mới xong (tuyệt chiêu trên không): số khung kể từ lúc ra đòn ở độ cao `height` tới khi chạm; 0 = không chạm. */
+function fallingContact(attacker: CharacterDef, m: MoveDef, landing: number, defender: CharacterDef, spot: (n: number) => Spot, height: number): number {
+  const hover = findBehavior(m, 'hover'),
+    dash = findBehavior(m, 'dash'),
+    n = dash ? dash.to - dash.from + 1 : 1,
+    half = (defender.stand.w * PX) / 2,
+    last = m.hitboxes.at(-1)?.to ?? 0;
+  for (let t = 1, frame = 1, x = 0, y = Math.max(1, height), vy = 0; t < 200 && frame <= last; t++) {
+    if (y > 0) {
+      if (hover && frame >= hover.from && frame <= hover.to) y = Math.max(y, Math.min(hover.minY, y + HOVER_RISE));
+      else if (dash && frame >= dash.from && frame <= dash.to) {
+        x += dash.dx / n;
+        y += dash.dy / n;
+      } else {
+        y += vy;
+        vy -= attacker.gravity;
+      }
+      if (y <= 0) {
+        y = 0;
+        frame = Math.max(frame, landing);
+      }
+    }
+    const o = spot(t),
+      top = o.y + (o.y > 0 ? defender.air.h : defender.stand.h) * PX;
+    for (const h of m.hitboxes)
+      if (
+        frame >= h.from &&
+        frame <= h.to &&
+        x + (h.box.x + h.box.w) * PX > o.gap - half &&
+        x + h.box.x * PX < o.gap + half &&
+        y + h.box.y * PX < top &&
+        o.y < y + (h.box.y + h.box.h) * PX
+      )
+        return t;
+    if (y === 0 || frame < landing - 1) frame++;
+  }
+  return 0;
+}
+/** actionFrame đầu tiên mà đòn chạm được người đứng ở `at` (khoảng cách cố định, hoặc vị trí theo khung); 0 = không chạm. `height`: người đánh đang cao chừng nào, chỉ dùng cho tuyệt chiêu trên không. */
 export function contactFrame(
   attacker: CharacterDef,
   id: MoveId,
   defender: CharacterDef,
   at: number | ((frame: number) => Spot),
+  height = 0,
 ): number {
   const m = attacker.moves[id],
     half = (defender.stand.w * PX) / 2;
@@ -25,6 +64,8 @@ export function contactFrame(
     return o.y === 0 && o.gap >= 0 && o.gap <= grab.range ? m.startup + 1 : 0;
   }
   if (field) return field.from;
+  const landing = findBehavior(m, 'landing');
+  if (landing) return fallingContact(attacker, m, landing.frame, defender, spot, height);
   if (shot) {
     const free = spot(0).gap - half - (shot.box.x + shot.box.w) * PX,
       flight = free < 0 ? 0 : Math.trunc(free / shot.speed) + 1;

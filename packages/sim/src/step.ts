@@ -1,4 +1,4 @@
-import { advanceFighter, isActionable } from './actions.ts';
+import { advanceFighter, isActionable, jumpInstead } from './actions.ts';
 import { stepCinematic, stepHolds } from './behaviors/grab.ts';
 import { stepProjectiles } from './behaviors/projectile.ts';
 import { resolveContacts } from './combat.ts';
@@ -23,6 +23,8 @@ export function step(s: GameState, p1: InputFrame, p2: InputFrame): void {
     return;
   }
   s.phaseFrame++;
+  jumpInstead(s, 0);
+  jumpInstead(s, 1);
   if (s.freeze > 0) {
     s.freeze--;
     return;

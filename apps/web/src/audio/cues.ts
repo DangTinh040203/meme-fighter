@@ -32,9 +32,9 @@ export interface Cue {
   rate: number;
 }
 /** Giọng hô và nhạc riêng của từng nhân vật khi ra tuyệt chiêu. */
-const SHOUT: Record<CharacterId, { ult: Voice; super: Voice; track: Track }> = {
-  doge: { ult: 'gong', super: 'moon', track: 'moon' },
-  gigachad: { ult: 'slash', super: 'mode', track: 'mode' },
+const SHOUT: Record<CharacterId, { ult: Voice; airUlt: Voice; super: Voice; track: Track }> = {
+  doge: { ult: 'gong', airUlt: 'doge', super: 'moon', track: 'moon' },
+  gigachad: { ult: 'slash', airUlt: 'gigachad', super: 'mode', track: 'mode' },
 };
 export function cuesFor(e: GameEvent, strength: 1 | 2 | 3): Cue[] {
   const rate = 0.92 + ((e.frame * 37) % 17) / 100, // mỗi cú một cao độ cho đỡ lặp
@@ -74,7 +74,7 @@ export function cuesFor(e: GameEvent, strength: 1 | 2 | 3): Cue[] {
   }
 }
 export function shoutFor(e: GameEvent, char: CharacterId): Voice | null {
-  if (e.type === 'superFreeze' && (e.move === 'ult' || e.move === 'super')) return SHOUT[char][e.move];
+  if (e.type === 'superFreeze' && (e.move === 'ult' || e.move === 'airUlt' || e.move === 'super')) return SHOUT[char][e.move];
   return e.type === 'hit' && char === 'doge' && (e.move === 'downS' || e.move === 'airS') ? 'bonk' : null;
 }
 /** Câu của bình luận viên ứng với chữ lớn đang hiện; đổi câu thì mới đọc. */

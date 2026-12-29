@@ -6,6 +6,7 @@ export { isActionable } from './actions.ts';
 export { hurtRect, hitRect, pushRect } from './boxes.ts';
 export type { Rect } from './boxes.ts';
 export { findBehavior } from './behaviors/find.ts';
+export { landedAll } from './actions.ts';
 export { projectileRect } from './behaviors/projectile.ts';
 export { cleanInput } from './input.ts';
 export { step } from './step.ts';

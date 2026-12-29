@@ -15,7 +15,7 @@ export const Btn = {
 } as const;
 export type NormalId = 'j1' | 'j2' | 'j3' | 'j4' | 'launch' | 'sweep' | 'dashJ' | 'airJ' | 'airJ2';
 export type SpecialId = 'neutralS' | 'forwardS' | 'upS' | 'downS' | 'airS';
-export type MoveId = NormalId | SpecialId | 'throwJ' | 'burst' | 'ult' | 'super';
+export type MoveId = NormalId | SpecialId | 'throwJ' | 'burst' | 'ult' | 'airUlt' | 'super';
 export type Guard = 'mid' | 'unblockable';
 export interface Box {
   x: number;
@@ -33,6 +33,13 @@ export interface HitWindow {
 export type Behavior =
   | { type: 'projectile'; frame: number; box: Box; speed: number; range: number | null }
   | { type: 'dash'; from: number; to: number; dx: number; dy: number; stopOnContact: boolean }
+  /** lơ lửng tại chỗ, không rơi; đang thấp hơn `minY` thì bay dần lên tới đó, nên vừa rời đất đã bấm vẫn ra đủ đòn */
+  | { type: 'hover'; from: number; to: number; minY: number }
+  /**
+   * Đòn trên không phải chạm đất mới xong: còn bay thì dừng ở khung `frame - 1`, chạm đất lúc nào cũng nhảy thẳng tới khung `frame`.
+   * Các khung từ `frame` tới hết là phần hở (hoặc sóng chấn động) dưới đất. Đi cùng `dash` thì lao tiếp tới khi chạm đất; đặt `frame` = `dash.to` + 1.
+   */
+  | { type: 'landing'; frame: number }
   | { type: 'invuln'; from: number; to: number }
   | { type: 'armor'; from: number; to: number; hits: number }
   | { type: 'counter'; from: number; to: number; damage: number; recovery: number }
@@ -61,6 +68,8 @@ export interface MoveDef {
   launch: number;
   /** đẩy đi ngang khi bị hất; bỏ trống = bay thẳng lên */
   launchVx?: number;
+  /** trúng người đang bay mà chưa ngã thì họ nảy lên chừng này; bỏ trống = JUGGLE_VY */
+  bounce?: number;
   /** trúng người đang bay thì đóng thẳng xuống sàn với vận tốc này */
   spike?: number;
   hitboxes: readonly HitWindow[];
@@ -117,6 +126,8 @@ export interface FighterState {
   airAttackUsed: boolean;
   airJumpUsed: boolean;
   airDashUsed: boolean;
+  /** mỗi lần nhảy chỉ một tuyệt chiêu trên không, nhảy tầng hai cũng không được thêm */
+  airUltUsed: boolean;
   dashLeft: number;
   /** đang lướt áp sát (S + L) */
   approach: boolean;
@@ -132,6 +143,10 @@ export interface FighterState {
   bufButton: number;
   bufDir: number;
   bufAge: number;
+  /** nút I đang chờ là của cú nhảy (K bấm trước hoặc cùng lúc): phải rời đất rồi mới ra */
+  bufJump: boolean;
+  /** tuyệt chiêu mặt đất vừa ra từ thế rảnh tay: K tới trễ một hai khung vẫn đổi sang nhảy được */
+  jumpGrace: boolean;
   /** đòn vừa ra trong chuỗi J J J, còn bao nhiêu khung để bấm tiếp */
   chainFrom: MoveId | null;
   chainLeft: number;

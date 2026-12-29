@@ -84,7 +84,7 @@ test.each(scenes)('%s: tua lại 8 khung ở mọi thời điểm đều ra như
   expect([...seen]).toContain(must);
 });
 
-test('hai bên bấm đối xứng thì trận đối xứng, với đủ 36 đòn', () => {
+test('hai bên bấm đối xứng thì trận đối xứng, với đủ 38 đòn', () => {
   const KEYS = [
     0,
     RIGHT,

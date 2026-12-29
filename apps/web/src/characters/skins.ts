@@ -16,12 +16,15 @@ import sky from '../art/scenes/sky.webp';
 import space from '../art/scenes/space.webp';
 import temple from '../art/scenes/temple.webp';
 import launchpad from '../art/stages/launchpad.webp';
+import { boneRain } from '../render/airUlts/boneRain.ts';
+import { sigmaMeteor } from '../render/airUlts/sigmaMeteor.ts';
 import type { CharacterArt } from '../render/animation.ts';
 import { dogeScene } from '../render/cinematics/doge.ts';
 import { gigachadScene } from '../render/cinematics/gigachad.ts';
 import { play } from '../render/cinematics/player.ts';
 import type { MakeCinematic } from '../render/cinematics/types.ts';
 import type { MoveFxTable } from '../render/moveFx.ts';
+import type { MovePaintTable } from '../render/movePaint.ts';
 import { dogeFx } from './dogeFx.ts';
 import { gigachadFx } from './gigachadFx.ts';
 export interface Look {
@@ -36,6 +39,8 @@ export interface Skin {
   winQuote: string;
   art: CharacterArt;
   fx: MoveFxTable;
+  /** phần của chiêu phải vẽ bằng nét */
+  paint?: MovePaintTable;
   cinematic: MakeCinematic;
   /** tranh nền của cảnh đại chiêu: tên texture -> ảnh */
   scenery: Readonly<Record<string, string>>;
@@ -45,10 +50,11 @@ export const skins: Record<CharacterId, Skin> = {
   doge: {
     color: 0xe8a33d,
     hitWords: ['wow', 'such fight', 'very skill', 'much ouch', 'so rekt'],
-    moveWords: { airS: 'BONK!', j4: 'such bone', upS: 'much toasty', throwJ: 'very lick' },
+    moveWords: { airS: 'BONK!', airUlt: 'BONE RAIN!', j4: 'such bone', upS: 'much toasty', throwJ: 'very lick' },
     winQuote: 'such win. very fighter. wow.',
     art: dogeArt,
     fx: dogeFx,
+    paint: { airUlt: boneRain },
     cinematic: play(dogeScene),
     scenery: { 'stage-launchpad': launchpad, 'scene-sky': sky, 'scene-space': space, 'scene-moon': moon, 'scene-crater': crater },
     looks: [
@@ -69,12 +75,14 @@ export const skins: Record<CharacterId, Skin> = {
       forwardS: '3 SETS DONE',
       upS: 'CHIN!!!',
       airS: 'MARKET CRASH!',
+      airUlt: 'SIGMA METEOR!',
       throwJ: 'LIGHT WEIGHT',
       ult: 'JAWLINE SLASH!!!',
     },
     winQuote: 'I did not win. You simply lost.',
     art: chadArt,
     fx: gigachadFx,
+    paint: { airUlt: sigmaMeteor },
     cinematic: play(gigachadScene),
     scenery: { 'scene-gym': gym, 'scene-temple': temple },
     looks: [

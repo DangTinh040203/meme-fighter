@@ -1,4 +1,4 @@
-import { DASH_FRAMES, STAGE_LEFT, STAGE_RIGHT, characters, findBehavior } from '@meme/sim';
+import { DASH_FRAMES, HOVER_RISE, STAGE_LEFT, STAGE_RIGHT, characters, findBehavior } from '@meme/sim';
 import type { ActionId, CharacterDef, GameState, MoveId, PlayerIndex } from '@meme/sim';
 
 export interface SeenShot {
@@ -68,14 +68,29 @@ export class Memory {
 }
 /** Đối thủ sẽ ở đâu sau 0, 1, 2... khung nếu không bấm gì mới: đi tiếp, rơi theo quỹ đạo, lướt theo dữ liệu chiêu. */
 export function predict(o: Seen, c: CharacterDef, steps: number): { x: number; y: number }[] {
-  const dash = o.action === 'move' && o.move ? findBehavior(c.moves[o.move], 'dash') : undefined,
+  const m = o.action === 'move' && o.move ? c.moves[o.move] : undefined,
+    dash = findBehavior(m, 'dash'),
+    hover = findBehavior(m, 'hover'),
+    landing = findBehavior(m, 'landing'),
     n = dash ? dash.to - dash.from + 1 : 1;
   const glide = o.action === 'dash' ? Math.max(0, DASH_FRAMES - o.actionFrame) : 0; // đang lướt thì chưa rơi
   let { x, y, vx, vy } = o;
   const path = [{ x, y }];
   for (let k = 1; k <= steps; k++) {
     const f = o.actionFrame + k;
-    if (dash && f >= dash.from && f <= dash.to) {
+    if (hover && f >= hover.from && f <= hover.to) {
+      y = Math.max(y, Math.min(hover.minY, y + HOVER_RISE));
+      vx = 0;
+      vy = 0;
+    } else if (landing && dash && f >= dash.from) {
+      // lao tới khi chạm đất rồi đứng yên tại đó
+      if (y > 0) {
+        x += (dash.dx / n) * o.facing;
+        y = Math.max(0, y + dash.dy / n);
+      }
+      vx = 0;
+      vy = 0;
+    } else if (dash && f >= dash.from && f <= dash.to) {
       x += (dash.dx / n) * o.facing;
       y += dash.dy / n;
       vx = 0;

@@ -1,3 +1,4 @@
+import { HEROES, SLAM, SLAM_X } from '../render/airUlts/boneRain.ts';
 import { frames } from '../render/moveFx.ts';
 import type { MoveFx, MoveFxTable } from '../render/moveFx.ts';
 const HIT = frames('hit', 5),
@@ -13,6 +14,7 @@ const say = (word: string, at: number, x: number, y: number, vx = 0.6, vy = 0.9,
   at,
   frames,
   sprites: [word],
+  text: true,
   x,
   y,
   vx,
@@ -158,7 +160,7 @@ export const dogeFx: MoveFxTable = {
   ],
   downS: [
     { at: 12, frames: 9, sprites: GLINT, x: -28, y: 100, spin: 12, scale: 0.3, scaleTo: 0.9, follow: true },
-    { at: 21, frames: 16, sprites: ['dogeBonk'], x: 60, y: 134, vy: 0.5, scale: 0.75, scaleTo: 1.05, shake: 9 },
+    { at: 21, frames: 16, sprites: ['dogeBonk'], text: true, x: 60, y: 134, vy: 0.5, scale: 0.75, scaleTo: 1.05, shake: 9 },
     { at: 21, frames: 17, sprites: CRACK, x: 54, y: 0, scale: 0.6, scaleTo: 1.2, fade: true },
     puff(21, 44, -1.6),
     puff(21, 62, 1.8),
@@ -230,7 +232,7 @@ export const dogeFx: MoveFxTable = {
     { at: 66, frames: 13, sprites: GLINT, x: 90, y: 68, spin: 16, scale: 0.2, scaleTo: 1, follow: true },
     // gậy khựng lại trên đầu đối thủ, buông ra mới nổ
     { at: 82, frames: 40, sprites: frames('nuke'), x: 96, y: -4, scale: 0.42, scaleTo: 0.62, behind: true },
-    { at: 80, frames: 28, sprites: ['dogeBonk'], x: 104, y: 158, vy: 0.5, scale: 1.1, scaleTo: 1.7, shake: 22 },
+    { at: 80, frames: 28, sprites: ['dogeBonk'], text: true, x: 104, y: 158, vy: 0.5, scale: 1.1, scaleTo: 1.7, shake: 22 },
     { at: 80, frames: 32, sprites: CRACK, x: 84, y: 0, scale: 1, scaleTo: 1.9, fade: true },
     { at: 80, frames: 18, sprites: BARK, x: 90, y: 50, vx: 5, scale: 1.4, scaleTo: 3.4, fade: true },
     puff(80, 64, -2, 6, 1.1),
@@ -239,6 +241,33 @@ export const dogeFx: MoveFxTable = {
     puff(114, -20, -2.6, 60, 0.6),
     puff(119, -20, -2.8, 46, 0.6),
     puff(124, -16, -2.4, 30, 0.6),
+  ],
+  // mưa xương vẽ ở render/airUlts/boneRain.ts, ở đây là hào quang, bụi và vụ nổ
+  airUlt: [
+    { at: 2, frames: 62, sprites: AURA.slice(1, 4), each: 4, x: 0, y: -22, scale: 0.98, scaleTo: 1.12, follow: true, behind: true },
+    { at: 2, frames: 20, sprites: ['rays2', 'rays3', 'rays4', 'rays5'], x: 0, y: 48, scale: 0.35, scaleTo: 0.75, spin: 1, follow: true, behind: true },
+    { at: 9, frames: 12, sprites: BARK, x: 10, y: 92, vy: 2.5, angle: -80, scale: 0.8, scaleTo: 1.9, fade: true, shake: 4 },
+    ...HEROES.flatMap((b, k): MoveFx[] => [
+      { at: b.land, frames: 11, sprites: HIT, x: b.x, y: 12, ground: true, scale: 0.8, scaleTo: 1.3, shake: 4, sfx: 'thud' },
+      { at: b.land, frames: 26, sprites: CRACK, x: b.x, y: -2, ground: true, scale: 0.5, scaleTo: 0.72, fade: true, behind: true },
+      { ...puff(b.land, b.x - 8, -1.3, 2, 0.6), ground: true, behind: k % 2 === 0 },
+      { ...puff(b.land + 1, b.x + 10, 1.5, 2, 0.65), ground: true, behind: k % 2 === 1 },
+    ]),
+    say('dogeWow', 18, -36, 96, -0.3, 0.8, 24),
+    say('dogeOuch', 38, -46, 78, -0.3, 0.8, 22),
+    { at: 44, frames: 8, sprites: ['gigachadStar1'], x: 24, y: 70, spin: 14, scale: 0.3, scaleTo: 1.2, follow: true, sfx: 'whoosh' },
+    // khúc khổng lồ: khựng ở khung va, buông ra mới nổ thành nấm
+    { at: SLAM, frames: 6, sprites: ['smash2', 'smash3'], x: SLAM_X, y: 16, ground: true, scale: 1.2, scaleTo: 2, behind: true },
+    { at: SLAM, frames: 40, sprites: CRACK.slice(1), x: SLAM_X, y: -4, ground: true, scale: 1.5, scaleTo: 2, fade: true, behind: true },
+    { at: SLAM, frames: 24, sprites: frames('ground'), x: SLAM_X, y: 2, ground: true, scale: 1.4, scaleTo: 3, fade: true },
+    { at: SLAM + 2, frames: 38, sprites: frames('nuke'), x: SLAM_X, y: -6, ground: true, scale: 0.5, scaleTo: 0.68, behind: true },
+    { at: SLAM, frames: 24, sprites: ['dogeBonk'], text: true, x: SLAM_X + 62, y: 186, vy: 0.3, ground: true, scale: 1.2, scaleTo: 1.6, shake: 22, sfx: 'boom', voice: 'bonk' },
+    ...[-1, 1].flatMap((way): MoveFx[] => [
+      { ...puff(SLAM, SLAM_X + way * 30, way * 2.6, 2, 1.1), ground: true, behind: false, frames: 24 },
+      { ...puff(SLAM + 5, SLAM_X + way * 50, way * 2, 2, 0.9), ground: true, frames: 26 },
+    ]),
+    puff(82, -8, -1.4),
+    puff(82, 8, 1.4),
   ],
   super: [{ at: 7, frames: 8, sprites: BARK, x: 60, y: 42, vx: 3, scale: 0.7, scaleTo: 1.4, fade: true }],
 };

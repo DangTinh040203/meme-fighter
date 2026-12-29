@@ -65,7 +65,7 @@ export function impactOf(s: Readonly<GameState>, e: GameEvent): Impact {
     dir,
     up: Math.max(12, Math.min(characters[d.char].stand.h - 14, middle)),
     midway: !!m && m.hitboxes.length > 1 && !last,
-    angle: m?.launch ? -60 : e.move === 'airJ2' || e.move === 'airS' ? 40 : 0,
+    angle: m?.launch ? -60 : e.move === 'airJ2' || e.move === 'airS' || e.move === 'airUlt' ? 40 : 0,
   };
 }
 const PLAIN: Impact = { strength: 3, dir: 1, up: 45, angle: 0 };

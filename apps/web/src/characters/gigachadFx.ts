@@ -1,3 +1,4 @@
+import { CRASH, DIVE } from '../render/airUlts/sigmaMeteor.ts';
 import { frames } from '../render/moveFx.ts';
 import type { MoveFx, MoveFxTable } from '../render/moveFx.ts';
 const ring = (at: number, x: number, scale: number, shake = 0): MoveFx => ({
@@ -142,6 +143,27 @@ export const gigachadFx: MoveFxTable = {
     slash(67, 40, 58, 170, 1.7, 0, 0),
     crack(63, 40, 1.4),
     gleam(88, 18, 60, 0.9),
+  ],
+  // lửa, hố và đất đá vẽ ở render/airUlts/sigmaMeteor.ts
+  airUlt: [
+    { at: 2, frames: 20, sprites: ['rays2', 'rays3', 'rays4', 'rays3', 'rays4'], x: 0, y: 52, scale: 0.4, scaleTo: 0.85, spin: 1.2, follow: true, behind: true },
+    { at: 4, frames: 17, sprites: frames('aura').slice(1, 4), each: 4, x: 0, y: -14, scale: 1.1, scaleTo: 1.25, follow: true, behind: true },
+    { at: 5, frames: 14, sprites: frames('ring'), x: 0, y: 52, scale: 0.5, scaleTo: 2, follow: true, behind: true, shake: 4 },
+    gleam(7, -34, 104, 0.8),
+    gleam(11, 36, 106, 0.9),
+    { at: DIVE, frames: 12, sprites: frames('ring'), x: 0, y: 40, scale: 0.6, scaleTo: 1.8, fade: true, behind: true, shake: 6, sfx: 'whoosh' },
+    { at: DIVE, frames: 26, sprites: ['meteor2', 'meteor3', 'meteor4', 'meteor3'], each: 3, x: 62, y: 14, angle: -68, scale: 0.95, scaleTo: 1.1, follow: true },
+    { at: CRASH, frames: 14, sprites: frames('smash').slice(1), x: 0, y: 20, ground: true, scale: 1.4, scaleTo: 2.2, behind: true, shake: 24, sfx: 'boom' },
+    { at: CRASH + 2, frames: 31, sprites: frames('nuke').slice(1), x: 0, y: -8, ground: true, scale: 0.5, scaleTo: 0.75, behind: true },
+    { at: CRASH, frames: 34, sprites: frames('crack').slice(1), x: 0, y: -6, ground: true, scale: 1.7, scaleTo: 2, fade: true, behind: true },
+    { ...ring(CRASH, 0, 2.2), ground: true, frames: 22 },
+    { ...ring(CRASH + 5, 0, 2.8), ground: true, frames: 24 },
+    ...[-1, 1].flatMap((way): MoveFx[] => [
+      { ...puff(CRASH, way * 46, 1.7), ground: true, vx: way * 2.4, frames: 24 },
+      { ...puff(CRASH + 4, way * 78, 1.4), ground: true, vx: way * 1.8, frames: 26, behind: true },
+      { ...puff(CRASH + 9, way * 30, 1.2), ground: true, vx: way * 1.2, vy: 0.8, frames: 24, behind: true },
+    ]),
+    gleam(70, 16, 78, 1.2),
   ],
   super: [ring(6, 0, 1.6, 4), { at: 5, frames: 10, sprites: frames('speed'), x: 0, y: 44, fade: true, behind: true }],
 };

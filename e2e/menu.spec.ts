@@ -84,7 +84,7 @@ test('không màn nào bị cắt nội dung ở các cỡ cửa sổ hay gặp'
           for (const keys of ['P1 keys', 'P2 keys']) {
             await page.getByRole('button', { name: tab }).click();
             await page.getByRole('button', { name: keys }).click();
-            await expect(page.locator('.combo')).toHaveCount(5);
+            await expect(page.locator('.combo')).toHaveCount(6);
             expect(await outside(), `${tab}, ${keys} ${width}`).toEqual([]);
           }
       await page.keyboard.press('Escape');

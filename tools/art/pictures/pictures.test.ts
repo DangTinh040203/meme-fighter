@@ -24,8 +24,8 @@ describe.each(characterIds)('%s', (id) => {
   test('thấy tới đâu thì đánh tới đó', () => {
     for (const [m, clip] of moves) {
       const box = def.moves[m].hitboxes[0]?.box, behaviors = def.moves[m].behaviors, grab = behaviors.find((b) => b.type === 'commandGrab');
-      // lao người, sóng xung kích và cú gạt quanh thân có hiệu ứng riêng cho thấy tầm
-      if (m === 'burst' || (!grab && (!box || behaviors.some((b) => b.type === 'dash' || b.type === 'projectile')))) continue;
+      // lao người, mưa xương lúc lơ lửng (tầm được thử ở apps/web/test/airUlt.test.ts), sóng xung kích và cú gạt quanh thân có hiệu ứng riêng cho thấy tầm
+      if (m === 'burst' || (!grab && (!box || behaviors.some((b) => b.type === 'dash' || b.type === 'projectile' || b.type === 'hover')))) continue;
       const want = grab ? grab.range / 100 - 6 : box!.x + box!.w; expect(Math.abs(edge(names(clip.active)[0]!).right - want), `${id} ${m}`).toBeLessThanOrEqual(17);
     }
   });

@@ -8,6 +8,22 @@ import data from './doge.cuts.json' with { type: 'json' };
 export const cuts: Cuts = data;
 const hit = (m: MoveId, art: string, move: Vec = [0, 0], rot = 0, scale: number | Vec = 1, most?: number) => strike(cuts, characters.doge, m, pic(art, move, rot, scale), most);
 const six = <K extends string>(m: MoveId, art: K, frames: readonly number[], peak: number, most?: number) => sequence(cuts, characters.doge, m, art, frames, peak, most);
+/**
+ * ===== TRANH CỦA TUYỆT CHIÊU TRÊN KHÔNG (airUlt) =====
+ * Đang dùng tạm tranh có sẵn. Khi đã có `air_0`..`air_5` thì chỉ cần sửa đúng bảng này:
+ * thay bằng 0: ['air_0'], 1: ['air_1'], ... 5: ['air_5'], bỏ các số dời, nghiêng đi kèm (chúng chỉ để nắn tranh tạm).
+ * Mỗi dòng: [tên tranh, dời, nghiêng, giãn].
+ */
+const AIR: readonly (readonly [art: string, move?: Vec, rot?: number, scale?: number | Vec])[] = [
+  ['jump_1', [0, 0], -10], // 0 bật lên
+  ['win'], // 1 lơ lửng, vênh mặt
+  ['win_4'], // 2 giơ hai tay, hú gọi xương
+  ['slap_4', [-6, -4], 24], // 3 chỉ chéo xuống
+  ['slap_5', [-6, -4], 19], // 4 giữ thế chỉ
+  ['jump_4'], // 5 rơi xuống
+];
+/** tranh thứ `i` của chuỗi, nắn thêm một chút cho các khung khác nhau */
+const air = (i: number, move: Vec = [0, 0], rot = 0) => { const [art, at = [0, 0], turn = 0, scale = 1] = AIR[i]!; return pic(art, [at[0] + move[0], at[1] + move[1]], turn + rot, scale); };
 export const source: PictureSource = {
   rig: { ink: '', line: 0, picture: true, limbs: {}, parts: { body: { at: [0, 0], z: 0, art: Object.fromEntries(Object.keys(cuts).map((k) => [k, { shape: '' }])) } } },
   poses: {
@@ -36,6 +52,8 @@ export const source: PictureSource = {
     // GỒNG
     gong0: pic('pant', [0, 0], 6), gong1: pic('flex', [0, 0], 0, [0.8, 0.86]), gong2: pic('flex', [0, 0], 0, [1.1, 1.06]),
     punch1: hit('ult', 'mega_2', [0, 0], 2), punch2: hit('ult', 'mega_6'), punch3: hit('ult', 'mega_3', [0, 0], 4), punch4: hit('ult', 'mega_5'), punch5: hit('ult', 'upper', [0, 0], 14), call: pic('call'), mega0: pic('megaUp', [-8, 0], -24), mega1: hit('ult', 'megaHit', [0, 0], 14, 1.06), megaRest: pic('megaHit', [2, 0], 4), deflate: pic('pant', [0, 0], 0, [1.06, 0.94]),
+    // BONE RAIN
+    air0: air(0), air1: air(1), air2: air(2), rain1: air(3), rain2: air(4), rain3: air(3, [2, 0], 4), rainCall: air(2, [0, -3], -5), rainSlam: air(3, [4, 2], 8), rainHold: air(4, [2, 0], 5), airFall: air(5), airLand: pic('jump_5', [0, 0], 0, [1.08, 0.9]),
     leash0: pic('crouch', [-6, 0], -8), leash1: hit('super', 'grab', [0, 0], 4, [1.12, 1], 30),
   },
   actions: {
@@ -61,6 +79,8 @@ export const source: PictureSource = {
     burst: { startup: ['guardLow'], active: ['shake2', 'shake1'], recovery: ['shake2', 'shake1', 'shake2', 'idle1'] },
     airS: { startup: ['swing'], active: ['bonkAir'], recovery: ['bonk2', 'bonk3', 'jumpDown'] },
     ult: { startup: ['gong0', 'gong1', 'gong2'], active: ['punch1', 'punch2', 'punch3', 'punch4', 'punch1', 'punch2', 'punch3', 'punch5', 'call', 'mega0', 'mega0', 'mega1', 'mega1'], recovery: ['mega1', 'megaRest', 'gong2', 'gong1', 'deflate', 'deflate', 'idle1'] },
+    // mỗi ô 7 khung: năm nhịp xương, gọi khúc khổng lồ, giáng xuống; chạm đất ở khung 82
+    airUlt: { startup: ['air0', 'air1', 'air2'], active: ['rain1', 'rain2', 'rain3', 'rain2', 'rain1', 'rainCall', 'rainSlam'], recovery: ['rainHold', 'airFall', 'airFall', 'airFall', 'airLand', 'airLand', 'deflate', 'idle1'] },
     super: { startup: ['leash0'], active: ['leash1'], recovery: ['leash1', 'zoom3', 'idle1'], hit: ['win1', 'win2'] },
   },
 };

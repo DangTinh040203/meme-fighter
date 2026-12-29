@@ -85,6 +85,8 @@ const EXPECTED: Record<string, [hits: number, doge: number, gigachad: number]> =
   'Dig Site': [7, 29.9, 25.5],
   'Gym Membership': [17, 36.8, 31.5],
   'Moon Mission': [10, 42.4, 36.3],
+  'Bone Appetit': [11, 29.4, 25.1],
+  'Sigma Landing': [6, 31, 26.5],
   'Fetch!': [10, 27.2, 23.3],
   'Lick, Yeet, Rocket': [6, 21.1, 18],
   'Bounce House': [10, 24.4, 20.8],
@@ -131,10 +133,10 @@ describe.each(ALL)('$who đánh $foe: $name', ({ who, foe, combo }) => {
     expect([r.escaped, s.fighters[1].move]).toEqual([true, 'burst']);
   });
 });
-test('mỗi nhân vật có 5 combo trong bảng hướng dẫn, có cả loại không tốn nộ, một vạch và ba vạch', () => {
+test('mỗi nhân vật có 6 combo trong bảng hướng dẫn, có cả loại không tốn nộ, một vạch và ba vạch', () => {
   for (const who of characterIds) {
     const shown = COMBOS[who].filter((c) => c.guide);
-    expect(shown).toHaveLength(5);
+    expect(shown).toHaveLength(6);
     expect(new Set(shown.map((c) => c.bars))).toEqual(new Set([0, 1, 3]));
   }
 });
@@ -142,7 +144,7 @@ test('mỗi nhân vật có 5 combo trong bảng hướng dẫn, có cả loại
 describe('không có combo vô hạn', () => {
   const STEPS: readonly ComboStep[] = [
     ...(['j1', 'j2', 'j3', 'j4', 'dashJ', 'launch', 'sweep', 'throwJ', 'airJ', 'airJ2'] as const),
-    ...(['neutralS', 'forwardS', 'upS', 'downS', 'airS', 'ult', 'jump', 'rush'] as const),
+    ...(['neutralS', 'forwardS', 'upS', 'downS', 'airS', 'ult', 'airUlt', 'jump', 'rush'] as const),
   ];
   const caught = (s: GameState) => ['hitstun', 'grabbed'].includes(s.fighters[1].action);
   /** Nối thêm `next` sau `prev`; null = không nối được mà không cho đối thủ thoát. */

@@ -1,5 +1,6 @@
 import { isAirMove, toNeutral } from './actions.ts';
 import { dashStep } from './behaviors/dash.ts';
+import { hoverStep, landMove } from './behaviors/hover.ts';
 import { overlaps, pushRect } from './boxes.ts';
 import { STAGE_LEFT, STAGE_RIGHT, WALL_BOUNCE_VY } from './constants.ts';
 import { findBehavior } from './behaviors/find.ts';
@@ -8,6 +9,7 @@ import type { GameState, PlayerIndex } from './types.ts';
 export const clampX = (x: number): number => Math.max(STAGE_LEFT, Math.min(STAGE_RIGHT, x));
 export function moveFighter(s: GameState, i: PlayerIndex): void {
   const f = s.fighters[i];
+  if (hoverStep(f)) return;
   if (dashStep(f)) {
     f.x = clampX(f.x);
     const d = findBehavior(moveOf(f), 'dash');
@@ -33,7 +35,8 @@ export function moveFighter(s: GameState, i: PlayerIndex): void {
           f.action = 'knockdown';
           emit(s, 'knockdown', i);
         }
-      } else if (f.action === 'jump' || f.action === 'dash' || isAirMove(f.move)) {
+      } else if (landMove(f)) emit(s, 'land', i);
+      else if (f.action === 'jump' || f.action === 'dash' || isAirMove(f.move)) {
         toNeutral(f);
         emit(s, 'land', i);
       }

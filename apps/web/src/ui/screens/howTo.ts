@@ -16,7 +16,7 @@ export const ACTION_NAMES: readonly [Action, string][] = [
   ['super', 'Super'],
   ['burst', 'Combo escape'],
 ];
-type Part = Action | 'side' | '×4' | '×2';
+type Part = Action | 'side' | 'then' | '×4' | '×2';
 const MOVES: readonly [keys: readonly Part[], name: string, note: string][] = [
   [['attack', '×4'], 'Chain', 'Mash it. Four hits, zero thoughts.'],
   [['up', 'attack'], 'Launch', 'Jump after them, keep hitting.'],
@@ -26,6 +26,7 @@ const MOVES: readonly [keys: readonly Part[], name: string, note: string][] = [
   [['jump', '×2'], 'Double jump', 'Physics is optional.'],
   [['down', 'dash'], 'Rush in', 'Hello there. Up + Dash flies up.'],
   [['super'], 'Super', 'Costs 1 bar.'],
+  [['jump', 'then', 'super'], 'Air super', 'Costs 1 bar. Death from above.'],
   [['down', 'super'], 'Mega super', 'Costs 3 bars. Worth it.'],
   [['burst'], 'Combo escape', 'Costs 1 bar. Nope right out.'],
   [['dash'], 'Quick rise', 'When knocked down. Up, king.'],
@@ -37,11 +38,13 @@ const COMBO_NOTES: Record<string, string> = {
   'Dig Site': 'Found a bone. It was yours.',
   'Gym Membership': 'Cardio first, then gains.',
   'Moon Mission': 'One-way ticket.',
+  'Bone Appetit': 'Cloudy, with a chance of femurs.',
   'Leg Day': 'Nobody skips it.',
   'Three Sets': 'You are the barbell.',
   'Alley-Oop': 'Curl, jump, dunk, sit.',
   'Jawline Tax': 'Drop the beat, pay the chin.',
   'Final Form': 'Talk less. Flex more.',
+  'Sigma Landing': 'The dinosaurs skipped leg day too.',
 };
 const BUTTON_OF: readonly [number, Action][] = [
   [Btn.UP, 'up'],
@@ -109,6 +112,7 @@ export function howToScreen(app: App, o: { back(): void }): Screen {
     pages.forEach((x) => x.tab.setAttribute('aria-pressed', String(x.id === page)));
     const one = (x: Part): Node => {
       if (x === '×4' || x === '×2') return h('strong', {}, x);
+      if (x === 'then') return h('small', {}, x);
       if (x === 'side') return h('kbd', { className: `p${who + 1}` }, 'Direction');
       return cap(app.settings.value.keys[who][x][0]!, who);
     };
@@ -156,7 +160,7 @@ export function howToScreen(app: App, o: { back(): void }): Screen {
           h(
             'span',
             { className: 'caps' },
-            ...parts.flatMap((x, i) => (i && !x.startsWith('×') ? [h('small', {}, '+'), one(x)] : [one(x)])),
+            ...parts.flatMap((x, i) => (i && !x.startsWith('×') && x !== 'then' && parts[i - 1] !== 'then' ? [h('small', {}, '+'), one(x)] : [one(x)])),
           ),
           h('b', {}, name),
           h('p', {}, note),

@@ -977,7 +977,7 @@ kbd.p2,
   grid-template-columns: 9.8rem 7.6rem 1fr;
   align-items: center;
   gap: 0.6rem;
-  height: 2.35rem;
+  height: 2.12rem;
   padding: 0 0.8rem;
   border-radius: 0.6rem;
   background: #ffffff0f;
@@ -991,7 +991,7 @@ kbd.p2,
   grid-template-columns: auto 1fr auto;
   align-items: baseline;
   gap: 0.35rem 0.9rem;
-  padding: 0.5rem 0.8rem 0.65rem;
+  padding: 0.3rem 0.8rem 0.4rem;
   border-radius: 0.6rem;
   background: #ffffff0f;
 }

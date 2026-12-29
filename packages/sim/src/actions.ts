@@ -25,12 +25,13 @@ import {
   SUPER_FREEZE_FRAMES,
   ULT_FREEZE_FRAMES,
 } from './constants.ts';
-import { bufferedMove, chainedMove, lateDirection, sideOf } from './input.ts';
+import { waitsToLand } from './behaviors/hover.ts';
+import { bufferedMove, canStart, chainedMove, lateDirection, sideOf, wantsJump } from './input.ts';
 import { clearCombo, defOf, emit, moveOf, otherPlayer } from './state.ts';
 import { Btn } from './types.ts';
 import type { ActionId, FighterState, GameState, MoveDef, MoveId, PlayerIndex } from './types.ts';
 export const isActionable = (f: FighterState): boolean => f.action === 'idle' || f.action === 'run' || f.action === 'guard';
-export const isAirMove = (id: MoveId | null): boolean => id === 'airJ' || id === 'airJ2' || id === 'airS';
+export const isAirMove = (id: MoveId | null): boolean => id === 'airJ' || id === 'airJ2' || id === 'airS' || id === 'airUlt';
 export function toNeutral(f: FighterState): void {
   f.action = 'idle';
   f.actionFrame = 0;
@@ -43,6 +44,7 @@ export function toNeutral(f: FighterState): void {
   f.airAttackUsed = false;
   f.airJumpUsed = false;
   f.airDashUsed = false;
+  f.airUltUsed = false;
   f.dashLeft = 0;
   clearCombo(f);
 }
@@ -84,7 +86,8 @@ export function startMove(s: GameState, i: PlayerIndex, id: MoveId): void {
   f.bufButton = 0;
   f.chainFrom = id;
   f.chainLeft = f.moveEnd + CHAIN_FRAMES;
-  if (!isAirMove(id) || id === 'airS') {
+  f.jumpGrace = false;
+  if (id !== 'airJ' && id !== 'airJ2') {
     f.vx = 0;
     f.vy = id === 'airS' ? AIR_SKILL_VY : 0;
   }
@@ -145,9 +148,27 @@ function startJump(f: FighterState): void {
   f.actionFrame = 1;
   f.move = null;
   f.contact = 'none';
-  f.bufButton = 0;
+  if (f.bufButton === Btn.SUPER) f.bufAge = 0; // I đi kèm K: nhớ tiếp tới khi rời đất
+  else f.bufButton = 0;
   f.vx = 0;
   f.dashLeft = 0;
+}
+/** I tới sớm hơn K một hai khung thì vẫn là bấm cùng lúc: trả lại nộ, bỏ tuyệt chiêu mặt đất vừa chớm ra để nhảy. */
+export function jumpInstead(s: GameState, i: PlayerIndex): void {
+  const f = s.fighters[i];
+  if (!f.jumpGrace) return;
+  if (f.move !== 'ult' || f.actionFrame > 1 || s.freeze <= ULT_FREEZE_FRAMES - LENIENCY_FRAMES) {
+    f.jumpGrace = false;
+    return;
+  }
+  if (f.bufButton !== Btn.JUMP) return;
+  f.jumpGrace = false;
+  f.meter += METER_BAR;
+  f.chainFrom = null;
+  startJump(f);
+  f.bufButton = Btn.SUPER;
+  f.bufAge = 0;
+  if (moveOf(s.fighters[otherPlayer(i)])?.kind !== 'super') s.freeze = 0;
 }
 function takeOff(f: FighterState): void {
   toAir(f);
@@ -167,10 +188,11 @@ function decide(s: GameState, i: PlayerIndex): void {
   const id = bufferedMove(s, i);
   if (id) {
     startMove(s, i, id);
+    f.jumpGrace = id === 'ult';
     return;
   }
   if (f.bufButton === Btn.DASH && startDash(s, i)) return;
-  if (f.bufButton === Btn.JUMP) {
+  if (wantsJump(f)) {
     startJump(f);
     return;
   }
@@ -183,9 +205,26 @@ function decide(s: GameState, i: PlayerIndex): void {
     f.vx = defOf(f).run * side;
   } else setAction(f, 'idle');
 }
-/** Trên không: J, K lần hai, L. Trả về true nếu đã làm gì đó. */
+/** Trên không I (có giữ S hay không) là tuyệt chiêu trên không, mỗi lần nhảy một lần. */
+function tryAirUlt(s: GameState, i: PlayerIndex): boolean {
+  const f = s.fighters[i];
+  if (f.bufButton !== Btn.SUPER || f.airUltUsed || !canStart(s, i, 'airUlt')) return false;
+  f.airUltUsed = true;
+  startMove(s, i, 'airUlt');
+  return true;
+}
+/** Nối đòn trên không: đòn trúng thì nối được mọi thứ; bị đỡ thì chỉ đòn thường nối được sang tuyệt chiêu, như dưới đất. */
+function cancelInAir(s: GameState, i: PlayerIndex): boolean {
+  const f = s.fighters[i];
+  const m = moveOf(f);
+  if (!m || f.y === 0 || !f.bufButton || !isAirMove(f.move) || m.kind === 'super' || f.contact === 'none') return false;
+  if (f.bufButton === Btn.SUPER) return (f.contact === 'hit' || m.kind !== 'special') && landedAll(f, m) && tryAirUlt(s, i);
+  return f.contact === 'hit' && decideAir(s, i);
+}
+/** Trên không: I, J, K lần hai, L. Trả về true nếu đã làm gì đó. */
 function decideAir(s: GameState, i: PlayerIndex): boolean {
   const f = s.fighters[i];
+  if (tryAirUlt(s, i)) return true;
   if (f.bufButton === Btn.JUMP && !f.airJumpUsed) {
     f.bufButton = 0;
     f.airJumpUsed = true;
@@ -250,7 +289,7 @@ function cancelByMoving(s: GameState, i: PlayerIndex): boolean {
   if (!m || f.y > 0 || !landedAll(f, m) || m.kind === 'super') return false;
   if (m.kind === 'special' && f.contact !== 'hit') return false; // chiêu bị đỡ thì phải chịu hở
   if (f.bufButton === Btn.DASH && f.bufDir === 3) return startDash(s, i);
-  if (f.bufButton !== Btn.JUMP || f.move !== 'launch' || f.contact !== 'hit') return false;
+  if (!wantsJump(f) || f.move !== 'launch' || f.contact !== 'hit') return false;
   startJump(f);
   return true;
 }
@@ -310,6 +349,7 @@ export function advanceFighter(s: GameState, i: PlayerIndex): void {
         takeOff(f);
         f.airJumpUsed = false;
         f.airDashUsed = false;
+        f.airUltUsed = false;
       }
       return;
     case 'jump':
@@ -328,8 +368,10 @@ export function advanceFighter(s: GameState, i: PlayerIndex): void {
         return;
       }
       const id = bufferedMove(s, i);
-      if (id) startMove(s, i, id);
-      else if (f.bufButton === Btn.JUMP) startJump(f);
+      if (id) {
+        startMove(s, i, id);
+        f.jumpGrace = id === 'ult';
+      } else if (wantsJump(f)) startJump(f);
       else {
         if (f.approach) f.vx = approachSpeed(s, i);
         if (f.dashLeft <= 0 || f.vx === 0) {
@@ -346,7 +388,8 @@ export function advanceFighter(s: GameState, i: PlayerIndex): void {
         return;
       }
       if (cancelByMoving(s, i)) return;
-      if (isAirMove(f.move) && f.contact === 'hit' && f.bufButton && decideAir(s, i)) return; // trúng trên không: nối tiếp ngay
+      if (cancelInAir(s, i)) return;
+      if (waitsToLand(f)) return;
       f.actionFrame++;
       if (f.hitDone && moveOf(f)?.hitboxes.some((h, k) => k > 0 && h.from === f.actionFrame)) f.hitDone = false; // nhịp kế tiếp
       if (f.actionFrame <= f.moveEnd) return;

@@ -10,6 +10,13 @@ const own = (m: MoveDef, change: Partial<MoveDef>, box?: HitWindow['box']): Move
 // GỒNG: tám cú đấm, mỗi cú cách nhau 6 khung, rồi một gậy
 const FIST = { x: 8, y: 20, w: 84, h: 88 };
 const PUNCHES: HitWindow[] = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => ({ from: 14 + 6 * k, to: 16 + 6 * k, box: FIST, damage: 11 }));
+// Bone Rain: năm nhịp xương, cách nhau 8 khung, phủ từ chỗ đang bay xuống tận sàn
+const BONES: HitWindow[] = [0, 1, 2, 3, 4].map((k) => ({
+  from: 13 + 8 * k,
+  to: 15 + 8 * k,
+  box: { x: -10, y: -220, w: 165, h: 280 },
+  damage: 12,
+}));
 export const doge: CharacterDef = {
   id: 'doge',
   name: 'Doge',
@@ -207,6 +214,30 @@ export const doge: CharacterDef = {
       behaviors: [
         { type: 'armor', from: 1, to: 20, hits: 2 },
         { type: 'dash', from: 11, to: 22, dx: 7000, dy: 0, stopOnContact: false },
+      ],
+    },
+    airUlt: {
+      name: 'Bone Rain',
+      kind: 'super',
+      startup: 12,
+      active: 49,
+      recovery: 39,
+      damage: 105,
+      guard: 'mid',
+      hitstun: 32,
+      blockstun: 18,
+      pushHit: 0,
+      pushBlock: 2,
+      hitstop: 3,
+      finishStop: 20,
+      knockdown: true,
+      launch: 0,
+      bounce: 200, // xấp xỉ quãng rơi giữa hai nhịp: người đang bay đứng yên trong mưa
+      hitboxes: [...BONES, { from: 57, to: 61, box: { x: -10, y: -220, w: 180, h: 280 } }],
+      behaviors: [
+        { type: 'armor', from: 1, to: 12, hits: 1 },
+        { type: 'hover', from: 1, to: 62, minY: 9000 },
+        { type: 'landing', frame: 82 },
       ],
     },
     super: {

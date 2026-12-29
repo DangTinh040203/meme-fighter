@@ -40,10 +40,12 @@ export class FightScene extends Phaser.Scene {
   #cut!: Phaser.GameObjects.Image;
   #grey: Phaser.Filters.ColorMatrix | null = null;
   #shots: Phaser.GameObjects.Image[] = [];
-  #before: { frame: number; at: readonly [Spot, Spot] } | null = null;
+  #before: { frame: number; at: readonly [Spot, Spot]; moves: readonly [number, number] } | null = null;
   #live: Live[] = [];
   #scene: CinematicView | null = null;
   #fx: [Phaser.GameObjects.Image[], Phaser.GameObjects.Image[]] = [[], []];
+  /** nét vẽ của chiêu, một lớp sau và một lớp trước nhân vật */
+  #ink!: readonly [Phaser.GameObjects.Graphics, Phaser.GameObjects.Graphics];
   #boxes!: Phaser.GameObjects.Graphics;
   #dust: Phaser.GameObjects.Image[] = [];
   #rays!: Phaser.GameObjects.Graphics;
@@ -83,6 +85,7 @@ export class FightScene extends Phaser.Scene {
     this.#shots = [fxImage(this).setDepth(20), fxImage(this).setDepth(20)];
     this.#dust = [fxImage(this).setDepth(12), fxImage(this).setDepth(12)];
     this.#rays = this.add.graphics().setDepth(7);
+    this.#ink = [this.add.graphics().setDepth(7.5), this.add.graphics().setDepth(21)];
     this.#title = this.add
       .text(0, 0, '', {
         fontFamily: '"Comic Sans MS", cursive',
@@ -119,7 +122,7 @@ export class FightScene extends Phaser.Scene {
     this.#ticker.pump(time, () => {
       if (this.paused) return;
       const s = this.#match.state;
-      this.#before = { frame: s.frame, at: [spot(s.fighters[0]), spot(s.fighters[1])] };
+      this.#before = { frame: s.frame, at: [spot(s.fighters[0]), spot(s.fighters[1])], moves: [s.fighters[0].actionFrame, s.fighters[1].actionFrame] };
       this.#match.tick();
     });
     const s = this.#match.state;
@@ -138,6 +141,13 @@ export class FightScene extends Phaser.Scene {
       dy = b.at[i].y - now.y,
       k = 1 - this.#ticker.alpha;
     return Math.abs(dx) + Math.abs(dy) > 40 ? { x: 0, y: 0 } : { x: dx * k, y: dy * k }; // nhảy xa là bị đặt chỗ mới, không phải đang đi
+  }
+  /** Khung của động tác, có phần lẻ khi vẽ giữa hai nhịp. Đang khựng hay vừa đổi động tác thì đứng đúng khung. */
+  #at(i: 0 | 1): number {
+    const s = this.#match.state,
+      b = this.#before,
+      now = s.fighters[i].actionFrame;
+    return b && !this.paused && s.frame === b.frame + 1 && now === b.moves[i] + 1 ? b.moves[i] + this.#ticker.alpha : now;
   }
   render(): void {
     const s = this.#match.state,
@@ -246,7 +256,24 @@ export class FightScene extends Phaser.Scene {
   }
   /** Mỗi hiệu ứng tính lại từ actionFrame mỗi lần vẽ, nên không cần nhớ gì và tua lại vẫn đúng. */
   #moveFx(): void {
-    const s = this.#match.state;
+    const s = this.#match.state,
+      [back, front] = this.#ink;
+    back.clear();
+    front.clear();
+    if (!s.cinematic)
+      for (const i of [0, 1] as const) {
+        const f = s.fighters[i],
+          paint = f.action === 'move' && f.move ? skins[f.char].paint?.[f.move] : undefined,
+          slip = this.#slip(i);
+        paint?.(back, front, {
+          f: this.#at(i),
+          x: f.x / 100 + slip.x,
+          y: VIEW.floorY - f.y / 100 - slip.y,
+          floor: VIEW.floorY,
+          facing: f.facing,
+          calm: calm(),
+        });
+      }
     this.#fx.forEach((pool, i) => {
       const f = s.fighters[i as 0 | 1],
         list = f.action === 'move' && f.move && !s.cinematic ? (skins[f.char].fx[f.move] ?? []) : [];
@@ -265,16 +292,21 @@ export class FightScene extends Phaser.Scene {
         const n = x.each ? Math.trunc(t / x.each) % x.sprites.length : Math.trunc((t * x.sprites.length) / x.frames),
           look = fxAt(x.sprites[n]!),
           p = t / x.frames,
+          flip = x.text ? 1 : from.facing,
           z = (x.scale ?? 1) + ((x.scaleTo ?? x.scale ?? 1) - (x.scale ?? 1)) * p;
-        if (t === 0 && x.shake && !img.visible) this.cameras.main.shake(150, x.shake / 4000, true);
+        if (t === 0 && !img.visible) {
+          if (x.shake) this.cameras.main.shake(150, (x.shake / 4000) * (calm() ? 0.3 : 1), true);
+          if (x.sfx) sound.play(x.sfx, 0.8);
+          if (x.voice) void sound.say(x.voice, true);
+        }
         img
           .setVisible(true)
           .setTexture(look.texture)
           .setFrame(look.frame, false, false)
           .setOrigin(look.ox, look.oy)
-          .setPosition(from.x + from.facing * (x.x + (x.vx ?? 0) * t), VIEW.floorY - from.y - x.y - (x.vy ?? 0) * t)
-          .setScale(from.facing * look.px * z, look.px * z)
-          .setAngle(from.facing * ((x.angle ?? 0) + (x.spin ?? 0) * t))
+          .setPosition(from.x + from.facing * (x.x + (x.vx ?? 0) * t), VIEW.floorY - (x.ground ? 0 : from.y) - x.y - (x.vy ?? 0) * t)
+          .setScale(flip * look.px * z, look.px * z)
+          .setAngle(flip * ((x.angle ?? 0) + (x.spin ?? 0) * t))
           .setAlpha(x.fade ? 1 - p : 1)
           .setDepth(x.behind ? 9 : 22);
       });
@@ -326,10 +358,11 @@ export class FightScene extends Phaser.Scene {
   }
   #spawn(spec: EffectSpec, x: number, y: number, born: number): void {
     if (spec.kind === 'flash') return;
+    const wordY = Math.max(110, 210 - y); // người ăn đòn đang ở trên cao thì chữ vẫn nằm dưới thanh máu
     const obj =
       spec.kind === 'word'
         ? this.add
-            .text(Math.max(70, Math.min(570, x)), 210 - y, spec.text ?? '', {
+            .text(Math.max(70, Math.min(570, x)), wordY, spec.text ?? '', {
               fontFamily: '"Comic Sans MS", cursive',
               fontSize: 20,
               fontStyle: 'bold',
@@ -342,7 +375,7 @@ export class FightScene extends Phaser.Scene {
         : fxImage(this)
             .setFrame(fxFrame(SPRITES[spec.kind][0]!), false, false)
             .setPosition(x + (spec.side ?? 0), VIEW.floorY - y - (spec.up ?? 0));
-    obj.setDepth(spec.kind === 'streak' ? 29 : 30).setData('y', 210 - y);
+    obj.setDepth(spec.kind === 'streak' ? 29 : 30).setData('y', wordY);
     this.#live.push({ obj, born, frames: spec.frames, spec });
   }
 }
