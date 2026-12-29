@@ -21,6 +21,7 @@ export const looks: Readonly<Record<CharacterId, Look>> = {
       ...seq('run', 'dseq-run', 9.2, [0, 1, 2, 3, 4, 5], { 0: { x: 0.5 }, 1: { x: 0.5 }, 2: { x: 0.5 }, 3: { x: 0.5 }, 4: { x: 0.5 }, 5: { x: 0.5 } }),
       ...seq('slap', 'dseq-slap', 8.5, [1, 2, 3, 4, 5, 6, 7]), ...seq('bone', 'dseq-bone', 8.8, [0, 1, 2, 3, 4, 5], { 5: { x: 0.35 } }), ...seq('kick', 'dseq-kick', 9.2, [0, 1, 3, 4, 5], { 3: { x: 0.45 }, 4: { x: 0.45 }, 5: { x: 0.5 } }),
       ...seq('bowl', 'dseq-bowl', 8.7, [0, 1, 2, 3, 5, 6]), ...seq('bat', 'dseq-bat', 8.5, [0, 1, 2, 3, 4, 5]), ...seq('mega', 'mseq-punch', 7.5, [2, 3, 5, 6]),
+      ...seq('butt', 'dseq-butt', 8.7, [1, 2, 3, 4], { 2: { flip: true }, 3: { flip: true }, 4: { flip: true } }), ...seq('bark', 'dseq-bark', 9.3, [0, 1, 2, 3, 4, 5]), ...seq('up', 'dseq-up', 8, [3, 4, 5, 6]),
     },
   },
   gigachad: {
@@ -34,6 +35,7 @@ export const looks: Readonly<Record<CharacterId, Look>> = {
       run2: ['chad-6', 0, 7.2, { x: 0.5 }], crouch: ['chad-6', 1, 7.4], fall: ['chad-6', 2, 7.6, { x: 0.45 }], getUp: ['chad-6', 3, 7.4], big: ['chad-6', 4, 7.2, { x: 0.38 }], dust: ['chad-6', 5, 7.7],
       ...seq('punch', 'cseq-punch', 7.4, [0, 1, 3, 4, 5]), ...seq('chest', 'cseq-chest', 7.5, [0, 1, 2, 3, 4, 5]), ...seq('hammer', 'cseq-hammer', 7.4, [0, 1, 2, 3, 4, 5]),
       ...seq('curl', 'cseq-curl', 7.45, [0, 1, 2, 3, 4, 5]), ...seq('chin', 'cseq-chin', 6.7, [0, 1, 2, 3, 4, 5]), ...seq('slash', 'cseq-slash', 7.6, [4, 5]),
+      ...seq('run', 'cseq-run', 7.2, [0, 1, 2, 4, 5, 6], { 0: { x: 0.5 }, 1: { x: 0.5 }, 2: { x: 0.45 }, 4: { x: 0.5 }, 5: { x: 0.45 }, 6: { x: 0.5 } }), ...seq('finger', 'cseq-finger', 7.4, [0, 1, 2, 3, 4, 5]), ...seq('push', 'cseq-push', 7.8, [0, 1, 2, 3, 4, 5], { 1: { x: 0.45 }, 2: { x: 0.45 }, 3: { x: 0.4 } }), ...seq('up', 'cseq-up', 9, [0, 1, 2, 3, 4, 5], { 0: { x: 0.5 }, 1: { x: 0.5 }, 2: { x: 0.5 } }),
     },
   },
 };
