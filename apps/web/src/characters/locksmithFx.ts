@@ -615,8 +615,8 @@ export const locksmithFx: MoveFxTable = {
     gleam(3, 14, 56, 0.6),
     gleam(9, 34, 16, 0.9),
     rush(9, 34, 2, 12, 90),
-    coin(9, 30, 26, -0.8, 2.4, 16),
-    coin(10, 38, 26, 0.9, 2.8, 16),
+    { at: 9, frames: 16, sprites: ['locksmithKey'], x: 30, y: 26, vx: -0.8, vy: 2.4, spin: 17, scale: 0.8, fade: true },
+    { at: 10, frames: 16, sprites: ['locksmithKey'], x: 38, y: 26, vx: 0.9, vy: 2.8, spin: -15, scale: 0.8, fade: true },
     ...say('Weee', 9, 6, 92, 16, 0.6),
   ],
   // ba lần vặn núm, ba ổ khoá chụp xuống người họ (ổ khoá vẽ ở locksmithPaint.ts)

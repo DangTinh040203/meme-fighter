@@ -37,7 +37,7 @@ export const source: PictureSource = {
     rise0: pic('rise_0', [0, 0], 0, [1.06, 0.92]), ...flat('rise', [3, 4, 5, 6, 7]),
     ...flat('trap', [0, 1, 2, 4, 5, 6]),
     grab0: pic('grab_0', [-6, 0]), grabJ: hit('throwJ', 'grab_1', [0, 0], 0, 1, 24), grabMiss: pic('grab_1', [0, 0], 8), tug: pic('grab_1', [-6, 0], -8), hoist: pic('lift_4'), hoist2: pic('lift_5', [0, 0], 3, [1.03, 0.97]), hoist3: pic('lift_3', [-2, 0], -4), boot: pic('grab_6', [4, 0]), dust: pic('grab_7'),
-    ...flat('cloak', [0, 1, 2, 3, 5, 6, 7]), burst0: pic('trap_5', [0, 0], 0, [1.04, 0.96]), drop0: pic('drop_0'), ...flat('drop', [1, 2]), dropSit: pic('drop_3'), dropSquash: pic('drop_3', [0, 0], 0, [1.06, 0.93]),
+    ...flat('cloak', [0, 1, 2, 3, 5, 6, 7]), burst0: pic('trap_5', [0, 0], 0, [1.04, 0.96]), 
     ...flat('mask', [0, 2, 3]), mask1: pic('mask_0', [0, 1], 3, [1.03, 0.96]),
     // MƯA VÀNG
     rainUp: pic('drop_4', [0, -3]), rainHover: pic('drop_5', [0, -2]), rainCall: pic('drop_4', [0, -5], -5), rainDown: pic('drop_6'), rainPoint: pic('drop_7'), rainSlam: pic('drop_7', [4, 2], 8), rainHold: pic('drop_7', [2, 0], 3),
@@ -70,7 +70,7 @@ export const source: PictureSource = {
     throwJ: { startup: ['grab0'], active: ['grabJ'], recovery: ['grabJ', 'grabMiss'], hold: ['tug', 'hoist3', 'hoist', 'hoist2', 'boot'], hit: ['boot', 'dust'],
       victim: [{ x: 32, y: 42, angle: 0 }, { x: 8, y: 104, angle: 90 }, { x: 4, y: 100, angle: 96 }, { x: 8, y: 106, angle: 84 }, { x: 44, y: 62, angle: 40 }] },
     burst: { startup: ['burst0'], active: ['cloak5'], recovery: ['cloak6', 'cloak6', 'cloak7', 'idle1'] },
-    airS: { startup: ['drop0', 'air0', 'air4'], active: ['drop1'], recovery: ['drop2', 'dropSquash', 'dropSit', 'jump4', 'jump5'] },
+    airS: { startup: ['jump3', 'throw1', 'throw2'], active: ['throw3'], recovery: ['throw4', 'throw5', 'air3', 'jump4', 'jump5'] },
     // mỗi ổ khoá một lần vặn núm: dial5 rơi đúng khung 16, 28, 40
     ult: { startup: ['ult1', 'ultReady', 'dial0'], active: ['dial5', 'dial6', 'dial1', 'dial4', 'dial5', 'dial6', 'dial1', 'dial4', 'dial5', 'dial6', 'dial7'], recovery: ['dial7', 'cool', 'cool', 'cool2', 'idle1'] },
     airUlt: { startup: ['jump1', 'rainUp'], active: ['rainHover', 'rainDown', 'rainCall', 'rainDown', 'rainPoint', 'rainCall', 'rainSlam'], recovery: ['rainHold', 'air3', 'jump4', 'jump5', 'land', 'land', 'crouch', 'jumpEnd'] },
