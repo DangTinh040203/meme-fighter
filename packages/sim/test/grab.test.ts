@@ -55,7 +55,7 @@ test('cùng khung: đòn đánh thắng túm, hai cú túm thì cùng trượt',
   run(s, 1, 0);
   run(s, 1, 0, ATTACK);
   run(s, 30);
-  expect(s.fighters.map((f) => f.hp)).toEqual([1072, 940]);
+  expect(s.fighters.map((f) => f.hp)).toEqual([1076, 940]);
   const both = fight('gigachad', 'gigachad', { gap: 50 });
   run(both, 1, SUPLEX, LEFT | SKILL);
   expect(types(run(both, 60))).not.toContain('grab');
@@ -93,4 +93,24 @@ test('Gigachad Mode nối được từ hất tung thì không: phải đang đ�
   runUntil(s, (q) => q.events.some((e) => e.type === 'hit'));
   run(s, 1, SUPER);
   expect(types(run(s, 60))).not.toContain('cinematicStart');
+});
+
+test('đang ôm mà bị mồi nhử của đối thủ nổ trúng thì phải buông, người bị ôm cử động lại được', () => {
+  let broken = 0;
+  for (let wait = 0; wait <= 14; wait++) {
+    const s = fight('gigachad', 'doge', { gap: 50 });
+    run(s, 1, SUPLEX, wait ? 0 : DOWN | SKILL);
+    let held = false;
+    for (let i = 1; i <= 150; i++) {
+      run(s, 1, 0, i === wait ? DOWN | SKILL : 0);
+      const [a, d] = s.fighters;
+      if (d.action === 'grabbed' && a.holdLeft > 0) held = true;
+      if (held && a.action === 'hitstun') {
+        broken++;
+        expect(d.action).not.toBe('grabbed');
+        break;
+      }
+    }
+  }
+  expect(broken).toBeGreaterThan(0);
 });

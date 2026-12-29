@@ -19,6 +19,8 @@ export const look: Look = {
     ...six('ride', 'swole-rocket', 9.1, [0, 1, 2, 3], 0.5), ...six('bull', 'swole-rocket', 9.1, [4, 5, 6, 7], 0.5), ...six('snack', 'swole-snack', 4.6, [1, 3, 4, 5, 6, 7], 0.42), ...six('storm', 'swole-storm', 4.35, [0, 1, 2, 3, 4, 5, 6, 7], 0.5),
     ...six('spin', 'swole-spin', 9.1, [2, 4, 5, 6, 7], 0.5), roar: ['real/doge-power', 6, 4.2, { x: 0.5 }], flexed: ['real/doge-power', 7, 3.95, { x: 0.5 }], stance: ['real/doge-power', 5, 4.45, { x: 0.45 }],
     // tuyệt chiêu SWOLE MODE dùng lại đúng các hình đang có
+    // nhảy sấp (Belly Flop) và đạp từ trên trời (Moon Stomp)
+    ...six('flop', 'dk-flop', 8.7, [0, 1, 2, 3], 0.5), ...six('stomp', 'dk-flop', 8.7, [4, 5, 6, 7], 0.5),
     ...six('mega', 'mseq-punch', 7.5, [2, 3, 5, 6]), flex: ['doge-5', 0, 7.4], upper: ['doge-8', 4, 7.8, { x: 0.3 }], call: ['doge-10', 3, 7.8, { x: 0.4 }], megaUp: ['doge-5', 4, 7.7], megaHit: ['doge-9', 2, 7.8, { x: 0.3 }],
   },
 };

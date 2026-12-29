@@ -20,7 +20,7 @@ export function vsScreen(setup: Setup, done: () => void): Screen {
   };
   const { el } = screen(
     'vs',
-    h('p', { className: 'where' }, h('span', {}, setup.stage.name)),
+    h('p', { className: 'where' }, h('span', {}, setup.stage.name), h('small', {}, setup.stage.rule)),
     chunky('div', 'VS', 'vs-mark'),
     h('p', { className: 'skip' }, 'Press anything to skip'),
   );

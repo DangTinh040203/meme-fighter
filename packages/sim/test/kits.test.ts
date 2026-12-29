@@ -29,23 +29,17 @@ describe('Doge', () => {
     run(s, left);
     expect([s.fighters[0].haste, runOf(s.fighters[0])]).toEqual([0, 430]);
   });
-  test('đang Zoomies bấm A/D + U ra Much Zoom ba nhịp', () => {
-    const s = fight('doge', 'gigachad', { gap: 90 });
-    cast(s, RIGHT | SKILL);
-    const e = [...run(s, 1, RIGHT | SKILL), ...run(s, 60)];
-    expect(e.filter((x) => x.type === 'hit' && x.move === 'extra')).toHaveLength(3);
-  });
   test('Doge giả: đối thủ chạm vào thì nổ, đỡ được, mỗi người một con', () => {
     const s = fight('doge', 'gigachad', { gap: 200 });
     cast(s, DOWN | SKILL);
     expect([s.objects.length, px(s)]).toEqual([1, 260]);
     runUntil(s, has('hit', 0), 0, LEFT);
     expect([s.fighters[1].y > 0, s.objects.length]).toEqual([true, 0]);
-    expect(characters.gigachad.maxHp - s.fighters[1].hp).toBe(70);
+    expect(characters.gigachad.maxHp - s.fighters[1].hp).toBe(60);
     const t = fight('doge', 'gigachad', { gap: 40 });
     run(t, 1, DOWN | SKILL, DOWN);
     runUntil(t, has('block'), 0, DOWN);
-    expect(t.fighters[1].hp).toBe(characters.gigachad.maxHp - 7);
+    expect(t.fighters[1].hp).toBe(characters.gigachad.maxHp - 6);
   });
   test('đạn đối thủ bắn trúng Doge giả thì cả hai cùng mất, không nổ', () => {
     const s = fight('doge', 'doge', { gap: 300 });
@@ -310,7 +304,7 @@ describe('biến hình', () => {
 
 describe('chỗ dễ hỏng', () => {
   test('hai bên cùng đặt vật: mỗi người một cái, nổ đúng khung hết hiệp không làm hỏng trận', () => {
-    const s = fight('doge', 'doge', { gap: 260, hp: [70, 70] });
+    const s = fight('doge', 'doge', { gap: 260, hp: [60, 60] });
     run(s, 1, DOWN | SKILL, DOWN | SKILL);
     run(s, 40);
     expect(s.objects.map((o) => o.owner)).toEqual([0, 1]);

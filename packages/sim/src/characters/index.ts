@@ -1,7 +1,7 @@
 import type { CharacterDef, CharacterId } from '../types.ts';
 import { doge } from './doge.ts';
 import { dayJob } from './dayJob.ts';
-import { swoleDoge } from './forms.ts';
+import { swoleDoge } from './dogeForm.ts';
 import { gigachad } from './gigachad.ts';
 import { locksmith } from './locksmith.ts';
 import { oiia } from './oiia.ts';

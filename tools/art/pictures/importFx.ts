@@ -1,5 +1,6 @@
 // node tools/art/pictures/importFx.ts: art-input/fx-*.png + hình phẳng của fx.ts -> apps/web/src/art/fx/{sprites.webp,sheet.json}.
 // node tools/art/pictures/importFx.ts more: hiệu ứng của mèo xoay và của các sân -> more.webp, more.json.
+// node tools/art/pictures/importFx.ts arena: cột lửa và xe của các sân -> arena.webp, arena.json.
 // node tools/art/pictures/importFx.ts super: hiệu ứng khổng lồ -> super.webp, super.json, và art-input/sc-*.png -> apps/web/src/art/scenes/*.webp. Chạy tay, cần Chrome.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -8,19 +9,19 @@ import { poses, rig } from '../fx.ts';
 import { drawPose } from '../rig.ts';
 import { grid, keyGreen, lift } from '../cutout.ts';
 import { decode, measure, render } from '../sheet.ts';
-import { FRAMES, drawn, gild, huge, painted, props, swirls } from './effects.ts';
+import { FRAMES, arenaFx, arenaProps, drawn, gild, huge, painted, props, swirls } from './effects.ts';
 
-const big = process.argv[2] === 'super', more = process.argv[2] === 'more', PX = big ? 2 : 3, root = fileURLToPath(new URL('../../../', import.meta.url)), from = process.env.ART_INPUT ?? `${root}art-input`, b64 = (p: Uint8Array) => Buffer.from(p.buffer, p.byteOffset, p.byteLength).toString('base64');
+const big = process.argv[2] === 'super', more = process.argv[2] === 'more', arena = process.argv[2] === 'arena', PX = big ? 2 : 3, root = fileURLToPath(new URL('../../../', import.meta.url)), from = process.env.ART_INPUT ?? `${root}art-input`, b64 = (p: Uint8Array) => Buffer.from(p.buffer, p.byteOffset, p.byteLength).toString('base64');
 /** l, t: mép trái, mép trên so với gốc toạ độ, px ảnh */
 interface Item { name: string; data: string; W: number; H: number; w: number; h: number; l: number; t: number }
 const items: Item[] = [];
-for (const [name, sheet, wide, origin, fix] of big ? huge : more ? swirls : painted) {
+for (const [name, sheet, wide, origin, fix] of big ? huge : more ? swirls : arena ? arenaFx : painted) {
   const file = `${from}/${sheet}.png`; if (!existsSync(file)) throw new Error(`chưa có ${sheet}`);
   const { width, height, pixels } = decode(readFileSync(file)), cw = Math.trunc(width / 3), ch = Math.trunc(height / (fix?.rows ?? 2)), k = (wide * PX) / cw;
   const cells = Array.from({ length: FRAMES }, (_, i) => {
     const X = (i % 3) * cw, Y = Math.trunc(i / 3) * ch; let l = cw, t = ch, r = 0, b = 0; const out = new Uint8Array(cw * ch * 4);
     for (let y = 0; y < ch * (fix?.until ?? 1); y++) for (let x = 0; x < cw; x++) {
-      const s = ((Y + y) * width + X + (fix?.flip ? cw - 1 - x : x)) * 4, a = Math.max(pixels[s]!, pixels[s + 1]!, pixels[s + 2]!); if (a < 14) continue; // nền đen: sáng bao nhiêu thì đục bấy nhiêu
+      const s = ((Y + y) * width + X + (fix?.flip ? cw - 1 - x : x)) * 4, a = Math.max(pixels[s]!, pixels[s + 1]!, pixels[s + 2]!); if (a < 14 || (fix?.clean && a - Math.min(pixels[s]!, pixels[s + 1]!, pixels[s + 2]!) < 32)) continue; // nền đen: sáng bao nhiêu thì đục bấy nhiêu
       const o = (y * cw + x) * 4, z = Math.round(Math.min(255, (a - 13) * 1.12) * (fix?.fade ? Math.min(1, Math.min(x, cw - 1 - x) / (cw * 0.12)) : fix?.round ? Math.max(0, Math.min(1, (0.5 - Math.hypot(x - cw / 2, y - ch / 2) / cw) / 0.09)) : 1)); for (const c of [0, 1, 2]) out[o + c] = Math.min(255, Math.round((pixels[s + c]! * 255) / a)); out[o + 3] = z; if (fix?.deep) { const v = Math.min(1, Math.max(0, 1 - out[o]! / 235) * 2.2); out[o] = Math.round(out[o]! * (1 - 0.62 * v)); out[o + 1] = Math.round(out[o + 1]! * (1 - 0.2 * v)); } if (fix?.gold) out.set(gild(out[o]!, out[o + 1]!, out[o + 2]!), o);
       if (z > 24) { l = Math.min(l, x); r = Math.max(r, x + 1); t = Math.min(t, y); b = Math.max(b, y + 1); }
     }
@@ -32,12 +33,12 @@ for (const [name, sheet, wide, origin, fix] of big ? huge : more ? swirls : pain
     items.push({ name: `${name}${i + 1}`, data: b64(data), W, H, w: Math.ceil(W * k), h: Math.ceil(H * k), l: Math.round((c.l - cw / 2) * k), t: Math.round((c.t - oy) * k) });
   });
 }
-for (const name of big || more ? [] : drawn) {
+for (const name of big || more || arena ? [] : drawn) {
   const b = measure(rig, poses[name]!), l = Math.floor(b.left) - 1, t = Math.floor(-b.top) - 1, w = Math.ceil(b.right) + 1 - l, h = Math.ceil(-b.bottom) + 1 - t, img = render(drawPose(rig, poses[name]!), w * PX, h * PX, `${l} ${t} ${w} ${h}`), p = decode(img.asPng());
   const px = new Uint8Array(p.pixels); for (let i = 0; i < px.length; i += 4) { const a = px[i + 3]!; if (a && a < 255) for (const c of [0, 1, 2]) px[i + c] = Math.min(255, Math.round((px[i + c]! * 255) / a)); }
   items.push({ name, data: b64(px), W: w * PX, H: h * PX, w: w * PX, h: h * PX, l: l * PX, t: t * PX });
 }
-for (const { sheet, px, take } of big || more ? [] : props) {
+for (const { sheet, px, take } of big || more ? [] : arena ? arenaProps : props) {
   const img = keyGreen(decode(readFileSync(`${from}/${sheet}.png`)), 'plain'), { list, label, ground } = grid(img, 4, 2), k = PX / px;
   for (const [name, cell] of take) {
     const q = list[cell]!, p = lift(img, label, q), w = Math.ceil(p.width * k), h = Math.ceil(p.height * k);
@@ -64,6 +65,6 @@ if (big) {
 }
 await browser.close();
 const cx = 4 - Math.min(...items.map((i) => i.l)), cy = 4 - Math.min(...items.map((i) => i.t));
-writeFileSync(`${root}apps/web/src/art/fx/${big ? 'super' : more ? 'more' : 'sprites'}.webp`, Buffer.from(webp, 'base64'));
-writeFileSync(`${root}apps/web/src/art/fx/${big ? 'super' : more ? 'more' : 'sheet'}.json`, JSON.stringify({ scale: PX, cell: { w: cx + 4 + Math.max(...items.map((i) => i.l + i.w)), h: cy + 4 + Math.max(...items.map((i) => i.t + i.h)), x: cx, y: cy }, poses: items.map((i) => i.name), frames: items.map((i) => [...spot.get(i.name)!, i.w, i.h, i.l + cx, i.t + cy]) }) + '\n');
+writeFileSync(`${root}apps/web/src/art/fx/${big ? 'super' : more ? 'more' : arena ? 'arena' : 'sprites'}.webp`, Buffer.from(webp, 'base64'));
+writeFileSync(`${root}apps/web/src/art/fx/${big ? 'super' : more ? 'more' : arena ? 'arena' : 'sheet'}.json`, JSON.stringify({ scale: PX, cell: { w: cx + 4 + Math.max(...items.map((i) => i.l + i.w)), h: cy + 4 + Math.max(...items.map((i) => i.t + i.h)), x: cx, y: cy }, poses: items.map((i) => i.name), frames: items.map((i) => [...spot.get(i.name)!, i.w, i.h, i.l + cx, i.t + cy]) }) + '\n');
 console.log(`${items.length} hình, ${side}x${height}, ${Math.round((webp.length * 0.75) / 1024)} KB`);

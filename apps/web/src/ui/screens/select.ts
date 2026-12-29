@@ -11,7 +11,6 @@ import { keyLabel } from '../../settings/keyLabel.ts';
 import { LEVELS, SelectModel } from '../selectModel.ts';
 import type { Mode, SelectStart } from '../selectModel.ts';
 const SLOTS = 8;
-const STAGE_SLOTS = 4;
 type Side = 0 | 1;
 export function selectScreen(
   app: App,
@@ -95,8 +94,8 @@ export function selectScreen(
     stageRow.append(b);
     return b;
   });
-  for (let i = stages.length; i < STAGE_SLOTS; i++) stageRow.append(h('div', { className: 'stage soon' }, h('span', {}, 'Soon')));
 
+  const rule = h('p', { className: 'rule' });
   const levels = LEVELS.map((l) =>
     button(
       LEVEL_NAMES[l],
@@ -119,6 +118,7 @@ export function selectScreen(
       { className: 'middle' },
       roster,
       stageRow,
+      rule,
       h(
         'div',
         { className: 'launch' },
@@ -185,6 +185,7 @@ export function selectScreen(
       }
     });
     stageTiles.forEach((b, i) => b.setAttribute('aria-pressed', String(i === m.stage)));
+    rule.textContent = stages[m.stage]!.rule;
     levels.forEach((b, i) => b.setAttribute('aria-pressed', String(LEVELS[i] === m.level)));
     go.classList.toggle('hot', m.ready);
     if (backdrop.getAttribute('src') !== stages[m.stage]!.image) backdrop.src = stages[m.stage]!.image;

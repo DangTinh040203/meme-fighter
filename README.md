@@ -41,12 +41,25 @@ Cách bấm theo kiểu Bleach vs Naruto.
 
 | | Doge (hiếu động) | Gigachad (trâu) | Safecracker (ranh ma) | Spin Cat (phân thân) |
 |---|---|---|---|---|
-| U | đạn WOW | nện nhạc, có sóng đất | Child Lock: ném ổ khoá, trúng thì khoá U 3 giây | Cat Sandwich: phân thân chạy từ sau lưng tới, kẹp hai bên |
-| A/D + U | Zoomies: chạy nhanh 5 giây, U nữa là lao 3 nhịp | vật nâng tạ | Back Door: hiện ra sau lưng, U nữa là vặn khoá | giống U |
-| W + U | tên lửa | hút đối thủ lại, U nữa là móc hàm | Grappling Key: quăng móc đu đi, không đánh ai | Spin Up: xoay bay lên, U nữa là Big Spin |
+| U | Boomerbone: xương bay đi rồi về, U nữa là Fetch! (chớp tới chỗ xương) | nện nhạc, có sóng đất | Child Lock: ném ổ khoá, trúng thì khoá U 3 giây | Cat Sandwich: phân thân chạy từ sau lưng tới, kẹp hai bên |
+| A/D + U | Zoomies: chạy nhanh 5 giây | vật nâng tạ | Back Door: hiện ra sau lưng, U nữa là vặn khoá | giống U |
+| W + U | tên lửa, U nữa là Bad Landing: cắm đầu xuống, địch nảy sàn | hút đối thủ lại, U nữa là móc hàm | Grappling Key: quăng móc đu đi, không đánh ai | Spin Up: xoay bay lên, U nữa là Big Spin |
 | S + U | thả Doge giả phát nổ, bấm nữa thì tự kích nổ | thế phản đòn | đặt két bẫy, khoá 45 khung; trên không: Key Drop | OIIA!: hét hai nhịp, U nữa là hét to hơn |
 | W + I | ăn vặt, hồi 150 máu | đau hơn 20%, hút máu 6 giây | tàng hình 4 giây | Moon Spin: hai con mèo ném cả mặt trăng xuống |
-| J + K | Swole Doge: đau hơn, với xa hơn, có gậy BONK | không có | Day Job: kỹ sư đánh xa bằng thước gấp, bản vẽ, con dấu REJECTED, thước dây kéo người, dàn giáo, máy bay giấy, Deadline, cà phê | OIIA Overdrive: mèo vàng, W + U chớp ra sau lưng ba lần |
+| J + K | Swole Doge: to, chậm, rung sàn; sóng BONK, húc tàu hoả, đạp từ trên trời | không có | Day Job: kỹ sư đánh xa bằng thước gấp, bản vẽ, con dấu REJECTED, thước dây kéo người, dàn giáo, máy bay giấy, Deadline, cà phê | OIIA Overdrive: mèo vàng, W + U chớp ra sau lưng ba lần |
+
+## Sân đấu
+
+Đánh với máy và 2 người thì mỗi sân có luật riêng; luyện tập là sân phẳng. Thứ của sân đỡ được bằng S, không bao giờ là đòn kết liễu.
+
+| Sân | Luật |
+|---|---|
+| Iced Tea Alley | xe giao hàng chạy ngang, có báo trước: đỡ hoặc nhảy qua |
+| Okayest Gym | sàn là băng chuyền, chạy một lúc, nghỉ, rồi đổi chiều |
+| To The Moon | trọng lực thấp, nhảy bổng |
+| Brain Freeze Mart | sàn băng trơn, còn đà trượt |
+| Soggy Street | lội nước, chạy và lướt chậm |
+| Totally Fine | phòng cháy: máu rỉ dần (không xuống dưới 60), cột lửa phụt hai bên |
 
 ## Kiểm tra
 

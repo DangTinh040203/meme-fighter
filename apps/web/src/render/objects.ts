@@ -87,6 +87,8 @@ export const PROP_SPRITES: Readonly<Record<PropPose, readonly string[]>> = {
 export interface ShotLook {
   sprite: string;
   self?: true;
+  /** lệch về phía trước so với chỗ của viên đạn, px */
+  dx?: number;
   y: number;
   scale: number;
   angle: number;
@@ -134,7 +136,12 @@ export function shotLook(s: Readonly<GameState>, p: Readonly<GameState['projecti
     if (p.move === 'neutralS') return { sprite: 'goldSpinner1', y: 40, scale: 0.8, angle: spin };
     return { sprite: 'spinner1', y: y + 12, scale: 0.62, angle: spin };
   }
-  const sprite = shotSprites(s, p)[Math.trunc((p.traveled + p.age * 300) / 1800) % 3]!;
+  if (s.fighters[p.owner].char === 'doge' && p.move !== 'ult') {
+    // Swole: sóng đất bò sát sàn, đợt thứ hai to hơn. Doge thường: khúc xương xoay tít
+    if (p.form) return { ...still, sprite: `ground${1 + (Math.trunc(p.age / 3) % 6)}`, y: 4, scale: p.move === 'extra' ? 1.5 : 1 };
+    if (p.move === 'neutralS') return { sprite: 'dogeBone', y: y + 32, dx: 28, scale: 1, angle: p.age * 27 };
+  }
+  const sprite = shotSprites(s, p)[Math.trunc((p.traveled + (s.fighters[p.owner].char === 'locksmith' ? p.age * 300 : 0)) / 1800) % 3]!;
   // Day Job: ba bản vẽ bay ở ba độ cao cho dễ đếm; chồng hồ sơ Deadline vẽ đúng cỡ hộp đạn
   if (s.fighters[p.owner].char === 'locksmith' && p.form)
     return { ...still, sprite, y: p.move === 'neutralS' ? y + ((p.id % 3) - 1) * 13 : y };
@@ -144,6 +151,7 @@ export function shotLook(s: Readonly<GameState>, p: Readonly<GameState['projecti
 export function shotSprites(s: Readonly<GameState>, p: Readonly<GameState['projectiles'][number]>): readonly string[] {
   const { char } = s.fighters[p.owner],
     three = (n: string) => [1, 2, 3].map((k) => `${n}${k}`);
+  if (char === 'doge' && p.move === 'neutralS' && !p.form) return ['dogeBone', 'dogeBone', 'dogeBone'];
   if (char === 'locksmith') {
     if (!p.form) return three(p.move === 'airS' ? 'locksmithKeys' : 'locksmithLock');
     return three(p.move === 'extra' ? 'locksmithStamp' : p.move === 'airS' ? 'locksmithPlane' : p.move === 'ult' ? 'locksmithFiles' : 'blueprint');

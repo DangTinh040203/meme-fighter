@@ -109,8 +109,8 @@ test('đỡ chiêu mất 10% sát thương và có thể bị hạ gục', () =>
     run(s, 40, 0, DOWN);
     return s;
   };
-  expect(blockBoom(1100).fighters[1].hp).toBe(1093);
-  expect(blockBoom(7).phase).toBe('roundEnd');
+  expect(blockBoom(1100).fighters[1].hp).toBe(1094);
+  expect(blockBoom(6).phase).toBe('roundEnd');
 });
 
 test.each([

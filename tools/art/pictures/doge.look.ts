@@ -28,5 +28,8 @@ export const look: Look = {
     // chiêu mới: Zoomies, Much Decoy, Snack Break, gồng thành Swole Doge
     ...six('zoomies', 'real/doge-zoomies', 8.8, [0, 1, 2, 3, 4, 5, 6, 7], 0.5), ...six('decoy', 'real/doge-decoy', 4.75, [0, 1, 2, 3, 4, 5, 6, 7]), ...six('snack', 'real/doge-snack', 4.8, [0, 1, 2, 3, 4, 5, 6, 7], 0.42),
     ...six('power', 'real/doge-power', 4.75, [0, 1, 2, 3, 4]),
+    // ném và ngoạm xương, nhảy cóc, dậm đầu, bổ nhào, trượt sàn (ô 6 của dk-dive lỗi, bỏ)
+    ...six('throw', 'dk-bone', 8.6, [0, 1, 2, 3], 0.5), ...six('fetch', 'dk-bone', 8.6, [4, 5, 6, 7], 0.5),
+    ...six('hop', 'dk-hop', 8.8, [0, 1, 2, 3], 0.5), ...six('stomp', 'dk-hop', 8.8, [4, 5, 6, 7], 0.5), ...six('dive', 'dk-dive', 8.8, [0, 1, 2, 3], 0.5), ...six('slide', 'dk-dive', 8.8, [4, 5, 7], 0.5),
   },
 };

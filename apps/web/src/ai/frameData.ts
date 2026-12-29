@@ -104,7 +104,9 @@ export function contactFrame(
   if (shot) {
     const free = spot(0).gap - half - (shot.box.x + shot.box.w) * PX,
       flight = free < 0 ? 0 : Math.trunc(free / shot.speed) + 1;
-    return shot.range !== null && flight * shot.speed > shot.range ? 0 : shot.frame + flight;
+    // xương bay về còn đánh được ở đúng nhịp nó vừa quá tầm rồi mới quay đầu
+    const spent = shot.returns ? flight - 1 : flight;
+    return shot.range !== null && (shot.returns ? spent * shot.speed >= shot.range : spent * shot.speed > shot.range) ? 0 : shot.frame + flight;
   }
   for (const h of m.hitboxes)
     for (let f = h.from; f <= h.to; f++) {

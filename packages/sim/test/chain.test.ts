@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { Btn, COMBO_MAX } from '../src/index.ts';
+import { Btn, COMBO_MAX, characters } from '../src/index.ts';
 import type { GameState, InputFrame } from '../src/index.ts';
 import { fight, run, runUntil } from './helpers.ts';
 const { UP, DOWN, ATTACK, JUMP, DASH, SKILL } = Btn;
@@ -13,28 +13,23 @@ const mash = (s: GameState, key: InputFrame, times: number, foe: InputFrame = 0)
   Array.from({ length: times }, () => [...run(s, 3, key, foe), ...run(s, 5, 0, foe)]).flat();
 
 describe.each(['doge', 'gigachad', 'locksmith', 'oiia'] as const)('%s', (who) => {
-  test('J J J J: bốn đòn khác nhau rồi quay lại đòn đầu, kể cả đánh hụt', () => {
+  const chain = characters[who].chain ?? (['j1', 'j2', 'j3', 'j4'] as const);
+  test('J J J J: cả chuỗi (Doge năm đòn) rồi quay lại đòn đầu, kể cả đánh hụt', () => {
     for (const gap of [45, 400])
-      expect(moves(mash(fight(who, 'gigachad', { gap }), ATTACK, 18)).slice(0, 5), `cách ${gap}`).toEqual([
-        'j1',
-        'j2',
-        'j3',
-        'j4',
+      expect(moves(mash(fight(who, 'gigachad', { gap }), ATTACK, 22)).slice(0, chain.length + 1), `cách ${gap}`).toEqual([
+        ...chain,
         'j1',
       ]);
   });
-  test('J J J J đứng gần là combo 4 đòn, đòn cuối làm ngã (Spin Cat thì làm khựng rất lâu)', () => {
+  test('J J J J đứng gần là combo cả chuỗi, đòn cuối làm ngã (Spin Cat thì làm khựng rất lâu)', () => {
     const s = fight(who, 'gigachad', { gap: 45 });
-    const events = mash(s, ATTACK, 9);
-    expect(hits(events).slice(0, 4)).toEqual([
-      ['j1', 1],
-      ['j2', 2],
-      ['j3', 3],
-      ['j4', 4],
-    ]);
+    const events = mash(s, ATTACK, who === 'doge' ? 11 : 9);
+    // đòn hai nhịp (Very Bone) tính hai lần trúng: chỉ giữ lần đầu của mỗi đòn
+    expect([...new Set(hits(events).map(([m]) => m))].slice(0, chain.length)).toEqual([...chain]);
     expect([...events, ...run(s, 40)].some((e) => e.type === 'knockdown')).toBe(who !== 'oiia');
   });
   test('đỡ được cả chuỗi', () => {
+    if (who === 'doge') return; // j4 nhảy qua đầu: người đỡ phải quay mặt lại, xem kit.doge.test.ts
     const s = fight(who, 'gigachad', { gap: 45 });
     expect(hits(mash(s, ATTACK, 7, DOWN))).toEqual([]);
   });
@@ -45,7 +40,7 @@ describe.each(['doge', 'gigachad', 'locksmith', 'oiia'] as const)('%s', (who) =>
     run(s, 1, UP | ATTACK);
     runUntil(s, landed('launch'));
     run(s, 2);
-    run(s, 1, JUMP);
+    if (who !== 'doge') run(s, 1, JUMP); // Such Hop tự bay theo
     runUntil(s, (q) => q.fighters[0].action === 'jump');
     run(s, 1, ATTACK);
     runUntil(s, landed('airJ'));
@@ -57,7 +52,7 @@ describe.each(['doge', 'gigachad', 'locksmith', 'oiia'] as const)('%s', (who) =>
     run(s, 1, ATTACK);
     runUntil(s, landed('airJ2'));
     expect(s.events.find((e) => e.type === 'hit')?.value).toBe(5);
-    if (who === 'oiia' || who === 'locksmith') return; // con quay và chùm chìa khoá không đóng ai xuống sàn
+    if (who === 'oiia' || who === 'doge' || who === 'locksmith') return; // Spin Cat, Doge (Head Bonk nảy lên) và chùm chìa khoá không đóng ai xuống sàn
     run(s, 1, SKILL); // đóng xuống sàn
     runUntil(s, landed('airS'));
     expect([s.fighters[1].action, s.fighters[1].vy < 0]).toEqual(['falling', true]);
@@ -66,10 +61,11 @@ describe.each(['doge', 'gigachad', 'locksmith', 'oiia'] as const)('%s', (who) =>
     const s = fight(who, 'gigachad', { gap: 42 });
     run(s, 1, UP | ATTACK);
     runUntil(s, landed('launch'));
+    if (who === 'doge') runUntil(s, (q) => q.fighters[0].action === 'jump'); // Doge đang bay theo: dậm
     // W + U của Safecracker chỉ là móc đu, nên thử bằng ổ khoá
-    const id = who === 'locksmith' ? 'neutralS' : 'upS';
+    const id = who === 'doge' ? 'airS' : who === 'locksmith' ? 'neutralS' : 'upS';
     if (who === 'locksmith') run(s, 20); // hất thấp: chờ họ rơi xuống ngang tầm ổ khoá rồi mới ném
-    run(s, 1, who === 'locksmith' ? SKILL : UP | SKILL);
+    run(s, 1, id === 'upS' ? UP | SKILL : SKILL);
     runUntil(s, landed(id));
     expect(s.events.find((e) => e.type === 'hit')?.value).toBe(2);
   });

@@ -1,32 +1,33 @@
 import { describe, expect, test } from 'vitest';
-import { BUFFER_FRAMES, Btn, COMBOS, METER_BAR, characterIds, forms } from '../src/index.ts';
-import type { InputFrame } from '../src/index.ts';
+import { BUFFER_FRAMES, Btn, COMBOS, METER_BAR, characterIds, characters, forms } from '../src/index.ts';
+import type { InputFrame, MoveDef } from '../src/index.ts';
 import { guard, ideal, landed, open, play, replay, same } from './comboLab.ts';
 import { fight, run, runUntil } from './helpers.ts';
 const { UP, DOWN, ATTACK, SKILL, DASH } = Btn;
 // số nhịp trúng / % máu khi đánh Doge, Gigachad, Safecracker và Spin Cat
 const EXPECTED: Readonly<Record<string, readonly [doge: string, gigachad: string, locksmith: string, oiia: string]>> = {
-  'Bad Dog': ['6/19.0', '6/16.3', '6/18.8', '6/19.9'],
-  'Air Bud': ['6/22.1', '6/18.9', '6/21.9', '6/23.1'],
-  'Walkies': ['9/24.6', '9/21.0', '9/24.3', '9/25.7'],
-  'Fake Doge News': ['7/24.4', '7/20.8', '7/24.1', '7/25.4'],
-  'Zoomie Overload': ['11/27.9', '11/23.8', '11/27.6', '11/29.1'],
-  'Gym Membership': ['18/38.0', '18/32.5', '18/37.6', '18/39.7'],
-  'Bone Appetit': ['11/29.4', '11/25.1', '11/29.1', '11/30.7'],
-  'Moon Mission': ['13/46.1', '13/39.4', '13/45.6', '13/48.1'],
-  'Swole Patrol': ['12/34.9', '12/29.8', '12/34.5', '12/36.4'],
-  'Fetch!': ['7/23.5', '7/20.1', '7/23.3', '7/24.6'],
-  'Such Decoy, Very Boom': ['10/29.0', '11/26.2', '10/28.7', '10/30.3'],
-  'Dig Site': ['3/17.0', '4/17.0', '3/16.8', '3/17.8'],
-  'Stick, Not Ball': ['5/21.7', '5/18.5', '5/21.5', '5/22.7'],
-  'Two Doges': ['6/24.8', '7/22.8', '6/24.5', '6/25.9'],
-  'Sausage Roll': ['9/23.4', '10/21.5', '10/24.9', '9/24.4'],
-  'Lick, Yeet, Rocket': ['6/21.1', '6/18.0', '6/20.8', '6/22.0'],
-  'Protein Snack': ['11/29.8', '11/25.5', '11/29.5', '11/31.1'],
-  'Go Long': ['14/31.2', '14/26.6', '14/30.8', '14/32.6'],
-  'Bounce House': ['10/24.4', '10/20.8', '10/24.1', '10/25.4'],
-  'Bonk Jail': ['7/30.2', '7/25.8', '7/29.9', '7/31.6'],
-  'Whole Litter': ['10/32.8', '10/28.0', '10/32.4', '10/34.2'],
+  'Bad Dog': ['6/13.6', '6/11.6', '6/13.5', '6/14.2'],
+  'Air Bud': ['6/17.4', '6/14.9', '6/17.3', '6/18.2'],
+  'Fetch!': ['9/22.0', '9/18.8', '9/21.8', '9/23.0'],
+  'Such Rocket': ['8/21.2', '8/18.1', '8/20.9', '8/22.1'],
+  'Dig Site': ['6/20.4', '6/17.5', '6/20.2', '6/21.3'],
+  'Gym Membership': ['13/22.9', '13/19.5', '13/22.6', '13/23.9'],
+  'Bone Appetit': ['11/25.0', '11/21.4', '11/24.7', '11/26.1'],
+  'Moon Mission': ['10/35.3', '10/30.2', '10/34.9', '10/36.9'],
+  'Swole Patrol': ['9/22.9', '9/19.5', '9/22.6', '9/23.9'],
+  Walkies: ['9/24.0', '10/22.2', '9/23.8', '9/25.1'],
+  'Fake Doge News': ['7/20.1', '7/17.2', '7/19.9', '7/21.0'],
+  'Zoomie Overload': ['8/18.9', '8/16.2', '8/18.7', '8/19.8'],
+  'Bone Breaker': ['9/20.6', '9/17.6', '9/20.4', '9/21.6'],
+  'Stick, Not Ball': ['8/19.6', '8/16.7', '8/19.4', '8/20.4'],
+  'Head Pats': ['6/16.9', '6/14.5', '6/16.7', '6/17.7'],
+  'Sky Walkies': ['4/15.3', '4/13.1', '4/15.2', '4/16.0'],
+  'Lick, Yeet, Rocket': ['6/21.4', '6/18.3', '6/21.2', '6/22.3'],
+  'Go Long': ['12/23.8', '12/20.4', '12/23.6', '12/24.9'],
+  'Leg Day Earthquake': ['7/24.0', '7/20.5', '7/23.8', '7/25.1'],
+  'Wave Goodbye': ['5/19.0', '5/16.3', '5/18.8', '5/19.9'],
+  'Moon Slam': ['3/17.3', '3/14.8', '3/17.2', '3/18.1'],
+  'Protein Snack': ['13/29.3', '13/25.0', '13/28.9', '13/30.6'],
   'Three Sets': ['3/21.7', '3/18.5', '3/21.5', '3/22.7'],
   'Leg Day': ['8/27.2', '8/23.3', '8/26.9', '8/28.4'],
   'Alley-Oop': ['5/25.0', '5/21.4', '5/24.7', '5/26.1'],
@@ -132,13 +133,30 @@ test('mỗi nhân vật có 9 combo trong bảng hướng dẫn, đủ loại: k
 describe('không có combo vô hạn, xem thêm endless.*.test.ts', () => {
   test('dùng lại cùng một chiêu trong một combo thì đối thủ ngã luôn', () => {
     const s = fight('doge', 'gigachad', { gap: 40 });
-    Object.assign(s.fighters[0], { form: 1, formLeft: 720 }); // S + U lúc này là một gậy BONK
-    for (const last of [false, true]) {
-      run(s, 1, DOWN | SKILL);
-      runUntil(s, landed('downS'));
-      expect(s.fighters[1].action).toBe(last ? 'falling' : 'hitstun');
-      Object.assign(s.fighters[0], { action: 'idle', move: null, readyAt: {} }); // coi như đã huỷ được động tác và nghỉ xong
-      run(s, 1, 0, DOWN);
+    // một đòn mẫu: trúng thì khựng, không làm ngã
+    const moves = characters.doge.moves as Record<'downS', MoveDef>;
+    const real = moves.downS;
+    moves.downS = {
+      ...real,
+      startup: 4,
+      active: 2,
+      recovery: 10,
+      damage: 50,
+      hitstun: 24,
+      launch: 0,
+      hitboxes: [{ from: 5, to: 6, box: { x: 0, y: 10, w: 60, h: 50 } }],
+      behaviors: [],
+    };
+    try {
+      for (const last of [false, true]) {
+        run(s, 1, DOWN | SKILL);
+        runUntil(s, landed('downS'));
+        expect(s.fighters[1].action).toBe(last ? 'falling' : 'hitstun');
+        Object.assign(s.fighters[0], { action: 'idle', move: null, readyAt: {} }); // coi như đã huỷ được động tác và nghỉ xong
+        run(s, 1, 0, DOWN);
+      }
+    } finally {
+      moves.downS = real;
     }
   });
 });
@@ -176,22 +194,21 @@ describe('bấm sớm và thế đỡ', () => {
     expect([after(0), after(DOWN)]).toEqual([true, false]);
   });
 });
-test('đập J J J J, U nhịp đều như người thật vẫn ra Bad Dog', () => {
+test('đập J J J J J nhịp đều như người thật vẫn ra Bad Dog', () => {
   for (const period of [6, 8, 10, 12]) {
     const s = fight('doge', 'gigachad', { gap: 40 }),
       seen: string[] = [];
     for (let n = 0; n < 160; n++) {
-      const had4 = seen.includes('j4');
-      const events = run(s, 1, n % period < 3 ? (had4 ? SKILL : ATTACK) : 0, seen.length ? guard(s) : 0);
+      const events = run(s, 1, n % period < 3 ? ATTACK : 0, seen.length ? guard(s) : 0);
       for (const e of events) if (e.type === 'hit' && seen.at(-1) !== e.move) seen.push(e.move!);
     }
-    expect(seen.slice(0, 5), `mỗi ${period} khung một lần`).toEqual(['j1', 'j2', 'j3', 'j4', 'neutralS']);
+    expect(seen.slice(0, 5), `mỗi ${period} khung một lần`).toEqual(['j1', 'j2', 'j3', 'j4', 'j5']);
   }
 });
-test('J4 ở góc sàn làm đối thủ bật tường, giữa sàn thì văng ra', () => {
+test('J5 ở góc sàn làm đối thủ bật tường, giữa sàn thì văng ra', () => {
   const after = (at: number) => {
     const s = fight('doge', 'gigachad', { gap: 40, at });
-    s.fighters[0].chainFrom = 'j3';
+    s.fighters[0].chainFrom = 'j4';
     s.fighters[0].chainLeft = 10;
     run(s, 1, ATTACK);
     let air = 0;
