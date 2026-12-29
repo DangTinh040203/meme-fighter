@@ -101,7 +101,7 @@ export const CHARS: Readonly<Record<CharacterId, CharParams>> = {
   doge: {
     near: 90,
     far: 280,
-    zeal: { easy: 84, normal: 60, hard: 80 },
+    zeal: { easy: 84, normal: 52 },
     openers: [
       ['neutralS', 100, 600, 9],
       ['dash', 100, 330, 5],
