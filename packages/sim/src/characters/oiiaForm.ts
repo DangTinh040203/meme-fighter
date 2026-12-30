@@ -304,21 +304,26 @@ export const overdrive: CharacterDef = {
       ],
     },
     // lao tới rồi nổ thành một cái vòm rất to
+    // không lao nữa: đứng yên mở một mặt trời nhỏ trước mặt, hút đối thủ vào giữa rồi nổ
     ult: {
       ...m.ult,
       name: 'Golden Hour',
-      active: 56,
-      juggle: false, // vòm nổ xong là ngã hẳn, không nối thêm được
-      launch: 0,
-      damage: 60,
+      startup: 13,
+      active: 53,
+      recovery: 30,
+      carries: undefined,
+      pullTo: 88,
+      juggle: false, // nổ xong là ngã hẳn, không nối thêm được
+      launch: 700,
+      launchVx: 500,
+      damage: 64,
       hitboxes: [
-        ...beats(5, 10, 4, 3, { x: -4, y: 0, w: 84, h: 90 }, 12),
-        ...beats(6, 30, 5, 3, { x: -90, y: -10, w: 230, h: 190 }, 12),
-        { from: 60, to: 65, box: { x: -100, y: -10, w: 250, h: 200 }, damage: 60 },
+        ...beats(8, 14, 5, 3, { x: 0, y: -10, w: 270, h: 150 }, 16),
+        { from: 60, to: 65, box: { x: 0, y: -10, w: 270, h: 200 }, damage: 64 },
       ],
       behaviors: [
         { type: 'invuln', from: 1, to: 10 },
-        { type: 'dash', from: 10, to: 30, dx: 19000, dy: 0, stopOnContact: false },
+        { type: 'armor', from: 11, to: 60, hits: 2 },
       ],
     },
     throwJ: {

@@ -96,7 +96,7 @@ const EXPECTED: Readonly<Record<string, readonly [doge: string, gigachad: string
   'Sunset Boulevard': ['16/29.7', '16/27.4', '16/26.1', '16/31.0'],
   'Sunrise Service': ['25/41.3', '25/38.0', '25/36.3', '25/43.1'],
   'Halo Effect': ['16/21.4', '16/19.7', '16/18.8', '16/22.3'],
-  'Gold Rush': ['20/27.1', '20/25.0', '20/23.8', '20/28.3'],
+  'Gold Rush': ['17/27.3', '17/25.2', '17/24.0', '17/28.6'],
 };
 const ALL = characterIds.flatMap((who) =>
   COMBOS[who].flatMap((combo) => characterIds.map((foe) => ({ who, foe, combo, name: combo.name }))),

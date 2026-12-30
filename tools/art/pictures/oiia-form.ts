@@ -44,6 +44,6 @@ export const source: PictureSource = tidy({
     downS: { startup: ['sign0', 'sign2'], active: ['point'], recovery: ['point', 'point', 'win4', 'idle1'] },
     launch: { startup: ['sky0', 'sky1'], active: ['skyKick'], recovery: ['skyKick', 'sky3', 'sky4'] },
     airS: { startup: ['spin1', 'sky5'], active: ['drillA', 'drillB', 'drillC', 'drillD', 'drillA', 'drillB', 'drillC', 'drillD'], recovery: ['drillA', 'sky5', 'jump5'] },
-    ult: { startup: ['rush0', 'rush1'], active: ['charge0', 'charge1', 'charge2', 'charge0', 'charge1', 'charge2', 'dome2', 'dome', 'dome2', 'dome', 'dome2', 'dome', 'dome2', 'dome'], recovery: ['dome', 'power4', 'power4b', 'power7', 'idle1'] },
+    ult: { startup: ['charge0', 'charge1', 'charge2'], active: ['dome2', 'dome', 'dome2', 'dome', 'dome2', 'dome', 'dome2', 'dome'], recovery: ['dome', 'power4', 'power4b', 'power7', 'idle1'] },
   },
 });
