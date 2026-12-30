@@ -128,6 +128,7 @@ export const swoleScene = ({ foe, calm }: Cast): Scene => {
           [RISE, -330, 'line'],
         ],
       }),
+      fire('stomp', 'slam', quake, 250, FLOOR + 10, 2),
       me({
         pictures: [
           [0, 'stance'],
@@ -150,9 +151,8 @@ export const swoleScene = ({ foe, calm }: Cast): Scene => {
         angle: sum(sway(1, 37), spring(quake, 2, 20, 10)),
         sy: sum(1, spring(quake, -0.05, 18, 8)),
       }),
-      fire('stomp', 'slam', quake, 250, FLOOR + 10, 2),
       ...billow({ from: quake, x: 260, y: FLOOR + 8, n: 7, gap: 2, wide: 240, size: 1.3, life: 40 }),
-      burst('burnhit', upper, 24, 352, FLOOR - 128, 0.9, 2.6),
+      burst('burnhit', upper, 24, 352, FLOOR - 128, 0.7, 1.7),
       bars(0, RISE, 14),
     ],
   };
@@ -287,8 +287,8 @@ export const swoleScene = ({ foe, calm }: Cast): Scene => {
           [
             [BAT, 190],
             [bonk - 10, 176],
-            [bonk, 236, 'in'],
-            [FLY, 250],
+            [bonk, 204, 'in'],
+            [FLY, 214],
           ],
           sway(1.5, 41),
         ),
@@ -304,7 +304,7 @@ export const swoleScene = ({ foe, calm }: Cast): Scene => {
         ),
         scale: 1.7,
       }),
-      burst('burnhit', bonk, 22, 396, 194, 1.2, 3.4),
+      burst('burnhit', bonk, 22, 396, 194, 0.9, 2.2),
       bars(BAT, FLY),
       say('B O N K', bonk + 1, FLY + 1, 470, 92, 58, '#ffd35a', { slam: true, tilt: 6 }),
     ],
@@ -364,7 +364,7 @@ export const swoleScene = ({ foe, calm }: Cast): Scene => {
           [PLANET, 3.8],
         ],
       },
-      victim({ pictures: [[FLY, 'fall']], on: 'ball', x: 17, y: 17, scale: 0.42 * k, angle: (f) => (f - FLY) * 4 }),
+      victim({ pictures: [[FLY, 'fall']], on: 'ball', x: 17, y: 17, scale: 0.3 * k, angle: (f) => (f - FLY) * 4 }),
       bars(FLY, PLANET),
     ],
   };
@@ -461,7 +461,7 @@ export const swoleScene = ({ foe, calm }: Cast): Scene => {
         y: sum(
           [
             [ASH, -40],
-            [land, FLOOR - 14, 'in'],
+            [land, FLOOR - 28, 'in'],
           ],
           spring(land, -12, 26, 10),
           sway(0.5, 37),

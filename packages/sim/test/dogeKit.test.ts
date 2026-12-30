@@ -27,7 +27,7 @@ test('GỒNG bị đỡ thì chỉ mòn chút máu', () => {
 test('BAY LÊN TRĂNG: túm trúng thì đủ 6 nhịp, 340 máu; đứng xa thì trượt', () => {
   const s = fight('doge', 'gigachad', { gap: 88, meter: [METER_MAX, 0] });
   run(s, 1, DOWN | SUPER, DOWN);
-  const events = run(s, 550, 0, DOWN);
+  const events = run(s, 680, 0, DOWN);
   expect([count(events, 'cinematicHit'), HP.gigachad - s.fighters[1].hp]).toEqual([6, 340]);
   const far = fight('doge', 'gigachad', { gap: 95, meter: [METER_MAX, 0] });
   run(far, 1, DOWN | SUPER);
