@@ -5,6 +5,7 @@ import { calm } from '../../ui/dom.ts';
 import { lookOf } from '../animation.ts';
 import type { CharacterArt } from '../animation.ts';
 import dogeCuts from '../../../../../tools/art/pictures/doge.cuts.json' with { type: 'json' };
+import dogeFormCuts from '../../../../../tools/art/pictures/doge-form.cuts.json' with { type: 'json' };
 import chadCuts from '../../../../../tools/art/pictures/gigachad.cuts.json' with { type: 'json' };
 import lockCuts from '../../../../../tools/art/pictures/locksmith.cuts.json' with { type: 'json' };
 import catCuts from '../../../../../tools/art/pictures/oiia.cuts.json' with { type: 'json' };
@@ -21,13 +22,18 @@ export const PICTURES: Readonly<Record<CharacterId, readonly string[]>> = {
   locksmith: Object.keys(lockCuts),
   oiia: Object.keys(catCuts),
 };
+/** Tên các tấm ảnh của dạng biến hình, cho phim riêng của dạng đó. */
+export const FORM_PICTURES: Partial<Readonly<Record<CharacterId, readonly string[]>>> = { doge: Object.keys(dogeFormCuts) };
 export type WriteScene = (c: Cast) => Scene;
 type Image = Phaser.GameObjects.Image;
 /** Vẽ một lớp ở thời điểm f; `null` = giấu đi. */
 type Draw = (f: number | null, scene: Scene, shot: Shot) => void;
 
-/** Dựng một cảnh thành hình. Người ra đòn đứng bên phải thì cả cảnh lật ngược, riêng chữ thì không. */
-export function play(write: WriteScene): MakeCinematic {
+/**
+ * Dựng một cảnh thành hình. Người ra đòn đứng bên phải thì cả cảnh lật ngược, riêng chữ thì không.
+ * `formed`: phim của dạng biến hình, người ra đòn mặc bộ hình của dạng đó.
+ */
+export function play(write: WriteScene, formed = false): MakeCinematic {
   return (phaser, s, attacker, stage) => {
     const foe = attacker === 0 ? 1 : 0,
       still = calm(),
@@ -35,6 +41,12 @@ export function play(write: WriteScene): MakeCinematic {
       cast = { me: s.fighters[attacker].char, foe: s.fighters[foe].char, calm: still },
       scene = write(cast),
       keys = { me: lookOf(s, attacker), foe: lookOf(s, foe) };
+    /** bộ hình của một vai: ảnh, tên texture, tên từng tấm */
+    const wardrobe = (who: 'me' | 'foe'): { art: CharacterArt; key: string; names: readonly string[] } => {
+      const own = formed && who === 'me' ? skins[cast.me].form?.art : undefined,
+        names = own && FORM_PICTURES[cast.me];
+      return names ? { art: own, key: `${keys.me}-form`, names } : { art: skins[cast[who]].art, key: keys[who], names: PICTURES[cast[who]] };
+    };
     const root = phaser.add
       .container(side === 1 ? 0 : 640, 0)
       .setScale(side, 1)
@@ -54,15 +66,15 @@ export function play(write: WriteScene): MakeCinematic {
     const make = (l: Layer): Draw => {
       const at = (sc: Scene, shot: Shot, f: number) => compose(cameraOf(sc, shot, f, l.near ?? 1, still), spotOf(shot, l, f));
       if (l.kind === 'actor') {
-        const art: CharacterArt = skins[cast[l.who]].art,
+        const { art, key, names } = wardrobe(l.who),
           { cell, frames } = art,
           px = 1 / (art.scale ?? 2),
-          image = () => add(phaser.add.image(0, 0, keys[l.who]).setVisible(false));
+          image = () => add(phaser.add.image(0, 0, key).setVisible(false));
         const ghosts = (still ? [] : (l.trail ?? [])).map((back) => ({ back, img: image() })),
           old = image(),
           now = image();
         const show = (img: Image, name: string, p: Spot) => {
-          const i = PICTURES[cast[l.who]].indexOf(name),
+          const i = names.indexOf(name),
             [, , w, h, dx, dy] = frames[i]!;
           img.setFrame(i, false, false);
           if (l.pivot === 'feet') img.setOrigin(cell.x / cell.w, cell.y / cell.h);

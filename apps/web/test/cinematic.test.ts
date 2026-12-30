@@ -1,16 +1,17 @@
 import { describe, expect, test, vi } from 'vitest';
-import { characterIds, characters, findBehavior } from '@meme/sim';
+import { characterIds, characters, findBehavior, forms } from '@meme/sim';
 import type { CharacterId } from '@meme/sim';
 import { HITS, dogeScene } from '../src/render/cinematics/doge.ts';
 import { BEATS, SLASH, gigachadScene } from '../src/render/cinematics/gigachad.ts';
 import { HITS as CAT_HITS, oiiaScene } from '../src/render/cinematics/oiia.ts';
+import { SWOLE_HITS, swoleScene } from '../src/render/cinematics/swole.ts';
 import { HITS as LOCK_HITS, locksmithScene } from '../src/render/cinematics/locksmith.ts';
 import { skins } from '../src/characters/skins.ts';
 import { isOn, onScreen, pictureAt, read, spotOf } from '../src/render/cinematics/engine.ts';
 import type { Key, Pen, Scene, Spot } from '../src/render/cinematics/engine.ts';
 import { fxAt } from '../src/render/fxSheets.ts';
 import { FX_ART } from '../src/render/cinematics/fxArt.ts';
-import { PICTURES } from '../src/render/cinematics/player.ts';
+import { FORM_PICTURES, PICTURES } from '../src/render/cinematics/player.ts';
 vi.mock('phaser', () => ({ default: {} }));
 
 const scenes = { doge: dogeScene, gigachad: gigachadScene, locksmith: locksmithScene, oiia: oiiaScene };
@@ -46,9 +47,15 @@ test('ai có đại chiêu dạng cảnh phim thì có cảnh, ai không thì th
 /** Phim nào làm xong bản êm thì ghi tên vào đây. */
 const CALM_FILMS: readonly CharacterId[] = [
   'oiia',
+  'doge',
 ];
-test.each(CALM_FILMS)('phim của %s xem không chóng mặt: đoạn nào cũng đủ dài, máy quay lướt êm, nền là tranh vẽ', (me) => {
-  const { shots } = scenes[me]({ me, foe: 'doge', calm: false });
+/** Phim của dạng biến hình: ai có thì ghi ở đây, không có thì dạng đó dùng chung phim thường. */
+const formFilms = { doge: { write: swoleScene, beats: Object.values(SWOLE_HITS) } };
+test.each([
+  ...CALM_FILMS.map((me) => [me, me, scenes[me]] as const),
+  ...Object.entries(formFilms).map(([me, film]) => [`dạng biến hình của ${me}`, me as CharacterId, film.write] as const),
+])('phim của %s xem không chóng mặt: đoạn nào cũng đủ dài, máy quay lướt êm, nền là tranh vẽ', (_, me, write) => {
+  const { shots } = write({ me, foe: 'doge', calm: false });
   const pictures = new Set(shots.flatMap((s) => s.layers.flatMap((l) => (l.kind === 'plate' ? [l.image] : []))));
   expect([...pictures].filter((n) => n.startsWith('scene-')).length).toBeGreaterThanOrEqual(4);
   for (const { from, to, cam } of shots) {
@@ -60,9 +67,17 @@ test.each(CALM_FILMS)('phim của %s xem không chóng mặt: đoạn nào cũng
     }
   }
 });
-describe.each(stars.flatMap((me) => characterIds.map((foe) => [me, foe] as const)))('%s tung đại chiêu vào %s', (me, foe) => {
-  const scene: Scene = scenes[me]({ me, foe, calm: false }),
-    sim = findBehavior(characters[me].moves.super, 'cinematic')!;
+const films = [
+  ...stars.map((me) => ({ name: me as string, me, write: scenes[me], moves: characters[me].moves, beats: beats[me], names: PICTURES[me] })),
+  ...Object.entries(formFilms).map(([id, film]) => {
+    const me = id as keyof typeof formFilms;
+    return { name: `${me} biến hình`, me: me as CharacterId, write: film.write, moves: forms[me]!.moves, beats: film.beats, names: FORM_PICTURES[me]! };
+  }),
+];
+describe.each(films.flatMap((film) => characterIds.map((foe) => [film.name, foe, film] as const)))('%s tung đại chiêu vào %s', (_name, foe, film) => {
+  const { me } = film,
+    scene: Scene = film.write({ me, foe, calm: false }),
+    sim = findBehavior(film.moves.super, 'cinematic')!;
   /** mọi (cảnh nhỏ, lớp, khung) mà lớp đó đang hiện, cách nhau `step` khung */
   const walk = function* (step: number) {
     for (const shot of scene.shots)
@@ -70,9 +85,9 @@ describe.each(stars.flatMap((me) => characterIds.map((foe) => [me, foe] as const
   };
 
   test('cú nào mất máu thì đúng khung đó có va chạm trong cảnh; các đoạn nối kín nhau', () => {
-    expect(sim.hits.map((h) => h.at)).toEqual(beats[me]);
+    expect(sim.hits.map((h) => h.at)).toEqual(film.beats);
     expect(sim.duration).toBe(scene.length);
-    expect(scene.quakes.map(([at]) => at)).toEqual(expect.arrayContaining(beats[me]));
+    expect(scene.quakes.map(([at]) => at)).toEqual(expect.arrayContaining(film.beats));
     expect(scene.shots.map((s) => s.from)).toEqual([0, ...scene.shots.slice(0, -1).map((s) => s.to)]);
     expect(scene.shots.at(-1)!.to).toBe(scene.length);
   });
@@ -81,7 +96,7 @@ describe.each(stars.flatMap((me) => characterIds.map((foe) => [me, foe] as const
       expect(new Set(layers.map((l) => l.id)).size).toBe(layers.length); // `on` và trail tìm lớp theo tên
       for (const l of layers) {
         if (l.kind === 'actor')
-          for (const [, name] of l.pictures) expect(PICTURES[l.who === 'me' ? me : foe], l.id).toContain(name);
+          for (const [, name] of l.pictures) expect(l.who === 'me' ? film.names : PICTURES[foe], l.id).toContain(name);
         if (l.kind === 'fx') for (const name of FX_ART[l.art]) expect(fxAt(name).texture).toBe(fxAt(FX_ART[l.art][0]).texture);
         if (l.kind === 'plate' && !['stage', 'me', 'foe'].includes(l.image))
           expect(Object.keys(skins[me].scenery)).toContain(l.image);
@@ -140,7 +155,7 @@ describe.each(stars.flatMap((me) => characterIds.map((foe) => [me, foe] as const
         },
     });
     for (const calm of [false, true]) {
-      const s = scenes[me]({ me, foe, calm });
+      const s = film.write({ me, foe, calm });
       for (const shot of [...s.shots, { ...s.shots[0]!, from: 0, to: s.length, layers: s.over }])
         for (const l of shot.layers)
           if (l.kind === 'paint')

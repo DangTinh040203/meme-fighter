@@ -269,16 +269,16 @@ const superMove: MoveDef = {
   behaviors: [
     { type: 'commandGrab', range: 10000, lock: 0, recovery: 14, grabsHitstun: true },
     {
-      // cùng mốc thời gian với cảnh trong apps/web/src/render/cinematics/doge.ts
+      // cùng mốc thời gian với cảnh trong apps/web/src/render/cinematics/swole.ts
       type: 'cinematic',
-      duration: 480,
+      duration: 580,
       hits: [
-        { at: 84, damage: 50 },
-        { at: 208, damage: 25 },
-        { at: 266, damage: 25 },
-        { at: 318, damage: 60 },
-        { at: 342, damage: 40 },
-        { at: 422, damage: 170 },
+        { at: 60, damage: 40 },
+        { at: 108, damage: 45 },
+        { at: 168, damage: 35 },
+        { at: 300, damage: 70 },
+        { at: 392, damage: 150 },
+        { at: 498, damage: 30 },
       ],
     },
   ],

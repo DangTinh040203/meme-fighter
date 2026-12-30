@@ -13,7 +13,7 @@ const own = (m: MoveDef, change: Partial<MoveDef>, box?: HitWindow['box']): Move
 const beats = (n: number, from: number, every: number, live: number, box: HitWindow['box'], damage: number): HitWindow[] =>
   Array.from({ length: n }, (_, k) => ({ from: from + every * k, to: from + every * k + live - 1, box, damage }));
 // GỒNG: mười một cú đấm mỗi lúc một dày, lấy đà thật lâu, rồi một gậy
-const FIST = { x: 4, y: 0, w: 92, h: 108 };
+const FIST = { x: 4, y: 0, w: 104, h: 108 };
 // Bone Rain: sáu nhịp xương, cách nhau 8 khung, phủ từ chỗ đang bay xuống tận sàn; rồi khúc xương khổng lồ
 const RAIN = { x: -10, y: -220, w: 165, h: 280 };
 /** Zoomies: năm lượt chạy xuyên qua người, mỗi lượt 7 khung và một nhịp trúng */
@@ -360,11 +360,11 @@ export const doge: CharacterDef = {
       knockdown: false,
       launch: 980,
       bounce: 160, // người đang bay thì treo giữa loạt đấm
-      pullTo: 60,
+      pullTo: 76,
       hitboxes: [...beats(6, 16, 6, 3, FIST, 8), ...beats(5, 53, 6, 3, FIST, 8), { from: 104, to: 109, box: { x: 0, y: 0, w: 112, h: 120 }, damage: 92 }],
       behaviors: [
         { type: 'armor', from: 1, to: 20, hits: 2 },
-        { type: 'dash', from: 13, to: 26, dx: 6000, dy: 0, stopOnContact: false },
+        { type: 'dash', from: 13, to: 20, dx: 2400, dy: 0, stopOnContact: false },
       ],
     },
     airUlt: {
@@ -412,14 +412,14 @@ export const doge: CharacterDef = {
         {
           // các mốc này khớp với cảnh trong apps/web/src/render/cinematics/doge.ts
           type: 'cinematic',
-          duration: 480,
+          duration: 600,
           hits: [
-            { at: 84, damage: 40 },
-            { at: 208, damage: 25 },
-            { at: 266, damage: 25 },
-            { at: 318, damage: 50 },
-            { at: 342, damage: 40 },
-            { at: 422, damage: 160 },
+            { at: 62, damage: 30 },
+            { at: 122, damage: 40 },
+            { at: 246, damage: 30 },
+            { at: 374, damage: 20 },
+            { at: 398, damage: 180 },
+            { at: 520, damage: 40 },
           ],
         },
       ],
