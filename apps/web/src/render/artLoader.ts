@@ -45,7 +45,7 @@ export function morePages(set: string, mirror: boolean): string[] {
 }
 /** Mọi hình một trận cần, không trùng tên. */
 export function artFor(chars: readonly [CharacterId, CharacterId], stage: Stage): Art[] {
-  const all: Art[] = [{ key: `stage-${stage.id}`, url: stage.image }];
+  const all: Art[] = [{ key: `map-${stage.id}`, url: stage.image }];
   chars.forEach((char, i) => {
     const mirror = i === 1 && chars[0] === char,
       key = mirror ? `${char}-p2` : char,

@@ -117,6 +117,20 @@ describe.each([0, 1] as const)('Spin Cat đứng bên %i', (side) => {
     expect([...new Set(sides.slice(0, 3))].length).toBe(2);
     expect(['upS', 'extra', 'extra2'].map((m) => r.hits(list, m))).toEqual([3, 3, 3]);
   });
+  test('dạng vàng: giữ J ra đủ năm đòn, đòn hai đánh từ sau lưng, đòn năm hất đối thủ nảy khỏi sàn', () => {
+    const r = ring(side, 50, true);
+    const list: GameEvent[] = [];
+    let behind = false, high = 0;
+    for (let i = 0; i < 112; i++) {
+      const now = r.go(1, ATTACK);
+      list.push(...now);
+      if (now.some((e) => e.type === 'hit' && e.move === 'j2')) behind = r.ahead() < 0;
+      high = Math.max(high, r.foe.y);
+    }
+    expect(['j1', 'j2', 'j3', 'j4', 'j5'].map((m) => r.hits(list, m))).toEqual([1, 1, 2, 3, 1]);
+    expect(behind).toBe(true);
+    expect(high).toBeGreaterThan(3000);
+  });
   test('dạng vàng: con quay bay xa rồi khoan sáu nhịp; hai phân thân lao tới hai nhịp', () => {
     const a = ring(side, 260, true);
     expect(a.hits(a.go(90, SKILL), 'neutralS')).toBe(6);
@@ -128,7 +142,8 @@ test('dạng vàng chạy và lướt nhanh hơn hẳn, có chiêu khác dạng 
   const a = characters.oiia, b = forms.oiia!;
   expect([b.run > a.run * 1.3, b.dash > a.dash * 1.3]).toEqual([true, true]);
   const changed = (Object.keys(a.moves) as (keyof typeof a.moves)[]).filter((id) => a.moves[id].name !== b.moves[id].name);
-  expect(changed.length).toBeGreaterThanOrEqual(9);
+  // chỉ hai chiêu giống lúc thường: thoát thân (ai cũng vậy) và biến hình (đang biến hình thì không dùng được)
+  expect(Object.keys(a.moves).filter((id) => !(changed as string[]).includes(id)).sort()).toEqual(['burst', 'transform']);
 });
 test('mang đối thủ sát tường: W + U và I vẫn đủ nhịp, không ai ra khỏi sàn', () => {
   for (const [key, move, n] of [[UP | SKILL, 'upS', 4], [SUPER, 'ult', 7]] as const) {

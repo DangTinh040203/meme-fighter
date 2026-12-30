@@ -178,7 +178,7 @@ export const CHARS: Readonly<Record<CharacterId, CharParams>> = {
   locksmith: {
     near: 80,
     far: 180,
-    zeal: { easy: 84, normal: 46, hard: 40 },
+    zeal: { easy: 85, normal: 46, hard: 170 },
     openers: [
       ['neutralS', 100, 600, 8], // trúng là trói đứng và khoá U
       ['dash', 90, 300, 6],
@@ -208,7 +208,6 @@ export const CHARS: Readonly<Record<CharacterId, CharParams>> = {
     tricks: [
       TRANSFORM,
       ['support', 45, (v) => !v.stealth && v.bars >= 1 && !v.down && v.gap > 130],
-      ['upS', 10, (v) => !v.down && v.coming && v.gap < 90], // móc người đang lao tới
       ['downS', 30, (v) => !v.placed && (v.down ? v.gap < 220 : v.gap > 110 && v.gap < 340)],
     ],
     form: {

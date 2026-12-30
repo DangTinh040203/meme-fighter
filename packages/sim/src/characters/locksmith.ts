@@ -3,7 +3,7 @@ import { LAUNCH_LOW } from '../constants.ts';
 import { makeNormals } from './normals.ts';
 import { beats } from './oiia.ts';
 
-const base = makeNormals({ damagePct: 94, startupAdd: 1, reachPct: 95 });
+const base = makeNormals({ damagePct: 78, startupAdd: 1, reachPct: 95 });
 const own = (id: NormalId, name: string, box: HitWindow['box'], more: Partial<MoveDef> = {}): MoveDef => ({
   ...base[id],
   name,
@@ -47,8 +47,8 @@ const normals: Record<NormalId | 'extra2', MoveDef> = {
       launch: 650,
       launchVx: 190,
       hitboxes: [
-        { from: 11, to: 13, box: { x: 8, y: 20, w: 60, h: 44 }, damage: 24 },
-        { from: 19, to: 21, box: { x: 6, y: 12, w: 64, h: 52 }, damage: 40 },
+        { from: 11, to: 13, box: { x: 8, y: 20, w: 60, h: 44 }, damage: 21 },
+        { from: 19, to: 21, box: { x: 6, y: 12, w: 64, h: 52 }, damage: 35 },
       ],
       // giữ J thì giơ xà beng lên gồng, đầy thì đau hơn và hất cao hơn
       behaviors: [{ type: 'charge', at: 10, max: 24, pct: 170, fullLaunch: 900 }],
@@ -78,7 +78,7 @@ export const locksmith: CharacterDef = {
   id: 'locksmith',
   name: 'Safecracker',
   tagline: 'Cracks safes, jokes and ribs',
-  maxHp: 940,
+  maxHp: 1070,
   run: 380,
   dash: 680,
   jumpVy: 980,
@@ -97,7 +97,7 @@ export const locksmith: CharacterDef = {
       startup: 11,
       active: 1,
       recovery: 20,
-      damage: 36,
+      damage: 31,
       guard: 'mid',
       seal: 180,
       hitstun: 40,
@@ -119,7 +119,7 @@ export const locksmith: CharacterDef = {
       startup: 12,
       active: 3,
       recovery: 16,
-      damage: 34,
+      damage: 30,
       guard: 'mid',
       hitstun: 32,
       blockstun: 16,
@@ -143,7 +143,7 @@ export const locksmith: CharacterDef = {
       startup: 8,
       active: 17,
       recovery: 4,
-      damage: 30,
+      damage: 26,
       guard: 'mid',
       hitstun: 28,
       blockstun: 16,
@@ -156,8 +156,8 @@ export const locksmith: CharacterDef = {
       freeInAir: true,
       carries: { x: 34, y: 6 },
       hitboxes: [
-        { from: 9, to: 12, box: { x: 0, y: 8, w: 116, h: 100 }, damage: 16 },
-        { from: 21, to: 25, box: { x: -12, y: -30, w: 96, h: 130 }, damage: 30 },
+        { from: 9, to: 12, box: { x: 0, y: 8, w: 116, h: 100 }, damage: 14 },
+        { from: 21, to: 25, box: { x: -12, y: -30, w: 96, h: 130 }, damage: 26 },
       ],
       behaviors: [
         { type: 'invuln', from: 1, to: 6 },
@@ -171,7 +171,7 @@ export const locksmith: CharacterDef = {
       startup: 7,
       active: 1,
       recovery: 17,
-      damage: 34,
+      damage: 30,
       guard: 'unblockable',
       hitstun: 38,
       blockstun: 0,
@@ -203,7 +203,7 @@ export const locksmith: CharacterDef = {
       startup: 7,
       active: 3,
       recovery: 17,
-      damage: 48,
+      damage: 42,
       guard: 'mid',
       hitstun: 26,
       blockstun: 14,
@@ -261,7 +261,7 @@ export const locksmith: CharacterDef = {
       startup: 4,
       active: 2,
       recovery: 22,
-      damage: 60,
+      damage: 52,
       guard: 'unblockable',
       hitstun: 0,
       blockstun: 18,
@@ -298,7 +298,7 @@ export const locksmith: CharacterDef = {
       startup: 7,
       active: 9,
       recovery: 8,
-      damage: 16,
+      damage: 14,
       guard: 'mid',
       hitstun: 44,
       blockstun: 16,

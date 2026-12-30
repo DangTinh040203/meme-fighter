@@ -46,7 +46,7 @@ Cách bấm theo kiểu Bleach vs Naruto.
 | W + U | tên lửa, U nữa là Bad Landing: cắm đầu xuống, địch nảy sàn | chụp người đang bay, U nữa là hút bằng quai hàm | Grappling Key: móc trúng thì giật cả hai lên trời, nối J J U | Spin Up: xoay bay lên, U nữa là Big Spin |
 | S + U | thả Doge giả phát nổ, bấm nữa thì tự kích nổ | thế phản đòn | đặt két bẫy, ngậm họ rồi nhả lên; trên không: Key Drop đóng đinh xuống sàn | OIIA!: hét hai nhịp, U nữa là hét to hơn |
 | W + I | ăn vặt, hồi 150 máu | đau hơn 20%, hút máu 6 giây | tàng hình 4 giây | Moon Spin: hai con mèo ném cả mặt trăng xuống |
-| J + K | Swole Doge: to, chậm, rung sàn; sóng BONK, húc tàu hoả, đạp từ trên trời | không có | Day Job: kỹ sư đánh xa bằng thước gấp, thước dây kéo người lại, bản vẽ, con dấu khổng lồ, dàn giáo đội lên trời, quả tạ, máy bay giấy | OIIA Overdrive: mèo vàng, W + U chớp ra sau lưng ba lần |
+| J + K | Swole Doge: to, chậm, rung sàn; sóng BONK, húc tàu hoả, đạp từ trên trời | không có | Day Job: kỹ sư đánh xa bằng thước gấp, thước dây kéo người lại, bản vẽ, con dấu khổng lồ, dàn giáo đội lên trời, quả tạ, máy bay giấy | OIIA Overdrive: mèo vàng, bộ chiêu mới hẳn: vuốt vàng năm nhát, chớp ra sau lưng, sao chổi, Falling Sun, S + I là luồng nắng dài hết màn hình |
 
 ## Sân đấu
 
@@ -54,12 +54,12 @@ Cách bấm theo kiểu Bleach vs Naruto.
 
 | Sân | Luật |
 |---|---|
-| Iced Tea Alley | xe giao hàng chạy ngang, có báo trước: đỡ hoặc nhảy qua |
-| Okayest Gym | sàn là băng chuyền, chạy một lúc, nghỉ, rồi đổi chiều |
-| To The Moon | trọng lực thấp, nhảy bổng |
-| Brain Freeze Mart | sàn băng trơn, còn đà trượt |
-| Soggy Street | lội nước, chạy và lướt chậm |
-| Totally Fine | phòng cháy: máu rỉ dần (không xuống dưới 60), cột lửa phụt hai bên |
+| Honk Honk Alley | hẻm Sài Gòn xế chiều: ngỗng chở hàng chạy ngang, có báo trước: đỡ hoặc nhảy qua |
+| Sack Race Mill | nhà máy xay lúa miền Tây giữa trưa: sàn là băng chuyền, chạy một lúc, nghỉ, rồi đổi chiều |
+| Banyan Moon | cây đa chú Cuội trên cung trăng: trọng lực thấp, nhảy bổng |
+| Frozen Paddy | ruộng bậc thang Sa Pa sáng sương giá: sàn băng trơn, còn đà trượt |
+| Soggy Old Town | phố cổ Hội An đêm mùa nước lên: lội nước, chạy và lướt chậm |
+| Totally Fine Grill | quán bún chả Hà Nội quá lửa lúc chạng vạng: máu rỉ dần (không xuống dưới 60), cột lửa phụt hai bên |
 
 Gigachad là đô vật: không có đạn, chuỗi J chỉ ba nhát, S + J dậm sàn hai bên, I đi bộ tới tát (đòn đánh không cản được). Mỗi lần vật trúng đau thêm 5%, tối đa 5 lần.
 

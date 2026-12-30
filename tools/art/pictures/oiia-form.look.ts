@@ -1,5 +1,6 @@
 import type { Look } from './look.ts';
-import { poses } from './oiia.look.ts';
+import { cut, poses } from './oiia.look.ts';
+const ALL = [0, 1, 2, 3, 4, 5, 6, 7];
 /** Mèo vàng: vẫn các dáng của mèo thường, phủ một lớp vàng óng; chỗ đỏ thành cam cháy. */
 export const look: Look = {
   edge: 'plain',
@@ -14,5 +15,9 @@ export const look: Look = {
     const k = Math.min(1, 0.33 + l * 1.1); return [Math.min(255, 120 + 180 * k), Math.min(255, 30 + 180 * k), Math.min(255, 50 + 170 * k)];
   },
   portrait: { sheet: 'real/cat-power', piece: 7, size: 0.44, x: 0.62, y: 0 },
-  poses,
+  poses: {
+    ...poses,
+    // chỉ mèo vàng mới có: cào, lao như sao băng, bắn luồng nắng
+    ...cut('gclaw', ALL, { 0: 0.5, 1: 0.35, 2: 0.5, 3: 0.6, 4: 0.42, 5: 0.53, 6: 0.4, 7: 0.6 }), ...cut('gcomet', ALL, { 3: 0.55, 4: 0.4, 5: 0.6, 7: 0.6 }), ...cut('gbeam', ALL, 0.5),
+  },
 };

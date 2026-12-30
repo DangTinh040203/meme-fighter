@@ -1,8 +1,8 @@
 import type { Look, Row, Take } from './look.ts';
 /** Tấm gốc rộng 2752 px; các tấm còn lại 1376 px. */
-const WIDE = ['dash', 'jump', 'slide', 'upper', 'dive', 'rush', 'moon', 'power'];
+const WIDE = ['dash', 'jump', 'slide', 'upper', 'dive', 'rush', 'moon', 'power', 'gbeam'];
 /** Các khung cắt từ một tấm: tên_số mảnh. Đuôi mèo cũng chạm sàn nên chỗ hai chân phải ghi tay: một số cho cả tấm, hoặc từng mảnh. */
-const cut = (sheet: string, pieces: readonly number[], x: number | Readonly<Record<number, number>>, take: Take = {}): Record<string, Row> =>
+export const cut = (sheet: string, pieces: readonly number[], x: number | Readonly<Record<number, number>>, take: Take = {}): Record<string, Row> =>
   Object.fromEntries(pieces.map((i) => [`${sheet}_${i}`, one(sheet, i, typeof x === 'number' ? x : (x[i] ?? 0.5), take)]));
 const one = (sheet: string, piece: number, x: number, take: Take = {}): Row => [`real/cat-${sheet}`, piece, WIDE.includes(sheet) ? 8.2 : 4.1, { ...take, x }];
 const ALL = [0, 1, 2, 3, 4, 5, 6, 7];

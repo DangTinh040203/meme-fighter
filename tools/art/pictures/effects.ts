@@ -27,9 +27,18 @@ export const swirls: readonly Sheet[] = [
   ['gather', 'fx-gather', 150, 'center', { round: true }], ['goldGather', 'fx-gather', 150, 'center', { round: true, gold: true }],
   ['windHit', 'fx-rasenhit', 130, 'center', { round: true }], ['goldWindHit', 'fx-rasenhit', 130, 'center', { round: true, gold: true }],
 ];
-/** Đồ của riêng các sân, nằm ở ảnh `arena`: cột lửa của căn phòng cháy, xe giao hàng chạy ngang hẻm. */
-export const arenaFx: readonly Sheet[] = [['pillar', 'fx-geyser', 165, 'bottom', { clean: true }]];
-export const arenaProps: readonly Prop[] = [{ sheet: 'obj-bike', px: 4, take: [['bike1', 0], ['bike2', 4]] }];
+/** Đồ của riêng các sân, nằm ở ảnh `arena`: cột lửa than của quán nướng, dải sương mỏng, ngỗng chở hàng chạy ngang hẻm, đèn lồng, mặt băng chuyền. */
+export const arenaFx: readonly Sheet[] = [
+  ['pillar', 'vn-fire', 165, 'bottom', { clean: true }],
+  ['mist', 'vn-mist', 100, 'center', { round: true }],
+];
+export const arenaProps: readonly Prop[] = [
+  { sheet: 'vn-bike', px: 5.5, take: [['bike1', 0], ['bike2', 4]] },
+  { sheet: 'vn-lanterns', px: 7, take: [['lantern1', 0], ['lantern2', 1], ['lantern3', 2], ['lantern4', 3], ['lantern5', 4], ['lantern6', 5], ['lantern7', 6], ['lantern8', 7]] },
+];
+/** Dải nối liền hai đầu để cuộn mãi được: cắt ô `cut` (tỉ lệ trái, trên, phải, dưới) của tấm, `blend` là bề ngang chỗ hoà hai đầu, cũng tính theo tỉ lệ. */
+export interface Strip { name: string; sheet: string; cut: readonly [number, number, number, number]; blend: number; wide: number; high: number }
+export const arenaStrips: readonly Strip[] = [{ name: 'belt', sheet: 'vn-belt', cut: [0.012, 0.27, 0.8765, 0.728], blend: 0.1, wide: 320, high: 44 }];
 /** Xanh lơ thành vàng kim: giữ độ sáng, chỗ sáng nhất vẫn gần trắng. */
 export const gild = (r: number, g: number, b: number): readonly [number, number, number] => { const l = Math.min(1, (0.45 * r + 0.4 * g + 0.15 * b) / 235); return [255, Math.round(118 + 134 * l), Math.round(10 + 205 * l ** 2.4)]; };
 /** Hình phẳng vẫn vẽ bằng fx.ts: chữ và đồ vật nhỏ. */

@@ -1,6 +1,6 @@
 // node tools/art/pictures/importFx.ts: art-input/fx-*.png + hình phẳng của fx.ts -> apps/web/src/art/fx/{sprites.webp,sheet.json}.
 // node tools/art/pictures/importFx.ts more: hiệu ứng của mèo xoay và của các sân -> more.webp, more.json.
-// node tools/art/pictures/importFx.ts arena: cột lửa và xe của các sân -> arena.webp, arena.json.
+// node tools/art/pictures/importFx.ts arena: cột lửa, sương, xe, đèn lồng, băng chuyền của các sân -> arena.webp, arena.json.
 // node tools/art/pictures/importFx.ts doge|gigachad|locksmith|oiia: hiệu ứng riêng của một người, khai trong fx/<tên>.ts -> <tên>.webp, <tên>.json.
 // node tools/art/pictures/importFx.ts super: hiệu ứng khổng lồ -> super.webp, super.json, và art-input/sc-*.png -> apps/web/src/art/scenes/*.webp. Chạy tay, cần Chrome.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -10,7 +10,7 @@ import { poses, rig } from '../fx.ts';
 import { drawPose } from '../rig.ts';
 import { grid, keyGreen, lift } from '../cutout.ts';
 import { decode, measure, render } from '../sheet.ts';
-import { FRAMES, arenaFx, arenaProps, drawn, gild, huge, painted, props, swirls } from './effects.ts';
+import { FRAMES, arenaFx, arenaProps, arenaStrips, drawn, gild, huge, painted, props, swirls } from './effects.ts';
 import type { Sheet } from './effects.ts';
 
 const big = process.argv[2] === 'super', more = process.argv[2] === 'more', arena = process.argv[2] === 'arena', hero = ['doge', 'gigachad', 'locksmith', 'oiia'].find((id) => id === process.argv[2]), PX = big ? 2 : 3, root = fileURLToPath(new URL('../../../', import.meta.url)), from = process.env.ART_INPUT ?? `${root}art-input`, b64 = (p: Uint8Array) => Buffer.from(p.buffer, p.byteOffset, p.byteLength).toString('base64');
@@ -48,6 +48,12 @@ for (const { sheet, px, take } of big || more || hero ? [] : arena ? arenaProps 
     const q = list[cell]!, p = lift(img, label, q), w = Math.ceil(p.width * k), h = Math.ceil(p.height * k);
     items.push({ name, data: b64(p.pixels), W: p.width, H: p.height, w, h, l: -Math.round(w / 2), t: Math.round((q.t - ground[Math.trunc(cell / 4)]!) * k) });
   }
+}
+// dải cuộn: phần thừa bên phải hoà dần vào đầu trái nên hai đầu khớp nhau; thêm 1 px logic lặp lại đầu trái để hai đoạn kê nhau không hở
+for (const { name, sheet, cut, blend, wide, high } of arena ? arenaStrips : []) {
+  const { width, height, pixels } = decode(readFileSync(`${from}/${sheet}.png`)), [l, t, r, b] = cut.map((v, i) => Math.round(v * (i % 2 ? height : width))) as [number, number, number, number], S = r - l, over = Math.round(S / wide), W = S + over, H = b - t, far = Math.min(Math.round(blend * width), width - r), data = new Uint8Array(W * H * 4);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const u = x % S, a = ((t + y) * width + l + u) * 4, mix = u < far ? 1 - u / far : 0, o = (y * W + x) * 4; for (const c of [0, 1, 2]) data[o + c] = Math.round(pixels[a + c]! * (1 - mix) + pixels[a + c + (mix ? S * 4 : 0)]! * mix); data[o + 3] = 255; }
+  items.push({ name, data: b64(data), W, H, w: (wide + 1) * PX, h: high * PX, l: 0, t: 0 });
 }
 const side = big || more || hero ? 4096 : 2048, spot = new Map<string, readonly [number, number]>(); let x = 0, y = 0, row = 0;
 for (const i of [...items].sort((a, b) => b.h - a.h)) { if (x + i.w + 2 > side) { x = 0; y += row; row = 0; } spot.set(i.name, [x + 1, y + 1]); x += i.w + 2; row = Math.max(row, i.h + 2); }
