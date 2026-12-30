@@ -71,7 +71,7 @@ describe('tuyệt chiêu', () => {
     run(none, 1, SUPER);
     expect(none.fighters[0].move).toBeNull();
   });
-  test.each(['doge', 'locksmith', 'oiia'] as const)('%s đang biến hình: S + I chỉ tốn một vạch, đánh xong thì hết biến hình', (who) => {
+  test.each(['doge', 'locksmith', 'oiia', 'cocky'] as const)('%s đang biến hình: S + I chỉ tốn một vạch, đánh xong thì hết biến hình', (who) => {
     const s = fight(who, 'gigachad', { gap: 60, meter: [METER_BAR, 0] }),
       f = s.fighters[0];
     Object.assign(f, { form: 1, formLeft: 600 });

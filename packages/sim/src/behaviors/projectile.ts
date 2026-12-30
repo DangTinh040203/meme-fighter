@@ -21,6 +21,7 @@ function fly(s: GameState, p: Projectile): void {
   p.age++;
   if (p.wait > 0) {
     p.wait--; // đang khoan vào người: đứng yên tới nhịp sau, nhịp sau hụt thì bay tiếp
+    if (b.drops && b.vy) p.y = Math.max(0, p.y + b.vy);
     return;
   }
   if (landed(b, p)) return;

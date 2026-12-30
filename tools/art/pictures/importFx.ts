@@ -1,7 +1,7 @@
 // node tools/art/pictures/importFx.ts: art-input/fx-*.png + hình phẳng của fx.ts -> apps/web/src/art/fx/{sprites.webp,sheet.json}.
 // node tools/art/pictures/importFx.ts more: hiệu ứng của mèo xoay và của các sân -> more.webp, more.json.
 // node tools/art/pictures/importFx.ts arena: cột lửa, sương, xe, đèn lồng, băng chuyền của các sân -> arena.webp, arena.json.
-// node tools/art/pictures/importFx.ts doge|gigachad|locksmith|oiia: hiệu ứng riêng của một người, khai trong fx/<tên>.ts -> <tên>.webp, <tên>.json.
+// node tools/art/pictures/importFx.ts doge|gigachad|locksmith|oiia|cocky: hiệu ứng riêng của một người, khai trong fx/<tên>.ts -> <tên>.webp, <tên>.json.
 // node tools/art/pictures/importFx.ts super: hiệu ứng khổng lồ -> super.webp, super.json, và art-input/sc-*.png -> apps/web/src/art/scenes/*.webp. Chạy tay, cần Chrome.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -13,7 +13,7 @@ import { decode, measure, render } from '../sheet.ts';
 import { FRAMES, arenaFx, arenaProps, arenaStrips, drawn, gild, huge, painted, props, swirls } from './effects.ts';
 import type { Sheet } from './effects.ts';
 
-const big = process.argv[2] === 'super', more = process.argv[2] === 'more', arena = process.argv[2] === 'arena', hero = ['doge', 'gigachad', 'locksmith', 'oiia'].find((id) => id === process.argv[2]), PX = big ? 2 : 3, root = fileURLToPath(new URL('../../../', import.meta.url)), from = process.env.ART_INPUT ?? `${root}art-input`, b64 = (p: Uint8Array) => Buffer.from(p.buffer, p.byteOffset, p.byteLength).toString('base64');
+const big = process.argv[2] === 'super', more = process.argv[2] === 'more', arena = process.argv[2] === 'arena', hero = ['doge', 'gigachad', 'locksmith', 'oiia', 'cocky'].find((id) => id === process.argv[2]), PX = big ? 2 : 3, root = fileURLToPath(new URL('../../../', import.meta.url)), from = process.env.ART_INPUT ?? `${root}art-input`, b64 = (p: Uint8Array) => Buffer.from(p.buffer, p.byteOffset, p.byteLength).toString('base64');
 /** l, t: mép trái, mép trên so với gốc toạ độ, px ảnh */
 interface Item { name: string; data: string; W: number; H: number; w: number; h: number; l: number; t: number }
 /** Vạch sàn mà máy vẽ kẻ suốt bề ngang tấm ảnh: hàng đầu tiên sáng ở cả chín phần mười bề ngang, tính trong hàng ô bắt đầu từ `top`. Không có thì trả cả chiều cao ô. */

@@ -156,7 +156,7 @@ export const oldMaster: CharacterDef = {
       behaviors: [
         { type: 'armor', from: 1, to: 13, hits: 2 },
         { type: 'hover', from: 1, to: 24, minY: 8000 },
-        { type: 'projectile', frame: 14, box: { x: -66, y: -4, w: 132, h: 150 }, speed: 200, range: null, x: 74, y: 170, vy: -1500, hits: 5, interval: 8, life: 74 },
+        { type: 'projectile', frame: 14, box: { x: -66, y: -4, w: 132, h: 150 }, speed: 200, range: null, x: 74, y: 170, vy: -1500, hits: 5, interval: 8, life: 74, drops: true },
         { type: 'landing', frame: 34 },
       ],
     }),

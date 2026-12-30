@@ -5,10 +5,10 @@ import type { Tally } from './arenaPlay.ts';
 
 /**
  * Tỉ lệ thắng của từng nhân vật trên sân so với sân phẳng, máy Khó đấu nhau, cùng hạt giống.
- * Thường chạy 12 hạt giống cho nhanh (sai số chừng ±8). Sân nào lệch gần mức 20 thì chạy nhiều hơn để khỏi đỏ vì may rủi:
+ * Thường chạy 9 hạt giống cho nhanh: năm người thì mỗi người 72 trận, sai số chừng ±8. Sân nào lệch gần mức 20 thì chạy nhiều hơn để khỏi đỏ vì may rủi:
  * mặt trăng lệch tới 14 điểm khi đo với 30 hạt giống.
  */
-export function arenaBalance(arenas: readonly ArenaId[], seeds = 12): void {
+export function arenaBalance(arenas: readonly ArenaId[], seeds = 9): void {
   let plain: Tally | undefined;
   test.each(arenas)('%s: tỉ lệ thắng không lệch nhiều so với sân phẳng', { timeout: 180_000 }, (arena) => {
     plain ??= tally(null, 'hard', seeds);

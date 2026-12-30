@@ -38,7 +38,7 @@ export type BuffId = 'haste' | 'power' | 'stealth';
 export type ObjectKind = 'decoy' | 'trap';
 export type Behavior =
   /** `shots` viên, cách nhau `every` khung; bỏ trống = một viên */
-  | { type: 'projectile'; frame: number; box: Box; speed: number; range: number | null; shots?: number; every?: number; x?: number; y?: number; vy?: number; life?: number; hits?: number; interval?: number; returns?: boolean; blocksSkill?: boolean; /** trúng đủ nhịp rồi vẫn đứng lại tới hết `life`, không đánh ai nữa: phân thân */ lingers?: boolean }
+  | { type: 'projectile'; frame: number; box: Box; speed: number; range: number | null; shots?: number; every?: number; x?: number; y?: number; vy?: number; life?: number; hits?: number; interval?: number; returns?: boolean; blocksSkill?: boolean; /** trúng đủ nhịp rồi vẫn đứng lại tới hết `life`, không đánh ai nữa: phân thân */ lingers?: boolean; /** chạm người rồi vẫn rơi tiếp tới sàn, không khựng lại giữa trời */ drops?: boolean }
   /** tác dụng kéo dài `duration` khung sau khi động tác tới khung `frame` */
   | { type: 'buff'; frame: number; buff: BuffId; duration: number }
   /** hồi dần `total` máu; bị đánh giữa chừng thì mất phần còn lại */

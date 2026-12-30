@@ -100,17 +100,17 @@ export class FighterView {
         .setAngle(v.angle + (p.angle + warp.lean) * v.flip);
     const white = v.flash || armored < ARMOR_FLASH;
     place(this.#img, d, 1, w.dx + trapped(s, this.#i), 0, w)
-      .setAlpha(visibility(f))
+      .setAlpha(at.hidden ? 0 : visibility(f))
       .setTintMode(white || gone ? Phaser.TintModes.FILL : Phaser.TintModes.MULTIPLY)
       .setTint(white ? 0xffffff : gone ? 0xd8d0ff : heat(s, f, still))
       .setDepth(f.action === 'move' ? 11 : 10);
-    const ring = halos(s, f, mine.aura, still);
+    const ring = at.hidden ? [] : halos(s, f, mine.aura, still);
     this.#halos.forEach((img, k) => {
       const h = ring[k];
       img.setVisible(!!h);
       if (h) place(img, d, h.scale, w.dx, -(h.scale - 1) * 16 * mine.scale, w).setAlpha(h.alpha * visibility(f)).setTint(h.color);
     });
-    const fire = flameAt(s, f, mine.aura, still);
+    const fire = at.hidden ? null : flameAt(s, f, mine.aura, still);
     this.#flame.setVisible(!!fire);
     if (fire)
       this.#flame
@@ -135,7 +135,7 @@ export class FighterView {
     this.#shadow
       .setPosition(v.x, VIEW.floorY)
       .setScale(Math.max(0.4, 1 - v.y / 200) * w.sx * mine.scale, 1)
-      .setAlpha(gone ? 0 : 1)
+      .setAlpha(gone || at.hidden ? 0 : 1)
       .setDepth(5);
   }
 }

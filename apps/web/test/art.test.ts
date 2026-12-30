@@ -11,6 +11,7 @@ const arts = {
   gigachad: skins.gigachad.art,
   locksmith: skins.locksmith.art,
   oiia: skins.oiia.art,
+  cocky: skins.cocky.art,
 };
 /** Bấm loạn 9.000 khung, chỉ hỏi hình mỗi `every` khung. */
 function play(a: CharacterId, b: CharacterId, every: number): Map<number, [SpriteState, SpriteState]> {
@@ -43,6 +44,8 @@ test.each([
   ['locksmith', 'doge'],
   ['oiia', 'oiia'],
   ['oiia', 'gigachad'],
+  ['cocky', 'cocky'],
+  ['cocky', 'locksmith'],
 ] as const)('%s gặp %s: khung nào cũng có ô ảnh, không phụ thuộc các khung đã vẽ trước', (a, b) => {
   const all = play(a, b, 1),
     ok = (v: SpriteState, who: CharacterId) =>

@@ -37,9 +37,19 @@ export const VOICES = [
   'moonspin',
   'overdrive',
   'sunrise',
+  'cocky',
+  'onetogo',
+  'drumstick',
+  'wakeup',
+  'doodle',
+  'grandpa',
+  'justone',
+  'baglunch',
+  'fishing',
+  'icedtea',
 ] as const;
 export type Voice = (typeof VOICES)[number];
-export const TRACKS = ['menu', 'alley', 'gym', 'launchpad', 'moon', 'mode', 'heist', 'spin'] as const;
+export const TRACKS = ['menu', 'alley', 'gym', 'launchpad', 'moon', 'mode', 'heist', 'spin', 'rooster', 'river'] as const;
 export type Track = (typeof TRACKS)[number];
 export interface Cue {
   sfx: Sfx;
@@ -82,7 +92,22 @@ export const SHOUT: Record<CharacterId, Record<Shouted, Voice> & { track: Track 
     transform: 'overdrive',
     track: 'spin',
   },
+  cocky: {
+    ult: 'onetogo',
+    airUlt: 'drumstick',
+    super: 'wakeup',
+    support: 'doodle',
+    transform: 'grandpa',
+    track: 'rooster',
+  },
 };
+/** Dạng biến hình có chiêu khác hẳn thì cũng hô câu khác. */
+const FORM_SHOUT: Partial<Record<CharacterId, Partial<Record<Shouted, Voice>>>> = {
+  oiia: { ult: 'sunrise' }, // Golden Hour chứ không còn là Double Spin Rush
+  cocky: { ult: 'justone', airUlt: 'baglunch', super: 'fishing', support: 'icedtea' },
+};
+/** Nhạc riêng suốt lúc biến hình. */
+const FORM_TRACK: Partial<Record<CharacterId, Track>> = { oiia: 'spin', cocky: 'river' };
 const shouted = (move: GameEvent['move']): move is Shouted =>
   move === 'ult' || move === 'airUlt' || move === 'super' || move === 'support' || move === 'transform';
 /** hồi máu chạy từng khung, mỗi chừng này khung mới kêu một lần */
@@ -154,9 +179,7 @@ export function cuesFor(e: GameEvent, strength: 1 | 2 | 3, arena: ArenaId | null
   }
 }
 export function shoutFor(e: GameEvent, char: CharacterId, form: 0 | 1 = 0): Voice | null {
-  // mèo vàng: chiêu I là Golden Hour chứ không còn là Double Spin Rush
-  if (e.type === 'superFreeze' && char === 'oiia' && form === 1 && e.move === 'ult') return 'sunrise';
-  if (e.type === 'superFreeze' && shouted(e.move)) return SHOUT[char][e.move];
+  if (e.type === 'superFreeze' && shouted(e.move)) return (form ? FORM_SHOUT[char]?.[e.move] : undefined) ?? SHOUT[char][e.move];
   // Head Bonk, và sóng đất BONK của Swole Doge
   return e.type === 'hit' && char === 'doge' && (e.move === 'airS' || (form === 1 && (e.move === 'downS' || e.move === 'neutralS' || e.move === 'extra'))) ? 'bonk' : null;
 }
@@ -180,8 +203,12 @@ export function linesFor(s: Readonly<GameState>): readonly Voice[] {
   return (w === 0 || w === 1) && !s.fighters[w].hurt ? ['perfect'] : [];
 }
 export function trackFor(s: Readonly<GameState>, stage: Track): Track {
-  if (s.cinematic) return SHOUT[s.fighters[s.cinematic.attacker].char].track;
-  return s.phase === 'fight' && s.fighters.some((f) => f.char === 'oiia' && f.form) ? SHOUT.oiia.track : stage; // mèo vàng không có cảnh riêng nên có nhạc riêng
+  if (s.cinematic) {
+    const f = s.fighters[s.cinematic.attacker];
+    return (f.form ? FORM_TRACK[f.char] : undefined) ?? SHOUT[f.char].track;
+  }
+  const formed = s.phase === 'fight' ? s.fighters.find((f) => f.form && FORM_TRACK[f.char]) : undefined;
+  return (formed && FORM_TRACK[formed.char]) ?? stage;
 }
 /** 0..1 cho mỗi loa; thanh trượt bình phương để tai nghe thấy đều tay */
 export const levels = (v: { volume: { master: number; music: number; sfx: number }; muted: boolean }) => {

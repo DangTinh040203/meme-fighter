@@ -9,6 +9,8 @@ import chadFxSheet from '../art/fx/gigachad.json' with { type: 'json' };
 import chadFx from '../art/fx/gigachad.webp';
 import lockFxSheet from '../art/fx/locksmith.json' with { type: 'json' };
 import lockFx from '../art/fx/locksmith.webp';
+import cockyFxSheet from '../art/fx/cocky.json' with { type: 'json' };
+import cockyFx from '../art/fx/cocky.webp';
 import catFxSheet from '../art/fx/oiia.json' with { type: 'json' };
 import catFx from '../art/fx/oiia.webp';
 import fxSheet from '../art/fx/sheet.json' with { type: 'json' };
@@ -25,6 +27,7 @@ const ownFx: Record<CharacterId, { url: string; sheet: SheetInfo }> = {
   gigachad: { url: chadFx, sheet: chadFxSheet },
   locksmith: { url: lockFx, sheet: lockFxSheet },
   oiia: { url: catFx, sheet: catFxSheet },
+  cocky: { url: cockyFx, sheet: cockyFxSheet },
 };
 interface Art {
   key: string;

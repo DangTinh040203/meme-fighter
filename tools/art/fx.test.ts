@@ -17,13 +17,13 @@ test('vòng sáng quanh khúc xương của doge to bằng hitbox', () => {
 });
 test('ảnh hiệu ứng đã commit đủ mọi hình, nằm gọn trong 4096 px, không quá nặng', () => {
   expect(sheet.poses).toEqual([...painted.flatMap(([name]) => frames(name)), ...flat]); 
-  const more = JSON.parse(readFileSync(new URL('more.json', dir), 'utf8')) as typeof sheet, own = ['doge', 'gigachad', 'locksmith', 'oiia'].flatMap((id) => (JSON.parse(readFileSync(new URL(`${id}.json`, dir), 'utf8')) as typeof sheet).poses); expect([...sheet.poses, ...more.poses, ...own]).toEqual(expect.arrayContaining(Object.values(SPRITES).flat()));
+  const more = JSON.parse(readFileSync(new URL('more.json', dir), 'utf8')) as typeof sheet, own = ['doge', 'gigachad', 'locksmith', 'oiia', 'cocky'].flatMap((id) => (JSON.parse(readFileSync(new URL(`${id}.json`, dir), 'utf8')) as typeof sheet).poses); expect([...sheet.poses, ...more.poses, ...own]).toEqual(expect.arrayContaining(Object.values(SPRITES).flat()));
   expect(more.poses).toEqual(swirls.flatMap(([name]) => frames(name))); expect(readFileSync(new URL('more.webp', dir)).length).toBeLessThan(3_500_000);
   for (const [x, y, w, h] of more.frames) expect(Math.max(x! + w!, y! + h!)).toBeLessThanOrEqual(4096);
   for (const [x, y, w, h] of sheet.frames) expect(Math.max(x! + w!, y! + h!)).toBeLessThanOrEqual(4096);
   expect(readFileSync(new URL('sprites.webp', dir)).length).toBeLessThan(2_500_000);
 });
-test.each(['doge', 'gigachad', 'locksmith', 'oiia'])('hiệu ứng riêng của %s: khớp bảng khai, không quá 4096 px, không quá 3,5 MB', async (id) => {
+test.each(['doge', 'gigachad', 'locksmith', 'oiia', 'cocky'])('hiệu ứng riêng của %s: khớp bảng khai, không quá 4096 px, không quá 3,5 MB', async (id) => {
   const { sheets } = (await import(`./pictures/fx/${id}.ts`)) as { sheets: readonly Sheet[] }, own = JSON.parse(readFileSync(new URL(`${id}.json`, dir), 'utf8')) as typeof sheet;
   expect(own.poses).toEqual(sheets.flatMap(([name, , , , fix]) => frames(name).slice(0, fix?.take))); expect(readFileSync(new URL(`${id}.webp`, dir)).length).toBeLessThan(3_500_000);
   for (const [x, y, w, h] of own.frames) expect(Math.max(x! + w!, y! + h!)).toBeLessThanOrEqual(4096);

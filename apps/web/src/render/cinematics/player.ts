@@ -8,6 +8,8 @@ import dogeCuts from '../../../../../tools/art/pictures/doge.cuts.json' with { t
 import dogeFormCuts from '../../../../../tools/art/pictures/doge-form.cuts.json' with { type: 'json' };
 import chadCuts from '../../../../../tools/art/pictures/gigachad.cuts.json' with { type: 'json' };
 import lockCuts from '../../../../../tools/art/pictures/locksmith.cuts.json' with { type: 'json' };
+import cockyCuts from '../../../../../tools/art/pictures/cocky.cuts.json' with { type: 'json' };
+import cockyFormCuts from '../../../../../tools/art/pictures/cocky-form.cuts.json' with { type: 'json' };
 import catCuts from '../../../../../tools/art/pictures/oiia.cuts.json' with { type: 'json' };
 import { cameraOf, compose, frameAt, isOn, pictureAt, shotAt, spotOf } from './engine.ts';
 import type { Cast, Layer, Scene, Shot, Spot } from './engine.ts';
@@ -21,9 +23,10 @@ export const PICTURES: Readonly<Record<CharacterId, readonly string[]>> = {
   gigachad: Object.keys(chadCuts),
   locksmith: Object.keys(lockCuts),
   oiia: Object.keys(catCuts),
+  cocky: Object.keys(cockyCuts),
 };
 /** Tên các tấm ảnh của dạng biến hình, cho phim riêng của dạng đó. */
-export const FORM_PICTURES: Partial<Readonly<Record<CharacterId, readonly string[]>>> = { doge: Object.keys(dogeFormCuts) };
+export const FORM_PICTURES: Partial<Readonly<Record<CharacterId, readonly string[]>>> = { doge: Object.keys(dogeFormCuts), cocky: Object.keys(cockyFormCuts) };
 export type WriteScene = (c: Cast) => Scene;
 type Image = Phaser.GameObjects.Image;
 /** Vẽ một lớp ở thời điểm f; `null` = giấu đi. */

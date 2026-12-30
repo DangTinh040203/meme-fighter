@@ -136,6 +136,7 @@ export function shotLook(s: Readonly<GameState>, p: Readonly<GameState['projecti
     if (p.move === 'neutralS') return { sprite: 'goldSpinner1', y: 40, scale: 0.8, angle: spin };
     return { sprite: 'spinner1', y: y + 12, scale: 0.62, angle: spin };
   }
+  if (s.fighters[p.owner].char === 'cocky') return cockyShot(p, y);
   if (s.fighters[p.owner].char === 'doge' && p.move !== 'ult') {
     // Swole: sóng lửa bò sát sàn, dâng dần, đợt thứ hai to hơn. Doge thường: khúc xương xoay tít trong vệt sáng
     if (p.form) return { ...still, sprite: `d3wave${Math.min(4, 1 + Math.trunc(p.age / 5))}`, y: -4, scale: p.move === 'extra' ? 1.5 : 1.05 };
@@ -149,6 +150,26 @@ export function shotLook(s: Readonly<GameState>, p: Readonly<GameState['projecti
     return p.move === 'airS' ? { ...still, sprite, scale: 1.1 } : { ...still, sprite, scale: 0.8, y: y + 40 + ((p.id % 3) - 1) * 12 };
   }
   return p.move === 'ult' ? { sprite, y: -30, scale: 1.8, angle: 0 } : { ...still, sprite }; // đạn tuyệt chiêu to gấp 1,8
+}
+/** Cocky ném túi, đẻ trứng; lão gà ném nón, thả gà con, úp cái túi khổng lồ. */
+function cockyShot(p: Readonly<GameState['projectiles'][number]>, y: number): ShotLook {
+  const still = { y, scale: 1, angle: 0 },
+    loop = (name: string, each: number, n = 6): string => `${name}${1 + (Math.trunc(p.age / each) % n)}`,
+    /** số khung từ lúc chạm sàn: rơi xong thì đứng yên nên `traveled` không tăng nữa */
+    down = (speed: number): number => p.age - p.traveled / speed;
+  if (p.move === 'airS') {
+    if (p.y > 0) return { ...still, sprite: 'ckEgg1', y: y + 14, scale: 0.62, angle: p.age * 9 };
+    const t = down(180);
+    return t < 4 ? { ...still, sprite: 'ckEgg2', y: 16, scale: 0.7 } : { ...still, sprite: `ckEgg${Math.min(6, 3 + Math.trunc((t - 4) / 7))}`, y: 26, scale: 0.95 };
+  }
+  if (p.move === 'airUlt') {
+    if (p.y > 0) return { ...still, sprite: 'cfGiant1' };
+    const t = down(200); // rơi phịch một cái, rồi phồng bên này, phồng bên kia
+    return { ...still, sprite: t < 6 ? 'cfGiant2' : `cfGiant${3 + (Math.trunc((t - 6) / 4) % 4)}`, y: 0 };
+  }
+  if (p.move === 'downS') return { ...still, sprite: loop('cfChick', 3), y: 0 };
+  if (p.form) return { ...still, sprite: loop('cfHat', 2, 3), y: y + 42 };
+  return { ...still, sprite: loop('ckBag', 4, 3), y: y + 52 };
 }
 /** Hình của viên đạn: theo người bắn và dạng của họ lúc bắn. */
 export function shotSprites(s: Readonly<GameState>, p: Readonly<GameState['projectiles'][number]>): readonly string[] {

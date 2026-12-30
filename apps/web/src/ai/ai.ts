@@ -330,7 +330,7 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
         return follow();
       }
       const waiting = doing(self, now) || ready(self);
-      if (!waiting || self.contact === 'block') {
+      if (!waiting || self.contact === 'block' || (next !== 'jump' && next !== 'rush' && next !== 'dash' && charges(next) && block < Infinity)) {
         route = null;
         return null;
       }
@@ -452,6 +452,7 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
                 (id) =>
                   usable(id) &&
                   (!strung.has(id) || mine.moves[id].kind === 'light') &&
+                  !(charges(id) && block < Infinity) && // trúng từ xa mà giữa đường có bẫy thì thôi, đừng bay qua
                   contactFrame(mine, id, their, apart, 0, landed) > 0,
               )
             : undefined;

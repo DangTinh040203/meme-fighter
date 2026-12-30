@@ -34,6 +34,8 @@ interface Live {
   born: number;
   frames: number;
   spec: EffectSpec;
+  /** người ăn đòn, cho thứ đội trên đầu họ */
+  who: 0 | 1;
 }
 interface Spot {
   x: number;
@@ -209,11 +211,14 @@ export class FightScene extends Phaser.Scene {
       if (e.type === 'armor') this.#armored[e.fighter] = e.frame;
       const impact = onVictim ? impactOf(s, e) : { strength: 1 as const, dir: s.fighters[e.fighter].facing, up: 45, angle: 0 };
       sound.hear(e, s, impact.strength);
+      const who = (onVictim ? 1 - e.fighter : e.fighter) as 0 | 1;
+      // trúng đòn khác là cái túi đang đội văng ra
+      if (e.type === 'hit') this.#live = this.#live.filter((l) => !l.spec.worn || l.who !== who || (l.obj.destroy(), false));
       for (const x of effectsFor(e, pair, impact)) {
         if (s.frame - e.frame >= x.frames) continue; // vừa nhảy cóc nhiều khung: chuyện đã qua thì thôi
         const gap = x.kind === 'word' ? 45 : x.kind === 'ring' ? 8 : 0; // đòn nhiều nhịp thì đừng chồng chữ và vòng sóng
         const crowded = gap > 0 && this.#live.some((l) => l.spec.kind === x.kind && e.frame - l.born < gap && l.born < e.frame);
-        if (!crowded) this.#spawn(x, at.x / 100, at.y / 100, e.frame);
+        if (!crowded) this.#spawn(x, at.x / 100, at.y / 100, e.frame, who);
         if (x.shake) this.#quake(x.shake, e.frame);
         // chớp cả màn hình chỉ dành cho lúc ra tuyệt chiêu, biến hình và KO
         if (x.kind === 'flash' && x.frames >= 8 && !still) this.cameras.main.flash(x.frames * 12, 255, 255, 255, true);
@@ -222,7 +227,7 @@ export class FightScene extends Phaser.Scene {
     }
     for (const { who, amount } of this.#heal.update(s)) {
       const f = s.fighters[who];
-      this.#spawn({ kind: 'word', x: f.x, y: f.y, frames: 40, text: `+${amount}`, size: 19, color: '#4dea7d' }, f.x / 100, f.y / 100, s.frame);
+      this.#spawn({ kind: 'word', x: f.x, y: f.y, frames: 40, text: `+${amount}`, size: 19, color: '#4dea7d' }, f.x / 100, f.y / 100, s.frame, who);
     }
     sound.watch(s, this.#stage.music ?? this.#stage.id);
     const shot = join(this.#push, shotAt(s.frame, s.cinematic ? null : this.#blow));
@@ -263,6 +268,16 @@ export class FightScene extends Phaser.Scene {
         return true;
       }
       if (x.kind === 'flash') return true;
+      if (x.worn) {
+        const v = s.fighters[l.who],
+          slip = this.#slip(l.who);
+        if (v.action !== 'hitstun' && v.action !== 'falling') {
+          l.obj.destroy();
+          return false;
+        }
+        // lúc khựng thì đầu ngả ra sau
+        l.obj.setPosition(v.x / 100 + slip.x - v.facing * 11, VIEW.floorY - v.y / 100 - slip.y - (defOf(v).stand.h - 22)).setAngle(-v.facing * 14);
+      }
       const list = SPRITES[x.kind],
         look = fxAt(list[Math.min(list.length - 1, Math.trunc(k * list.length))]!),
         z = look.px * ((x.scale ?? 1) + ((x.grow ?? x.scale ?? 1) - (x.scale ?? 1)) * easeOut(k)),
@@ -498,7 +513,7 @@ export class FightScene extends Phaser.Scene {
       ] as const
     ).map(([a, b]) => new Phaser.Math.Vector2(a, b));
   }
-  #spawn(spec: EffectSpec, x: number, y: number, born: number): void {
+  #spawn(spec: EffectSpec, x: number, y: number, born: number, who: 0 | 1): void {
     if (spec.kind === 'flash') return;
     if (spec.kind !== 'word' && !SPRITES[spec.kind].every(hasFx)) return; // hình chưa vẽ xong thì thôi
     const wordY = Math.max(110, 210 - y - (spec.kind === 'word' ? (spec.up ?? 0) : 0)); // người ăn đòn đang ở trên cao thì chữ vẫn nằm dưới thanh máu
@@ -519,6 +534,6 @@ export class FightScene extends Phaser.Scene {
     // chữ dài cỡ nào cũng nằm trọn trong màn hình
     if (spec.kind === 'word') obj.setX(Math.max(obj.width / 2 + 6, Math.min(634 - obj.width / 2, x)));
     obj.setDepth(spec.behind ? 9 : spec.kind === 'streak' ? 29 : 30).setData('y', wordY);
-    this.#live.push({ obj, born, frames: spec.frames, spec });
+    this.#live.push({ obj, born, frames: spec.frames, spec, who });
   }
 }

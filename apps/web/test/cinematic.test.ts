@@ -1,6 +1,8 @@
 import { describe, expect, test, vi } from 'vitest';
 import { characterIds, characters, findBehavior, forms } from '@meme/sim';
 import type { CharacterId } from '@meme/sim';
+import { HITS as COCK_HITS, cockyScene } from '../src/render/cinematics/cocky.ts';
+import { OLD_HITS, cockyFormScene } from '../src/render/cinematics/cockyForm.ts';
 import { HITS, dogeScene } from '../src/render/cinematics/doge.ts';
 import { HITS as CHAD_HITS, gigachadScene } from '../src/render/cinematics/gigachad.ts';
 import { HITS as CAT_HITS, oiiaScene } from '../src/render/cinematics/oiia.ts';
@@ -14,8 +16,8 @@ import { FX_ART } from '../src/render/cinematics/fxArt.ts';
 import { FORM_PICTURES, PICTURES } from '../src/render/cinematics/player.ts';
 vi.mock('phaser', () => ({ default: {} }));
 
-const scenes = { doge: dogeScene, gigachad: gigachadScene, locksmith: locksmithScene, oiia: oiiaScene };
-const beats = { doge: Object.values(HITS), gigachad: Object.values(CHAD_HITS), locksmith: Object.values(LOCK_HITS), oiia: Object.values(CAT_HITS) };
+const scenes = { doge: dogeScene, gigachad: gigachadScene, locksmith: locksmithScene, oiia: oiiaScene, cocky: cockyScene };
+const beats = { doge: Object.values(HITS), gigachad: Object.values(CHAD_HITS), locksmith: Object.values(LOCK_HITS), oiia: Object.values(CAT_HITS), cocky: Object.values(COCK_HITS) };
 
 test('đường đi qua các mốc: đúng giá trị ở mốc, không lố, qua mốc giữa thì không khựng', () => {
   const track: Key[] = [
@@ -50,9 +52,10 @@ const CALM_FILMS: readonly CharacterId[] = [
   'doge',
   'gigachad',
   'locksmith',
+  'cocky',
 ];
 /** Phim của dạng biến hình: ai có thì ghi ở đây, không có thì dạng đó dùng chung phim thường. */
-const formFilms = { doge: { write: swoleScene, beats: Object.values(SWOLE_HITS) } };
+const formFilms = { doge: { write: swoleScene, beats: Object.values(SWOLE_HITS) }, cocky: { write: cockyFormScene, beats: Object.values(OLD_HITS) } };
 test.each([
   ...CALM_FILMS.map((me) => [me, me, scenes[me]] as const),
   ...Object.entries(formFilms).map(([me, film]) => [`dạng biến hình của ${me}`, me as CharacterId, film.write] as const),

@@ -20,8 +20,6 @@ function yard(side: 0 | 1, gap: number, old = false, at?: number) {
   const hits = (list: GameEvent[], move: MoveId) => list.filter((e) => e.type === 'hit' && e.move === move).length;
   return { s, me, foe, go, act, hits, ahead: () => (foe.x - me.x) * (side ? -1 : 1) };
 }
-/** đối thủ đứng khựng lâu, như vừa ăn đòn */
-const stagger = (r: ReturnType<typeof yard>, stun = 120) => Object.assign(r.foe, { action: 'hitstun', stun, comboMoves: 1, comboHits: 1 });
 
 describe.each([0, 1] as const)('Cocky đứng bên %i', (side) => {
   test('giữ J ra bốn cú đá khác nhau, cú cuối không làm ngã', () => {

@@ -7,7 +7,7 @@ import { beats } from './oiia.ts';
  * Cocky: gà chọi mê khoe chân. Đánh bằng chân, ra đòn dồn dập; cái túi đan chỉ có mặt ở vài chiêu.
  * Đường nào cũng quay về mặt đất: đạp lên trời rồi bổ gót xuống, đối thủ vẫn đứng cho đá tiếp.
  */
-const base = makeNormals({ damagePct: 92, startupAdd: 0, reachPct: 100 });
+const base = makeNormals({ damagePct: 80, startupAdd: 0, reachPct: 100 });
 /** Đòn thường với tên, vùng đánh và vài số riêng. */
 export const normal = (from: Record<NormalId, MoveDef>, id: NormalId, name: string, box: HitWindow['box'], more: Partial<MoveDef> = {}): MoveDef => {
   const m = { ...from[id], name, ...more };
@@ -72,7 +72,7 @@ export const cocky: CharacterDef = {
     dashJ: normal(base, 'dashJ', 'Fowl Play', { x: 4, y: 14, w: 56, h: 60 }),
     airJ: normal(base, 'airJ', 'Air Fryer', { x: 0, y: -6, w: 50, h: 52 }),
     // đạp lên người rồi bật lên, còn đá thêm được trên trời
-    airJ2: normal(base, 'airJ2', 'Double Drumstick', { x: -6, y: -20, w: 56, h: 68 }, { damage: 46, bounceUp: 620 }),
+    airJ2: normal(base, 'airJ2', 'Double Drumstick', { x: -6, y: -20, w: 56, h: 68 }, { damage: 40, bounceUp: 620 }),
 
     // chụp túi lên đầu: đau ít mà khựng rất lâu; trúng rồi U nữa thì bay tới đá
     neutralS: skill('Bag Head', {
@@ -106,7 +106,7 @@ export const cocky: CharacterDef = {
       startup: 8,
       active: 23,
       recovery: 14,
-      damage: 13,
+      damage: 12,
       hitstun: 30,
       hitstop: 4,
       pushBlock: 6,
@@ -120,7 +120,7 @@ export const cocky: CharacterDef = {
       startup: 5,
       active: 17,
       recovery: 24,
-      damage: 14,
+      damage: 12,
       hitstun: 28,
       hitstop: 4,
       pushBlock: 6,
@@ -237,7 +237,7 @@ export const cocky: CharacterDef = {
       startup: 11,
       active: 5,
       recovery: 32,
-      damage: 152,
+      damage: 150,
       guard: 'unblockable',
       hitstun: 0,
       blockstun: 0,
