@@ -39,13 +39,13 @@ export const source: PictureSource = {
     ...flat('throw', [0, 1, 2, 5, 6, 7]), throw3: pic('throw_3', [6, 0]), throw4: pic('throw_4', [6, 0]),
     ...flat('sneak', [0, 1, 4, 5, 7]), sneak2: pic('sneak_2', [0, 0], 0, [0.9, 0.86]), doorKick: hit('forwardS', 'grab_6'), // co lại rồi biến mất, đạp cửa sau
     ...row('extra', 'dial', [0, 1, 4, 5, 6, 7], 5, 24),
-    rise0: pic('rise_0', [0, 0], 0, [1.06, 0.92]), ...flat('rise', [3, 4, 5, 6, 7]),
+    ...flat('rise', [3]),
     ...flat('trap', [0, 1, 2, 4, 5, 6]),
     grab0: pic('grab_0', [-6, 0]), grabJ: hit('throwJ', 'grab_1', [0, 0], 0, 1, 24), grabMiss: pic('grab_1', [0, 0], 8), tug: pic('grab_1', [-6, 0], -8), hoist: pic('lift_4'), hoist2: pic('lift_5', [0, 0], 3, [1.03, 0.97]), hoist3: pic('lift_3', [-2, 0], -4), boot: pic('grab_6', [4, 0]), dust: pic('grab_7'),
     ...flat('cloak', [0, 1, 2, 3, 5, 6, 7]), burst0: pic('trap_5', [0, 0], 0, [1.04, 0.96]), 
     ...flat('mask', [0, 2, 3]), mask1: pic('mask_0', [0, 1], 3, [1.03, 0.96]),
     // MƯA VÀNG
-    rainUp: pic('drop_4', [0, -3]), rainHover: pic('drop_5', [0, -2]), rainCall: pic('drop_4', [0, -5], -5), rainDown: pic('drop_6'), rainPoint: pic('drop_7'), rainSlam: pic('drop_7', [4, 2], 8), rainHold: pic('drop_7', [2, 0], 3),
+    rainUp: pic('drop_4', [0, -3]), rainHover: pic('drop_5', [0, -2]), rainCall: pic('drop_4', [0, -5], -5), rainPoint: pic('drop_7'), rainSlam: pic('drop_7', [4, 2], 8), rainHold: pic('drop_7', [2, 0], 3),
     // BA Ổ KHOÁ
     ult1: pic('ult_1'), keyLock: pic('key_5', [10, 0]), cool: pic('cool'), cool2: pic('cool', [0, 0], -3, 1.02),
     crack0: pic('mask_2', [-4, 0], -5), crack1: hit('super', 'grab_1', [0, 0], 0, 1.04),
@@ -77,8 +77,8 @@ export const source: PictureSource = {
     burst: { startup: ['burst0'], active: ['cloak5'], recovery: ['cloak6', 'cloak6', 'cloak7', 'idle1'] },
     airS: { startup: ['throw1', 'throw2'], active: ['throw3'], recovery: ['throw4', 'throw4', 'land', 'land', 'land', 'jumpEnd', 'jumpEnd', 'idle1'] },
     // mỗi ổ khoá một lần vặn núm: dial5 rơi đúng khung 11, 23, 35; khung 58 cắm chìa khoá vàng, ổ khoá khổng lồ sập
-    ult: { startup: ['dust', 'dial0', 'dial4'], active: [...[1, 2, 3].flatMap(() => ['dial5', 'dial5', 'dial6', 'dial6', 'dial1', 'dial4']), 'ult1', 'ult1', 'ult1', 'key0', 'key1', ...hold('keyLock', 3)], recovery: ['keyLock', 'keyLock', 'key7', 'cool', 'cool2', 'idle1'] },
-    airUlt: { startup: ['jump1', 'rainUp'], active: [...hold('rainHover', 14), ...hold('rainCall', 14), ...hold('rainHover', 14), ...hold('rainUp', 10), ...hold('rainPoint', 4), ...hold('rainSlam', 5)], recovery: [...hold('rainHold', 6), ...hold('jump4', 6), ...hold('jump5', 6), ...hold('land', 7), ...hold('crouch', 4), ...hold('jumpEnd', 6), ...hold('idle1', 3)] },
+    ult: { startup: ['dust', 'dial0', 'coil'], active: [...[1, 2, 3].flatMap(() => ['dial5', 'dial5', 'dial6', 'dial6', 'dial1', 'dial4']), 'ult1', 'ult1', 'ult1', 'key0', 'key1', ...hold('keyLock', 3)], recovery: ['keyLock', 'keyLock', 'key7', 'cool', 'cool2', 'idle1'] },
+    airUlt: { startup: ['jump1', 'jump2'], active: [...hold('rainHover', 14), ...hold('rainCall', 14), ...hold('rainHover', 14), ...hold('rainUp', 10), ...hold('rainPoint', 4), ...hold('rainSlam', 5)], recovery: [...hold('rainHold', 6), ...hold('jump4', 6), ...hold('jump5', 6), ...hold('land', 7), ...hold('crouch', 4), ...hold('jumpEnd', 6), ...hold('idle1', 3)] },
     super: { startup: ['crack0'], active: ['crack1'], recovery: ['crack1', 'grabMiss', 'idle1'], hit: ['cool', 'cool2'] },
   },
 };

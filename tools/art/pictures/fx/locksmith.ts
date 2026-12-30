@@ -18,7 +18,7 @@ export const sheets: readonly Sheet[] = [
   ['planFly', 'fx-l3-paper', 100, 'center'],
   ['inkStamp', 'fx-l3-stamp', 140, 'bottom', { trim: 8 }],
   ['scaffold', 'fx-l3-scaffold', 140, 'bottom'],
-  ['wrecker', 'fx-l3-ball', 140, 'center', { trim: 8 }],
+  ['wrecker', 'fx-l3-ball', 140, 'center', { trim: 8, take: 2 }],
   ['fileWave', 'fx-l3-files', 140, 'bottom', { trim: 16, dim: 78 }],
   ['tower', 'fx-l3-tower', 176, 'bottom', { cols: 2, rows: 3, trim: 6 }],
   ['inkHit', 'fx-l3-inkhit', 120, 'center'],
