@@ -15,9 +15,14 @@ async function enter(page: Page, right: number) {
   await page.waitForFunction(`window.__meme?.match && ${state}.frame > 5`);
   await page.evaluate('window.__meme.skip(250)');
   const until = (what: string) => page.waitForFunction(`((s, [me, foe]) => ${what})(${state}, ${state}.fighters)`, undefined, { timeout: 8000 });
+  /** Dừng đồng hồ trận ngay khung `what` xảy ra: máy chậm tới đâu cũng không lỡ một khung ngắn. Đặt TRƯỚC khi bấm phím; lần đặt sau thì trận chạy tiếp. */
+  const stopAt = (what: string) =>
+    page.evaluate(`{ const m = window.__meme.match; m.run ??= m.tick.bind(m); m.tick = () => { const s = m.state, [me, foe] = s.fighters; if (!(${what})) m.run(); }; }`);
   return {
     errors,
     until,
+    stopAt,
+    go: () => stopAt('false'),
     calm: () => until(`me.action === 'idle' && foe.action === 'idle'`),
     photo: (name: string) => page.screenshot({ path: `test-results/kit-${name}.png` }),
     /** Đặt hai người cách nhau `gap` px, quay mặt vào nhau, máu và nộ theo ý. */
@@ -104,56 +109,72 @@ test('Doge bấm phím thật: Boomerbone + Fetch!, tên lửa + Bad Landing, Zo
 
 test('Gigachad bấm phím thật: gồng đấm, bế rồi quật, chụp trên không, dậm sàn, một ngón tay; giữ phím ra trọn combo đô vật', async ({ page }) => {
   const g = await enter(page, 1);
+  await page.evaluate(`${state}.rules.arena = null`); // xe giao hàng của sân chạy ngang là hỏng nhịp
+  /** bấm xong thì chờ tới đúng khung `what`, trận đứng lại ở đó cho tới lần đặt sau */
+  const catchAt = async (what: string, press: () => Promise<unknown>) => {
+    await g.stopAt(what);
+    await press();
+    await g.until(what);
+  };
   await g.place(110);
-  await page.keyboard.down('KeyU');
-  await g.until(`me.move === 'neutralS' && me.charge > 20`);
+  await catchAt(`me.move === 'neutralS' && me.charge > 20`, () => page.keyboard.down('KeyU'));
   await g.photo('chad-loading');
   await page.keyboard.up('KeyU');
+  await g.go();
   await g.until('foe.hp < 1100');
   await g.photo('chad-punch');
   await g.calm();
   await g.place(55);
-  await g.chord('KeyD', 'KeyU');
-  await g.until(`me.move === 'forwardS' && me.x > 30000 && foe.y > 0`);
+  await catchAt(`me.move === 'forwardS' && me.x > 30000 && foe.y > 0`, () => g.chord('KeyD', 'KeyU'));
   await g.photo('chad-carry');
+  await g.go();
   await g.until('me.gains === 1 && foe.hp < 1100');
   await g.calm();
+  // đẩy Doge bay lên rồi chụp: trận đứng yên cho tới khi phím đã xuống
+  await g.stopAt('true');
   await g.place(60);
-  // đẩy Doge bay lên rồi chụp
-  await page.keyboard.down('KeyW');
   await page.evaluate(`Object.assign(${state}.fighters[1], { y: 3000, vy: 700, action: 'jump' })`);
-  await page.keyboard.press('KeyU', { delay: 40 });
-  await page.keyboard.up('KeyW');
-  await g.until(`me.move === 'upS' && me.gains === 2`);
+  await page.keyboard.down('KeyW');
+  await page.keyboard.down('KeyU');
+  const caught = `me.move === 'upS' && me.gains === 2`;
+  await g.stopAt(caught);
+  await g.until(caught);
   await g.photo('chad-catch');
+  await page.keyboard.up('KeyU');
+  await page.keyboard.up('KeyW');
+  await g.go();
   await g.calm();
   await g.place(100);
-  await g.chord('KeyS', 'KeyJ');
-  await g.until(`me.move === 'sweep' && foe.hp < 1100`);
+  await catchAt(`me.move === 'sweep' && foe.hp < 1100`, () => g.chord('KeyS', 'KeyJ'));
   await g.photo('chad-stomp');
+  await g.go();
   await g.calm();
   await g.place(160, 400);
-  await page.keyboard.press('KeyI', { delay: 40 });
-  await g.until(`me.move === 'ult' && me.actionFrame > 30`);
+  await catchAt(`me.move === 'ult' && me.actionFrame > 30`, () => page.keyboard.press('KeyI', { delay: 40 }));
   await g.photo('chad-walk');
+  await g.go();
   await g.until(`foe.hp < 950`);
   await g.photo('chad-flick');
   await g.calm();
-  // chỉ giữ phím: J J J, bế quật, chụp cắm đầu, hút lại
+  // chỉ giữ phím: J J J, bế quật, chụp cắm đầu, hút lại. Đổi phím lúc trận đang đứng, nên máy chậm cũng ra đúng chuỗi
   await g.place(45);
-  await page.keyboard.down('KeyJ');
-  await g.until(`me.move === 'j3' && me.contact === 'hit'`);
+  await catchAt(`me.move === 'j3' && me.contact === 'hit'`, () => page.keyboard.down('KeyJ'));
   await page.keyboard.down('KeyD');
   await page.keyboard.down('KeyU');
   await page.keyboard.up('KeyJ');
-  await g.until(`me.move === 'forwardS' && me.contact === 'hit' && foe.y > 0`);
+  const slam = `me.move === 'forwardS' && me.contact === 'hit' && foe.y > 0`;
+  await g.stopAt(slam);
+  await g.until(slam);
   await g.photo('chad-slam');
   await page.keyboard.down('KeyW');
   await page.keyboard.up('KeyD');
-  await g.until(`me.move === 'extra' && foe.comboMoves >= 6`);
+  const gravity = `me.move === 'extra' && foe.comboMoves >= 6`;
+  await g.stopAt(gravity);
+  await g.until(gravity);
   await g.photo('chad-gravity');
   await page.keyboard.up('KeyU');
   await page.keyboard.up('KeyW');
+  await g.go();
   await g.calm();
   await g.place(300, 400);
   await g.chord('KeyW', 'KeyI');
