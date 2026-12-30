@@ -2250,3 +2250,16 @@ A homemade rocket launch pad on a city rooftop at night: a wobbly red and white 
 Camera: straight-on side view at eye level, no perspective tilt. The bottom 22% of the image is an empty flat ground strip running across the full width where two fighters will stand, with nothing on it. Keep the center area a bit calmer and darker than the sides so characters stand out.
 No people, no animals fighting, no logos, no readable text, no watermark, no frame. Highest resolution available.
 ```
+
+## Cocky, nhân vật thứ năm (30/12/2026)
+
+Mọi lời vẽ nằm nguyên trong `art-input/cocky/` (chỉ có trên máy, không lên git), mỗi mục là một ảnh:
+
+- `jobs.json` tới `jobs6.json`: ảnh mẫu lúc chọn dáng (mẫu được chọn: `final.png`).
+- `jobs-sheets.json`, `jobs-late.json`, `jobs-last.json`, `jobs-swing.json`, `jobs-tea.json`, `jobs-bike.json`: các bảng dáng `real/co-*.png` (Cocky) và `real/cf-*.png` (lão gà miền Tây).
+- `jobs-fx*.json`: hiệu ứng `ck*`, `cf*`.
+- `jobs-late.json`, `jobs-eye.json`: cảnh phim `sc-ck-*`, `sc-cf-*`.
+
+- `jobs-face.json`: hai ảnh chân dung `real/co-face.png`, `real/cf-face.png`.
+
+Hình bị bỏ: `rejected/`. Bộ quần áo chỉ được tả bằng lời, không dùng ảnh chụp người thật.
