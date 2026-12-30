@@ -230,10 +230,55 @@ const blink = (scale: number, shake = 0): readonly MoveFx[] => [
   ...golden(gather(1, 7, 10, 42, scale * 1.2), orb(8, 14, 42, 42, scale, { scaleTo: scale * 1.25 })),
   ...(shake ? [ring(12, 40, 42, 1, shake)] : []),
 ];
-/** Mèo vàng: quả cầu vàng, vòm vàng, đá lửa. Chiêu nào không ghi ở đây thì dùng lại của mèo thường. */
+/** ba vệt móng vuốt vàng xé ngang */
+const claw = (at: number, x: number, y: number, scale: number, change: Change = {}): MoveFx => ({
+  at,
+  frames: 13,
+  sprites: frames('goldClaw'),
+  x,
+  y,
+  scale,
+  follow: true,
+  ...change,
+});
+const halo = (at: number, x: number, y: number, scale: number, change: Change = {}): MoveFx => ({
+  at,
+  frames: 16,
+  sprites: frames('goldRing'),
+  x,
+  y,
+  scale,
+  ground: true,
+  ...change,
+});
+/** luồng nắng: một tấm phủ từ tay tới hết màn hình, thêm một lớp cộng sáng */
+const sunbeam = (at: number, long: number): readonly MoveFx[] => {
+  const beam: MoveFx = { at, frames: long, sprites: frames('sunbeam'), each: 3, x: 352, y: 46, scale: 2.05, follow: true };
+  return [
+    { ...beam, behind: true },
+    { ...beam, glow: true, alpha: 0.3, scale: 2.2 },
+  ];
+};
+/** Mèo vàng: móng vuốt, sao băng, vòng gió và quả cầu vàng. Chỉ những chiêu không ghi ở đây mới dùng lại của mèo thường. */
 export const goldenFx: MoveFxTable = {
+  j1: [claw(4, 36, 42, 0.62, { angle: -14 })],
+  j2: [step(4, 0, 0, 0.9), claw(6, 34, 44, 0.7, { angle: 160 })],
+  j3: [claw(6, 38, 42, 0.8, { angle: 30 }), claw(10, 42, 42, 0.95, { angle: -30 })],
+  j4: [streak(7, 15, 34, 1.1, -60), ...golden(orb(8, 13, 30, 36, 0.62, { scaleTo: 0.8, alpha: 0.7 })), claw(18, 52, 36, 0.8)],
+  j5: [step(9, 10, 0.5, 1.2), claw(9, 38, 44, 1, { angle: 62 }), halo(11, 34, 6, 0.75), ring(11, 34, 12, 0.6, 3)],
+  sweep: [halo(6, 0, 14, 0.85, { frames: 9 }), halo(10, 0, 16, 1, { frames: 10 }), halo(14, 0, 14, 1.1)],
+  dashJ: [streak(4, 13, 36, 1.2, -56), claw(5, 30, 38, 0.8), claw(10, 30, 38, 0.9, { angle: 180 })],
+  airJ: [claw(4, 32, 28, 0.66, { angle: 24 })],
+  airJ2: [claw(6, 28, 14, 0.85, { angle: 74 }), { ...ring(7, 26, 8, 0.5), follow: true }],
+  throwJ: [step(4, 14, 0.5), ...golden(gather(4, 18, 30, 42, 0.8))],
   neutralS: [...golden(gather(2, 9, 28, 44, 0.7)), ring(11, 34, 42, 0.5)],
-  forwardS: [...pincer, ...golden(orb(9, 11, 36, 40, 0.75))],
+  // chớp lên trên đầu, cắm xuống thành sóng vàng
+  forwardS: [
+    streak(9, 8, 40, 0.8, 0),
+    ...golden(orb(8, 9, 0, -4, 0.55)),
+    halo(17, 0, 12, 1.15),
+    { ...gold(dome(17, 16, 0, 0.55, 3)) },
+  ],
   // cú đá thẳng lên trời: gió xoáy quanh bàn chân, bụi tung dưới đất
   launch: [
     step(5, 0, 0, 1.4),
@@ -247,13 +292,22 @@ export const goldenFx: MoveFxTable = {
   downS: [poof(9, 22), poof(18, 22), ring(4, 0, 50, 0.5)],
   // khoan trên trời: cầu vàng to dần trong tay, nhịp chót thì vỡ tung
   airS: [
-    ...golden(gather(1, 5, 24, 40, 0.8), orb(5, 25, 40, 40, 0.75, { scaleTo: 1.15 }), whirl(27, 18, 44, 36, 1.2, { follow: true })),
+    ...golden(
+      gather(1, 5, 24, 40, 0.8),
+      orb(5, 25, 40, 40, 0.75, { scaleTo: 1.15 }),
+      whirl(27, 18, 44, 36, 1.2, { follow: true }),
+    ),
     { ...ring(8, 40, 40, 0.5), follow: true },
     { ...ring(16, 40, 40, 0.6), follow: true },
     ring(27, 44, 36, 1.1, 6),
   ],
   support: [
-    ...golden(gather(1, 9, 0, 104, 1.5), orb(6, 19, 0, 108, 0.5, { scaleTo: 1.7 }), orb(25, 10, 36, 44, 1.7, { scaleTo: 2 }), whirl(32, 20, 36, 44, 1.7)),
+    ...golden(
+      gather(1, 9, 0, 104, 1.5),
+      orb(6, 19, 0, 108, 0.5, { scaleTo: 1.7 }),
+      orb(25, 10, 36, 44, 1.7, { scaleTo: 2 }),
+      whirl(32, 20, 36, 44, 1.7),
+    ),
     { ...gold(dome(31, 24, 34, 0.75, 8)) },
     {
       at: 31,
@@ -299,9 +353,24 @@ export const goldenFx: MoveFxTable = {
       shake: 9,
     },
   ],
+  // ôm mặt trời cắm xuống đất
   airUlt: [
-    { at: 2, frames: 9, sprites: ['goldSpinner1'], x: 26, y: 78, scale: 0.3, scaleTo: 1.2, spin: 23, follow: true },
-    { ...ring(10, 28, 24, 0.9, 4), sfx: 'whoosh' },
+    ...golden(gather(2, 11, 0, 20, 1.5), orb(9, 32, 4, 4, 0.7, { scaleTo: 1.7 })),
+    streak(13, 26, 70, 1.2, 0),
+    halo(40, 0, 14, 1.8, { frames: 20 }),
+    { ...gold(dome(40, 26, 0, 1.15, 8)) },
+    { at: 41, frames: 22, sprites: CRACK, x: 0, y: 2, scale: 1.3, ground: true, fade: true, behind: true },
   ],
-  super: golden(gather(1, 9, 20, 44, 1.6), orb(5, 12, 34, 44, 0.6, { scaleTo: 1 })),
+  // hít một hơi, gom nắng vào hai tay, rồi bắn hết màn hình
+  super: [
+    halo(4, 0, 12, 1.1, { frames: 26 }),
+    ...golden(gather(2, 28, -14, 34, 1.9), orb(10, 21, -14, 34, 0.3, { scaleTo: 1.1 })),
+    ...sunbeam(30, 74),
+    ...golden(orb(30, 74, 44, 46, 1.25, { scaleTo: 1.5 })),
+    { ...ring(30, 60, 46, 1.6, 6), sfx: 'boom' },
+    halo(46, 0, 12, 1.2),
+    halo(64, 0, 12, 1.3),
+    halo(82, 0, 12, 1.4),
+    { ...ring(98, 80, 46, 2.2, 8), sfx: 'boom' },
+  ],
 };

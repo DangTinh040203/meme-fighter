@@ -329,7 +329,7 @@ function cancelInto(s: GameState, i: PlayerIndex): MoveId | null {
   const m = moveOf(f);
   if (!m || f.y > 0) return null;
   const chained = chainedMove(f);
-  if (chained && (f.contact !== 'none' || f.actionFrame > m.startup + m.active)) return chained; // đánh hụt vẫn nối được
+  if (chained && (landedAll(f, m) || f.actionFrame > m.startup + m.active)) return chained; // đủ nhịp rồi mới nối; đánh hụt vẫn nối được
   const second = secondHit(s, i);
   if (second !== null) return second || null;
   if (m.freeInAir && f.contact === 'hit') return null; // đang bay theo đối thủ: nút tiếp theo là để đánh trên không

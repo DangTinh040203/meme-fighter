@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
 const state = 'window.__meme.match.state';
-const NAMES = ['Iced Tea Alley', 'Okayest Gym', 'To The Moon', 'Brain Freeze Mart', 'Soggy Street', 'Totally Fine'];
+const NAMES = ['Honk Honk Alley', 'Sack Race Mill', 'Banyan Moon', 'Frozen Paddy', 'Soggy Old Town', 'Totally Fine Grill'];
 const IDS = ['alley', 'gym', 'launchpad', 'rink', 'flood', 'fine'];
 const x = (page: Page) => page.evaluate<number[]>(`${state}.fighters.map((f) => f.x)`);
 const shot = (page: Page, name: string) => page.screenshot({ path: `test-results/arena-${name}.png` });
@@ -106,8 +106,8 @@ test('sáu sân nằm gọn ở màn chọn, không đè lên tám ô nhân vậ
     await page.setViewportSize({ width, height });
     await page.goto('/?debug=1');
     await page.getByRole('button', { name: 'VS CPU' }).click();
-    await page.getByRole('button', { name: 'Totally Fine' }).click();
-    await expect(page.locator('.rule')).toHaveText('Room on fire. Health drains. This is fine.');
+    await page.getByRole('button', { name: 'Totally Fine Grill' }).click();
+    await expect(page.locator('.rule')).toHaveText('Health drains. Pork burns. This is fine.');
     const box = async (css: string) =>
       page.locator(css).evaluateAll((l) => {
         const r = l.map((e) => e.getBoundingClientRect());

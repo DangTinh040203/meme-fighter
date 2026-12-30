@@ -20,5 +20,11 @@ export const oiiaCombos: readonly Combo[] = [
   { name: 'Cat in Orbit', bars: 0, form: true, guide: true, steps: ['upS', 'launch', 'airS'] },
   { name: 'Ninth Life in Space', bars: 0, form: true, steps: ['j1', 'j2', 'j3', 'upS', 'extra', 'launch', 'airS'] },
   { name: 'Satellite Dish', bars: 1, form: true, steps: ['j1', 'j2', 'j3', 'upS', 'launch', 'airJ', 'airJ2', 'airUlt'] },
+  { name: 'Five Star Scratch', bars: 0, form: true, steps: ['j1', 'j2', 'j3', 'j4', 'j5', 'upS', 'extra', 'extra2'] },
+  { name: 'Alarm Clock', bars: 0, form: true, steps: ['j1', 'j2', 'j3', 'j4', 'forwardS', 'launch', 'airS'] },
+  { name: 'Up, Down, Around', bars: 0, form: true, steps: ['upS', 'launch', 'airJ', 'airJ2', 'airS'] },
+  { name: 'Sunset Boulevard', bars: 1, form: true, steps: ['j1', 'j2', 'j3', 'j4', 'forwardS', 'launch', 'airJ', 'airJ2', 'airUlt'] },
+  { name: 'Sunrise Service', bars: 3, form: true, steps: ['rush', 'dashJ', 'j2', 'j3', 'j4', 'super'] },
+  { name: 'Halo Effect', bars: 0, form: true, steps: ['j1', 'j2', 'j3', 'sweep', 'upS', 'extra', 'extra2'] },
   { name: 'Gold Rush', bars: 1, form: true, steps: ['j1', 'j2', 'j3', 'j4', 'downS', 'ult'] },
 ];

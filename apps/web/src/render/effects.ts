@@ -247,12 +247,16 @@ function allEffects(e: GameEvent, pair: readonly [Words, Words], hit: Impact): E
         ...both({ kind: 'chip', frames: 16, up: 20, scale: 1.2 }),
         { kind: 'word', ...at, frames: 48, text: own ?? 'GOTCHA!', size: 24 },
       ];
-    case 'teleport':
+    case 'teleport': {
+      // người có gió riêng thì chớp trong một vòng gió nhỏ, không phun khói che mất hai người
+      const wind = e.move ? pair[e.fighter].sparks?.[e.move] : undefined;
+      if (wind) return [{ kind: `${wind}Chip`, ...at, frames: 12, up: 36, scale: 0.45, grow: 0.8 }];
       return [
         { kind: 'smoke', ...at, frames: 20, scale: 0.65, grow: 0.85 },
         ...both({ kind: 'kick', frames: 16, scale: 0.9, tint: 0x6a5a86 }),
         { kind: 'ring', ...at, frames: 10, up: 36, scale: e.value ? 1.2 : 0.5, grow: e.value ? 0.3 : 1.2 },
       ];
+    }
     case 'buff': {
       const id = BUFFS[e.value] ?? 'haste',
         color = STATUS_COLOR[id];
