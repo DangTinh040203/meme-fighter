@@ -16,23 +16,30 @@ import type { Sheet } from './effects.ts';
 const big = process.argv[2] === 'super', more = process.argv[2] === 'more', arena = process.argv[2] === 'arena', hero = ['doge', 'gigachad', 'locksmith', 'oiia'].find((id) => id === process.argv[2]), PX = big ? 2 : 3, root = fileURLToPath(new URL('../../../', import.meta.url)), from = process.env.ART_INPUT ?? `${root}art-input`, b64 = (p: Uint8Array) => Buffer.from(p.buffer, p.byteOffset, p.byteLength).toString('base64');
 /** l, t: mép trái, mép trên so với gốc toạ độ, px ảnh */
 interface Item { name: string; data: string; W: number; H: number; w: number; h: number; l: number; t: number }
+/** Vạch sàn mà máy vẽ kẻ suốt bề ngang tấm ảnh: hàng đầu tiên sáng ở cả chín phần mười bề ngang, tính trong hàng ô bắt đầu từ `top`. Không có thì trả cả chiều cao ô. */
+const lineOf = (pixels: Uint8Array, width: number, top: number, ch: number): number => {
+  for (let y = Math.trunc(ch * 0.5); y < ch; y++) { let lit = 0; for (let x = 0; x < width; x += 2) if (pixels[((top + y) * width + x) * 4]! > 110) lit++; if (lit > width * 0.42) return Math.max(1, y - 2); }
+  return ch;
+};
 const items: Item[] = [], own: readonly Sheet[] = hero ? ((await import(`./fx/${hero}.ts`)) as { sheets: readonly Sheet[] }).sheets : [];
 for (const [name, sheet, wide, origin, fix] of hero ? own : big ? huge : more ? swirls : arena ? arenaFx : painted) {
   const file = `${from}/${sheet}.png`; if (!existsSync(file)) throw new Error(`chưa có ${sheet}`);
   const { width, height, pixels } = decode(readFileSync(file)), cols = fix?.cols ?? 3, cw = Math.trunc(width / cols), ch = Math.trunc(height / (fix?.rows ?? 2)), k = (wide * PX) / cw;
+  const lines = Array.from({ length: fix?.rows ?? 2 }, (_, row) => row).map((row) => (fix?.line ? lineOf(pixels, width, row * ch, ch) : ch));
   const cells = Array.from({ length: FRAMES }, (_, i) => {
-    const X = (i % cols) * cw, Y = Math.trunc(i / cols) * ch; let l = cw, t = ch, r = 0, b = 0; const out = new Uint8Array(cw * ch * 4);
-    for (let y = 0; y < ch * (fix?.until ?? 1); y++) for (let x = 0; x < cw; x++) {
-      const s = ((Y + y) * width + X + (fix?.flip ? cw - 1 - x : x)) * 4, a = Math.max(pixels[s]!, pixels[s + 1]!, pixels[s + 2]!); if (a < 14 || (fix?.clean && a - Math.min(pixels[s]!, pixels[s + 1]!, pixels[s + 2]!) < 32)) continue; // nền đen: sáng bao nhiêu thì đục bấy nhiêu
-      const o = (y * cw + x) * 4, z = Math.round(Math.min(255, (a - 13) * 1.12) * (fix?.fade ? Math.min(1, Math.min(x, cw - 1 - x) / (cw * 0.12)) : fix?.round ? Math.max(0, Math.min(1, (0.5 - Math.hypot(x - cw / 2, y - ch / 2) / cw) / 0.09)) : 1)); for (const c of [0, 1, 2]) out[o + c] = Math.min(255, Math.round((pixels[s + c]! * 255) / a)); out[o + 3] = z; if (fix?.deep) { const v = Math.min(1, Math.max(0, 1 - out[o]! / 235) * 2.2); out[o] = Math.round(out[o]! * (1 - 0.62 * v)); out[o + 1] = Math.round(out[o + 1]! * (1 - 0.2 * v)); } if (fix?.gold) out.set(gild(out[o]!, out[o + 1]!, out[o + 2]!), o);
+    const cell = fix?.cells?.[i] ?? i, X = (cell % cols) * cw, Y = Math.trunc(cell / cols) * ch; let l = cw, t = ch, r = 0, b = 0; const out = new Uint8Array(cw * ch * 4);
+    for (let y = 0; y < Math.min(ch * (fix?.until ?? 1), lines[Math.trunc(cell / cols)] ?? ch); y++) for (let x = 0; x < cw; x++) {
+      const s = ((Y + y) * width + X + (fix?.flip ? cw - 1 - x : x)) * 4, a = Math.max(pixels[s]!, pixels[s + 1]!, pixels[s + 2]!); if (a < 14 || (fix?.edge && Math.min(x, y, cw - 1 - x, ch - 1 - y) < cw * fix.edge) || (fix?.clean && a - Math.min(pixels[s]!, pixels[s + 1]!, pixels[s + 2]!) < 32)) continue; // nền đen: sáng bao nhiêu thì đục bấy nhiêu
+      const o = (y * cw + x) * 4, z = Math.round(Math.min(255, (a - 13) * 1.12) * (fix?.edge ? Math.min(1, (Math.min(y, cw - 1 - x, ch - 1 - y) - cw * fix.edge) / (cw * 0.06)) : 1) * (fix?.tall ? Math.min(1, y / (ch * 0.16)) : 1) * (fix?.fade ? Math.min(1, Math.min(x, cw - 1 - x) / (cw * 0.12)) : fix?.round ? Math.max(0, Math.min(1, (0.5 - Math.hypot(x - cw / 2, y - ch / 2) / cw) / 0.09)) : 1)); for (const c of [0, 1, 2]) out[o + c] = Math.min(255, Math.round((pixels[s + c]! * 255) / a)); out[o + 3] = z; if (fix?.solid) { const low = Math.min(pixels[s]!, pixels[s + 1]!, pixels[s + 2]!), g = 1 + 0.45 * Math.min(1, Math.max(0, (a - 80) / 60)) * Math.max(0, 1 - ((a - low) / a) * 3); out[o + 3] = Math.min(255, Math.round(z * g)); for (const c of [0, 1, 2]) out[o + c] = Math.round(out[o + c]! * Math.max(a / 255, 1 / g)); } if (fix?.deep) { const v = Math.min(1, Math.max(0, 1 - out[o]! / 235) * 2.2); out[o] = Math.round(out[o]! * (1 - 0.62 * v)); out[o + 1] = Math.round(out[o + 1]! * (1 - 0.2 * v)); } if (fix?.gold) out.set(gild(out[o]!, out[o + 1]!, out[o + 2]!), o);
       if (z > 24) { l = Math.min(l, x); r = Math.max(r, x + 1); t = Math.min(t, y); b = Math.max(b, y + 1); }
     }
-    return r ? { out, l, t, r, b } : { out, l: 0, t: 0, r: 4, b: 4 };
+    return r ? { out, l, t, r, b: fix?.line ? lines[Math.trunc(cell / cols)]! : b } : { out, l: 0, t: 0, r: 4, b: 4 };
   });
+  const floor = (c: { b: number }) => (fix?.line ? c.b : oy);
   const oy = origin === 'center' ? ch / 2 : origin === 'bottom' ? Math.max(...cells.map((c) => c.b)) : Math.min(...cells.map((c) => c.t));
   cells.forEach((c, i) => {
     const W = c.r - c.l, H = c.b - c.t, data = new Uint8Array(W * H * 4); for (let y = 0; y < H; y++) data.set(c.out.subarray(((c.t + y) * cw + c.l) * 4, ((c.t + y) * cw + c.r) * 4), y * W * 4);
-    items.push({ name: `${name}${i + 1}`, data: b64(data), W, H, w: Math.ceil(W * k), h: Math.ceil(H * k), l: Math.round((c.l - cw / 2) * k), t: Math.round((c.t - oy) * k) });
+    items.push({ name: `${name}${i + 1}`, data: b64(data), W, H, w: Math.ceil(W * k), h: Math.ceil(H * k), l: Math.round((c.l - cw / 2) * k), t: Math.round((c.t - floor(c)) * k) });
   });
 }
 for (const name of big || more || arena || hero ? [] : drawn) {

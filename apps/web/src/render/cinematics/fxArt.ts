@@ -21,6 +21,12 @@ export const FX_ART = {
   gust: frames('windHit'),
   /** ba hình khí xoáy đều nhau, lặp mãi được */
   swirl: ['gather2', 'gather3', 'gather4'],
+  // Gigachad: hào quang cẩm thạch, đĩa trọng lực, một vòng mảnh, cú búng tay
+  star: ['g3Hit1'],
+  marbleAura: frames('g3Aura'),
+  gravity: frames('g3Pull'),
+  hoop: ['ring3'],
+  flick: frames('g3Flick'),
   // hiệu ứng khổng lồ
   nuke: frames('nuke'),
   launch: frames('launch'),

@@ -86,13 +86,14 @@ describe('nhìn người đang có tác dụng', () => {
     for (const g of run({ vx: -600 })) expect(g.x).toBeGreaterThan(0);
     expect([run({ vx: 0 }), run({ haste: 0 }), run({ action: 'hitstun' })]).toEqual([[], [], []]);
   });
-  test('Sigma Grindset: người đỏ lên, có vầng đỏ; ít chuyển động thì sáng đều', () => {
+  test('Sigma Grindset: người ánh vàng lên, có vầng vàng và hào quang cẩm thạch; ít chuyển động thì sáng đều', () => {
     const s = fight('gigachad', { power: 100 }),
       f = s.fighters[0];
     expect(heat(s, f, false)).not.toBe(0xffffff);
     expect(heat(s, fight('gigachad').fighters[0], false)).toBe(0xffffff);
     expect(halos(s, f, null, false).length).toBeGreaterThan(1);
     expect(halos({ ...s, frame: 601 }, f, null, true)).toEqual(halos(s, f, null, true));
+    expect(flameAt(s, f, null, false)!.sprite).toMatch(/^g3Aura/);
     expect(hasFx(flameAt(s, f, null, false)!.sprite)).toBe(true);
     expect(flameAt(s, fight('gigachad').fighters[0], null, false)).toBeNull();
     for (const action of ['knockdown', 'grabbed'] as const) expect(flameAt(s, { ...f, action }, null, false)).toBeNull();
@@ -285,7 +286,9 @@ describe('hiệu ứng của các sự kiện mới', () => {
   test('lửa lúc tăng sức nằm sau lưng, không che động tác', () => {
     BUFFS.forEach((id, value) => {
       const flame = effectsFor(event({ type: 'buff', move: 'support', value }), pair).find((x) => x.kind === 'aura');
-      if (id !== 'stealth') expect(flame?.behind, id).toBe(true);
+      // Sigma Grindset có hào quang cẩm thạch vẽ riêng, xem flameAt
+      if (id === 'haste') expect(flame?.behind, id).toBe(true);
+      else expect(flame, id).toBeUndefined();
     });
     // lúc biến hình thì cả lửa lẫn bụi
     const big = effectsFor(event({ type: 'transform', move: 'transform' }), pair).filter((x) => x.kind === 'aura' || x.kind === 'kick');

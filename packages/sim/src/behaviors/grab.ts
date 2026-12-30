@@ -1,5 +1,5 @@
 import { knockDown, toAir, toNeutral } from '../actions.ts';
-import { AIR_GRAB_HEIGHT, PX } from '../constants.ts';
+import { AIR_GRAB_HEIGHT, COMBO_MOVES_MAX, PX } from '../constants.ts';
 import { dealDamage } from '../damage.ts';
 import { isGrabbable } from '../input.ts';
 import { clampX } from '../movement.ts';
@@ -14,8 +14,10 @@ function reaches(s: GameState, i: PlayerIndex): boolean {
   const m = moveOf(a);
   const g = findBehavior(m, 'commandGrab');
   if (!m || !g || a.hitDone || a.actionFrame <= m.startup || a.actionFrame > m.startup + m.active) return false;
-  if (isInvulnerable(d) || !isGrabbable(d, g.grabsHitstun, g.air)) return false;
-  if (g.air && (Math.abs(d.y - a.y) > AIR_GRAB_HEIGHT || (d.action === 'hitstun' && a.move && d.comboUsed & onceBit(a.move)))) return false;
+  const lifts = g.hoists && d.action === 'hitstun' && d.y === 0;
+  if (isInvulnerable(d) || (!lifts && !isGrabbable(d, g.grabsHitstun, g.air))) return false;
+  if (g.air && Math.abs(d.y - a.y) > AIR_GRAB_HEIGHT) return false;
+  if (d.action === 'hitstun' && a.move && d.comboUsed & onceBit(a.move)) return false; // mỗi kiểu vật một lần mỗi combo
   const dist = (d.x - a.x) * a.facing;
   return dist >= 0 && dist <= g.range;
 }
@@ -36,6 +38,7 @@ export function resolveGrabs(s: GameState): void {
   reveal(s, otherPlayer(i));
   if (d.action !== 'hitstun') clearCombo(d);
   if (a.move) d.comboUsed |= onceBit(a.move);
+  if (g.hug && Math.abs(d.x - a.x) > g.hug * PX) d.x = clampX(a.x + a.facing * g.hug * PX);
   a.hitDone = true;
   a.contact = 'hit';
   d.action = 'grabbed';
@@ -63,7 +66,7 @@ function release(s: GameState, i: PlayerIndex): void {
     a.gains++;
     emit(s, 'gains', i);
   }
-  if (!m?.launch || d.hp <= 0) return;
+  if (!m?.launch || d.hp <= 0 || d.comboMoves >= (defOf(a).comboMoves ?? COMBO_MOVES_MAX)) return;
   d.action = 'hitstun'; // vật nhẹ: tung lên cho đánh tiếp
   d.vx = a.facing * 60;
   d.vy = m.launch;

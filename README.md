@@ -41,11 +41,11 @@ Cách bấm theo kiểu Bleach vs Naruto.
 
 | | Doge (hiếu động) | Gigachad (trâu) | Safecracker (ranh ma) | Spin Cat (phân thân) |
 |---|---|---|---|---|
-| U | Boomerbone: xương trúng cả lúc bay đi lẫn lúc bay về, giữ U là Fetch! (chớp tới chỗ xương, hất đối thủ lên) | đấm "Loading...": giữ để gồng, vừa đi vừa chịu một đòn | Child Lock: ném ổ khoá, trúng thì khoá U 3 giây | Cat Sandwich: phân thân chạy từ sau lưng tới, kẹp hai bên |
-| A/D + U | Zoomies: chạy xuyên qua đối thủ nhiều vòng, sau đó nhanh hơn 5 giây | Wall Delivery: túm rồi bế tới tường | Back Door: hiện ra sau lưng, U nữa là vặn khoá | giống U |
-| W + U | tên lửa chở cả hai lên trời, giữ U là Bad Landing: dộng bụng xuống, địch nảy sàn, nối tiếp được | chụp người đang bay, U nữa là hút bằng quai hàm | Grappling Key: quăng móc đu đi, không đánh ai | Spin Up: xoay bay lên, U nữa là Big Spin |
-| S + U | thả Doge giả phát nổ, bấm nữa thì tự kích nổ | thế phản đòn | đặt két bẫy, khoá 45 khung; trên không: Key Drop | OIIA!: hét hai nhịp, U nữa là hét to hơn |
-| W + I | ăn vặt, hồi 150 máu | đau hơn 20%, hút máu 6 giây | tàng hình 4 giây | Moon Spin: hai con mèo ném cả mặt trăng xuống |
+| U | Boomerbone: xương trúng cả lúc bay đi lẫn lúc bay về, giữ U là Fetch! (chớp tới chỗ xương, hất đối thủ lên) | đấm "Loading...": giữ để gồng; trúng là địch đứng hình thật lâu, gồng đầy thì bay | Child Lock: ném ổ khoá, trúng thì khoá U 3 giây | Cat Sandwich: phân thân chạy từ sau lưng tới, kẹp hai bên |
+| A/D + U | Zoomies: chạy xuyên qua đối thủ nhiều vòng, sau đó nhanh hơn 5 giây | Wall Delivery: túm (cả người đang khựng), bế chạy rồi quật nảy lên | Back Door: hiện ra sau lưng, U nữa là vặn khoá | giống U |
+| W + U | tên lửa chở cả hai lên trời, giữ U là Bad Landing: dộng bụng xuống, địch nảy sàn, nối tiếp được | chụp người đang bay hay đang khựng, cắm đầu xuống; giữ U là hút lại bằng quai hàm | Grappling Key: quăng móc đu đi, không đánh ai | Spin Up: xoay bay lên, U nữa là Big Spin |
+| S + U | thả Doge giả phát nổ, bấm nữa thì tự kích nổ | gồng cơ: khí nổ hất địch lên, ai đánh vào thì bị phản đòn | đặt két bẫy, khoá 45 khung; trên không: Key Drop | OIIA!: hét hai nhịp, U nữa là hét to hơn |
+| W + I | ăn vặt, hồi 150 máu | 6 giây: tay dài hơn, đòn thường không bị cắt, đau hơn 10%, hút máu | tàng hình 4 giây | Moon Spin: hai con mèo ném cả mặt trăng xuống |
 | J + K | Swole Doge, bộ đòn khác hẳn: sóng BONK, húc tàu hoả, vòi rồng lửa kéo người vào, đạp từ mặt trăng, Swole Storm, mưa thiên thạch, phim riêng PLANET BONK | không có | Day Job: kỹ sư đánh xa bằng thước gấp, bản vẽ, con dấu REJECTED, thước dây kéo người, dàn giáo, máy bay giấy, Deadline, cà phê | OIIA Overdrive: mèo vàng, bộ chiêu mới hẳn: vuốt vàng năm nhát, chớp ra sau lưng, sao chổi, Falling Sun, S + I là luồng nắng dài hết màn hình |
 
 ## Sân đấu
@@ -61,7 +61,7 @@ Cách bấm theo kiểu Bleach vs Naruto.
 | Soggy Old Town | phố cổ Hội An đêm mùa nước lên: lội nước, chạy và lướt chậm |
 | Totally Fine Grill | quán bún chả Hà Nội quá lửa lúc chạng vạng: máu rỉ dần (không xuống dưới 60), cột lửa phụt hai bên |
 
-Gigachad là đô vật: không có đạn, chuỗi J chỉ ba nhát, S + J dậm sàn hai bên, I đi bộ tới tát (đòn đánh không cản được). Mỗi lần vật trúng đau thêm 5%, tối đa 5 lần.
+Gigachad là đô vật: không có đạn, chuỗi J ba nhát làm địch khựng để vật tiếp, S + J dậm sàn hai bên, I đi bộ tới đặt một ngón tay lên trán rồi búng (đòn đánh không cản được). Mỗi lần vật trúng đau thêm 3%, tối đa 5 lần.
 
 ## Kiểm tra
 

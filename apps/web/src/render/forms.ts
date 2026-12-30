@@ -58,10 +58,12 @@ function quiet(list: readonly MoveFx[], move: MoveId): readonly MoveFx[] {
 /** Hiệu ứng của chiêu ở dạng đang dùng; chiêu nào dạng biến hình không vẽ riêng thì lấy của dạng thường. */
 export function fxOf(f: Readonly<FighterState>, move: MoveId): readonly MoveFx[] {
   const skin = skins[f.char];
-  return quiet((f.form ? skin.form?.fx?.[move] : undefined) ?? skin.fx[move] ?? [], move);
+  const list = quiet((f.form ? skin.form?.fx?.[move] : undefined) ?? skin.fx[move] ?? [], move),
+    more = f.power ? skin.powerFx?.[move] : undefined;
+  return more ? [...list, ...more] : list;
 }
 /** Chữ bay của người chơi ở dạng đang dùng. */
-export function wordsOf(f: Readonly<Pick<FighterState, 'char' | 'form'>>): Pick<Skin, 'hitWords' | 'moveWords' | 'sparks'> {
+export function wordsOf(f: Readonly<Pick<FighterState, 'char' | 'form'>>): Pick<Skin, 'hitWords' | 'moveWords' | 'sparks' | 'bursts'> {
   const skin = skins[f.char];
   if (!f.form || !skin.form) return skin;
   const { moveWords, sparks } = skin.form;

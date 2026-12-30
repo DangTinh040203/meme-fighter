@@ -8,13 +8,15 @@ interface Words {
   moveWords?: Partial<Record<MoveId, string>>;
   /** chiêu nào trúng thì nổ gió xoáy thay cho tia lửa cam */
   sparks?: Partial<Record<MoveId, Spark>>;
+  /** hình nổ riêng của chiêu khi trúng: nằm lại dù người đánh đã huỷ sang chiêu khác */
+  bursts?: Partial<Record<MoveId, readonly Omit<EffectSpec, 'x' | 'y'>[]>>;
 }
-export type Spark = 'wind' | 'goldWind' | DogeSpark;
+export type Spark = 'wind' | 'goldWind' | 'marble' | DogeSpark;
 /** Doge: sao kem cam bắn mảnh xương; Swole Doge: nắm lửa đỏ */
 type DogeSpark = 'bone' | 'burn';
-const SPARK_TINT: Readonly<Record<Spark, number>> = { wind: 0x7fdcff, goldWind: 0xffd860, bone: 0xffc06a, burn: 0xff7a35 };
+const SPARK_TINT: Readonly<Record<Spark, number>> = { wind: 0x7fdcff, goldWind: 0xffd860, bone: 0xffc06a, burn: 0xff7a35, marble: 0xffe9b0 };
 /** tranh của Doge nở kín cả ô nên vẽ nhỏ lại, đừng che mất người đang ăn đòn */
-const SPARK_SIZE: Readonly<Record<Spark, number>> = { wind: 1, goldWind: 1, bone: 0.68, burn: 0.68 };
+const SPARK_SIZE: Readonly<Record<Spark, number>> = { wind: 1, goldWind: 1, bone: 0.68, burn: 0.68, marble: 0.7 };
 const seq = (name: string, n: number) => Array.from({ length: n }, (_, i) => `${name}${i + 1}`);
 /** Các hình lần lượt của mỗi loại hiệu ứng, chia đều cho cả đoạn. */
 export const SPRITES = {
@@ -45,6 +47,11 @@ export const SPRITES = {
   burnChip: seq('d3burn', 6).slice(0, 5),
   /** Doge giả nổ: tranh riêng của Doge */
   decoy: seq('d3boom', 6),
+  // Gigachad: mảnh cẩm thạch, sàn vỡ tung, cột sáng của cú cắm đầu, sóng sàn, búng tay
+  marble: seq('g3Hit', 6),
+  marbleChip: seq('g3Hit', 6).slice(2),
+  slam: seq('g3Slam', 6),
+  drive: seq('g3Drive', 6),
   aura: seq('aura', 6),
   ground: seq('ground', 6),
 } as const;
@@ -75,6 +82,8 @@ export interface EffectSpec {
   tint?: number;
   /** vẽ sau lưng nhân vật */
   behind?: boolean;
+  /** nổ dưới sàn, dù người ăn đòn đang bay */
+  floor?: boolean;
 }
 /** Cú đánh vừa trúng nặng cỡ nào (1 nhẹ, 2 vừa, 3 nặng), từ phía nào, cao bao nhiêu. */
 export interface Impact {
@@ -130,6 +139,7 @@ function allEffects(e: GameEvent, pair: readonly [Words, Words], hit: Impact): E
         spark = e.move ? pair[e.fighter].sparks?.[e.move] : undefined;
       const word: EffectSpec[] =
         BIG.includes(e.move) && !hit.midway && !hit.prop ? [{ kind: 'word', ...at, frames: 40, text: own ?? w[e.frame % w.length]! }] : [];
+      const burst = hit.midway || !e.move ? [] : (pair[e.fighter].bursts?.[e.move] ?? []).map((x) => ({ ...at, dir: hit.dir, ...x }));
       if (spark) {
         const last = n === 3 && !hit.midway;
         return [
@@ -137,14 +147,16 @@ function allEffects(e: GameEvent, pair: readonly [Words, Words], hit: Impact): E
             kind: last ? spark : `${spark}Chip`,
             ...blow,
             angle: (e.frame * 47) % 360,
-            frames: last ? 26 : 12,
-            shake: last ? (spark === 'bone' || spark === 'burn' ? 4 : 5) : 0,
+            frames: last ? (spark === 'marble' ? 20 : 26) : 12,
+            shake: last && spark !== 'marble' ? (spark === 'bone' || spark === 'burn' ? 4 : 5) : 0,
             side: hit.dir * 10,
             scale: (last ? 0.8 : 0.45) * SPARK_SIZE[spark],
             grow: (last ? 1.5 : 0.95) * SPARK_SIZE[spark],
             punch: last ? 0.7 : 0,
           },
-          { kind: 'streak', ...blow, frames: 8 + n * 2, scale: 0.3 + 0.15 * n, grow: 0.5 + 0.2 * n, tint: SPARK_TINT[spark] },
+          // tia lửa cẩm thạch đã đủ mảnh vụn, thêm vệt gió xanh thì lạc màu
+          ...(spark === 'marble' ? [] : [{ kind: 'streak', ...blow, frames: 8 + n * 2, scale: 0.3 + 0.15 * n, grow: 0.5 + 0.2 * n, tint: SPARK_TINT[spark] } as const]),
+          ...burst,
           ...word,
         ];
       }
@@ -268,8 +280,13 @@ function allEffects(e: GameEvent, pair: readonly [Words, Words], hit: Impact): E
           { kind: 'word', ...at, frames: 44, up: WORD_UP, text: own ?? 'GONE!', color: css(color) },
         ];
       return [
-        { kind: 'ring', ...at, frames: 16, up: 40, scale: 0.4, grow: 1.9, tint: color },
-        { kind: 'aura', ...at, frames: 24, scale: 1, grow: 1.25, tint: id === 'power' ? color : 0xffffff, shake: id === 'power' ? 5 : 0, behind: true },
+        // Sigma Grindset đã có hào quang cẩm thạch vẽ riêng (gigachadFx.ts)
+        ...(id === 'power'
+          ? []
+          : ([
+              { kind: 'ring', ...at, frames: 16, up: 40, scale: 0.4, grow: 1.9, tint: color },
+              { kind: 'aura', ...at, frames: 24, scale: 1, grow: 1.25, behind: true },
+            ] as const)),
         ...both({ kind: 'kick', frames: 16, scale: 1.3 }),
         { kind: 'word', ...at, frames: 44, up: WORD_UP, text: own ?? 'POWER UP!', color: css(color) },
       ];

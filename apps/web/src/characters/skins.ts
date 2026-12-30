@@ -32,11 +32,13 @@ import d3moon from '../art/scenes/d3moon.webp';
 import d3pad from '../art/scenes/d3pad.webp';
 import d3planet from '../art/scenes/d3planet.webp';
 import d3strato from '../art/scenes/d3strato.webp';
-import gym from '../art/scenes/gym.webp';
-import temple from '../art/scenes/temple.webp';
+import chadDawn from '../art/scenes/g3dawn.webp';
+import chadJaw from '../art/scenes/g3jaw.webp';
+import chadMoon from '../art/scenes/g3moon.webp';
+import chadPlain from '../art/scenes/g3plain.webp';
+import chadSplit from '../art/scenes/g3split.webp';
+import chadTemple from '../art/scenes/g3temple.webp';
 import { makeItRain } from '../render/airUlts/makeItRain.ts';
-import { loadingPunch } from '../render/airUlts/loadingPunch.ts';
-import { sigmaMeteor } from '../render/airUlts/sigmaMeteor.ts';
 import type { CharacterArt } from '../render/animation.ts';
 import { dogeScene } from '../render/cinematics/doge.ts';
 import { swoleScene } from '../render/cinematics/swole.ts';
@@ -45,11 +47,11 @@ import { play } from '../render/cinematics/player.ts';
 import { locksmithScene } from '../render/cinematics/locksmith.ts';
 import { oiiaScene } from '../render/cinematics/oiia.ts';
 import type { MakeCinematic } from '../render/cinematics/types.ts';
-import type { Spark } from '../render/effects.ts';
+import type { EffectSpec, Spark } from '../render/effects.ts';
 import type { MoveFxTable } from '../render/moveFx.ts';
 import type { MovePaintTable } from '../render/movePaint.ts';
 import { dogeFx, swoleFx } from './dogeFx.ts';
-import { gigachadFx } from './gigachadFx.ts';
+import { gigachadBursts, gigachadFx, gigachadPower, gigachadSparks } from './gigachadFx.ts';
 import { dayJobFx, locksmithFx } from './locksmithFx.ts';
 import { dayJobPaint, locksmithPaint } from './locksmithPaint.ts';
 import { goldenFx, oiiaFx } from './oiiaFx.ts';
@@ -67,6 +69,10 @@ export interface Skin {
   winQuote: string;
   art: CharacterArt;
   fx: MoveFxTable;
+  /** vẽ thêm vào chiêu lúc đang có tác dụng `power` */
+  powerFx?: MoveFxTable;
+  /** hình nổ riêng của chiêu khi trúng, xem effects.ts */
+  bursts?: Partial<Record<MoveId, readonly Omit<EffectSpec, 'x' | 'y'>[]>>;
   /** phần của chiêu phải vẽ bằng nét */
   paint?: MovePaintTable;
   /** cảnh đại chiêu; bỏ trống thì đại chiêu diễn ra ngay trên sàn */
@@ -182,9 +188,18 @@ export const skins: Record<CharacterId, Skin> = {
     winQuote: 'I did not win. You simply lost.',
     art: chadArt,
     fx: gigachadFx,
-    paint: { airUlt: sigmaMeteor, neutralS: loadingPunch },
+    powerFx: gigachadPower,
+    sparks: gigachadSparks,
+    bursts: gigachadBursts,
     cinematic: play(gigachadScene),
-    scenery: { 'scene-gym': gym, 'scene-temple': temple },
+    scenery: {
+      'scene-g3temple': chadTemple,
+      'scene-g3jaw': chadJaw,
+      'scene-g3plain': chadPlain,
+      'scene-g3moon': chadMoon,
+      'scene-g3split': chadSplit,
+      'scene-g3dawn': chadDawn,
+    },
     looks: [
       { color: 0x3f86e0, sprites: chadSprites, portrait: chadPortrait },
       { color: 0xe0483f, sprites: chadSpritesP2, portrait: chadPortraitP2 },

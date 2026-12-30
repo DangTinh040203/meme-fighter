@@ -54,7 +54,7 @@ const scenes: [name: string, p1: CharacterId, p2: CharacterId, start: FightOptio
     { gap: 120 },
     [
       [1, 0, SKILL],
-      [14, 0, 0],
+      [4, 0, 0],
       [1, SKILL, 0],
     ],
     'armor',
@@ -73,7 +73,7 @@ test.each(scenes)('%s: tua lại 8 khung ở mọi thời điểm đều ra như
   const s = fight(p1, p2, start);
   const past: { copy: GameState; input: readonly [number, number] }[] = [],
     seen = new Set<string>();
-  for (const [frames, a, b] of [...script, [700, 0, 0]] as Script)
+  for (const [frames, a, b] of [...script, [720, 0, 0]] as Script)
     for (let i = 0; i < frames; i++) {
       past.push({ copy: cloneState(s), input: [a, b] });
       if (past.length > 8) past.shift();
