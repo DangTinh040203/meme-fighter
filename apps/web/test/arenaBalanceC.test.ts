@@ -1,3 +1,3 @@
 import { arenaBalance } from './arenaBalance.ts';
 
-arenaBalance(['fine'], 18);
+arenaBalance(['fine'], 13);

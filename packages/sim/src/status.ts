@@ -1,4 +1,4 @@
-import { emit, moveOf, otherPlayer } from './state.ts';
+import { defOf, emit, moveOf, otherPlayer } from './state.ts';
 import { stepTeleports } from './behaviors/teleport.ts';
 import { placeObject } from './behaviors/objects.ts';
 import { healHp } from './damage.ts';
@@ -56,6 +56,10 @@ function support(s: GameState, i: PlayerIndex): void {
     if (b.type === 'heal' && f.actionFrame >= b.from && f.actionFrame <= b.to) {
       const got = healHp(f, part(b.total, f.actionFrame - b.from + 1, b.to - b.from + 1));
       if (got) emit(s, 'heal', i, f.move, got);
+    }
+    if (b.type === 'crow' && f.actionFrame === b.from && f.charge % b.every === 0 && f.gains < (defOf(f).gains?.max ?? 0)) {
+      f.gains++;
+      emit(s, 'gains', i, f.move, f.gains);
     }
     if (!('frame' in b) || b.frame !== f.actionFrame) continue;
     if (b.type === 'buff') {

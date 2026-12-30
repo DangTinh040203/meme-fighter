@@ -3,6 +3,7 @@ import arenaSheet from '../art/fx/arena.json' with { type: 'json' };
 import dogeSheet from '../art/fx/doge.json' with { type: 'json' };
 import chadSheet from '../art/fx/gigachad.json' with { type: 'json' };
 import lockSheet from '../art/fx/locksmith.json' with { type: 'json' };
+import cockySheet from '../art/fx/cocky.json' with { type: 'json' };
 import catSheet from '../art/fx/oiia.json' with { type: 'json' };
 import fxSheet from '../art/fx/sheet.json' with { type: 'json' };
 import moreSheet from '../art/fx/more.json' with { type: 'json' };
@@ -28,6 +29,7 @@ const SHEETS: readonly (readonly [FxLook['texture'], SheetInfo & { scale: number
   ['fx-gigachad', chadSheet],
   ['fx-locksmith', lockSheet],
   ['fx-oiia', catSheet],
+  ['fx-cocky', cockySheet],
 ];
 const looks = new Map<string, FxLook>();
 for (const [texture, { poses, scale, cell }] of SHEETS)

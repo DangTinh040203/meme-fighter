@@ -66,7 +66,7 @@ const KIT_NOTES: Readonly<Record<CharacterId, Partial<Record<MoveId, string>>>> 
     airS: 'Straight down. On hit they stay put: keep going.',
     support: '6 seconds: longer reach, no flinching, heals on hit.',
     ult: 'Walks through everything. One finger. Grabs stop him.',
-    throwJ: 'Every grab: 5% stronger, up to five.',
+    throwJ: 'Every grab: 3% stronger, up to five.',
   },
   locksmith: {
     neutralS: 'Chains them to the spot. Their U is locked for 3 seconds.',
@@ -86,11 +86,48 @@ const KIT_NOTES: Readonly<Record<CharacterId, Partial<Record<MoveId, string>>>> 
     extra: 'After OIIA!: a wall of noise.',
     airS: 'Throws a fidget spinner at the floor.',
     support: 'Lifts a whole moon with a friend. Drops it on you.',
-    transform: '12 seconds of gold. All new moves: claws, blinks, a comet and a very long sunbeam.',
+    transform: '12 golden seconds: claws, blinks, a comet and a long sunbeam.',
+  },
+  cocky: {
+    neutralS: 'A bag, over your head. On hit, hold U: he flies in feet first.',
+    forwardS: 'Way too many kicks, all forward. Then W + U or W + J.',
+    upS: 'Kicks his way up. Again: heel first, back down. They stay standing.',
+    downS: 'Digs like a chicken. Dirt in the face, long stun.',
+    extra: 'After Bag Head: a flying kick from anywhere.',
+    airS: 'Lays an egg. The egg has opinions.',
+    support: 'Hold to crow: +4% each, up to four. Get hit mid-crow: all gone.',
+    transform: '12 seconds as his own grandpa: slow, long reach, hat, scarf, chicks.',
   },
 };
+/** Trong KIT_NOTES phím viết bằng chữ cái mặc định của người 1; lúc hiện ra thì đổi thành phím thật của người đang xem. */
+const NOTE_KEYS: Readonly<Record<string, Action>> = { W: 'up', S: 'down', J: 'attack', K: 'jump', U: 'skill', I: 'super' };
 /** Câu đùa của từng combo; các bước lấy từ COMBOS của sim nên luôn đúng với trận thật. */
 const COMBO_NOTES: Record<string, string> = {
+  'Six Piece Nugget': 'Sauce not included.',
+  'Combo Meal': 'Would you like kicks with that?',
+  'Left Holding the Bag': 'It is on your head.',
+  'Why He Crossed the Road': 'To kick you.',
+  'Frequent Flyer': 'For a bird that cannot fly.',
+  'Free Delivery': 'Right to your face.',
+  'Wing It': 'He had no plan. It worked.',
+  'Peck, Peck, Yeet': 'In that order.',
+  'Bagging Groceries': 'You are the groceries.',
+  'Curbside Pickup': 'He picked. You went up.',
+  'Drum Circle': 'Two drums. Both are thighs.',
+  'Rain of Feet': 'Cloudy, with a chance of claws.',
+  'Snooze Button': 'There is no snooze button.',
+  'Five in the Morning': 'The whole street is up now.',
+  'Noise Complaint': 'Filed. Ignored.',
+  'Hat Rack': 'You are the rack.',
+  'In No Hurry': 'He had all day.',
+  'Second Helping': 'Grandpa says you look thin.',
+  'Over the Shoulder': 'Like a rice sack.',
+  'Feeding Time': 'They eat ankles.',
+  'Reserved Seating': 'It was his seat.',
+  'Eyes Closed': 'He did not even look.',
+  'Dinner, Then a Nap': 'You get the nap.',
+  'Doggy Bag': 'For a very big dog.',
+  'Catch of the Day': 'Threw you back.',
   'Five Star Scratch': 'Would scratch again.',
   'Alarm Clock': 'Good morning. From above.',
   'Up, Down, Around': 'Gravity is a suggestion.',
@@ -330,15 +367,17 @@ export function howToScreen(app: App, o: { back(): void }): Screen {
         ),
       );
     if (page !== 'moves' && view === 'kit') {
-      const who = page;
+      const own = app.settings.value.keys[who],
+        told = (note: string) => note.replace(/\b[WSJKUI]\b/g, (c) => keyLabel(own[NOTE_KEYS[c]!][0]!));
+      const id = page;
       list.replaceChildren(
-        ...KIT_KEYS.filter(([id]) => KIT_NOTES[who][id]).map(([id, parts]) =>
+        ...KIT_KEYS.filter(([move]) => KIT_NOTES[id][move]).map(([move, parts]) =>
           h(
             'div',
             { className: 'move kit' },
             combo(parts),
-            h('b', {}, characters[who].moves[id].name),
-            h('p', {}, KIT_NOTES[who][id]),
+            h('b', {}, characters[id].moves[move].name),
+            h('p', {}, told(KIT_NOTES[id][move]!)),
           ),
         ),
       );

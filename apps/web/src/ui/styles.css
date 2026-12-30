@@ -494,9 +494,11 @@ input:focus-visible,
   line-height: 1.1;
 }
 .info p {
-  margin-bottom: 0.7rem;
+  min-height: 2.4em; /* luôn chừa hai dòng: câu dài không bị cắt, đổi nhân vật thì bảng không nhảy */
+  margin-bottom: 0.4rem;
   color: #d9c9f0;
-  white-space: nowrap;
+  line-height: 1.2;
+  text-wrap: balance;
 }
 .state {
   width: 100%;
@@ -536,6 +538,10 @@ input:focus-visible,
   color: var(--cream);
   cursor: pointer;
   transition: transform 0.1s;
+}
+/* đấu máy có thêm hàng độ khó: thu ô lại một chút cho dòng nhắc phím không sát mép dưới */
+[data-mode='cpu'] .tile {
+  height: 8.4rem;
 }
 button.tile:hover {
   transform: translateY(-0.25rem) rotate(-1deg);
@@ -746,10 +752,10 @@ button.tile:active {
   height: 35rem;
 }
 .half.p1 img {
-  left: calc(23% - 17.5rem);
+  left: 0; /* sát mép màn hình: vai, đuôi bị cắt ở rìa ảnh không lộ ra */
 }
 .half.p2 img {
-  right: calc(23% - 17.5rem);
+  right: 0;
   transform: scaleX(-1);
 }
 .plate {
@@ -876,7 +882,7 @@ button.tile:active {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 31.5rem 1fr;
+  grid-template-columns: 30rem minmax(0, 1fr); /* cột phải không được phình quá mép màn hình */
   gap: 1.4rem;
 }
 .columns .sheet {
@@ -977,10 +983,10 @@ kbd.p2,
   margin-bottom: 0.7rem;
 }
 .howto header .row {
-  gap: 0.45rem;
+  gap: 0.3rem;
 }
 .howto header .btn {
-  padding-inline: 0.55rem;
+  padding-inline: 0.42rem;
   font-size: 1rem;
 }
 .moves {
@@ -998,14 +1004,14 @@ kbd.p2,
   grid-template-columns: 9.8rem 7.6rem 1fr;
   align-items: center;
   gap: 0.6rem;
-  height: 1.62rem;
-  padding: 0 0.8rem;
+  min-height: 1.62rem;
+  padding: 0.1rem 0.8rem;
   border-radius: 0.6rem;
   background: #ffffff0f;
 }
 .move.kit {
-  grid-template-columns: 11.2rem 10.6rem 1fr;
-  height: 3.05rem;
+  grid-template-columns: 10.6rem 9.8rem 1fr;
+  min-height: 3.05rem;
 }
 .move.kit kbd {
   padding-inline: 0.35rem;

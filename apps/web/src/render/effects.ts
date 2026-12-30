@@ -11,7 +11,9 @@ interface Words {
   /** hình nổ riêng của chiêu khi trúng: nằm lại dù người đánh đã huỷ sang chiêu khác */
   bursts?: Partial<Record<MoveId, readonly Omit<EffectSpec, 'x' | 'y'>[]>>;
 }
-export type Spark = 'wind' | 'goldWind' | 'marble' | DogeSpark | CleanSpark;
+export type Spark = 'wind' | 'goldWind' | 'marble' | DogeSpark | CockySpark | CleanSpark;
+/** Cocky: chớp nắng bắn lông gà; lão gà miền Tây: nước sông toé ra */
+type CockySpark = 'feather' | 'river';
 /** Doge: sao kem cam bắn mảnh xương; Swole Doge: nắm lửa đỏ */
 type DogeSpark = 'bone' | 'burn';
 /** Tia của Safecracker và Day Job: một hình vẽ riêng nằm gọn trên người, không kèm tia lửa. */
@@ -22,9 +24,9 @@ const CLEAN: Readonly<Record<CleanSpark, { scale: number; grow: number; frames: 
   inkHit: { scale: 0.55, grow: 0.95, frames: 18 },
 };
 const isClean = (s: Spark): s is CleanSpark => s in CLEAN;
-const SPARK_TINT: Readonly<Record<Exclude<Spark, CleanSpark>, number>> = { wind: 0x7fdcff, goldWind: 0xffd860, bone: 0xffc06a, burn: 0xff7a35, marble: 0xffe9b0 };
+const SPARK_TINT: Readonly<Record<Exclude<Spark, CleanSpark>, number>> = { wind: 0x7fdcff, goldWind: 0xffd860, bone: 0xffc06a, burn: 0xff7a35, marble: 0xffe9b0, feather: 0xffd27a, river: 0x9ff0dc };
 /** tranh của Doge nở kín cả ô nên vẽ nhỏ lại, đừng che mất người đang ăn đòn */
-const SPARK_SIZE: Readonly<Record<Exclude<Spark, CleanSpark>, number>> = { wind: 1, goldWind: 1, bone: 0.68, burn: 0.68, marble: 0.7 };
+const SPARK_SIZE: Readonly<Record<Exclude<Spark, CleanSpark>, number>> = { wind: 1, goldWind: 1, bone: 0.68, burn: 0.68, marble: 0.7, feather: 0.72, river: 0.72 };
 const seq = (name: string, n: number) => Array.from({ length: n }, (_, i) => `${name}${i + 1}`);
 /** Các hình lần lượt của mỗi loại hiệu ứng, chia đều cho cả đoạn. */
 export const SPRITES = {
@@ -61,6 +63,15 @@ export const SPRITES = {
   slam: seq('g3Slam', 6),
   drive: seq('g3Drive', 6),
   aura: seq('aura', 6),
+  // Cocky và lão gà miền Tây
+  feather: seq('ckHit', 6),
+  featherChip: seq('ckHit', 6).slice(2),
+  river: seq('cfLate', 6).slice(2),
+  riverChip: seq('cfLate', 6).slice(3),
+  /** cái túi chụp trên đầu */
+  bagHead: ['ckBag4', 'ckBag5', 'ckBag4', 'ckBag6'],
+  yolk: seq('ckEgg', 6).slice(2),
+  sackPop: seq('ckPlume', 6),
   /** xích quấn quanh người, ổ khoá ở giữa */
   lockWrap: seq('chainLock', 6).slice(3),
   goldHit: seq('goldDial', 6).slice(3),
@@ -96,6 +107,8 @@ export interface EffectSpec {
   behind?: boolean;
   /** nổ dưới sàn, dù người ăn đòn đang bay */
   floor?: boolean;
+  /** bám theo người ăn đòn, hết choáng là rơi mất */
+  worn?: true;
 }
 /** Cú đánh vừa trúng nặng cỡ nào (1 nhẹ, 2 vừa, 3 nặng), từ phía nào, cao bao nhiêu. */
 export interface Impact {

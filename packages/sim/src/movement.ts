@@ -8,12 +8,13 @@ import { findBehavior } from './behaviors/find.ts';
 import { defOf, emit, moveOf, otherPlayer } from './state.ts';
 import type { GameState, PlayerIndex } from './types.ts';
 export const clampX = (x: number): number => Math.max(STAGE_LEFT, Math.min(STAGE_RIGHT, x));
-export function moveFighter(s: GameState, i: PlayerIndex): void {
+/** `foeX`: chỗ đối thủ đứng trước khi ai kịp nhúc nhích trong khung này */
+export function moveFighter(s: GameState, i: PlayerIndex, foeX: number): void {
   const f = s.fighters[i];
   // bắt nhau trên không, hay biến hình trên không: treo tại chỗ tới lúc xong
   if (f.y > 0 && (f.action === 'grabbed' || f.holdLeft > 0 || f.move === 'transform')) return;
   if (hoverStep(f)) return;
-  if (dashStep(f)) {
+  if (dashStep(f, foeX)) {
     f.x = clampX(f.x);
     const d = findBehavior(moveOf(f), 'dash');
     if (d && d.dy < 0 && f.y <= 0) {
