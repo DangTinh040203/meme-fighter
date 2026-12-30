@@ -70,7 +70,7 @@ const CORNER = 80 * PX; // không tự lùi vào 80 px sát tường
 const PATIENCE = 90; // đứng hoặc ngồi yên tối đa 90 khung
 const REPEAT = 3; // không mở màn quá 3 lần liền bằng cùng một đòn
 const BLAST = 72 * PX; // Doge giả nổ tới chừng này kể từ tâm nó tới tâm đối thủ
-const HAZARD = 50 * PX; // tâm mình vào gần hơn chừng này là chạm phải Doge giả hoặc két
+const HAZARD = 58 * PX; // tâm mình vào gần hơn chừng này là chạm phải Doge giả hoặc két
 const BLINK = 20; // từ lúc bấm hiện ra sau lưng tới lúc đòn thứ hai chạm
 /** Bộ đòn tính theo trọng lực của sân, để máy đoán đúng chỗ rơi. */
 const floaty = (c: CharacterDef, pct?: number): CharacterDef => (pct === undefined ? c : { ...c, gravity: Math.trunc((c.gravity * pct) / 100) });

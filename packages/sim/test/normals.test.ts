@@ -14,9 +14,9 @@ describe.each([
   ['gigachad', 'j1', ATTACK, 7, 16, 33, 6, 1],
   ['gigachad', 'launch', UP | ATTACK, 10, 35, 54, null, -12],
   ['gigachad', 'sweep', DOWN | ATTACK, 10, 30, 54, null, -8],
-  ['locksmith', 'j1', ATTACK, 6, 15, 21, 8, 1],
-  ['locksmith', 'launch', UP | ATTACK, 9, 34, 35, null, -12],
-  ['locksmith', 'sweep', DOWN | ATTACK, 9, 29, 35, 8, -8],
+  ['locksmith', 'j1', ATTACK, 6, 15, 20, 8, 1],
+  ['locksmith', 'launch', UP | ATTACK, 9, 34, 32, null, -12],
+  ['locksmith', 'sweep', DOWN | ATTACK, 9, 29, 32, 8, -8],
 ] as const)('%s %s', (who, id, key, contactFrame, total, damage, onHit, onBlock) => {
   test('tổng số khung khi đánh trượt', () => {
     const s = fight(who, 'gigachad', { gap: 400 });

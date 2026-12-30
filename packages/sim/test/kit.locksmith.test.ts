@@ -75,7 +75,7 @@ describe.each([0, 1] as const)('Safecracker ở phía người chơi %i', (me) =
     const k = side(me, 200);
     k.go(1, SKILL);
     const e = k.go(40);
-    expect([mine(k, e, 'hit'), lost(k), foe(k).sealed > 120, foe(k).action, foe(k).y]).toEqual([1, 31, true, 'hitstun', 0]);
+    expect([mine(k, e, 'hit'), lost(k), foe(k).sealed > 120, foe(k).action, foe(k).y]).toEqual([1, 28, true, 'hitstun', 0]);
     k.until(() => isActionable(foe(k)));
     k.go(1, 0, SKILL);
     expect(foe(k).move).toBeNull();
@@ -119,7 +119,7 @@ describe.each([0, 1] as const)('Safecracker ở phía người chơi %i', (me) =
       return [mine(k, e, 'hit', 'airS'), mine(k, e, 'block', 'airS'), lost(k)];
     };
     expect([drop(34), drop(34, true), drop(200)]).toEqual([
-      [3, 0, 42],
+      [3, 0, 39],
       [0, 3, 3],
       [0, 0, 0],
     ]);

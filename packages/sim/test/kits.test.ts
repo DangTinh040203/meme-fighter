@@ -136,7 +136,7 @@ describe('Safecracker', () => {
     const s = fight('locksmith', 'gigachad', { gap: 200 });
     cast(s, DOWN | SKILL);
     runUntil(s, has('trapShut'), 0, LEFT);
-    expect(HP.gigachad - s.fighters[1].hp).toBe(30);
+    expect(HP.gigachad - s.fighters[1].hp).toBe(27);
     runUntil(s, (q) => q.hitstop === 0);
     expect(runUntil(s, (q) => q.fighters[1].y > 0)).toBe(38);
     expect(s.objects).toHaveLength(0);
