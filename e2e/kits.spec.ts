@@ -57,11 +57,16 @@ test('vừa J + K xong bấm S + I thì ra PLANET BONK, không phải phim lên 
 test('Doge bấm phím thật: Boomerbone + Fetch!, tên lửa + Bad Landing, Zoomies, Doge giả, Snack, Swole Doge', async ({ page }) => {
   const g = await enter(page, 0);
   await g.place(300);
+  // chụp một tấm hình mất chừng 400 ms, lâu hơn cả phần còn lại của chiêu: trận đứng lại cho tới khi chụp xong và phím đã xuống
+  const thrown = `s.projectiles.length > 0 && me.move === 'neutralS' && me.actionFrame >= 19`;
+  await g.stopAt(thrown);
   await page.keyboard.press('KeyU', { delay: 40 });
-  await g.until('s.projectiles.length > 0');
+  await g.until(thrown);
   await g.photo('doge-bone');
-  await page.keyboard.press('KeyU', { delay: 40 }); // chụp hình lâu hơn thì lỡ nhịp
+  await page.keyboard.down('KeyU');
+  await g.go();
   await g.until(`me.move === 'extra'`);
+  await page.keyboard.up('KeyU');
   await g.photo('doge-fetch');
   await g.calm();
   await g.place(45);
@@ -297,6 +302,59 @@ test('Spin Cat bấm phím thật: kẹp sandwich, phân thân móc, hiện trê
   await g.chord('KeyW', 'KeyU');
   await g.until('me.x > foe.x');
   await g.photo('cat-gold');
+  expect(g.errors).toEqual([]);
+});
+
+test('Cocky bấm phím thật: túi trùm đầu rồi bay tới đạp, gáy, trứng, phim xe máy; lão gà ném nón, đi xuyên qua, câu cá', async ({ page }) => {
+  test.setTimeout(60_000);
+  const g = await enter(page, 4);
+  await page.evaluate(`${state}.rules.arena = null`); // bài dài: xe giao hàng của sân chạy ngang là hỏng nhịp
+  await g.place(200);
+  await page.keyboard.down('KeyU'); // giữ U: trúng rồi thì đòn hai tự ra
+  await g.until(`me.move === 'extra' && foe.hp < 1100`);
+  await page.keyboard.up('KeyU');
+  await g.photo('cocky-bag');
+  await g.calm();
+  await g.place(300, 400);
+  await page.keyboard.down('KeyW');
+  await page.keyboard.down('KeyI');
+  await g.until('me.charge > 40');
+  await g.photo('cocky-crow');
+  await page.keyboard.up('KeyI');
+  await page.keyboard.up('KeyW');
+  await g.calm();
+  await g.place(100);
+  await page.keyboard.press('KeyK', { delay: 40 });
+  await g.until('me.y > 6000');
+  await page.keyboard.press('KeyU', { delay: 40 });
+  await g.until(`s.projectiles.some((p) => p.move === 'airS')`);
+  await g.photo('cocky-egg');
+  await g.until('s.projectiles.length === 0'); // trứng chưa nổ mà đã kéo đối thủ lại thì trúng luôn vào đầu phim
+  await g.calm();
+  await g.place(60, 1200);
+  await g.chord('KeyS', 'KeyI');
+  await g.until('s.cinematic && s.cinematic.frame > 200');
+  await g.photo('cocky-super');
+  await page.waitForFunction(`!${state}.cinematic`, undefined, { timeout: 15_000 });
+  await g.calm();
+  await g.place(300, 1200);
+  await g.chord('KeyJ', 'KeyK');
+  await g.until('me.form === 1');
+  await g.calm();
+  await g.place(220);
+  await page.keyboard.press('KeyU', { delay: 40 });
+  await g.until(`s.projectiles.some((p) => p.struck > 0)`);
+  await g.photo('cocky-hat');
+  await g.calm();
+  await g.place(120);
+  await g.chord('KeyD', 'KeyU');
+  await g.until('me.x > foe.x && foe.hp < 1100');
+  await g.photo('cocky-walk');
+  await g.calm();
+  await g.place(80, 1200);
+  await g.chord('KeyS', 'KeyI');
+  await g.until('me.form === 1 && s.cinematic && s.cinematic.frame > 300'); // còn là lão gà thì mới là phim câu cá
+  await g.photo('cocky-fishing');
   expect(g.errors).toEqual([]);
 });
 
