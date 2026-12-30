@@ -1,5 +1,4 @@
 // node tools/art/stages.mjs [<tên sân>...]: art-input/vn-*.png -> ảnh sân nén sẵn cho game, kèm ảnh nhỏ cho màn chọn. Ảnh gốc và câu lệnh vẽ (`vn-jobs-*.json`) không nằm trên GitHub nên bước này chạy tay.
-// launchpad.webp là sân cũ, phim của Doge còn dùng nên vẫn để đó dù không còn ở đây.
 /* global URL, console, Image, document, Buffer, process */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
