@@ -1,3 +1,4 @@
+import { LAUNCH_HIGH } from '../constants.ts';
 import type { CharacterDef, HitWindow, MoveDef } from '../types.ts';
 import { beats, oiia } from './oiia.ts';
 const m = oiia.moves;
@@ -23,14 +24,133 @@ const blink = (name: string, box: HitWindow['box'], change: Partial<MoveDef> = {
   ...change,
 });
 const BALL = { x: -8, y: 0, w: 76, h: 86 };
-/** Mèo vàng: không cần phân thân nữa, chớp qua chớp lại quanh đối thủ. */
+/** Mèo vàng: không cần phân thân nữa, đánh bằng tốc độ. Cào xuyên qua, chớp ra sau lưng, bổ từ trên trời xuống; không chiêu nào giống lúc thường. */
 export const overdrive: CharacterDef = {
   ...oiia,
   run: faster(oiia.run),
   dash: faster(oiia.dash),
   sameAs: {},
+  twice: [], // hết phân thân nên mỗi chiêu một lần
+  chain: ['j1', 'j2', 'j3', 'j4', 'j5'],
   moves: {
     ...m,
+    j1: {
+      ...m.j1,
+      name: 'Gold Scratch',
+      damage: 21,
+      hitstun: 19,
+      hitboxes: [{ from: 5, to: 6, box: { x: 2, y: 14, w: 60, h: 58 } }],
+      behaviors: [{ type: 'dash', from: 2, to: 6, dx: 2200, dy: 0, stopOnContact: true }],
+    },
+    // nhát thứ hai đánh từ sau lưng
+    j2: {
+      ...m.j2,
+      name: 'Back Scratch',
+      startup: 6,
+      active: 3,
+      recovery: 10,
+      damage: 22,
+      hitstun: 22,
+      hitboxes: [{ from: 7, to: 9, box: { x: -6, y: 10, w: 66, h: 62 } }],
+      behaviors: [{ type: 'teleport', frame: 4, gap: 36, to: 'far', reach: 150 }],
+    },
+    j3: {
+      ...m.j3,
+      name: 'Cross Scratch',
+      startup: 6,
+      active: 7,
+      recovery: 12,
+      damage: 15,
+      hitstun: 25,
+      hitstop: 5,
+      hitboxes: beats(2, 7, 4, 3, { x: -4, y: 6, w: 68, h: 66 }),
+      behaviors: [{ type: 'dash', from: 4, to: 12, dx: 4200, dy: 0, stopOnContact: false }],
+    },
+    // cả người thành sao băng, húc đối thủ đi một đoạn
+    j4: {
+      ...m.j4,
+      name: 'Shooting Cat',
+      kind: 'light', // còn J thứ năm nối sau
+      startup: 8,
+      active: 12,
+      recovery: 16,
+      damage: 14,
+      hitstun: 34,
+      hitstop: 4,
+      carries: { x: 38, y: 0 },
+      hitboxes: beats(3, 9, 4, 3, { x: -6, y: 6, w: 78, h: 60 }),
+      behaviors: [{ type: 'dash', from: 7, to: 17, dx: 9600, dy: 0, stopOnContact: false }],
+    },
+    // gót chân bổ xuống, đối thủ nảy khỏi sàn: nối tiếp được
+    j5: {
+      ...m.j5,
+      name: 'Sunrise Heel',
+      startup: 9,
+      active: 4,
+      recovery: 18,
+      damage: 44,
+      hitstun: 30,
+      knockdown: true,
+      juggle: true,
+      launch: 720,
+      launchVx: 60,
+      hitstop: 11,
+      hitboxes: [{ from: 10, to: 13, box: { x: -10, y: 0, w: 68, h: 96 } }],
+      behaviors: [],
+    },
+    // vòng gió vàng quét cả hai bên
+    sweep: {
+      ...m.launch,
+      name: 'Halo Spin',
+      startup: 6,
+      active: 12,
+      recovery: 14,
+      damage: 14,
+      hitstun: 26,
+      blockstun: 12,
+      pushHit: 0,
+      pushBlock: 16,
+      hitstop: 3,
+      knockdown: true,
+      juggle: true,
+      launch: 640,
+      freeInAir: undefined,
+      hitboxes: beats(3, 7, 4, 3, { x: -58, y: 0, w: 116, h: 44 }),
+      behaviors: [],
+    },
+    // lao xuyên qua người rồi quay lại nhìn
+    dashJ: {
+      ...m.dashJ,
+      name: 'Right Through You',
+      startup: 5,
+      active: 10,
+      recovery: 13,
+      damage: 20,
+      hitstun: 27,
+      pushHit: 0,
+      hitstop: 4,
+      hitboxes: beats(2, 6, 5, 4, { x: -30, y: 4, w: 84, h: 62 }),
+      behaviors: [{ type: 'dash', from: 4, to: 15, dx: 13000, dy: 0, stopOnContact: false }],
+    },
+    airJ: {
+      ...m.airJ,
+      name: 'Sun Scratch',
+      damage: 26,
+      hitstun: 22,
+      hitboxes: [{ from: 5, to: 9, box: { x: -6, y: -14, w: 60, h: 72 } }],
+    },
+    // đóng đối thủ xuống sàn mà không làm ngã: rơi xuống đánh tiếp dưới đất
+    airJ2: {
+      ...m.airJ2,
+      name: 'Sunset Heel',
+      startup: 6,
+      damage: 40,
+      hitstun: 40,
+      knockdown: false,
+      juggle: false,
+      plant: 1300,
+      hitboxes: [{ from: 7, to: 11, box: { x: -10, y: -30, w: 66, h: 96 } }],
+    },
     // tự mình đá bổng đối thủ rồi bay theo: U là khoan luôn trên trời
     launch: {
       ...m.launch,
@@ -60,9 +180,49 @@ export const overdrive: CharacterDef = {
       launch: 420,
       launchVx: 0,
       bounce: 150,
-      behaviors: [{ type: 'projectile', frame: 11, box: { x: -30, y: 0, w: 70, h: 84 }, speed: 1000, range: 30000, hits: 6, interval: 6, x: 30 }],
+      behaviors: [
+        {
+          type: 'projectile',
+          frame: 11,
+          box: { x: -30, y: 0, w: 70, h: 84 },
+          speed: 1000,
+          range: 30000,
+          hits: 6,
+          interval: 6,
+          x: 30,
+        },
+      ],
     },
-    forwardS: { ...m.forwardS, name: 'Golden Sandwich' },
+    // biến mất, hiện ra trên đầu, cắm thẳng xuống rồi hất tung bằng sóng vàng
+    forwardS: {
+      ...m.sweep,
+      name: 'Good Morning, Skull',
+      kind: 'special',
+      air: undefined,
+      startup: 8,
+      active: 13,
+      recovery: 14,
+      damage: 18,
+      hitstun: 34,
+      blockstun: 16,
+      pushBlock: 14,
+      hitstop: 6,
+      knockdown: false,
+      juggle: false,
+      plant: 1200,
+      launch: 700,
+      frees: true,
+      hitboxes: [
+        { from: 9, to: 15, box: { x: -30, y: -40, w: 60, h: 92 } },
+        { from: 18, to: 21, box: { x: -74, y: 0, w: 148, h: 64 }, damage: 28 },
+      ],
+      behaviors: [
+        { type: 'hover', from: 1, to: 8, minY: 0 },
+        { type: 'teleport', frame: 5, gap: 0, rise: 96, reach: 380 },
+        { type: 'dash', from: 9, to: 16, dx: 0, dy: -11000, stopOnContact: false },
+        { type: 'landing', frame: 17 },
+      ],
+    },
     upS: blink('Behind You', BALL, {
       behaviors: [
         { type: 'invuln', from: 1, to: 8 },
@@ -77,7 +237,11 @@ export const overdrive: CharacterDef = {
         { type: 'followUp', from: 18, onHit: false, into: 'extra2' },
       ],
     }),
-    extra2: blink('Told You', { x: -8, y: 0, w: 90, h: 96 }, { recovery: 24, knockdown: true, juggle: true, launch: 700, launchVx: 300, hitstop: 8 }),
+    extra2: blink(
+      'Told You',
+      { x: -8, y: 0, w: 90, h: 96 },
+      { recovery: 24, knockdown: true, juggle: true, launch: 700, launchVx: 300, hitstop: 8 },
+    ),
     // hai phân thân vàng nối đuôi nhau lao tới
     downS: {
       ...m.extra,
@@ -92,7 +256,18 @@ export const overdrive: CharacterDef = {
       juggle: false,
       launch: 0,
       launchVx: 0,
-      behaviors: [{ type: 'projectile', frame: 10, box: { x: -20, y: 0, w: 52, h: 66 }, speed: 1100, range: 34000, shots: 2, every: 9, x: 20 }],
+      behaviors: [
+        {
+          type: 'projectile',
+          frame: 10,
+          box: { x: -20, y: 0, w: 52, h: 66 },
+          speed: 1100,
+          range: 34000,
+          shots: 2,
+          every: 9,
+          x: 20,
+        },
+      ],
     },
     airS: {
       ...m.airS,
@@ -109,7 +284,10 @@ export const overdrive: CharacterDef = {
       juggle: false,
       spike: 1500,
       carries: { x: 32, y: 2 },
-      hitboxes: [...beats(5, 7, 4, 3, { x: -14, y: -26, w: 74, h: 96 }), { from: 27, to: 30, box: { x: -18, y: -34, w: 88, h: 110 }, damage: 46 }],
+      hitboxes: [
+        ...beats(5, 7, 4, 3, { x: -14, y: -26, w: 74, h: 96 }),
+        { from: 27, to: 30, box: { x: -18, y: -34, w: 88, h: 110 }, damage: 46 },
+      ],
       behaviors: [
         { type: 'hover', from: 1, to: 30, minY: 0 },
         { type: 'teleport', frame: 4, gap: 30, rise: 4, to: 'far' },
@@ -120,9 +298,9 @@ export const overdrive: CharacterDef = {
       name: 'Golden Moon Spin',
       active: 15,
       hitboxes: [
-        { from: 26, to: 28, box: { x: -44, y: -10, w: 130, h: 130 }, damage: 60 },
-        { from: 31, to: 33, box: { x: -44, y: 0, w: 130, h: 130 }, damage: 60 },
-        { from: 37, to: 40, box: { x: -54, y: 0, w: 150, h: 130 }, damage: 110 },
+        { from: 26, to: 28, box: { x: -44, y: -10, w: 130, h: 130 }, damage: 40 },
+        { from: 31, to: 33, box: { x: -44, y: 0, w: 130, h: 130 }, damage: 40 },
+        { from: 37, to: 40, box: { x: -54, y: 0, w: 150, h: 130 }, damage: 85 },
       ],
     },
     // lao tới rồi nổ thành một cái vòm rất to
@@ -143,9 +321,63 @@ export const overdrive: CharacterDef = {
         { type: 'dash', from: 10, to: 30, dx: 19000, dy: 0, stopOnContact: false },
       ],
     },
+    throwJ: {
+      ...m.throwJ,
+      name: 'Up You Go',
+      damage: 48,
+      launch: LAUNCH_HIGH,
+      behaviors: [{ type: 'commandGrab', range: 5000, lock: 20, recovery: 5, grabsHitstun: false }],
+    },
+    // chớp lên trên đầu, ôm quả cầu vàng cắm xuống như mặt trời rơi
+    airUlt: {
+      ...m.airUlt,
+      name: 'Falling Sun',
+      startup: 12,
+      active: 34,
+      recovery: 26,
+      damage: 16,
+      hitstun: 34,
+      hitstop: 3,
+      finishStop: 24,
+      bounce: 0,
+      carries: { x: 6, y: -26 },
+      hitboxes: [
+        ...beats(5, 13, 5, 4, { x: -46, y: -50, w: 92, h: 120 }),
+        { from: 41, to: 46, box: { x: -120, y: 0, w: 240, h: 190 }, damage: 86 },
+      ],
+      behaviors: [
+        { type: 'armor', from: 1, to: 12, hits: 2 },
+        { type: 'hover', from: 1, to: 12, minY: 9000 },
+        { type: 'teleport', frame: 6, gap: 4, rise: 46, reach: 420 },
+        { type: 'dash', from: 13, to: 39, dx: 0, dy: -30000, stopOnContact: false },
+        { type: 'landing', frame: 40 },
+      ],
+    },
+    // không còn cảnh phim: đứng tại chỗ bắn một luồng nắng dài hết màn hình
     super: {
-      ...m.super,
+      ...m.ult,
       name: 'OIIA Till Sunrise',
+      startup: 30,
+      active: 74,
+      recovery: 40,
+      damage: 16,
+      hitstun: 34,
+      blockstun: 26,
+      pushHit: 0,
+      pushBlock: 6,
+      hitstop: 2,
+      finishStop: 26,
+      carries: undefined,
+      knockdown: true,
+      juggle: false,
+      launch: 760,
+      launchVx: 900,
+      bounce: 170,
+      hitboxes: [
+        ...beats(16, 31, 4, 3, { x: 10, y: -20, w: 660, h: 170 }),
+        { from: 99, to: 104, box: { x: 10, y: -20, w: 660, h: 200 }, damage: 130 },
+      ],
+      behaviors: [{ type: 'armor', from: 1, to: 104, hits: 99 }],
     },
   },
 };
