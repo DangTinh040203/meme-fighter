@@ -77,7 +77,7 @@ test('Doge: mọi chiêu và cảnh cung trăng đủ hình, không lỗi', asyn
     await page.waitForTimeout(90);
     await page.screenshot({ path: `test-results/doge/moon-${String(at).padStart(3, '0')}.png` });
   }
-  await page.evaluate('window.__go(12)');
+  await page.evaluate('window.__go(30)');
   await page.waitForTimeout(90);
   expect(await page.evaluate(`${state}.cinematic`)).toBeNull();
   expect(problems).toEqual([]);
