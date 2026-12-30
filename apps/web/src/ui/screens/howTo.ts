@@ -190,7 +190,7 @@ const COMBO_NOTES: Record<string, string> = {
   'Ninth Life in Space': 'Houston, we have a tabby.',
   'Satellite Dish': 'Now showing: only cats.',
 };
-const PAGE_SIZE = 5;
+const PAGE_SIZE = 4;
 /** Combo của một người, chia từng trang: hay dùng trước, khó hơn sau, cuối cùng là của dạng biến hình. */
 export function comboPages(id: CharacterId): readonly { title: string; combos: readonly Combo[] }[] {
   const all = COMBOS[id];
