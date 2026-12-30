@@ -70,8 +70,8 @@ export function paintStatus(back: Pen, front: Pen, s: Readonly<GameState>, f: Re
   }
   if (f.power) {
     glow(STATUS_COLOR.power, 0.34);
-    embers(back, frame, at, many(10), [STATUS_COLOR.power, 0xffa23a, 0xffe08a], 80);
-    embers(front, frame, at, many(4), [0xffa23a, STATUS_COLOR.power], 120);
+    embers(back, frame, at, many(10), [STATUS_COLOR.power, 0xffffff, 0xffe08a], 80);
+    embers(front, frame, at, many(4), [0xffffff, STATUS_COLOR.power], 120);
   }
   if (f.haste && f.vx) {
     const go = Math.sign(f.vx);

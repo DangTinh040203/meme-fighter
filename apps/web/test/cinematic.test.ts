@@ -2,7 +2,7 @@ import { describe, expect, test, vi } from 'vitest';
 import { characterIds, characters, findBehavior } from '@meme/sim';
 import type { CharacterId } from '@meme/sim';
 import { HITS, dogeScene } from '../src/render/cinematics/doge.ts';
-import { BEATS, SLASH, gigachadScene } from '../src/render/cinematics/gigachad.ts';
+import { HITS as CHAD_HITS, gigachadScene } from '../src/render/cinematics/gigachad.ts';
 import { HITS as CAT_HITS, oiiaScene } from '../src/render/cinematics/oiia.ts';
 import { HITS as LOCK_HITS, locksmithScene } from '../src/render/cinematics/locksmith.ts';
 import { skins } from '../src/characters/skins.ts';
@@ -14,7 +14,7 @@ import { PICTURES } from '../src/render/cinematics/player.ts';
 vi.mock('phaser', () => ({ default: {} }));
 
 const scenes = { doge: dogeScene, gigachad: gigachadScene, locksmith: locksmithScene, oiia: oiiaScene };
-const beats = { doge: Object.values(HITS), gigachad: [...BEATS, SLASH], locksmith: Object.values(LOCK_HITS), oiia: Object.values(CAT_HITS) };
+const beats = { doge: Object.values(HITS), gigachad: Object.values(CHAD_HITS), locksmith: Object.values(LOCK_HITS), oiia: Object.values(CAT_HITS) };
 
 test('đường đi qua các mốc: đúng giá trị ở mốc, không lố, qua mốc giữa thì không khựng', () => {
   const track: Key[] = [
@@ -46,6 +46,7 @@ test('ai có đại chiêu dạng cảnh phim thì có cảnh, ai không thì th
 /** Phim nào làm xong bản êm thì ghi tên vào đây. */
 const CALM_FILMS: readonly CharacterId[] = [
   'oiia',
+  'gigachad',
 ];
 test.each(CALM_FILMS)('phim của %s xem không chóng mặt: đoạn nào cũng đủ dài, máy quay lướt êm, nền là tranh vẽ', (me) => {
   const { shots } = scenes[me]({ me, foe: 'doge', calm: false });

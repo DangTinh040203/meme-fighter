@@ -102,7 +102,7 @@ test('Doge bấm phím thật: Boomerbone + Fetch!, tên lửa + Bad Landing, Zo
   expect(g.errors).toEqual([]);
 });
 
-test('Gigachad bấm phím thật: gồng đấm, bế tới tường, chụp trên không rồi hút, dậm sàn, đi bộ tát', async ({ page }) => {
+test('Gigachad bấm phím thật: gồng đấm, bế rồi quật, chụp trên không, dậm sàn, một ngón tay; giữ phím ra trọn combo đô vật', async ({ page }) => {
   const g = await enter(page, 1);
   await g.place(110);
   await page.keyboard.down('KeyU');
@@ -137,7 +137,23 @@ test('Gigachad bấm phím thật: gồng đấm, bế tới tường, chụp tr
   await g.until(`me.move === 'ult' && me.actionFrame > 30`);
   await g.photo('chad-walk');
   await g.until(`foe.hp < 950`);
-  await g.photo('chad-slap');
+  await g.photo('chad-flick');
+  await g.calm();
+  // chỉ giữ phím: J J J, bế quật, chụp cắm đầu, hút lại
+  await g.place(45);
+  await page.keyboard.down('KeyJ');
+  await g.until(`me.move === 'j3' && me.contact === 'hit'`);
+  await page.keyboard.down('KeyD');
+  await page.keyboard.down('KeyU');
+  await page.keyboard.up('KeyJ');
+  await g.until(`me.move === 'forwardS' && me.contact === 'hit' && foe.y > 0`);
+  await g.photo('chad-slam');
+  await page.keyboard.down('KeyW');
+  await page.keyboard.up('KeyD');
+  await g.until(`me.move === 'extra' && foe.comboMoves >= 6`);
+  await g.photo('chad-gravity');
+  await page.keyboard.up('KeyU');
+  await page.keyboard.up('KeyW');
   await g.calm();
   await g.place(300, 400);
   await g.chord('KeyW', 'KeyI');

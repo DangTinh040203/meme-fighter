@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 const state = 'window.__meme.match.state';
 
 test('Gigachad: mọi chiêu và cả cảnh đại chiêu chạy trọn, đủ hình, không lỗi; quay lại có màu ở ngôi đền', async ({ page }) => {
-  test.slow(); // đi bộ tát rồi cả cảnh đại chiêu: lâu hơn 30 giây
+  test.slow(); // đi bộ búng tay rồi cả cảnh đại chiêu: lâu hơn 30 giây
   const problems: string[] = [];
   page.on('pageerror', (e) => problems.push(String(e)));
   page.on('console', (m) => {
@@ -33,12 +33,12 @@ test('Gigachad: mọi chiêu và cả cảnh đại chiêu chạy trọn, đủ 
     await page.waitForFunction(`${state}.fighters[0].move === '${move}'`);
     for (const k of keys) await page.keyboard.up(k);
     if (move !== 'super') continue;
-    for (const at of [20, 140, 300, 420]) {
+    for (const at of [50, 150, 262, 380, 470, 570]) {
       await page.waitForFunction(`${state}.cinematic?.frame >= ${at}`);
       await page.screenshot({ path: `test-results/gigachad-mode-${at}.png` });
     }
     await page.waitForFunction(`!${state}.cinematic && ${state}.fighters.every((f) => f.action === 'idle')`);
-    expect(await page.evaluate(`${state}.fighters[1].hp`)).toBe(500);
+    expect(await page.evaluate(`${state}.fighters[1].hp`)).toBe(540);
   }
   expect(problems).toEqual([]);
 });

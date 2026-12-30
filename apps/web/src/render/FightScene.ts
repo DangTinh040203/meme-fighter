@@ -14,7 +14,7 @@ import { SPRITES, effectsFor, impactOf } from './effects.ts';
 import type { EffectSpec } from './effects.ts';
 import { FighterView, fxFrame, FX, fxImage } from './fighterView.ts';
 import { cutInOf, fxOf, wordsOf } from './forms.ts';
-import { starts } from './moveFx.ts';
+import { fxTime, starts } from './moveFx.ts';
 import type { Showing } from './moveFx.ts';
 import { fxAt, hasFx } from './fxSheets.ts';
 import type { FxLook } from './fxSheets.ts';
@@ -371,7 +371,7 @@ export class FightScene extends Phaser.Scene {
       while (pool.length < list.length) pool.push(fxImage(this));
       pool.forEach((img, k) => {
         const x = list[k],
-          t = x ? f.actionFrame - x.at : -1;
+          t = x ? fxTime(f, x) : -1;
         // tên hình sai thì bộ test báo; trong trận chỉ bỏ qua hình đó chứ không làm đứng cả game
         if (!x || t < 0 || t >= x.frames || !(x.self || x.sprites.every(hasFx))) {
           img.setVisible(false).setData('showing', null);
@@ -474,7 +474,7 @@ export class FightScene extends Phaser.Scene {
               resolution: 2,
             })
             .setOrigin(0.5)
-        : fxImage(this).setPosition(x + (spec.side ?? 0), VIEW.floorY - y - (spec.up ?? 0));
+        : fxImage(this).setPosition(x + (spec.side ?? 0), VIEW.floorY - (spec.floor ? 0 : y) - (spec.up ?? 0));
     // chữ dài cỡ nào cũng nằm trọn trong màn hình
     if (spec.kind === 'word') obj.setX(Math.max(obj.width / 2 + 6, Math.min(634 - obj.width / 2, x)));
     obj.setDepth(spec.behind ? 9 : spec.kind === 'streak' ? 29 : 30).setData('y', wordY);

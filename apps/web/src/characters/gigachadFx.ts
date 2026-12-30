@@ -1,505 +1,160 @@
-import { CRASH, DIVE } from '../render/airUlts/sigmaMeteor.ts';
 import { frames } from '../render/moveFx.ts';
 import type { MoveFx, MoveFxTable } from '../render/moveFx.ts';
-const ring = (at: number, x: number, scale: number, shake = 0): MoveFx => ({
+import type { EffectSpec, Spark } from '../render/effects.ts';
+import type { MoveId } from '@meme/sim';
+
+/** Mốc khung của tuyệt chiêu trên không, khớp với `airUlt` trong packages/sim/src/characters/gigachad.ts: bắt đầu lao, và chạm đất (chạm lúc nào thì sim cũng nhảy tới khung này). */
+export const DIVE = 21;
+export const CRASH = 47;
+
+type More = Partial<Omit<MoveFx, 'at' | 'sprites' | 'x' | 'y'>>;
+/** Một lượt sáu hình vẽ tay của tấm riêng (tools/art/pictures/fx/gigachad.ts), nở từ `scale` ra 1,15 lần rồi tan. */
+const once = (name: string, at: number, long: number, x: number, y: number, scale: number, more: More = {}): MoveFx => ({
   at,
-  frames: 14,
-  sprites: frames('ground'),
+  frames: long,
+  sprites: frames(name),
   x,
-  y: 3,
-  scale: scale * 0.6,
-  scaleTo: scale * 1.6,
-  fade: true,
-  shake,
-});
-const crack = (at: number, x: number, scale: number): MoveFx => ({
-  at,
-  frames: 26,
-  sprites: frames('crack'),
-  x,
-  y: -2,
+  y,
   scale,
-  behind: true,
+  scaleTo: scale * 1.15,
+  ...more,
 });
-const puff = (at: number, x: number, scale = 1.4): MoveFx => ({
+/** Bỏ các hình đầu còn nhỏ: chạm là đứng hình vài khung, lúc đó phải thấy hình to nhất. */
+const struck = (fx: MoveFx, skip = 1): MoveFx => ({ ...fx, sprites: fx.sprites.slice(skip) });
+/** Hình lặp vòng, dính theo người. */
+const loop = (name: string, at: number, long: number, x: number, y: number, scale: number, more: More = {}): MoveFx => ({
   at,
-  frames: 14,
+  frames: long,
+  sprites: frames(name),
+  each: 4,
+  x,
+  y,
+  scale,
+  follow: true,
+  ...more,
+});
+/** nón khí của một cú đấm, đầu nhọn ở nắm tay */
+const cone = (at: number, x: number, y: number, scale: number, more: More = {}): MoveFx =>
+  struck(once('g3Punch', at, 15, x + 80 * scale, y, scale, { behind: true, ...more }));
+const puff = (at: number, x: number, scale = 1.2, more: More = {}): MoveFx => ({
+  at,
+  frames: 16,
   sprites: frames('dust'),
   x,
   y: 0,
   scale,
   fade: true,
+  ...more,
 });
-const gleam = (at: number, x: number, y: number, scale = 1, follow = true): MoveFx => ({
+/** vệt gió sau lưng lúc lao đi: phần đuôi của nón khí, quay ngược lại */
+const rush = (at: number, x: number, y: number, scale: number, more: More = {}): MoveFx => ({
   at,
   frames: 12,
-  sprites: ['gigachadStar2', 'gigachadStar1', 'gigachadStar2'],
+  sprites: ['g3Punch6'],
   x,
   y,
-  scale,
-  spin: 6,
-  follow,
-});
-/** cột nhạc mọc lên ở chỗ `x` rồi tụt xuống */
-const bar = (at: number, x: number, scale: number): MoveFx => ({
-  at,
-  frames: 18,
-  sprites: frames('bass'),
-  x,
-  y: 0,
-  scale,
+  scale: scale * 0.8,
+  back: true,
+  follow: true,
   behind: true,
-});
-const slash = (at: number, x: number, y: number, far: number, scale: number, angle: number, shake: number): MoveFx => ({
-  at,
-  frames: 13,
-  sprites: frames('slash'),
-  x,
-  y,
-  vx: far / 13,
-  scale: scale * 0.6,
-  scaleTo: scale,
-  angle,
   fade: true,
-  shake,
+  ...more,
 });
-/** vòng sáng co lại về một chỗ: đang hút hoặc đang nén */
-const inward = (at: number, x: number, y: number, scale: number): MoveFx => ({
-  at,
-  frames: 12,
-  sprites: frames('ring').slice(1, 5).reverse(),
-  x,
-  y,
-  scale,
-  scaleTo: scale * 0.15,
-  behind: true,
-});
-/** tia sáng xoay sau lưng */
-const halo = (at: number, x: number, y: number, scale: number, long: number): MoveFx => ({
-  at,
-  frames: long,
-  sprites: ['rays2', 'rays3', 'rays4', 'rays3', 'rays4'],
-  x,
-  y,
-  scale: scale * 0.5,
-  scaleTo: scale,
-  spin: 1.5,
-  fade: true,
-  behind: true,
-});
-/** vệt gió bị kéo ngược về phía người ra đòn */
-const drag = (at: number, x: number, y: number, scale: number): MoveFx => ({
-  at,
-  frames: 13,
-  sprites: frames('speed'),
-  x,
-  y,
-  vx: -13,
-  scale,
-  angle: 180,
-  fade: true,
-});
-const note = (at: number, x: number, y: number, angle: number, scale: number): MoveFx => ({
-  at,
-  frames: 20,
-  sprites: ['gigachadNote'],
-  x,
-  y,
-  vy: 1.6,
-  angle,
-  scale,
-  fade: true,
-});
-/** Hiệu ứng riêng của từng chiêu của gigachad. Đòn túm (forwardS, throwJ) không có ở đây: lúc giữ người actionFrame đứng yên, nên hiệu ứng vẽ thẳng vào dáng. */
+
+/** Hiệu ứng riêng của từng chiêu của Gigachad: đen, trắng cẩm thạch và vàng. Hình nổ khi trúng đòn nằm ở `gigachadBursts`. */
 export const gigachadFx: MoveFxTable = {
-  j1: [
-    {
-      at: 1,
-      frames: 16,
-      sprites: ['gigachadZzz1', 'gigachadZzz2'],
-      x: -20,
-      y: 96,
-      vy: 0.6,
-      fade: true,
-    },
-  ],
-  j2: [
-    { at: 11, frames: 9, sprites: ['gigachadPing'], x: 58, y: 72, scale: 0.8, scaleTo: 1.4, fade: true },
-  ],
-  j3: [
-    { at: 13, frames: 10, sprites: ['gigachadPing'], x: 54, y: 62, scale: 0.8, scaleTo: 1.8, angle: 90, fade: true },
-    puff(13, -14),
-  ],
-  j4: [ring(12, 60, 0.8, 3), ring(20, 58, 1.7, 9), crack(20, 58, 1), puff(20, 40, 1.8), puff(20, 78, 1.8)],
-  launch: [
-    {
-      at: 10,
-      frames: 12,
-      sprites: ['gigachadPing'],
-      x: 36,
-      y: 92,
-      scale: 1,
-      scaleTo: 1.8,
-      fade: true,
-      shake: 3,
-    },
-    puff(10, 10),
-    gleam(18, 30, 74, 0.7),
-  ],
-  sweep: [
-    { ...ring(10, 0, 2.4, 6), sfx: 'boom' },
-    ...[-1, 1].flatMap((way): MoveFx[] => [crack(10, way * 64, 1), { ...puff(10, way * 30, 1.4), vx: way * 3 }, puff(12, way * 100, 1.2)]),
-  ],
-  dashJ: [
-    {
-      at: 3,
-      frames: 11,
-      sprites: frames('speed'),
-      x: -26,
-      y: 44,
-      follow: true,
-      behind: true,
-      fade: true,
-    },
-    gleam(14, 14, 92, 0.7),
-    puff(8, -16),
-  ],
-  airJ: [
-    {
-      at: 3,
-      frames: 14,
-      sprites: ['gigachadZzz1', 'gigachadZzz2'],
-      x: -34,
-      y: 92,
-      vy: 0.5,
-      fade: true,
-    },
-  ],
-  airJ2: [
-    {
-      at: 9,
-      frames: 9,
-      sprites: frames('speed'),
-      x: 22,
-      y: 44,
-      angle: 90,
-      follow: true,
-      fade: true,
-    },
-  ],
-  // lúc gồng vẽ bằng nét, xem render/airUlts/loadingPunch.ts
+  j1: [cone(7, 40, 70, 0.45)],
+  j2: [cone(11, 36, 66, 0.6)],
+  j3: [cone(13, 26, 54, 0.75), puff(13, -14)],
+  launch: [struck(once('g3Rise', 9, 20, 34, 0, 1.03, { behind: true })), puff(10, 4)],
+  sweep: [struck(once('g3Quake', 10, 24, 0, 0, 1.3, { sfx: 'boom' }))],
+  dashJ: [rush(3, -62, 46, 1), cone(9, 24, 54, 0.45), puff(8, -16)],
+  airJ: [cone(7, 14, 26, 0.32, { angle: 24 })],
+  airJ2: [once('g3Rise', 9, 16, 30, 96, 0.67, { angle: 150, behind: true, follow: true })],
+  // gồng: trọng lực tụ quanh nắm đấm, càng lâu càng to; đầy thì loé trắng
   neutralS: [
-    gleam(3, -18, 66, 0.7),
-    { at: 15, frames: 11, sprites: frames('smash').slice(1, 5), x: 70, y: 48, scale: 0.7, scaleTo: 1.3, fade: true, shake: 5 },
-    { at: 15, frames: 9, sprites: frames('speed'), x: 30, y: 50, vx: 3, fade: true, behind: true },
-    puff(15, -20),
-    puff(15, 24),
+    loop('g3Pull', 1, 46, -24, 58, 0.25, { clock: 'charge', scaleTo: 0.95, spin: 5, behind: true }),
+    once('g3Hit', 40, 12, -24, 58, 0.6, { clock: 'charge', follow: true }),
+    struck(once('g3Punch', 15, 22, 142, 72, 1.06, { sfx: 'whoosh', behind: true })),
+    puff(15, -20, 1.4),
   ],
-  // nhảy lên bắt: vệt gió hất lên, hụt thì chỉ có thế
+  // bế chạy: gió rít sau lưng, bụi dưới chân
+  forwardS: [
+    rush(3, -62, 50, 1),
+    ...[1, 9, 17].map((at) => rush(at, -72, 52, 1.25, { clock: 'hold' })),
+    ...[2, 10, 18].map((at) => puff(at, -10, 1.2, { clock: 'hold' })),
+    loop('g3Aura', 1, 28, -6, 0, 0.96, { clock: 'hold', behind: true, alpha: 0.6 }),
+  ],
+  // bật lên bắt: vầng sáng hất lên; ôm rồi thì lao thẳng xuống trong một luồng gió
   upS: [
-    { at: 5, frames: 10, sprites: frames('speed'), x: 26, y: 100, vy: 3, angle: 90, fade: true, behind: true, sfx: 'whoosh' },
-    puff(5, -14, 1.2),
-    puff(5, 22, 1.2),
-    gleam(9, 30, 116, 1),
+    once('g3Rise', 1, 20, 10, 0, 1, { clock: 'hold', behind: true, sfx: 'whoosh' }),
+    puff(5, -14),
+    puff(5, 22),
   ],
-  // trọng lực của quai hàm: vòng sáng co về phía cằm, gió hút ngược từ xa vào
+  // trọng lực của quai hàm: đĩa bụi đá xoáy quanh cằm, một đĩa nữa kéo từ xa về
   extra: [
-    gleam(2, 14, 82, 0.8),
-    inward(3, 14, 78, 2.2),
-    inward(7, 14, 78, 2.6),
-    halo(6, 14, 78, 0.7, 13),
-    ...[
-      [9, 236, 96, 1.2],
-      [10, 250, 58, 1.5],
-      [11, 226, 26, 1.2],
-      [13, 210, 76, 1],
-      [14, 190, 42, 0.9],
-    ].map(([at, x, y, scale]) => drag(at!, x!, y!, scale!)),
-    { ...inward(10, 170, 56, 1.8), vx: -9, sfx: 'whoosh' },
-    { ...inward(13, 130, 56, 1.4), vx: -7 },
-    ...[232, 176, 120].map((x, i): MoveFx => ({ ...puff(10 + i * 2, x, 1.2), vx: -6 })),
-    gleam(12, 20, 80, 1.5),
+    loop('g3Pull', 2, 26, 16, 76, 0.4, { scaleTo: 1.1, spin: -4, behind: true }),
+    once('g3Pull', 8, 20, 190, 56, 1.25, { scaleTo: 0.35, vx: -7.5, spin: -9, sfx: 'whoosh', behind: true }),
+    ...[232, 176, 120].map((x, i) => puff(10 + i * 2, x, 1.2, { vx: -6 })),
   ],
   support: [
-    note(1, -26, 74, -14, 1),
-    note(3, 30, 82, 12, 1),
-    {
-      at: 4,
-      frames: 24,
-      sprites: frames('aura'),
-      x: 0,
-      y: -8,
-      scale: 0.8,
-      scaleTo: 1.15,
-      follow: true,
-      behind: true,
-      fade: true,
-    },
-    { ...halo(5, 0, 54, 0.75, 20), follow: true },
-    ring(5, 0, 1.8, 5),
-    crack(5, 0, 0.8),
-    bar(5, -48, 1.2),
-    bar(6, 50, 1.2),
-    bar(8, -82, 0.8),
-    bar(9, 84, 0.8),
-    puff(5, -26, 1.3),
-    puff(5, 26, 1.3),
-    note(7, -44, 92, -20, 1.2),
-    note(9, 42, 100, 18, 1.2),
-    gleam(7, 14, 84, 1.2),
+    once('g3Stance', 4, 26, 0, 0, 1.23, { behind: true }),
+    once('g3Quake', 5, 24, 0, 0, 0.91, { behind: true }),
+    loop('g3Aura', 2, 30, 0, -4, 1.44, { behind: true, fade: true }),
   ],
-  // gồng mười hai khung rồi vỡ tung thành người khổng lồ
-  transform: [
-    ...[1, 4, 7, 10].map((at, i) => inward(at, 0, 50, 1.8 + i * 0.3)),
-    {
-      at: 2,
-      frames: 40,
-      sprites: frames('aura'),
-      each: 4,
-      x: 0,
-      y: -10,
-      scale: 1,
-      scaleTo: 1.6,
-      follow: true,
-      behind: true,
-    },
-    halo(3, 0, 58, 0.8, 12),
-    ...[-34, 30, -12].map((x, i): MoveFx => ({
-      ...puff(3 + i * 3, x, 1),
-      vy: 2,
-    })),
-    { ...halo(13, 0, 64, 1.5, 32), shake: 16, sfx: 'boom' },
-    {
-      at: 13,
-      frames: 22,
-      sprites: frames('bolt').slice(1),
-      x: 0,
-      y: -8,
-      scale: 1.2,
-      behind: true,
-    },
-    {
-      at: 17,
-      frames: 18,
-      sprites: frames('bolt').slice(2),
-      x: -84,
-      y: -8,
-      scale: 0.8,
-      behind: true,
-    },
-    {
-      at: 20,
-      frames: 18,
-      sprites: frames('bolt').slice(2),
-      x: 84,
-      y: -8,
-      scale: 0.8,
-      behind: true,
-      shake: 6,
-    },
-    {
-      at: 13,
-      frames: 16,
-      sprites: frames('smash'),
-      x: 0,
-      y: 30,
-      scale: 1.2,
-      scaleTo: 2.2,
-      fade: true,
-      behind: true,
-    },
-    {
-      at: 13,
-      frames: 34,
-      sprites: frames('crack'),
-      x: 0,
-      y: -4,
-      scale: 1.8,
-      scaleTo: 2,
-      fade: true,
-      behind: true,
-    },
-    ring(13, 0, 2.6),
-    ring(18, 0, 3.2),
-    ring(24, 0, 2.2),
-    ...[-1, 1].flatMap((way): MoveFx[] => [
-      { ...puff(13, way * 40, 1.8), vx: way * 3, frames: 24 },
-      { ...puff(17, way * 70, 1.4), vx: way * 2, frames: 24, behind: true },
-      bar(15, way * 70, 1.9),
-      bar(19, way * 112, 1.4),
-    ]),
-    gleam(26, 18, 104, 1.8),
-    gleam(34, -30, 84, 1),
-    gleam(38, 32, 62, 1),
-  ],
-  downS: [gleam(3, 14, 72, 0.6), gleam(16, 14, 72, 0.6)],
-  burst: [ring(3, 0, 2.6, 8), crack(3, 0, 1.2), puff(3, -40, 1.8), puff(3, 40, 1.8)],
-  // rơi thẳng kèm vệt gió, chạm đất thì sóng chạy ra hai bên tới đúng 150 px
+  downS: [struck(once('g3Stance', 6, 22, 6, 0, 1.04, { sfx: 'boom', behind: true })), puff(7, -36, 1.4, { vx: -2 }), puff(7, 40, 1.4, { vx: 2 })],
+  burst: [struck(once('g3Stance', 2, 24, 0, 0, 1.1, { behind: true }))],
+  // rơi thẳng kèm vệt gió, chạm đất thì sóng gạch chạy ra hai bên tới đúng 150 px
   airS: [
-    { at: 9, frames: 20, sprites: frames('speed'), x: 0, y: 92, angle: -90, scale: 1.1, follow: true, behind: true, fade: true },
-    { ...ring(33, 0, 2.8, 9), sfx: 'boom' },
-    crack(33, 0, 1.3),
-    ...[-1, 1].flatMap((way): MoveFx[] => [
-      { ...puff(33, way * 36, 1.7), vx: way * 5 },
-      { ...puff(35, way * 90, 1.4), vx: way * 4 },
-      crack(34, way * 84, 0.9),
-      { ...ring(35, way * 104, 1) },
-    ]),
+    rush(9, 0, 110, 1.2, { frames: 24, angle: 90 }),
+    struck(once('g3Quake', 33, 26, 0, -4, 1.62, { ground: true, behind: true, sfx: 'boom' }), 2),
+    struck(once('g3Slam', 33, 26, 0, 0, 0.78, { ground: true, behind: true })),
   ],
-  // đi bộ tới: hào quang theo người (đòn gì cũng không cản), mỗi bước một cụm bụi, rồi một cái tát
+  // đi bộ tới trong hào quang, đặt một ngón tay lên trán, im lặng, rồi búng
   ult: [
-    gleam(4, 8, 80, 1.3),
-    { at: 1, frames: 66, sprites: frames('aura').slice(1, 4), each: 6, x: 0, y: -10, scale: 0.85, follow: true, behind: true, fade: true },
-    ...[8, 22, 36, 50, 64].map((at, i): MoveFx => puff(at, i % 2 ? 12 : -12, 1)), // bước đi không rung màn hình
-    gleam(56, -36, 80, 1.6),
-    { at: 69, frames: 18, sprites: frames('smash').slice(1), x: 82, y: 62, scale: 0.9, scaleTo: 1.9, fade: true, shake: 14, sfx: 'boom' },
-    { ...slash(69, 40, 66, 80, 1.9, 6, 0) },
-    { at: 70, frames: 14, sprites: frames('ring'), x: 80, y: 62, scale: 0.5, scaleTo: 2.2, fade: true, behind: true },
-    puff(69, -30, 1.8),
-    puff(71, 60, 1.6),
-    gleam(92, 14, 80, 0.9),
+    loop('g3Aura', 1, 76, 0, -4, 1.38, { each: 5, behind: true, fade: true }),
+    ...[8, 22, 36].map((at, i) => puff(at, i % 2 ? 12 : -12, 1)), // bước đi không rung màn hình
+    once('g3Hit', 49, 20, 74, 74, 0.36, { scaleTo: 0.54 }),
+    loop('g3Pull', 52, 22, 76, 70, 1, { scaleTo: 0.12, spin: -5, sfx: 'whoosh' }),
+    once('g3Flick', 73, 34, 104, 62, 1.35, { scaleTo: 2.17, behind: true, shake: 4, sfx: 'boom' }),
+    once('g3Punch', 73, 18, 150, 68, 1.01),
+    once('g3Quake', 75, 30, 40, 0, 1.43, { behind: true }),
   ],
-  // lửa, hố và đất đá vẽ ở render/airUlts/sigmaMeteor.ts
+  // sao băng cẩm thạch: người nằm trong đầu sao băng, đuôi lửa kéo về phía sau
   airUlt: [
-    {
-      at: 2,
-      frames: 20,
-      sprites: ['rays2', 'rays3', 'rays4', 'rays3', 'rays4'],
-      x: 0,
-      y: 52,
-      scale: 0.4,
-      scaleTo: 0.85,
-      spin: 1.2,
-      follow: true,
-      behind: true,
-    },
-    {
-      at: 4,
-      frames: 17,
-      sprites: frames('aura').slice(1, 4),
-      each: 4,
-      x: 0,
-      y: -14,
-      scale: 1.1,
-      scaleTo: 1.25,
-      follow: true,
-      behind: true,
-    },
-    {
-      at: 5,
-      frames: 14,
-      sprites: frames('ring'),
-      x: 0,
-      y: 52,
-      scale: 0.5,
-      scaleTo: 2,
-      follow: true,
-      behind: true,
-      shake: 4,
-    },
-    gleam(7, -34, 104, 0.8),
-    gleam(11, 36, 106, 0.9),
-    {
-      at: DIVE,
-      frames: 12,
-      sprites: frames('ring'),
-      x: 0,
-      y: 40,
-      scale: 0.6,
-      scaleTo: 1.8,
-      fade: true,
-      behind: true,
-      shake: 6,
-      sfx: 'whoosh',
-    },
-    {
-      at: DIVE,
-      frames: 26,
-      sprites: ['meteor2', 'meteor3', 'meteor4', 'meteor3'],
-      each: 3,
-      x: 62,
-      y: 14,
-      angle: -68,
-      scale: 0.95,
-      scaleTo: 1.1,
-      follow: true,
-    },
-    {
-      at: CRASH,
-      frames: 14,
-      sprites: frames('smash').slice(1),
-      x: 0,
-      y: 20,
-      ground: true,
-      scale: 1.4,
-      scaleTo: 2.2,
-      behind: true,
-      shake: 24,
-      sfx: 'boom',
-    },
-    {
-      at: CRASH + 2,
-      frames: 31,
-      sprites: frames('nuke').slice(1),
-      x: 0,
-      y: -8,
-      ground: true,
-      scale: 0.5,
-      scaleTo: 0.75,
-      behind: true,
-    },
-    {
-      at: CRASH,
-      frames: 34,
-      sprites: frames('crack').slice(1),
-      x: 0,
-      y: -6,
-      ground: true,
-      scale: 1.7,
-      scaleTo: 2,
-      fade: true,
-      behind: true,
-    },
-    { ...ring(CRASH, 0, 2.2), ground: true, frames: 22 },
-    { ...ring(CRASH + 5, 0, 2.8), ground: true, frames: 24 },
-    ...[-1, 1].flatMap((way): MoveFx[] => [
-      {
-        ...puff(CRASH, way * 46, 1.7),
-        ground: true,
-        vx: way * 2.4,
-        frames: 24,
-      },
-      {
-        ...puff(CRASH + 4, way * 78, 1.4),
-        ground: true,
-        vx: way * 1.8,
-        frames: 26,
-        behind: true,
-      },
-      {
-        ...puff(CRASH + 9, way * 30, 1.2),
-        ground: true,
-        vx: way * 1.2,
-        vy: 0.8,
-        frames: 24,
-        behind: true,
-      },
-    ]),
-    gleam(70, 16, 78, 1.2),
+    loop('g3Aura', 1, 22, 0, -6, 1.56, { behind: true }),
+    loop('g3Pull', 1, 20, 0, 50, 1.5, { scaleTo: 0.5, spin: -5, behind: true }),
+    loop('g3Meteor', DIVE, 27, -46, 92, 1.45, { each: 3, angle: 10, behind: true, sfx: 'whoosh' }),
+    once('g3Crater', CRASH, 40, 0, 0, 1.5, { ground: true, behind: true, shake: 4, sfx: 'boom' }),
+    once('g3Quake', CRASH, 30, 0, 0, 1.69, { ground: true }),
   ],
-  super: [
-    halo(2, 0, 60, 0.9, 14),
-    inward(1, 0, 60, 2),
-    ring(6, 0, 1.6, 4),
-    crack(6, 0, 1),
-    {
-      at: 5,
-      frames: 10,
-      sprites: frames('speed'),
-      x: 0,
-      y: 44,
-      fade: true,
-      behind: true,
-    },
+  super: [loop('g3Pull', 1, 14, 0, 58, 1.5, { scaleTo: 0.3, spin: -6, behind: true }), loop('g3Aura', 1, 20, 0, -4, 1.1, { behind: true })],
+};
+
+/** Đang Sigma Grindset thì đòn nào cũng kéo theo một luồng khí nữa, vươn tới đúng tầm mới. */
+export const gigachadPower: MoveFxTable = {
+  j1: [cone(8, 56, 70, 0.7)],
+  j2: [cone(12, 54, 66, 0.85)],
+  j3: [cone(14, 46, 54, 1)],
+  dashJ: [cone(10, 46, 54, 0.9)],
+  launch: [once('g3Rise', 11, 22, 56, 0, 1.29, { behind: true })],
+  neutralS: [cone(17, 70, 56, 1.1, { frames: 22 })],
+  sweep: [once('g3Quake', 12, 26, 0, 0, 1.76, { behind: true })],
+  airJ: [cone(8, 26, 26, 0.5, { angle: 24 })],
+  airJ2: [once('g3Rise', 11, 18, 44, 100, 0.9, { angle: 150, behind: true, follow: true })],
+  downS: [once('g3Stance', 8, 24, 6, 0, 1.49, { behind: true })],
+};
+
+/** Đòn nào của Gigachad trúng cũng bắn mảnh cẩm thạch thay cho tia lửa cam. */
+export const gigachadSparks: Partial<Record<MoveId, Spark>> = Object.fromEntries(
+  ['j1', 'j2', 'j3', 'dashJ', 'launch', 'sweep', 'airJ', 'airJ2', 'neutralS', 'extra', 'downS', 'airS', 'burst', 'ult', 'airUlt', 'throwJ', 'forwardS', 'upS'].map((m) => [m, 'marble']),
+);
+/** Hình to ở đúng chỗ người ăn đòn, nằm lại dù Gigachad đã huỷ sang chiêu khác: sàn vỡ, cột sáng. Luôn ở sau lưng hai người. */
+export const gigachadBursts: Partial<Record<MoveId, readonly Omit<EffectSpec, 'x' | 'y'>[]>> = {
+  forwardS: [{ kind: 'slam', frames: 32, scale: 1.2, grow: 1.3, floor: true, behind: true }],
+  throwJ: [{ kind: 'slam', frames: 24, scale: 0.7, grow: 0.75, floor: true, behind: true }],
+  upS: [
+    { kind: 'drive', frames: 28, scale: 1.3, grow: 1.35, floor: true, behind: true },
+    { kind: 'slam', frames: 30, scale: 0.8, grow: 0.85, floor: true, behind: true },
   ],
 };

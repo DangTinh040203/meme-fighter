@@ -16,7 +16,7 @@ export interface StatusIcon {
   /** con số ghi cạnh biểu tượng, chỉ `gains` có */
   count?: number;
 }
-export const STATUS_COLOR: Readonly<Record<BuffId, number>> = { haste: 0x35d0ff, power: 0xff4a2e, stealth: 0xb79cff };
+export const STATUS_COLOR: Readonly<Record<BuffId, number>> = { haste: 0x35d0ff, power: 0xffc24a, stealth: 0xb79cff };
 /** Tác dụng này kéo dài bao lâu, lấy từ chính chiêu tạo ra nó. */
 export function buffLength(char: CharacterId, id: BuffId): number {
   for (const def of [characters[char], forms[char]])
@@ -88,7 +88,7 @@ export function halos(s: Readonly<GameState>, f: Readonly<FighterState>, aura: n
   if (f.power) {
     const t = calm ? 0.5 : (s.frame % 24) / 24;
     out.push({ color: STATUS_COLOR.power, scale: 1.04 + 0.03 * (1 - beat), alpha: 0.55 });
-    out.push({ color: 0xffa23a, scale: 1.04 + 0.16 * t, alpha: 0.45 * (1 - t) });
+    out.push({ color: 0xffffff, scale: 1.04 + 0.16 * t, alpha: 0.45 * (1 - t) });
   }
   return out;
 }
@@ -101,26 +101,27 @@ export interface Flame {
   scale: number;
   alpha: number;
 }
-/** Ngọn lửa cháy sau lưng suốt lúc biến hình hay đang Sigma Grindset. Đỏ của Sigma Grindset được ưu tiên. */
+/** Ngọn lửa cháy sau lưng suốt lúc biến hình; đang Sigma Grindset thì là hào quang cẩm thạch vẽ riêng, sáu hình lặp vòng. */
 export function flameAt(s: Readonly<GameState>, f: Readonly<FighterState>, aura: number | null, calm: boolean): Flame | null {
-  const color = f.power ? STATUS_COLOR.power : aura;
-  if (color === null || vanished(f) || ['ko', 'knockdown', 'falling', 'grabbed'].includes(f.action)) return null;
+  const color = aura;
+  if ((color === null && !f.power) || vanished(f) || ['ko', 'knockdown', 'falling', 'grabbed'].includes(f.action)) return null;
   const k = calm ? 0 : Math.trunc(s.frame / 5);
+  if (f.power) return { sprite: `g3Aura${1 + (k % 6)}`, flip: 1, color: 0xffffff, flat: false, scale: aura !== null ? 1.15 : 1, alpha: 0.85 };
   return {
     sprite: k % 2 ? 'aura4' : 'aura3',
     flip: k % 4 < 2 ? 1 : -1,
-    color,
-    flat: (color & 255) > color >> 16,
-    scale: f.power && aura !== null ? 1.08 : 0.92,
+    color: color!,
+    flat: (color! & 255) > color! >> 16,
+    scale: 0.92,
     alpha: 0.5,
   };
 }
-/** Người nóng đỏ lên theo nhịp khi đang Sigma Grindset; trắng = giữ nguyên màu. */
+/** Người ánh vàng lên theo nhịp khi đang Sigma Grindset; trắng = giữ nguyên màu. */
 export function heat(s: Readonly<GameState>, f: Readonly<FighterState>, calm: boolean): number {
   if (!f.power) return 0xffffff;
   const k = calm ? 0.5 : 0.5 + 0.5 * Math.sin(s.frame / 6),
-    g = Math.round(225 - 55 * k),
-    b = Math.round(215 - 75 * k);
+    g = Math.round(246 - 14 * k),
+    b = Math.round(225 - 60 * k);
   return 0xff0000 | (g << 8) | b;
 }
 

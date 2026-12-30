@@ -7,6 +7,7 @@ import type { Drawn } from './animation.ts';
 import { VIEW } from './coords.ts';
 import { outfitOf } from './forms.ts';
 import type { Outfit } from './forms.ts';
+import { fxAt } from './fxSheets.ts';
 import { ghostsAt, warpAt } from './motion.ts';
 import { trapped } from './objects.ts';
 import { flameAt, halos, hasteGhosts, heat, vanished, visibility } from './status.ts';
@@ -113,9 +114,11 @@ export class FighterView {
     this.#flame.setVisible(!!fire);
     if (fire)
       this.#flame
-        .setFrame(fxFrame(fire.sprite), false, false)
+        .setTexture(fxAt(fire.sprite).texture)
+        .setFrame(fxAt(fire.sprite).frame, false, false)
+        .setOrigin(fxAt(fire.sprite).ox, fxAt(fire.sprite).oy)
         .setPosition(v.x, VIEW.floorY - v.y + 3)
-        .setScale(fire.flip * FX * fire.scale * mine.scale, FX * fire.scale * mine.scale)
+        .setScale(fire.flip * fxAt(fire.sprite).px * fire.scale * mine.scale, fxAt(fire.sprite).px * fire.scale * mine.scale)
         .setTintMode(fire.flat ? Phaser.TintModes.FILL : Phaser.TintModes.MULTIPLY)
         .setTint(fire.color)
         .setAlpha(fire.alpha * visibility(f));

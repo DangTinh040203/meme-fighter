@@ -1,4 +1,5 @@
-import type { MoveId } from '@meme/sim';
+import { findBehavior, moveOf } from '@meme/sim';
+import type { FighterState, MoveId } from '@meme/sim';
 import type { Voice } from '../audio/cues.ts';
 import type { Sfx } from '../audio/synth.ts';
 /** Một hình hiệu ứng (tên pose trong tools/art/fx.ts) gắn với một chiêu. Toạ độ px logic so với chân người ra đòn, x về phía trước mặt, y hướng lên. */
@@ -40,6 +41,8 @@ export interface MoveFx {
   /** kêu lúc bắt đầu, kể cả khi đánh hụt */
   sfx?: Sfx;
   voice?: Voice;
+  /** `at` đếm từ lúc bắt đầu ôm người (`hold`) hay bắt đầu gồng (`charge`): hai lúc đó actionFrame đứng yên */
+  clock?: 'hold' | 'charge';
 }
 /** Các khung liên tiếp của một hiệu ứng vẽ tay: tên1, tên2... */
 export const frames = (name: string, n = 6): string[] => Array.from({ length: n }, (_, i) => `${name}${i + 1}`);
@@ -47,4 +50,11 @@ export const frames = (name: string, n = 6): string[] => Array.from({ length: n 
 export type Showing = { fx: MoveFx; t: number } | null;
 /** Lần đầu hình này vẽ hiệu ứng `fx`? Đừng đòi t = 0: máy khựng thì khung đầu có thể không bao giờ được vẽ. */
 export const starts = (last: Showing, fx: MoveFx, t: number): boolean => !last || last.fx !== fx || t < last.t;
+/** Hiệu ứng `x` đang ở khung thứ mấy của nó; số âm = chưa tới, hoặc lúc này không ôm, không gồng. */
+export function fxTime(f: Readonly<FighterState>, x: Pick<MoveFx, 'at' | 'clock'>): number {
+  if (!x.clock) return f.actionFrame - x.at;
+  const m = moveOf(f as FighterState);
+  if (x.clock === 'hold') return f.holdLeft > 0 ? (findBehavior(m, 'commandGrab')?.lock ?? 0) - f.holdLeft - x.at : -1;
+  return f.charge > 0 && f.actionFrame === findBehavior(m, 'charge')?.at ? f.charge - x.at : -1;
+}
 export type MoveFxTable = Partial<Record<MoveId, readonly MoveFx[]>>;

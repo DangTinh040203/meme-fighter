@@ -51,6 +51,8 @@ export const look: Look = {
     win_6: gfAt('win', 0, 7.8), win_7: gfAt('win', 1, 7.8), win_8: gfAt('mix', 6, 3.9), rise_0: gfAt('win', 7, 10.5), rise_1: gfAt('win', 8, 10.5),
     ...gf('jab', 'jab', [1, 2, 3, 5, 6, 7]), ...gf('flick', 'mix', [1]), ...gf('loft', 'mix', [2, 3], { 2: UP, 3: UP }), ...gf('brace', 'mix', [5]), ...gf('ram', 'bump', [0, 1, 2, 3], { 2: { x: 0.3, air: true } }), ...gf('quake', 'bump', [4, 5, 6, 7]),
     cut_1: at('slash', 1, SMALL), // cảnh đại chiêu gọi
+    // giơ tay, búng, ngoái đầu; và bốn bước đi xa dần nhìn từ sau lưng (cảnh bình minh)
+    ...Object.fromEntries([0, 2, 3].map((i): [string, Row] => [`tap_${i}`, ['real/g3-flick', i, SMALL]])), ...Object.fromEntries([0, 1, 2, 3].map((i): [string, Row] => [`away_${i}`, ['real/g3-flick', 4 + i, SMALL, MID]])),
     ...row('ascend', 'ascend', SMALL, [0, 1, 3, 4, 5, 6, 7, 8]), ...row('grind', 'grind', SMALL, [0, 1, 2, 3, 4, 5]), grind_6: at('grind', 6, 4.6), grind_7: at('grind', 7, SMALL),
   },
 };
