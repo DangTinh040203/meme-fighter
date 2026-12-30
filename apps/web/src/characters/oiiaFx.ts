@@ -336,22 +336,17 @@ export const goldenFx: MoveFxTable = {
     ...golden(gather(1, 13, 0, 44, 1.5, { behind: true }), whirl(13, 24, 0, 44, 1.6, { behind: true })),
     ring(13, 0, 44, 1.4, 6),
   ],
+  // mặt trời nhỏ mở ra trước mặt: nằm sau lưng đối thủ, chỉ lớp sáng mỏng ở trước, nên vẫn thấy ai đang bị hút
   ult: [
-    ...golden(gather(2, 7, 40, 42, 1), orb(8, 22, 54, 42, 0.8, { scaleTo: 1.15 })),
-    streak(10, 20, 40, 1.2, -60),
-    { ...gold(dome(28, 40, 25, 1.05, 8)), follow: true },
-    {
-      at: 58,
-      frames: 18,
-      sprites: SMASH,
-      x: 25,
-      y: 50,
-      scale: 1.4,
-      scaleTo: 2,
-      fade: true,
-      follow: true,
-      shake: 9,
-    },
+    ...golden(
+      gather(3, 14, 60, 60, 1.1),
+      orb(12, 50, 88, 70, 0.5, { scaleTo: 2.3, behind: true }),
+      gather(14, 46, 88, 70, 2.1, { behind: true, alpha: 0.8 }),
+    ),
+    halo(14, 88, 12, 1.1, { frames: 22 }),
+    halo(36, 88, 12, 1.6, { frames: 22 }),
+    gold(dome(60, 26, 88, 1.35, 8)),
+    { at: 60, frames: 20, sprites: SMASH, x: 88, y: 64, scale: 1.5, scaleTo: 2.3, fade: true },
   ],
   // ôm mặt trời cắm xuống đất
   airUlt: [
