@@ -87,7 +87,11 @@ export function ghostsAt(s: Readonly<GameState>, i: PlayerIndex): Ghost[] {
   if (f.action === 'dash') [vx, vy, age] = [f.vx / 100, f.vy / 100, f.actionFrame];
   else if (rush && f.actionFrame >= rush.from && f.actionFrame <= rush.to + TRAIL * APART) {
     const n = rush.to - rush.from + 1;
-    [vx, vy, age] = [(rush.dx * f.facing) / n / 100, rush.dy / n / 100, Math.min(n, f.actionFrame - rush.from + 1)];
+    const k = f.actionFrame - rush.from + 1,
+      ahead = (s.fighters[i === 0 ? 1 : 0].x - f.x) * f.facing + (rush.past ?? 0) * 100,
+      // chiêu đi xuyên qua người chỉ đi vừa đủ qua khỏi họ, không đi hết `dx`
+      far = rush.past === undefined ? rush.dx : k < n ? Math.max(0, Math.min(rush.dx, (ahead * n) / (n - k))) : 0;
+    [vx, vy, age] = [(far * f.facing) / n / 100, rush.dy / n / 100, Math.min(n, k)];
   }
   const out: Ghost[] = [];
   const hot = f.move === 'ult' && m ? f.actionFrame - m.startup : 0;

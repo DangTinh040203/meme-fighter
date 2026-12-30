@@ -335,7 +335,8 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
         return null;
       }
       if (!stepReady(s, me, now, next)) {
-        if (!doing(self, now)) route = null; // đòn vừa rồi trượt
+        const queued = self.bufButton !== 0 && !self.bufHeld && self.action !== 'move'; // nút đã bấm, còn chờ hết khựng
+        if (!doing(self, now) && !queued) route = null; // đòn vừa rồi trượt
         return route ? 0 : null;
       }
       if (ready(self) && seen.action !== 'hitstun' && seen.action !== 'grabbed') {

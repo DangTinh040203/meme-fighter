@@ -27,7 +27,7 @@ export const hushCrow = (f: FighterState): void => {
 export const loseHp = (s: GameState, f: FighterState, n: number): void => {
   f.hp = Math.max(s.rules.autoRefill ? 1 : 0, f.hp - n);
   if (n > 0) f.hurt = true;
-  if (n > 0) hushCrow(f);
+  hushCrow(f); // đòn không mất máu (bung nộ) cũng làm nín
 };
 export const gainMeter = (f: FighterState, n: number): void => {
   f.meter = Math.min(METER_MAX, f.meter + (f.form ? Math.trunc((n * FORM_METER) / 100) : n));

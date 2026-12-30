@@ -46,6 +46,8 @@ export class FighterView {
   #key = '';
   /** bộ hình đang mặc: FightScene dùng để đặt hiệu ứng cho vừa người */
   outfit!: Outfit;
+  /** đang ở trong túi: đừng vẽ gì quanh người này */
+  hidden = false;
   set visible(on: boolean) {
     this.#img.setVisible(on);
     this.#shadow.setVisible(on);
@@ -86,6 +88,7 @@ export class FighterView {
       gone = vanished(f),
       still = calm();
     this.outfit = mine;
+    this.hidden = !!at.hidden;
     if (this.#key !== mine.key) {
       this.#key = mine.key;
       for (const img of [this.#img, ...this.#ghosts, ...this.#halos]) img.setTexture(mine.key).setOrigin(c.x / c.w, c.y / c.h);

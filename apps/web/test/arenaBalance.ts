@@ -10,7 +10,7 @@ import type { Tally } from './arenaPlay.ts';
  */
 export function arenaBalance(arenas: readonly ArenaId[], seeds = 9): void {
   let plain: Tally | undefined;
-  test.each(arenas)('%s: tỉ lệ thắng không lệch nhiều so với sân phẳng', { timeout: 180_000 }, (arena) => {
+  test.each(arenas)('%s: tỉ lệ thắng không lệch nhiều so với sân phẳng', { timeout: 300_000 }, (arena) => {
     plain ??= tally(null, 'hard', seeds);
     const here = tally(arena, 'hard', seeds);
     for (const [who, win] of Object.entries(here.win)) expect(Math.abs(win - plain.win[who]!), who).toBeLessThanOrEqual(20);

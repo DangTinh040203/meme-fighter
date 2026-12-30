@@ -7,6 +7,7 @@ import { skins } from '../src/characters/skins.ts';
 import { SPRITES } from '../src/render/effects.ts';
 import { fxAt } from '../src/render/fxSheets.ts';
 import type { MoveFx } from '../src/render/moveFx.ts';
+import { ghostsAt } from '../src/render/motion.ts';
 import { shotLook } from '../src/render/objects.ts';
 
 const skin = skins.cocky,
@@ -115,4 +116,20 @@ test('Scratch Ticket: đám bụi phủ hết tầm đánh', () => {
     const right = span(cockyFx.downS!, h.from)[1];
     expect(Math.abs(right - (h.box.x + h.box.w)), `khung ${h.from}: ${right}`).toBeLessThanOrEqual(34);
   }
+});
+test('Walk It Off đi vừa đủ qua khỏi người thì bóng mờ cũng không lùi quá chỗ xuất phát', () => {
+  const s = createMatch('cocky', 'doge', { infiniteTime: true });
+  while (s.phase !== 'fight' && s.frame < 600) step(s, 0, 0);
+  const [me, foe] = s.fighters;
+  Object.assign(me, { x: 20000, form: 1, formLeft: 600, action: 'move', move: 'forwardS', actionFrame: 0, moveEnd: 80 });
+  foe.x = 27000;
+  let seen = 0;
+  for (let k = 0; k < 30; k++) {
+    step(s, 0, 0);
+    for (const g of ghostsAt(s, 0).filter((q) => q.back === undefined)) {
+      expect(me.x / 100 + g.x).toBeGreaterThanOrEqual(198);
+      seen++;
+    }
+  }
+  expect(seen).toBeGreaterThan(4);
 });

@@ -12,13 +12,14 @@ export const look: Look = {
   edge: 'plain',
   tall: 3500, // bản màu người 2 nén nặng hơn, để cao quá thì một trang vượt mức
   p1: (r, g, b) => [r, Math.min(g, Math.max((r + b) / 2 + 6, r * 0.92)), b], // lông và rơm còn ám màu nền xanh lá
-  // áo ca rô, mào, lông đỏ thành xanh lam; chân vàng, quần bò và cái túi giữ nguyên
+  // áo ca rô, mào, da đỏ thành xanh lam; lông nâu, chân vàng, quần bò và cái túi giữ nguyên
   p2: (r, g, b) => {
-    const G = Math.min(g, Math.max((r + b) / 2 + 6, r * 0.92));
-    if (r > 46 && r > g * 1.75 && r > b * 1.45) return [r * 0.2 + b * 0.35, r * 0.42 + g * 0.35, Math.min(255, r * 0.98 + 20)];
-    return [r, G, b];
+    const G = Math.min(g, Math.max((r + b) / 2 + 6, r * 0.92)), on = (v: number, from: number, to: number) => Math.max(0, Math.min(1, (v - from) / (to - from))), top = Math.max(G, b), low = Math.min(G, b);
+    // càng đỏ thì càng xanh; ngả cam, ngả nâu thì để yên. Pha dần chứ không cắt ngưỡng, không thì lông lốm đốm
+    const t = on(r, 34, 64) * on(r / (top + 1), 1.3, 1.65) * on(-(G - b) / Math.max(1, r - low), -0.16, -0.06), to = [r * 0.2 + b * 0.35, r * 0.42 + G * 0.35, Math.min(255, r * 0.98 + 20)];
+    return [r + (to[0]! - r) * t, G + (to[1]! - G) * t, b + (to[2]! - b) * t];
   },
-  portrait: { sheet: 'real/co-win', piece: 7, size: 0.5, x: 0.56, y: 0 },
+  portrait: { sheet: 'real/co-face', size: 0.86, x: 0.5, y: 0 },
   poses: {
     idle_0: one('co-kick', 7), stance: one('co-win', 7), ...co('win', [0, 1, 2, 3, 4, 5, 6, 7]),
     ...co('run', ALL, 0.55), ...co('dash', [1, 2, 3, 4], 0.52), ...co('jump', [0, 1, 2, 3, 4, 5, 6, 7], { 1: 0.5, 2: 0.52, 3: 0.55, 4: 0.52, 5: 0.52, 6: 0.55 }),

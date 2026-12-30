@@ -195,7 +195,28 @@ describe.each([0, 1] as const)('Cocky đứng bên %i', (side) => {
   });
 });
 
+test('hết giờ lúc đối thủ còn trong túi: họ được thả ra, cả hai động đậy lại được', () => {
+  const r = yard(0, 44);
+  r.go(1, SUPER);
+  for (let i = 0; i < 90 && r.foe.action !== 'grabbed'; i++) r.go(1);
+  expect(r.foe.action).toBe('grabbed');
+  r.s.timer = 1;
+  const list = r.go(30);
+  expect(list.some((e) => e.type === 'roundEnd')).toBe(true);
+  expect([r.me.holdLeft, r.foe.action === 'grabbed']).toEqual([0, false]);
+});
+
 describe('W + I: gáy', () => {
+  test('đang gáy mà đối thủ bung nộ hất ra thì cũng mất hết nấc, dù không mất máu', () => {
+    const r = yard(0, 60);
+    r.me.gains = 3;
+    r.foe.meter = METER_MAX;
+    r.go(20, UP | SUPER);
+    Object.assign(r.foe, { action: 'hitstun', actionFrame: 0, stun: 30 });
+    const list = r.go(30, UP | SUPER, Btn.BURST);
+    expect(list.some((e) => e.type === 'hit' && e.move === 'burst')).toBe(true);
+    expect(r.me.gains).toBe(0);
+  });
   const crow = (hold: number) => {
     const r = yard(0, 400);
     r.go(hold, UP | SUPER);

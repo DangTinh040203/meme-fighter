@@ -6,7 +6,7 @@ import { skins } from '../characters/skins.ts';
 import { lookOf } from './animation.ts';
 import { METER_BARS } from '@meme/sim';
 import type { GameState } from '@meme/sim';
-import { nameOf } from './forms.ts';
+import { cutInOf, nameOf } from './forms.ts';
 import type { HudView } from './hudModel.ts';
 import { statusIcons } from './status.ts';
 import { drawIcon } from './statusIcons.ts';
@@ -167,7 +167,8 @@ export class HudDraw {
       g.fillStyle(INK, 1).fillRoundedRect(fx - 3, FACE.y - 3, FACE.size + 6, FACE.size + 6, 8);
       g.fillStyle(side, 1).fillRoundedRect(fx, FACE.y, FACE.size, FACE.size, 5);
       const face = this.#faces[i]!;
-      if (face.texture.key !== `${key}-portrait`) face.setTexture(`${key}-portrait`);
+      const mug = cutInOf(s, i, (k) => face.scene.textures.exists(k)); // biến hình thì khung mặt cũng đổi mặt
+      if (face.texture.key !== mug) face.setTexture(mug);
       const full = face.width,
         crop = full * 0.72; // lấy phần đầu ở giữa phía trên của chân dung
       face

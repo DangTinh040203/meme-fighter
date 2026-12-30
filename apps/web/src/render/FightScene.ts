@@ -67,6 +67,8 @@ export class FightScene extends Phaser.Scene {
   #shots: Phaser.GameObjects.Image[] = [];
   #before: { frame: number; at: readonly [Spot, Spot]; moves: readonly [number, number] } | null = null;
   #live: Live[] = [];
+  /** Vật ném ra từ dạng nào: hết biến hình giữa chừng thì cái nón vẫn là nón, không hoá ra cái túi trùm đầu. */
+  #thrown: [Partial<Record<MoveId, 0 | 1>>, Partial<Record<MoveId, 0 | 1>>] = [{}, {}];
   #scene: CinematicView | null = null;
   #fx: [Phaser.GameObjects.Image[], Phaser.GameObjects.Image[]] = [[], []];
   /** hiệu ứng của đòn thường đã bị huỷ, còn diễn nốt tại chỗ */
@@ -100,6 +102,7 @@ export class FightScene extends Phaser.Scene {
     this.#hud = new HudModel();
     this.#heal = new HealMeter();
     this.#live = [];
+    this.#thrown = [{}, {}];
     this.#shots = [];
     this.#before = null;
     this.#grey = null;
@@ -214,7 +217,11 @@ export class FightScene extends Phaser.Scene {
       const who = (onVictim ? 1 - e.fighter : e.fighter) as 0 | 1;
       // trúng đòn khác là cái túi đang đội văng ra
       if (e.type === 'hit') this.#live = this.#live.filter((l) => !l.spec.worn || l.who !== who || (l.obj.destroy(), false));
-      for (const x of effectsFor(e, pair, impact)) {
+      if (e.type === 'projectileSpawn' && e.move) this.#thrown[e.fighter][e.move] = s.fighters[e.fighter].form ? 1 : 0;
+      const from = onVictim && e.move ? this.#thrown[e.fighter][e.move] : undefined,
+        own = from === undefined ? pair[e.fighter] : wordsOf({ char: s.fighters[e.fighter].char, form: from }),
+        words = e.fighter ? ([pair[0], own] as const) : ([own, pair[1]] as const);
+      for (const x of effectsFor(e, words, impact)) {
         if (s.frame - e.frame >= x.frames) continue; // vừa nhảy cóc nhiều khung: chuyện đã qua thì thôi
         const gap = x.kind === 'word' ? 45 : x.kind === 'ring' ? 8 : 0; // đòn nhiều nhịp thì đừng chồng chữ và vòng sóng
         const crowded = gap > 0 && this.#live.some((l) => l.spec.kind === x.kind && e.frame - l.born < gap && l.born < e.frame);
@@ -388,6 +395,7 @@ export class FightScene extends Phaser.Scene {
           charge: f.charge,
           foe: { x: foe.x / 100, y: VIEW.floorY - foe.y / 100 },
         });
+        if (this.#views[i]!.hidden) continue; // đang ở trong túi
         paintStatus(back, front, s, f, {
           x: f.x / 100 + slip.x,
           y: VIEW.floorY - f.y / 100 - slip.y,

@@ -66,7 +66,7 @@ const KIT_NOTES: Readonly<Record<CharacterId, Partial<Record<MoveId, string>>>> 
     airS: 'Straight down. On hit they stay put: keep going.',
     support: '6 seconds: longer reach, no flinching, heals on hit.',
     ult: 'Walks through everything. One finger. Grabs stop him.',
-    throwJ: 'Every grab: 5% stronger, up to five.',
+    throwJ: 'Every grab: 3% stronger, up to five.',
   },
   locksmith: {
     neutralS: 'Chains them to the spot. Their U is locked for 3 seconds.',
@@ -86,19 +86,21 @@ const KIT_NOTES: Readonly<Record<CharacterId, Partial<Record<MoveId, string>>>> 
     extra: 'After OIIA!: a wall of noise.',
     airS: 'Throws a fidget spinner at the floor.',
     support: 'Lifts a whole moon with a friend. Drops it on you.',
-    transform: '12 seconds of gold. All new moves: claws, blinks, a comet and a very long sunbeam.',
+    transform: '12 golden seconds: claws, blinks, a comet and a long sunbeam.',
   },
   cocky: {
     neutralS: 'A bag, over your head. On hit, hold U: he flies in feet first.',
-    forwardS: 'Way too many kicks. Pushes them along. Then W + U or W + J.',
+    forwardS: 'Way too many kicks, all forward. Then W + U or W + J.',
     upS: 'Kicks his way up. Again: heel first, back down. They stay standing.',
     downS: 'Digs like a chicken. Dirt in the face, long stun.',
     extra: 'After Bag Head: a flying kick from anywhere.',
     airS: 'Lays an egg. The egg has opinions.',
-    support: 'Hold to crow: 4% stronger each time, up to four. Get hit and it is all gone.',
-    transform: '12 seconds as his own grandpa: slow, long reach, chicks, a hat and a scarf.',
+    support: 'Hold to crow: +4% each, up to four. Get hit mid-crow: all gone.',
+    transform: '12 seconds as his own grandpa: slow, long reach, hat, scarf, chicks.',
   },
 };
+/** Trong KIT_NOTES phím viết bằng chữ cái mặc định của người 1; lúc hiện ra thì đổi thành phím thật của người đang xem. */
+const NOTE_KEYS: Readonly<Record<string, Action>> = { W: 'up', S: 'down', J: 'attack', K: 'jump', U: 'skill', I: 'super' };
 /** Câu đùa của từng combo; các bước lấy từ COMBOS của sim nên luôn đúng với trận thật. */
 const COMBO_NOTES: Record<string, string> = {
   'Six Piece Nugget': 'Sauce not included.',
@@ -365,15 +367,17 @@ export function howToScreen(app: App, o: { back(): void }): Screen {
         ),
       );
     if (page !== 'moves' && view === 'kit') {
-      const who = page;
+      const own = app.settings.value.keys[who],
+        told = (note: string) => note.replace(/\b[WSJKUI]\b/g, (c) => keyLabel(own[NOTE_KEYS[c]!][0]!));
+      const id = page;
       list.replaceChildren(
-        ...KIT_KEYS.filter(([id]) => KIT_NOTES[who][id]).map(([id, parts]) =>
+        ...KIT_KEYS.filter(([move]) => KIT_NOTES[id][move]).map(([move, parts]) =>
           h(
             'div',
             { className: 'move kit' },
             combo(parts),
-            h('b', {}, characters[who].moves[id].name),
-            h('p', {}, KIT_NOTES[who][id]),
+            h('b', {}, characters[id].moves[move].name),
+            h('p', {}, told(KIT_NOTES[id][move]!)),
           ),
         ),
       );
