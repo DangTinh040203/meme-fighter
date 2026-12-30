@@ -1,5 +1,6 @@
 import { isActionable, landedAll } from './actions.ts';
 import { findBehavior } from './behaviors/find.ts';
+import { cockyCombos } from './combos/cocky.ts';
 import { dogeCombos } from './combos/doge.ts';
 import { gigachadCombos } from './combos/gigachad.ts';
 import { locksmithCombos } from './combos/locksmith.ts';
@@ -28,6 +29,7 @@ export const COMBOS: Readonly<Record<CharacterId, readonly Combo[]>> = {
   gigachad: gigachadCombos,
   locksmith: locksmithCombos,
   oiia: oiiaCombos,
+  cocky: cockyCombos,
 };
 const KEYS: Readonly<Record<ComboStep, InputFrame>> = {
   j1: Btn.ATTACK,
@@ -69,6 +71,7 @@ const RUSH_NEAR = 6000;
 export function stepReady(s: Readonly<GameState>, i: PlayerIndex, prev: ComboStep, next: ComboStep): boolean {
   const f = s.fighters[i];
   const free = isActionable(f);
+  if (f.bufButton && !f.bufHeld && moveOf(f) === null) return false; // nút vừa bấm còn chờ ra (khựng hình): đợi đã
   if (prev === 'jump') return f.action === 'jump';
   if (prev === 'rush') return free || (f.action === 'dash' && Math.abs(s.fighters[otherPlayer(i)].x - f.x) <= RUSH_NEAR);
   if (prev === 'dash') return free || f.action === 'dash';

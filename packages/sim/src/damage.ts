@@ -1,5 +1,6 @@
 import { AMBUSH_DAMAGE, FORM_METER, METER_MAX, POWER_DAMAGE, POWER_STEAL, SUPER_SCALE_MIN } from './constants.ts';
-import { defOf, otherPlayer } from './state.ts';
+import { findBehavior } from './behaviors/find.ts';
+import { defOf, moveOf, otherPlayer } from './state.ts';
 import type { FighterState, GameState, MoveDef, MoveId, ObjectKind, PlayerIndex } from './types.ts';
 export interface Contact {
   attacker: PlayerIndex;
@@ -19,9 +20,14 @@ export interface Contact {
   /** do vật trên sàn gây ra, không phải tay chân */
   object?: ObjectKind;
 }
+/** Đang gáy mà bị đánh hay bị túm thì mất hết các nấc đã gáy được. */
+export const hushCrow = (f: FighterState): void => {
+  if (findBehavior(moveOf(f), 'crow')) f.gains = 0;
+};
 export const loseHp = (s: GameState, f: FighterState, n: number): void => {
   f.hp = Math.max(s.rules.autoRefill ? 1 : 0, f.hp - n);
   if (n > 0) f.hurt = true;
+  if (n > 0) hushCrow(f);
 };
 export const gainMeter = (f: FighterState, n: number): void => {
   f.meter = Math.min(METER_MAX, f.meter + (f.form ? Math.trunc((n * FORM_METER) / 100) : n));

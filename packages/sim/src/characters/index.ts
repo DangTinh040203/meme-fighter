@@ -1,4 +1,6 @@
 import type { CharacterDef, CharacterId } from '../types.ts';
+import { cocky } from './cocky.ts';
+import { oldMaster } from './cockyForm.ts';
 import { doge } from './doge.ts';
 import { dayJob } from './dayJob.ts';
 import { swoleDoge } from './dogeForm.ts';
@@ -13,11 +15,13 @@ export const characters: Record<CharacterId, CharacterDef> = {
   gigachad: paced(gigachad, 3),
   locksmith: paced(locksmith, 6),
   oiia: paced(oiia, 7),
+  cocky: paced(cocky, 6),
 };
-export const characterIds: readonly CharacterId[] = ['doge', 'gigachad', 'locksmith', 'oiia'];
+export const characterIds: readonly CharacterId[] = ['doge', 'gigachad', 'locksmith', 'oiia', 'cocky'];
 /** Dạng biến hình, J + K. Không có tên ở đây thì không biến hình được. */
 export const forms: Partial<Record<CharacterId, CharacterDef>> = {
   doge: paced(swoleDoge, 3),
   locksmith: paced(dayJob, 5),
   oiia: paced(overdrive, 6),
+  cocky: paced(oldMaster, 4),
 };

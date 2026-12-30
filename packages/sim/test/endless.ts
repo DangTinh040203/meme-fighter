@@ -56,7 +56,7 @@ export function endless(who: CharacterId, foes: readonly CharacterId[] = charact
     if (wall) [s.fighters[0].x, s.fighters[1].x] = [STAGE_RIGHT - 3600, STAGE_RIGHT];
     s.fighters[1].hp = 100_000;
     if (mode === 'biến hình') Object.assign(s.fighters[0], { form: 1, formLeft: 720 });
-    if (mode === 'có tác dụng') Object.assign(s.fighters[0], who === 'doge' ? { haste: 300 } : who === 'gigachad' ? { power: 360 } : who === 'locksmith' ? { stealth: 240 } : {});
+    if (mode === 'có tác dụng') Object.assign(s.fighters[0], who === 'doge' ? { haste: 300 } : who === 'gigachad' ? { power: 360 } : who === 'locksmith' ? { stealth: 240 } : who === 'cocky' ? { gains: characters.cocky.gains!.max } : {});
     let beam: { s: GameState; path: ComboStep[] }[] = [{ s, path: [] }],
       most = 0,
       moves = 0,

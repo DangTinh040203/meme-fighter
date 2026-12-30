@@ -54,8 +54,9 @@ export function step(s: GameState, p1: InputFrame, p2: InputFrame): void {
   advanceFighter(s, 1);
   stepSupport(s);
   if (s.freeze === 0) {
-    moveFighter(s, 0);
-    moveFighter(s, 1);
+    const [ax, bx] = [s.fighters[0].x, s.fighters[1].x];
+    moveFighter(s, 0, bx);
+    moveFighter(s, 1, ax);
     separate(s);
     stepProjectiles(s);
     stepObjects(s);
