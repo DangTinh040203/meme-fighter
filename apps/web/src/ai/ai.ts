@@ -392,7 +392,9 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
     if (planned !== null) return planned;
     if (self.action === 'prejump') return jumpKeys;
     if (self.y > 0 && (self.action === 'jump' || self.action === 'move')) {
-      const hold = gap > 20 * PX ? jumpKeys & (Btn.LEFT | Btn.RIGHT) : 0;
+      // đang rơi xuống một cái két: lái ra khỏi miệng nó
+      const below = self.vy < 0 && seen.objects.find((q) => q.kind === 'trap' && !q.busy && Math.abs(q.x - self.x) < HAZARD);
+      const hold = below ? (below.x > self.x ? Btn.LEFT : Btn.RIGHT) : gap > 20 * PX ? jumpKeys & (Btn.LEFT | Btn.RIGHT) : 0;
       // tuyệt chiêu trên không: nối sau đòn đá trúng, hoặc bổ xuống người đang dở tay; không ném vào người đang rảnh vì sẽ bị đỡ
       const caught = seen.action === 'hitstun' || seen.action === 'dizzy',
         busy = caught || (theirMove !== null && !findBehavior(theirMove, 'counter') && seen.moveEnd - theirFrame >= 14);
