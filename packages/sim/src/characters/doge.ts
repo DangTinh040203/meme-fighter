@@ -39,10 +39,11 @@ export const doge: CharacterDef = {
   comboMoves: 11,
   moves: {
     ...base,
+    // bốn J đầu bị đỡ thì người đỡ khựng ít: không thì chỉ đập J là đè chết người chậm tay như Gigachad
     // năm J liền tay: chọc mũi, tát, lắc mông, nhảy qua đầu đá sau gáy, rồi khúc xương to hơn cả người
-    j1: own(base.j1, { name: 'Boop', startup: 3, active: 2, recovery: 8, damage: 24, hitstun: 18, bounce: 290, hitboxes: [{ from: 4, to: 5, box: { x: 8, y: 22, w: 38, h: 50 } }] }),
-    j2: own(base.j2, { name: 'Much Slap', startup: 3, active: 2, recovery: 9, damage: 26, hitstun: 20, bounce: 290, hitboxes: [{ from: 4, to: 5, box: { x: 8, y: 16, w: 43, h: 58 } }] }),
-    j3: own(base.j3, { name: 'Butt Wiggle', startup: 4, active: 2, recovery: 10, damage: 28, hitstun: 24, bounce: 290, blockstun: 8, hitboxes: [{ from: 5, to: 6, box: { x: 8, y: 12, w: 47, h: 53 } }] }),
+    j1: own(base.j1, { name: 'Boop', startup: 3, active: 2, recovery: 8, damage: 24, hitstun: 18, blockstun: 6, bounce: 290, hitboxes: [{ from: 4, to: 5, box: { x: 8, y: 22, w: 38, h: 50 } }] }),
+    j2: own(base.j2, { name: 'Much Slap', startup: 3, active: 2, recovery: 9, damage: 26, hitstun: 20, blockstun: 7, bounce: 290, hitboxes: [{ from: 4, to: 5, box: { x: 8, y: 16, w: 43, h: 58 } }] }),
+    j3: own(base.j3, { name: 'Butt Wiggle', startup: 4, active: 2, recovery: 10, damage: 28, hitstun: 24, bounce: 290, blockstun: 4, hitboxes: [{ from: 5, to: 6, box: { x: 8, y: 12, w: 47, h: 53 } }] }),
     // lên khỏi đầu đối thủ rồi giáng xuống sau lưng họ: ai đang đỡ phải quay mặt lại
     j4: own(base.j1, {
       name: 'Leap Frog',
@@ -51,7 +52,7 @@ export const doge: CharacterDef = {
       recovery: 9,
       damage: 26,
       hitstun: 28,
-      blockstun: 9,
+      blockstun: 5,
       pushHit: 0,
       pushBlock: 6,
       hitboxes: [{ from: 11, to: 13, box: { x: -6, y: 0, w: 56, h: 66 } }],

@@ -31,7 +31,7 @@ function drill(mode: DummyMode, key: number, me: CharacterId = 'doge') {
 test.each([
   ['guardAll', SKILL, 'neutralS', 'hit', 25], // đỡ lượt đi, xương bay về đập sau lưng
   ['guardAll', DOWN | SKILL, 'downS', 'block', 3], // Doge giả nổ lúc Doge đã nhảy lùi
-  ['guardAll', ATTACK, 'j1', 'block', 1],
+  ['guardAll', ATTACK, 'j1', 'block', -3],
   ['stand', ATTACK, 'j1', 'hit', 9],
   ['stand', DOWN | SKILL, 'downS', 'hit', 56], // nổ hất tung nên còn dư nhiều thời gian đánh tiếp
 ] as const)('bù nhìn %s: đo đúng lời/thiệt', (mode, key, move, kind, advantage) => {

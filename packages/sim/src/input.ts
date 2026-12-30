@@ -10,6 +10,7 @@ import {
   SUPER_COST,
 } from './constants.ts';
 import { findBehavior } from './behaviors/find.ts';
+import { defaultChain } from './characters/chain.ts';
 import { forms } from './characters/index.ts';
 import { defFor, defOf, moveOf, otherPlayer } from './state.ts';
 import { Btn } from './types.ts';
@@ -81,6 +82,7 @@ function keepHeld(s: GameState, i: PlayerIndex): void {
 }
 /** Đang ra đòn mà bấm K, L hay I rồi giữ luôn: nhớ tới lúc nối được. */
 function keeps(f: FighterState): boolean {
+  if (f.action === 'move' && chainedMove(f)) return true; // J kế tiếp trong chuỗi: bấm lúc nào cũng được, tới nhịp thì ra
   if (f.action !== 'move' || !(f.input & f.bufButton)) return false;
   if (f.bufButton === Btn.JUMP) return true;
   return f.bufButton === Btn.DASH ? f.stamina >= DASH_COST : f.bufButton === Btn.SUPER && f.meter >= METER_BAR;
@@ -135,15 +137,17 @@ function skillOf(f: FighterState, dir: number): MoveId | null {
 /** J và K vừa bấm gần như cùng lúc. */
 export const pressedChord = (f: FighterState): boolean =>
   f.ageJ <= CHORD_FRAMES && f.ageK <= CHORD_FRAMES && (f.input & Btn.ATTACK) !== 0 && (f.input & Btn.JUMP) !== 0;
-const defaultChain: readonly MoveId[] = ['j1', 'j2', 'j3', 'j4'];
 /** Đòn kế tiếp nếu vừa bấm lại J mà không kèm lên/xuống, và còn kịp. */
 export function chainedMove(f: FighterState): MoveId | null {
   if (!f.chainFrom || f.chainLeft <= 0 || f.bufButton !== Btn.ATTACK) return null;
   if (f.y > 0) return f.chainFrom === 'airJ' ? 'airJ2' : null;
   if (f.bufDir >= 2) return null;
-  const chain = defOf(f).chain ?? defaultChain;
-  if (f.chainFrom === 'dashJ') return chain[1] ?? null;
-  const idx = chain.indexOf(f.chainFrom);
+  return nextJ(f, f.chainFrom);
+}
+/** Cú J đứng sau `from` trong chuỗi của người này; null = hết chuỗi. J lúc lướt tính như cú đầu. */
+export function nextJ(f: FighterState, from: MoveId): MoveId | null {
+  const chain = defOf(f).chain ?? defaultChain,
+    idx = from === 'dashJ' ? 0 : chain.indexOf(from);
   return idx < 0 ? null : (chain[idx + 1] ?? null);
 }
 /** Đối thủ đứng sát trước mặt và đang vật được. */

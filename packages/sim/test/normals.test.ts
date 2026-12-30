@@ -8,13 +8,13 @@ const firstTouch = (events: { type: string }[]) => events.find((e) => e.type ===
 
 // phím, khung chạm, tổng số khung, sát thương, lời khi trúng (null = ngã hoặc bay), lời khi bị đỡ
 describe.each([
-  ['doge', 'j1', ATTACK, 4, 13, 24, 9, 1],
+  ['doge', 'j1', ATTACK, 4, 21, 24, 9, -3],
   ['doge', 'launch', UP | ATTACK, 8, 33, 36, null, -12],
   ['doge', 'sweep', DOWN | ATTACK, 8, 31, 36, null, -6],
-  ['gigachad', 'j1', ATTACK, 7, 16, 30, 6, 1],
+  ['gigachad', 'j1', ATTACK, 7, 19, 30, 6, 1],
   ['gigachad', 'launch', UP | ATTACK, 10, 35, 46, null, -12],
   ['gigachad', 'sweep', DOWN | ATTACK, 10, 30, 49, null, -8],
-  ['locksmith', 'j1', ATTACK, 6, 15, 20, 8, 1],
+  ['locksmith', 'j1', ATTACK, 6, 21, 20, 8, 1],
   ['locksmith', 'launch', UP | ATTACK, 9, 34, 32, null, -12],
   ['locksmith', 'sweep', DOWN | ATTACK, 9, 29, 32, 8, -8],
 ] as const)('%s %s', (who, id, key, contactFrame, total, damage, onHit, onBlock) => {

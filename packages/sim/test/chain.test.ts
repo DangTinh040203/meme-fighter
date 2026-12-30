@@ -23,7 +23,7 @@ describe.each(['doge', 'gigachad', 'locksmith', 'oiia'] as const)('%s', (who) =>
   });
   test('J J J J đứng gần là combo cả chuỗi, đòn cuối làm ngã (Spin Cat và Gigachad thì làm khựng để đánh tiếp)', () => {
     const s = fight(who, 'gigachad', { gap: 45 });
-    const events = mash(s, ATTACK, who === 'doge' ? 11 : who === 'gigachad' ? 7 : 9);
+    const events = mash(s, ATTACK, who === 'doge' ? 15 : who === 'gigachad' ? 8 : 12);
     // đòn hai nhịp (Very Bone) tính hai lần trúng: chỉ giữ lần đầu của mỗi đòn
     expect([...new Set(hits(events).map(([m]) => m))].slice(0, chain.length)).toEqual([...chain]);
     expect([...events, ...run(s, 40)].some((e) => e.type === 'knockdown')).toBe(who !== 'oiia' && who !== 'gigachad');
@@ -80,7 +80,7 @@ test('S + L huỷ động tác sau khi đòn chạm, đánh hụt thì không hu
   const after = (gap: number) => {
     const s = fight('doge', 'gigachad', { gap });
     run(s, 1, ATTACK);
-    run(s, 14);
+    run(s, 22);
     run(s, 1, DOWN | DASH);
     return run(s, 1).length >= 0 && s.fighters[0].approach;
   };

@@ -137,6 +137,8 @@ export interface CharacterDef {
   noAirJump?: true;
   /** chuỗi J dưới đất, bỏ trống = j1 j2 j3 j4 */
   chain?: readonly MoveId[];
+  /** số khung đứng lại sau mỗi cú J rồi mới ra cú kế trong chuỗi, xem characters/paced.ts */
+  beat?: number;
   /** hai nút cùng ra một chiêu thì chờ chung: đòn này tính là đòn kia */
   sameAs?: Partial<Record<MoveId, MoveId>>;
   /** các đòn được dùng hai lần trong một combo, thay vì một */

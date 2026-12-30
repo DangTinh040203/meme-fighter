@@ -133,8 +133,11 @@ test('Vừa và Khó có dùng tuyệt chiêu trên không, và phần lớn là
 test('Khó dùng đủ bộ chiêu mới, và có tự cho Doge giả nổ', { timeout: 30_000 }, () => {
   for (const me of characterIds) {
     const used = new Set<string>(),
-      seen = new Set<string>();
-    for (let seed = 1; seed <= 14; seed++)
+      seen = new Set<string>(),
+      moves = ['forwardS', 'upS', 'downS', 'extra', 'support', ...(forms[me] ? ['transform'] : [])],
+      events = me === 'doge' ? ['objectBlow'] : me === 'locksmith' ? ['trapShut'] : [];
+    // biến hình tốn 3 vạch nên có trận không kịp dùng: xem tối đa 40 trận, thấy đủ thì thôi
+    for (let seed = 1; seed <= 40 && !(moves.every((x) => used.has(x)) && events.every((x) => seen.has(x))); seed++)
       play([me, characterIds[seed % 3]!], ai('hard'), ai('hard'), seed * 7919, (s) => {
         for (const e of s.events) {
           if (e.fighter !== 0) continue;
@@ -142,9 +145,8 @@ test('Khó dùng đủ bộ chiêu mới, và có tự cho Doge giả nổ', { t
           if (e.type === 'moveStart') used.add(e.move!);
         }
       });
-    for (const id of ['forwardS', 'upS', 'downS', 'extra', 'support', ...(forms[me] ? ['transform'] : [])]) expect(used, `${me} ${id}`).toContain(id);
-    if (me === 'doge') expect(seen).toContain('objectBlow');
-    if (me === 'locksmith') expect(seen).toContain('trapShut');
+    for (const id of moves) expect(used, `${me} ${id}`).toContain(id);
+    for (const id of events) expect(seen, me).toContain(id);
   }
 });
 test('không gian lận: người tàng hình đứng đâu thì máy cũng bấm y như nhau', () => {

@@ -38,8 +38,8 @@ describe.each([0, 1] as const)('Doge là người chơi %i', (p) => {
   const mashChain = (s: GameState, guard: (s: GameState) => InputFrame) => {
     const events: GameEvent[] = [];
     let hit = false;
-    for (let n = 0; n < 130; n++) {
-      events.push(...go(s, 1, n % 8 < 3 && n < 60 ? ATTACK : 0, hit ? guard(s) : 0));
+    for (let n = 0; n < 150; n++) {
+      events.push(...go(s, 1, n % 8 < 3 && n < 96 ? ATTACK : 0, hit ? guard(s) : 0));
       hit ||= events.some((x) => x.type === 'hit' || x.type === 'block');
     }
     return events;

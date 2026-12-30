@@ -327,12 +327,17 @@ export function landedAll(f: FighterState, m: MoveDef): boolean {
   if (!last || m.hitboxes.length < 2 || (m.knockdown && !m.juggle)) return true;
   return f.actionFrame > last.to || (f.actionFrame >= last.from && f.hitDone);
 }
+/** Đánh hụt thì không có lúc khựng hình, nên chờ thêm chừng này cho cùng nhịp với lúc trúng. */
+const WHIFF_BEAT = 5;
+/** Cú J vừa rồi đã đứng đủ nhịp chưa, tính từ lúc nhịp đánh cuối của nó bắt đầu. */
+export const beatPassed = (f: FighterState, m: MoveDef): boolean =>
+  f.actionFrame >= (m.hitboxes.at(-1)?.from ?? m.startup + 1) + (defOf(f).beat ?? 0) + (f.contact === 'none' ? WHIFF_BEAT : 0);
 function cancelInto(s: GameState, i: PlayerIndex): MoveId | null {
   const f = s.fighters[i];
   const m = moveOf(f);
   if (!m || f.y > 0) return null;
   const chained = chainedMove(f);
-  if (chained && (landedAll(f, m) || f.actionFrame > m.startup + m.active)) return chained; // đủ nhịp rồi mới nối; đánh hụt vẫn nối được
+  if (chained) return beatPassed(f, m) && (landedAll(f, m) || f.actionFrame > m.startup + m.active) ? chained : null; // đủ nhịp rồi mới nối; đánh hụt vẫn nối được
   const second = secondHit(s, i);
   if (second !== null) return second || null;
   if (m.freeInAir && f.contact === 'hit') return null; // đang bay theo đối thủ: nút tiếp theo là để đánh trên không

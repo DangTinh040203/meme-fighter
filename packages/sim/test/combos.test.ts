@@ -179,7 +179,7 @@ describe('bấm sớm và thế đỡ', () => {
   const early = (frames: number) => {
     const s = fight('doge', 'gigachad', { gap: 400 });
     run(s, 1, ATTACK);
-    run(s, 14 - frames); // j1 của Doge dài 14 khung
+    run(s, 22 - frames); // j1 của Doge dài 22 khung
     run(s, 1, UP | ATTACK);
     run(s, frames);
     return s.fighters[0].move;
@@ -193,7 +193,7 @@ describe('bấm sớm và thế đỡ', () => {
     runUntil(s, (q) => q.events.some((e) => e.type === 'block'), 0, DOWN);
     runUntil(s, (q) => q.hitstop === 0, 0, DOWN);
     run(s, 1, 0, DOWN | ATTACK);
-    run(s, 14, 0, DOWN);
+    run(s, 22, 0, DOWN);
     expect([s.fighters[1].action, s.fighters[1].move]).toEqual(['guard', null]);
   });
   test('chiêu bị đỡ thì không S + L ra được, trúng thì được', () => {

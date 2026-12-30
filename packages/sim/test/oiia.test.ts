@@ -22,7 +22,7 @@ describe.each([0, 1] as const)('Spin Cat đứng bên %i', (side) => {
     const x = r.me.x;
     for (let i = 0; i < 4; i++) {
       r.go(1, ATTACK);
-      r.go(9);
+      r.go(i < 3 ? 19 : 1);
     }
     runUntil(r.s, (s) => s.events.some((e) => e.type === 'hit' && e.move === 'j4'));
     expect([r.foe.action, r.foe.y, r.foe.stun]).toEqual(['hitstun', 0, 36]);
@@ -131,7 +131,7 @@ describe.each([0, 1] as const)('Spin Cat đứng bên %i', (side) => {
     const r = ring(side, 50, true);
     const list: GameEvent[] = [];
     let behind = false, high = 0;
-    for (let i = 0; i < 112; i++) {
+    for (let i = 0; i < 150; i++) {
       const now = r.go(1, ATTACK);
       list.push(...now);
       if (now.some((e) => e.type === 'hit' && e.move === 'j2')) behind = r.ahead() < 0;

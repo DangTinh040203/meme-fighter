@@ -131,7 +131,7 @@ describe.each([0, 1] as const)('Safecracker ở phía người chơi %i', (me) =
     const e = k.go(1, SKILL);
     for (let n = 0; n < 70 && self(k).y > 0; n++) e.push(...k.go(1));
     expect([mine(k, e, 'hit', 'airS'), foe(k).action, foe(k).y]).toEqual([3, 'hitstun', 0]);
-    expect(k.go(45, ATTACK).filter((x) => x.type === 'hit').map((x) => x.move)).toEqual(['j1', 'j2', 'j3']);
+    expect(k.go(62, ATTACK).filter((x) => x.type === 'hit').map((x) => x.move)).toEqual(['j1', 'j2', 'j3']);
   });
   test('Triple Lock: ba ổ khoá rồi ổ khoá khổng lồ, trúng thì khoá U; đứng ngoài 230 px thì hụt; đỡ thì chỉ mòn máu', () => {
     const cast = (gap: number, guard = false) => {

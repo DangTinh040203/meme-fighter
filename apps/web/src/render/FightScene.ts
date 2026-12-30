@@ -3,6 +3,7 @@ import { sound } from '../audio/sound.ts';
 import { ArenaView } from './arenaView.ts';
 import { SceneryView } from './sceneryView.ts';
 import { defOf, hitRect, hurtRect, objectRect, projectileRect } from '@meme/sim';
+import type { MoveId } from '@meme/sim';
 import { skins } from '../characters/skins.ts';
 import { FixedTicker } from '../loop/fixedTicker.ts';
 import type { Match } from '../match/match.ts';
@@ -15,8 +16,8 @@ import { SPRITES, effectsFor, impactOf } from './effects.ts';
 import type { EffectSpec } from './effects.ts';
 import { FighterView, fxFrame, FX, fxImage } from './fighterView.ts';
 import { cutInOf, fxOf, wordsOf } from './forms.ts';
-import { anchorOf, fxTime, starts } from './moveFx.ts';
-import type { Showing } from './moveFx.ts';
+import { anchorOf, fxTime, lingers, starts, tailTime } from './moveFx.ts';
+import type { MoveFx, Showing } from './moveFx.ts';
 import { fxAt, hasFx } from './fxSheets.ts';
 import type { FxLook } from './fxSheets.ts';
 import { HudModel } from './hudModel.ts';
@@ -38,6 +39,14 @@ interface Spot {
   x: number;
   y: number;
 }
+/** Hiệu ứng còn dở của đòn vừa bị huỷ: tới khung `t` lúc trận ở khung `frame`, nằm yên ở `place`. */
+interface Tail extends NonNullable<Showing> {
+  img: Phaser.GameObjects.Image;
+  frame: number;
+  place: Spot & { facing: number };
+  big: number;
+  who: 0 | 1;
+}
 const spot = (f: { x: number; y: number }): Spot => ({ x: f.x / 100, y: f.y / 100 });
 export class FightScene extends Phaser.Scene {
   #match!: Match;
@@ -58,6 +67,9 @@ export class FightScene extends Phaser.Scene {
   #live: Live[] = [];
   #scene: CinematicView | null = null;
   #fx: [Phaser.GameObjects.Image[], Phaser.GameObjects.Image[]] = [[], []];
+  /** hiệu ứng của đòn thường đã bị huỷ, còn diễn nốt tại chỗ */
+  #tails: Tail[] = [];
+  #lastMove: [MoveId | null, MoveId | null] = [null, null];
   /** nét vẽ của chiêu, một lớp sau và một lớp trước nhân vật */
   #ink!: readonly [Phaser.GameObjects.Graphics, Phaser.GameObjects.Graphics];
   #boxes!: Phaser.GameObjects.Graphics;
@@ -91,6 +103,8 @@ export class FightScene extends Phaser.Scene {
     this.#grey = null;
     this.#scene = null;
     this.#fx = [[], []];
+    this.#tails = [];
+    this.#lastMove = [null, null];
     this.#landed = [-99, -99];
     this.#armored = [-99, -99];
     this.#blow = null;
@@ -372,6 +386,15 @@ export class FightScene extends Phaser.Scene {
       const f = s.fighters[i as 0 | 1],
         big = this.#views[i]!.outfit.scale, // người to thì hiệu ứng của họ cũng to
         list = f.action === 'move' && f.move && !s.cinematic ? fxOf(f, f.move) : [];
+      const move = f.action === 'move' ? f.move : null;
+      if (lingers(this.#lastMove[i]!, move) && !s.cinematic)
+        for (const img of pool) {
+          const was = img.getData('showing') as Showing | undefined;
+          if (!was || !img.visible || was.fx.clock) continue;
+          const place = { x: img.getData('x') as number, y: img.getData('y') as number, facing: img.getData('facing') as number };
+          this.#tails.push({ img: fxImage(this), ...was, frame: s.frame, place, big, who: i as 0 | 1 });
+        }
+      this.#lastMove[i] = move;
       while (pool.length < list.length) pool.push(fxImage(this));
       pool.forEach((img, k) => {
         const x = list[k],
@@ -385,38 +408,49 @@ export class FightScene extends Phaser.Scene {
         const foe = s.fighters[i ? 0 : 1],
           base = anchorOf(x, { x: f.x / 100, y: f.y / 100 }, f.facing, { x: foe.x / 100, y: foe.y / 100 }),
           slip = this.#slip((x.foe === undefined ? i : 1 - i) as 0 | 1);
-        if (fresh) img.setData({ ...base, facing: f.facing });
+        // hiệu ứng bám theo người thì nhớ luôn chỗ mới nhất, để lúc đòn bị huỷ nó nằm lại đúng đó
+        if (fresh || x.follow) img.setData({ ...base, facing: f.facing });
         img.setData('showing', { fx: x, t } satisfies Showing);
         const from = x.follow
           ? { x: base.x + slip.x, y: base.y + slip.y, facing: f.facing }
           : { x: img.getData('x') as number, y: img.getData('y') as number, facing: img.getData('facing') as number };
-        const n = x.each ? Math.trunc(t / x.each) % x.sprites.length : Math.trunc((t * x.sprites.length) / x.frames),
-          look = this.#look(i as 0 | 1, x.sprites[n]!, x.self),
-          p = t / x.frames,
-          flip = x.text ? 1 : x.back ? -from.facing : from.facing,
-          z = big * ((x.scale ?? 1) + ((x.scaleTo ?? x.scale ?? 1) - (x.scale ?? 1)) * p);
         // trễ vài khung thì vẫn kêu và rung, trễ quá thì thôi
         if (fresh && t < 5) {
           if (x.shake) this.#quake(x.shake, s.frame);
           if (x.sfx) sound.play(x.sfx, 0.8);
           if (x.voice) void sound.say(x.voice, true);
         }
-        img
-          .setVisible(true)
-          .setTexture(look.texture)
-          .setFrame(look.frame, false, false)
-          .setOrigin(look.ox, look.oy)
-          .setPosition(
-            from.x + from.facing * (x.x * big + (x.vx ?? 0) * t + look.dx),
-            VIEW.floorY - (x.ground ? 0 : from.y) - x.y * big - (x.vy ?? 0) * t + look.dy,
-          )
-          .setScale(flip * look.px * z * look.sx, look.px * z * look.sy)
-          .setAngle(flip * ((x.angle ?? 0) + (x.spin ?? 0) * t + look.angle))
-          .setAlpha((x.alpha ?? 1) * (x.fade ? 1 - p : 1))
-          .setBlendMode(x.glow ? Phaser.BlendModes.ADD : Phaser.BlendModes.NORMAL)
-          .setDepth(x.behind ? 9 : 22);
+        this.#drawFx(img, x, t, from, big, i as 0 | 1);
       });
     });
+    this.#tails = this.#tails.filter((x) => {
+      const t = s.cinematic ? null : tailTime(x, s.frame);
+      if (t === null) x.img.destroy();
+      else this.#drawFx(x.img, x.fx, t, x.place, x.big, x.who);
+      return t !== null;
+    });
+  }
+  /** Vẽ khung thứ `t` của một hiệu ứng, neo ở `from`. */
+  #drawFx(img: Phaser.GameObjects.Image, x: MoveFx, t: number, from: { x: number; y: number; facing: number }, big: number, who: 0 | 1): void {
+    const n = x.each ? Math.trunc(t / x.each) % x.sprites.length : Math.trunc((t * x.sprites.length) / x.frames),
+      look = this.#look(who, x.sprites[n]!, x.self),
+      p = t / x.frames,
+      flip = x.text ? 1 : x.back ? -from.facing : from.facing,
+      z = big * ((x.scale ?? 1) + ((x.scaleTo ?? x.scale ?? 1) - (x.scale ?? 1)) * p);
+    img
+      .setVisible(true)
+      .setTexture(look.texture)
+      .setFrame(look.frame, false, false)
+      .setOrigin(look.ox, look.oy)
+      .setPosition(
+        from.x + from.facing * (x.x * big + (x.vx ?? 0) * t + look.dx),
+        VIEW.floorY - (x.ground ? 0 : from.y) - x.y * big - (x.vy ?? 0) * t + look.dy,
+      )
+      .setScale(flip * look.px * z * look.sx, look.px * z * look.sy)
+      .setAngle(flip * ((x.angle ?? 0) + (x.spin ?? 0) * t + look.angle))
+      .setAlpha((x.alpha ?? 1) * (x.fade ? 1 - p : 1))
+      .setBlendMode(x.glow ? Phaser.BlendModes.ADD : Phaser.BlendModes.NORMAL)
+      .setDepth(x.behind ? 9 : 22);
   }
   /** Tung tuyệt chiêu: vạch tốc độ toả ra từ người ra đòn, chân dung trượt vào, tên chiêu đập xuống. */
   #cutIn(): void {

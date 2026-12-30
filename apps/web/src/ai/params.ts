@@ -104,7 +104,7 @@ export const CHARS: Readonly<Record<CharacterId, CharParams>> = {
   doge: {
     near: 90,
     far: 280,
-    zeal: { easy: 73, normal: 53, hard: 90 },
+    zeal: { easy: 73, normal: 46, hard: 90 },
     openers: [
       ['neutralS', 90, 600, 5],
       ['dash', 100, 330, 5],
@@ -210,7 +210,7 @@ export const CHARS: Readonly<Record<CharacterId, CharParams>> = {
   locksmith: {
     near: 80,
     far: 180,
-    zeal: { easy: 85, normal: 50, hard: 80 },
+    zeal: { easy: 85, normal: 50, hard: 90 },
     openers: [
       ['neutralS', 100, 600, 8], // trúng là trói đứng và khoá U
       ['dash', 90, 300, 6],

@@ -59,6 +59,14 @@ export function fxTime(f: Readonly<FighterState>, x: Pick<MoveFx, 'at' | 'clock'
   if (x.clock === 'hold') return f.holdLeft > 0 ? (findBehavior(m, 'commandGrab')?.lock ?? 0) - f.holdLeft - x.at : -1;
   return f.charge > 0 && f.actionFrame === findBehavior(m, 'charge')?.at ? f.charge - x.at : -1;
 }
+/** Đòn thường: huỷ sang đòn khác rồi thì hiệu ứng vẫn nằm lại chỗ cũ diễn cho hết, không tắt ngang. */
+const LINGER: readonly MoveId[] = ['j1', 'j2', 'j3', 'j4', 'j5', 'dashJ', 'launch', 'sweep'];
+/** Hiệu ứng còn dở của đòn thường vừa bị huỷ, tính tiếp từ khung `frame`; null = đã diễn hết. */
+export function tailTime(tail: { fx: Pick<MoveFx, 'frames'>; t: number; frame: number }, now: number): number | null {
+  const t = tail.t + now - tail.frame;
+  return now >= tail.frame && t < tail.fx.frames ? t : null;
+}
+export const lingers = (from: MoveId | null, to: MoveId | null): boolean => from !== null && from !== to && LINGER.includes(from);
 export type MoveFxTable = Partial<Record<MoveId, readonly MoveFx[]>>;
 interface Place {
   x: number;

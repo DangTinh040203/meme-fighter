@@ -24,8 +24,8 @@ test('Doge đấu gương, người 2 ra đòn', async ({ page }) => {
     window.__go = (n) => { for (let i = 0; i < n; i++) tick(); };
   })()`);
   const shots: [move: string, end: number, gap: number, at: number[], y?: number][] = [
-    ['j1', 13, 40, [3, 5, 9]],
-    ['j2', 14, 42, [4, 6, 12]],
+    ['j1', 21, 40, [3, 5, 9]],
+    ['j2', 22, 42, [4, 6, 12]],
     ['airJ', 17, 34, [3, 6, 8], 3000],
     ['throwJ', 28, 36, [3]],
     ['ult', 128, 90, [8, 24, 70, 86]],
