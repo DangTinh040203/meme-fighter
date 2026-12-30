@@ -81,7 +81,7 @@ test.each(characterIds.flatMap((c) => moveIds.map((m) => [c, m] as const)))(
     expect(count).toEqual({ startup: d.startup, active: d.active, recovery: d.recovery });
   },
 );
-test('đang giữ người: ba dáng chia đều 30 khung, nạn nhân đi theo bảng, quay mặt trái thì lật lại', () => {
+test('đang giữ người: ba dáng chia đều 28 khung, nạn nhân đi theo bảng, quay mặt trái thì lật lại', () => {
   const at = (holdLeft: number, facing: 1 | -1 = 1) =>
     scene(
       'gigachad',
@@ -89,8 +89,8 @@ test('đang giữ người: ba dáng chia đều 30 khung, nạn nhân đi theo 
       { action: 'move', move: 'forwardS', actionFrame: 7, contact: 'hit', holdLeft, facing, x: 30000 },
       { action: 'grabbed', x: 34000 },
     );
-  expect([30, 21, 20, 11, 10, 1].map((h) => name(at(h)))).toEqual(['hug', 'hug', 'lift', 'lift', 'slam', 'slam']);
-  expect([at(30), at(15), at(5), at(15, -1)].map((s) => spriteAt(arts, s, 1))).toMatchObject([
+  expect([28, 19, 18, 10, 9, 1].map((h) => name(at(h)))).toEqual(['hug', 'hug', 'lift', 'lift', 'slam', 'slam']);
+  expect([at(28), at(15), at(5), at(15, -1)].map((s) => spriteAt(arts, s, 1))).toMatchObject([
     { x: 330, y: 2, angle: 0 },
     { x: 267, y: 122, angle: 90 },
     { x: 342, y: 70, angle: 180 },

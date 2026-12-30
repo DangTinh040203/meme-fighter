@@ -41,7 +41,7 @@ export const source: PictureSource = {
     // Catch Of The Day: nhảy vọt lên chụp, quật xuống
     catch0: pic('catch_0'), catch1: pic('catch_1'), catch2: pic('catch_2'), catch3: pic('catch_3'), catch4: pic('catch_4', [6, 0]), catch5: pic('catch_5'), catch6: pic('catch_6'), arch: pic('loft_2', [-4, 0]), miss: pic('loft_3'), swing: pic('smash_3', [2, 0]), pound: pic('smash_4', [6, 0]),
     // Respectfully, No: đi bộ tới, đặt một ngón tay lên trán rồi búng
-    tap0: pic('tap_0'), tap1: hit('ult', 'finger_2', [0, 0], 0, 1, 26), tap2: hit('ult', 'tap_2', [0, 0], 0, 1, 26), tap3: pic('tap_3', [6, 0]),
+    tap0: pic('tap_0'), tap1: hit('ult', 'finger_2', [0, 0], 0, 1, 6), tap2: hit('ult', 'tap_2', [0, 0], 0, 1, 6), tap3: pic('tap_3', [4, 0]),
     ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7].map((i) => [`walk${i}`, pic(`stride_${i}`)])), raise: pic('slap_3'), windup: pic('slap_4', [-4, 0]), swat: pic('slap_5', [10, 0]), slapping: hit('ult', 'slap_6', [0, 0], 3, 1.04, 30), slapped: pic('slap_6', [10, 0]), lookaway: pic('slap_7', [6, 0]),
     // ném thường và Gigachad Mode
     grabMiss: pic('grab_1', [14, 0], 4, [1.02, 0.97]),

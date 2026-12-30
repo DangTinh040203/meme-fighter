@@ -13,7 +13,7 @@ const TEMPLE = 78,
   DAWN = 498,
   FLOOR = 312;
 /** đầu ngón tay chạm trán ở đâu trong đoạn búng tay */
-const TOUCH = { x: 330, y: 176 } as const;
+const TOUCH = { x: 342, y: 192 } as const;
 
 /** Hai dải đen trên dưới như phim, khép vào chậm rãi. */
 const bars = (from: number, long = 24): Layer => ({
@@ -145,9 +145,9 @@ export const gigachadScene = ({ foe, calm }: Cast): Scene => {
         ],
       }),
       // giọt vàng ở cằm loé lên
-      burst('glint', 252, 36, 8, 151, 0.2, 2.6, { on: 'scene-g3jaw', angle: (f) => (f - 252) * 2.4, alpha: (f) => 1 - span(f, 268, 287) }),
-      say('mewing.', 238, PLAIN - 8, 320, 336, 22, '#ffffff', { tilt: 0 }),
+      burst('star', 252, 36, 8, 151, 0.2, 1.5, { on: 'scene-g3jaw', angle: (f) => (f - 252) * 2.4, alpha: (f) => 1 - span(f, 268, 287) }),
       bars(-99),
+      say('mewing.', 238, PLAIN - 8, 320, 350, 18, '#ffffff', { tilt: 0 }),
     ],
   };
 
@@ -157,8 +157,8 @@ export const gigachadScene = ({ foe, calm }: Cast): Scene => {
     to: MOON,
     cam: {
       x: [
-        [PLAIN, 320],
-        [MOON, 330],
+        [PLAIN, 330],
+        [MOON, 342],
       ],
       y: [
         [PLAIN, 196],
@@ -178,7 +178,7 @@ export const gigachadScene = ({ foe, calm }: Cast): Scene => {
           [PLAIN, 'dizzy'],
           [flick, 'hurt'],
         ],
-        x: sum(386, sway(0.7, 34), spring(flick, 5, 14, 9)),
+        x: sum(380, sway(0.7, 34), spring(flick, 5, 14, 9)),
         y: FLOOR,
         angle: sum(sway(1.4, 41), [
           [flick, 0],
@@ -192,15 +192,15 @@ export const gigachadScene = ({ foe, calm }: Cast): Scene => {
           [flick - 1, 'tap_2'],
         ],
         x: [
-          [PLAIN, 238],
-          [340, 246],
+          [PLAIN, 288],
+          [340, 300],
         ],
         y: FLOOR,
         sy: breath(46),
         angle: sway(0.4, 60),
       }),
       { kind: 'fx', id: 'pull', art: 'gravity', each: 5, from: 332, to: flick, ...TOUCH, angle: (f) => f * 3, scale: [[332, 0.9], [flick, 0.08, 'in']], alpha: (f) => 0.8 * smooth(span(f, 332, 346)) },
-      burst('glint', flick, 24, TOUCH.x, TOUCH.y, 0.4, 2.2, { angle: (f) => (f - flick) * 3 }),
+      burst('star', flick, 26, TOUCH.x, TOUCH.y, 0.3, 1.5, { angle: (f) => (f - flick) * 3 }),
       { kind: 'fx', id: 'hush', art: 'hoop', from: flick, to: MOON, ...TOUCH, scale: [[flick, 0.2], [MOON, 5.5, 'line']], alpha: (f) => 0.7 * (1 - span(f, flick, MOON)) },
       bars(-99),
     ],
@@ -243,10 +243,9 @@ export const gigachadScene = ({ foe, calm }: Cast): Scene => {
         ],
       }),
       backdrop('scene-g3split', { near: 1, width: 700, from: split, alpha: (f) => span(f, split, split + 5) }),
-      { kind: 'fx', id: 'blast', art: 'flick', from: split, to: split + 50, x: 320, y: 134, scale: [[split, 0.7], [split + 50, 3.1, 'out']] },
-      ...billow({ from: split + 8, x: 320, y: 262, n: 6, gap: 2, wide: 300, size: 2.4, life: 60 }),
-      say('flick.', split + 24, DAWN - 6, 320, 336, 22, '#ffffff', { tilt: 0 }),
+      { kind: 'fx', id: 'blast', art: 'flick', from: split, to: split + 38, x: 320, y: 134, scale: [[split, 0.7], [split + 38, 3, 'out']] },
       bars(-99),
+      say('flick.', split + 24, DAWN - 6, 320, 350, 18, '#ffffff', { tilt: 0 }),
     ],
   };
 
@@ -311,8 +310,8 @@ export const gigachadScene = ({ foe, calm }: Cast): Scene => {
         scale: 1.4 * k,
       }),
       ...billow({ from: land, x: 480, y: 330, n: 4, gap: 1.5, wide: 90, size: 1, life: 34 }),
-      say('stay humble.', land + 8, LENGTH + 8, 320, 336, 22, '#ffe9b8', { tilt: 0 }),
       bars(-99),
+      say('stay humble.', land + 8, LENGTH + 8, 320, 350, 18, '#ffe9b8', { tilt: 0 }),
     ],
   };
 

@@ -114,10 +114,10 @@ export const gigachadFx: MoveFxTable = {
   ult: [
     loop('g3Aura', 1, 76, 0, -4, 1.38, { each: 5, behind: true, fade: true }),
     ...[8, 22, 36].map((at, i) => puff(at, i % 2 ? 12 : -12, 1)), // bước đi không rung màn hình
-    once('g3Hit', 49, 20, 74, 74, 0.36, { scaleTo: 0.54 }),
-    loop('g3Pull', 52, 22, 76, 70, 1, { scaleTo: 0.12, spin: -5, sfx: 'whoosh' }),
-    once('g3Flick', 73, 34, 104, 62, 1.35, { scaleTo: 2.17, behind: true, shake: 4, sfx: 'boom' }),
-    once('g3Punch', 73, 18, 150, 68, 1.01),
+    once('g3Hit', 49, 20, 58, 76, 0.36, { scaleTo: 0.54 }),
+    loop('g3Pull', 52, 22, 58, 74, 1, { scaleTo: 0.12, spin: -5, sfx: 'whoosh' }),
+    struck(once('g3Flick', 73, 36, 84, 72, 1.25, { scaleTo: 2.1, behind: true, shake: 4, sfx: 'boom' }), 2),
+    struck(once('g3Punch', 73, 18, 142, 74, 1.01, { behind: true })),
     once('g3Quake', 75, 30, 40, 0, 1.43, { behind: true }),
   ],
   // sao băng cẩm thạch: người nằm trong đầu sao băng, đuôi lửa kéo về phía sau
