@@ -311,7 +311,8 @@ const plain: CharacterDef = {
         { from: 48, to: 52, box: { x: -90, y: 0, w: 180, h: 170 } },
       ],
       behaviors: [
-        { type: 'armor', from: 8, to: 46, hits: 3 },
+        { type: 'invuln', from: 1, to: 20 }, // vọt lên trời thì không ai với tới
+        { type: 'armor', from: 21, to: 46, hits: 3 },
         { type: 'hover', from: 1, to: 20, minY: 9000 },
         { type: 'dash', from: 21, to: 46, dx: 22000, dy: -32000, stopOnContact: false },
         { type: 'landing', frame: 47 },

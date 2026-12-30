@@ -144,7 +144,7 @@ export const CHARS: Readonly<Record<CharacterId, CharParams>> = {
   gigachad: {
     near: 0,
     far: 60,
-    zeal: { easy: 80, hard: 8 },
+    zeal: { easy: 100, normal: 70, hard: 8 },
     openers: [
       ['neutralS', 70, 190, 5],
       ['dash', 75, 330, 9],
@@ -164,7 +164,6 @@ export const CHARS: Readonly<Record<CharacterId, CharParams>> = {
       j3: ['super', 'neutralS', 'forwardS', 'launch'],
       dashJ: ['j2', 'neutralS'],
       throwJ: ['upS', 'downS'],
-      launch: ['upS', 'downS'],
       upS: ['extra'],
       extra: ['neutralS', 'forwardS'],
       neutralS: ['super', 'ult', 'forwardS', 'launch'],
