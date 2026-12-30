@@ -102,14 +102,14 @@ export const restOf = (s: Readonly<Pick<GameState, 'arenaClock'>>, f: Readonly<F
 export function restUntil(f: FighterState, id: MoveId, until: number): void {
   if (!NO_REST.includes(id)) f.readyAt = { ...f.readyAt, [restKey(f, id)]: until };
 }
-/** Nộ phải trả cho một chiêu. */
-export const costOf = (id: MoveId): number =>
-  id === 'super' || id === 'transform' ? SUPER_COST : id === 'ult' || id === 'airUlt' || id === 'support' ? METER_BAR : 0;
+/** Nộ phải trả cho một chiêu. Đang biến hình thì S + I chỉ tốn một vạch, nhưng đánh xong là hết biến hình. */
+export const costOf = (id: MoveId, form = 0): number =>
+  (id === 'super' && !form) || id === 'transform' ? SUPER_COST : id === 'super' || id === 'ult' || id === 'airUlt' || id === 'support' ? METER_BAR : 0;
 export function canStart(s: GameState, i: PlayerIndex, id: MoveId): boolean {
   const f = s.fighters[i];
   const m = defOf(f).moves[id];
   if (id === 'transform' && (f.form || !forms[f.char])) return false;
-  if (f.meter < costOf(id) || f.stamina < (m.stamina ?? 0)) return false;
+  if (f.meter < costOf(id, f.form) || f.stamina < (m.stamina ?? 0)) return false;
   if (f.sealed && SKILLS.includes(id)) return false;
   if (restOf(s, f, id)) return false;
   if (!findBehavior(m, 'projectile')) return true;
@@ -166,7 +166,7 @@ export function bufferedMove(s: GameState, i: PlayerIndex): MoveId | null {
   if (id) return id;
   if (f.bufButton === Btn.SUPER) {
     if (f.bufJump) return null; // đang chờ nhảy
-    id = f.bufDir === 3 && f.meter >= SUPER_COST ? 'super' : f.bufDir === 2 ? 'support' : 'ult';
+    id = f.bufDir === 3 && f.meter >= costOf('super', f.form) ? 'super' : f.bufDir === 2 ? 'support' : 'ult';
   } else if (f.bufButton === Btn.SKILL) id = skillOf(f, f.bufDir);
   else if (f.bufButton === Btn.ATTACK)
     id =

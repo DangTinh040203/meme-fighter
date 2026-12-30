@@ -71,6 +71,19 @@ describe('tuyệt chiêu', () => {
     run(none, 1, SUPER);
     expect(none.fighters[0].move).toBeNull();
   });
+  test.each(['doge', 'locksmith', 'oiia'] as const)('%s đang biến hình: S + I chỉ tốn một vạch, đánh xong thì hết biến hình', (who) => {
+    const s = fight(who, 'gigachad', { gap: 60, meter: [METER_BAR, 0] }),
+      f = s.fighters[0];
+    Object.assign(f, { form: 1, formLeft: 600 });
+    run(s, 1, SUPER);
+    expect([f.move, f.meter, f.form]).toEqual(['super', 0, 1]);
+    for (let i = 0; i < 900 && f.move === 'super'; i++) {
+      expect(f.form).toBe(1); // còn đang đánh thì vẫn là dạng biến hình
+      run(s, 1);
+    }
+    run(s, 2);
+    expect([f.move, f.form]).toEqual([null, 0]);
+  });
 });
 
 describe('huỷ đòn', () => {

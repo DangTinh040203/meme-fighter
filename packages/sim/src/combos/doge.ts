@@ -25,5 +25,5 @@ export const dogeCombos: readonly Combo[] = [
   { name: 'Moon Slam', bars: 0, form: true, steps: ['j1', 'j2', 'launch', 'jump', 'airJ', 'airS', 'upS', 'extra2'] },
   { name: 'Protein Snack', bars: 1, form: true, steps: ['j1', 'j2', 'j3', 'forwardS', 'upS', 'extra2', 'downS', 'ult'] },
   { name: 'Cardio Day', bars: 1, form: true, steps: ['j1', 'j2', 'launch', 'jump', 'airJ', 'airUlt'] },
-  { name: 'Extinction Event', bars: 3, form: true, steps: ['j1', 'j2', 'neutralS', 'super'] },
+  { name: 'Extinction Event', bars: 1, form: true, steps: ['j1', 'j2', 'neutralS', 'super'] },
 ];

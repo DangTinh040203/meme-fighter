@@ -68,6 +68,8 @@ const CLOSE = 70 * PX; // đang gồng mà đối thủ gần chừng này thì 
 const HOLD = 10; // giữ một hướng ít nhất 10 khung, không thì rung ở mép tầm đòn
 const CORNER = 80 * PX; // không tự lùi vào 80 px sát tường
 const PATIENCE = 90; // đứng hoặc ngồi yên tối đa 90 khung
+const LAST_CALL = 200; // biến hình còn chừng này khung thì tung cú chốt S + I
+const FINISHER = 300; // đối thủ còn chừng này máu thì cú chốt kết liễu được
 const REPEAT = 3; // không mở màn quá 3 lần liền bằng cùng một đòn
 const BLAST = 72 * PX; // Doge giả nổ tới chừng này kể từ tâm nó tới tâm đối thủ
 const HAZARD = 50 * PX; // tâm mình vào gần hơn chừng này là chạm phải Doge giả hoặc két
@@ -264,9 +266,11 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
     const thrifty = saving && !inForm && self.hp * 100 > mine.maxHp * 30;
     const usable = (id: MoveId): boolean => {
       const m = mine.moves[id];
-      if (self.meter < costOf(id) || self.stamina < (m.stamina ?? 0) || restOf(s, self, id)) return false;
+      if (self.meter < costOf(id, self.form) || self.stamina < (m.stamina ?? 0) || restOf(s, self, id)) return false;
       if ((id === 'ult' || id === 'airUlt') && (!ultNow || thrifty)) return false;
       if ((id === 'super' || (id === 'support' && self.hp * 2 > mine.maxHp)) && thrifty) return false;
+      // cú chốt làm hết biến hình: để dành tới lúc sắp hết giờ, hoặc khi nó kết liễu được
+      if (id === 'super' && inForm && self.formLeft > LAST_CALL && s.fighters[foe].hp > FINISHER) return false;
       if (id === 'extra') return chasing || (self.move !== null && stepReady(s, me, self.move, 'extra'));
       if (id === 'forwardS' && chasing) return false;
       // Doge giả còn đó thì S + U là cho nổ, không phải ra chiêu

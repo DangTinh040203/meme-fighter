@@ -147,17 +147,17 @@ export class HudDraw {
         const box = { ...METER, x: METER.x + k * (METER.w + METER.gap) },
           part = Math.max(0, Math.min(1, v.meter[i] * METER_BARS - k)),
           full = part >= 1;
-        if (full) bar(g, v.bars[i] >= 3 ? MANGO : SUPER, box, 0, 1, 3.5 + beat * 1.5, 0.55);
+        if (full) bar(g, v.mega[i] ? MANGO : SUPER, box, 0, 1, 3.5 + beat * 1.5, 0.55);
         bar(g, INK, box, 0, 1, 2.2);
         bar(g, EMPTY, box);
-        const c = full ? mix(v.bars[i] >= 3 ? MANGO : SUPER, 0xffffff, beat * 0.55) : 0x2b7fc4;
+        const c = full ? mix(v.mega[i] ? MANGO : SUPER, 0xffffff, beat * 0.55) : 0x2b7fc4;
         bar(g, c, box, 0, part);
         bar(g, mix(c, 0xffffff, 0.5), strip(box, 1.5, 2), 0, part);
       }
       const ready = this.#ready[i]!;
       ready
-        .setText(v.bars[i] >= 3 ? 'MEGA SUPER READY!' : v.bars[i] ? `SUPER ×${v.bars[i]}` : 'SUPER')
-        .setColor(v.bars[i] >= 3 ? css(MANGO) : v.bars[i] ? css(SUPER) : '#bfb0d8')
+        .setText(v.mega[i] ? 'MEGA SUPER READY!' : v.bars[i] ? `SUPER ×${v.bars[i]}` : 'SUPER')
+        .setColor(v.mega[i] ? css(MANGO) : v.bars[i] ? css(SUPER) : '#bfb0d8')
         .setAlpha(v.bars[i] ? 1 : 0.85);
       // khung mặt
       const key = lookOf(s, i),

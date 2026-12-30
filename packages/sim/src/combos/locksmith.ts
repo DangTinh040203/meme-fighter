@@ -27,5 +27,5 @@ export const locksmithCombos: readonly Combo[] = [
   { name: 'Locked In', bars: 0, corner: true, steps: ['j1', 'j2', 'j3', 'j4', 'j1', 'j2'] },
   { name: 'Final Final v3', bars: 0, form: true, steps: ['j1', 'j2', 'j3', 'forwardS', 'downS', 'neutralS', 'extra'] },
   { name: 'Scope Creep', bars: 1, form: true, steps: ['j1', 'j2', 'j3', 'downS', 'neutralS', 'ult'] },
-  { name: 'Client Sign-Off', bars: 3, form: true, steps: ['j1', 'j2', 'j3', 'forwardS', 'super'] },
+  { name: 'Client Sign-Off', bars: 1, form: true, steps: ['j1', 'j2', 'j3', 'forwardS', 'super'] },
 ];

@@ -1,5 +1,5 @@
-import { METER_BAR, METER_MAX, STAMINA_MAX, WINS_NEEDED, characters } from '@meme/sim';
-import type { GameState } from '@meme/sim';
+import { METER_BAR, METER_MAX, STAMINA_MAX, WINS_NEEDED, characters, costOf } from '@meme/sim';
+import type { FighterState, GameState } from '@meme/sim';
 export interface HudView {
   hp: readonly [number, number];
   trail: readonly [number, number];
@@ -9,6 +9,8 @@ export interface HudView {
   pips: readonly [number, number];
   /** số vạch nộ đã đầy (0..3) */
   bars: readonly [number, number];
+  /** đủ nộ cho S + I chưa */
+  mega: readonly [boolean, boolean];
   combo: { side: 0 | 1; hits: number; damage: number } | null;
   banner: string | null;
   /** dòng chữ nhỏ phía trên chữ to */
@@ -62,6 +64,7 @@ export class HudModel {
       trail: [...this.#trail],
       meter: [s.fighters[0].meter / METER_MAX, s.fighters[1].meter / METER_MAX],
       bars: [Math.trunc(s.fighters[0].meter / METER_BAR), Math.trunc(s.fighters[1].meter / METER_BAR)],
+      mega: [mega(s.fighters[0]), mega(s.fighters[1])],
       stamina: [s.fighters[0].stamina / STAMINA_MAX, s.fighters[1].stamina / STAMINA_MAX],
       clock: s.rules.infiniteTime ? '∞' : String(Math.ceil(s.timer / 60)),
       pips: [Math.min(2, s.wins[0]), Math.min(2, s.wins[1])],
@@ -78,6 +81,7 @@ export class HudModel {
   }
 }
 /** chữ K.O. đập xuống trước, rồi mới tới lời cà khịa */
+const mega = (f: Readonly<FighterState>): boolean => f.meter >= costOf('super', f.form);
 export const KO_FRAMES = 45;
 /** Chữ hiện ra được mấy khung. Hết trận thì sim đứng yên, nên chữ người thắng phải nằm sẵn đúng cỡ. */
 export function bannerAge(s: Readonly<GameState>): number {

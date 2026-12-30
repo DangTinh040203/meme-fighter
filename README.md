@@ -30,7 +30,7 @@ Cách bấm theo kiểu Bleach vs Naruto.
 - **J J J J**: chuỗi 4 đòn khác nhau. **W + J**: hất tung. **S + J**: quét chân. **L rồi J**: đánh khi lướt. Trên không J J được hai đòn.
 - **U**, **A/D + U**, **W + U**, **S + U**: bốn chiêu khác nhau; **U** trên không là chiêu thứ năm. Vài chiêu có đòn thứ hai, bấm **U** lần nữa. Chiêu đã trúng thì nối được sang chiêu khác.
 - **K rồi I** (hoặc cùng lúc): tuyệt chiêu trên không, tốn 1 vạch nộ, mỗi lần nhảy một lần. **S + I** dưới đất: đại chiêu, tốn 3 vạch nộ. **A/D + J** khi đứng sát: vật, phá được thế đỡ. **L** khi nằm sàn: bật dậy nhanh.
-- **W + I**: chiêu hỗ trợ, tốn 1 vạch nộ (hồi máu, tăng sức, tàng hình). **J + K** cùng lúc khi đủ 3 vạch: biến hình 12 giây (Gigachad không có biến hình).
+- **W + I**: chiêu hỗ trợ, tốn 1 vạch nộ (hồi máu, tăng sức, tàng hình). **J + K** cùng lúc khi đủ 3 vạch: biến hình 12 giây (Gigachad không có biến hình). Đang biến hình thì **S + I** chỉ tốn 1 vạch, nhưng đánh xong là hết biến hình.
 - **S + L**: áp sát đối thủ, cũng dùng để huỷ động tác sau khi đòn hoặc chiêu trúng, rồi đánh tiếp; trên không thì lao xuống. **W + L**: lướt chéo lên.
 - Combo mẫu: J J, W + J, K, J J, U. Mỗi nhân vật có khoảng 20 combo, xem trong **How to play**.
 - Bấm sớm tới 10 khung (khoảng 0,17 giây) vẫn được tính. Mỗi chiêu và đòn nặng chỉ dùng được một lần trong một combo, dùng lại thì đối thủ ngã.

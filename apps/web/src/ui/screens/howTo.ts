@@ -30,7 +30,7 @@ const MOVES: readonly [keys: readonly Part[], name: string, note: string][] = [
   [['super'], 'Super', 'Costs 1 bar.'],
   [['jump', 'then', 'super'], 'Air super', 'Costs 1 bar. Death from above.'],
   [['down', 'super'], 'Mega super', 'Costs 3 of 4 bars. Worth it.'],
-  [['attack', 'jump'], 'Transform', 'Costs 3 of 4 bars. Lasts 12 seconds.'],
+  [['attack', 'jump'], 'Transform', 'Costs 3 of 4 bars. Lasts 12 seconds. Mega super then costs 1 bar and ends it.'],
   [['burst'], 'Combo escape', 'Costs 1 bar. Nope right out.'],
   [['dash'], 'Quick rise', 'When knocked down. Up, king.'],
 ];

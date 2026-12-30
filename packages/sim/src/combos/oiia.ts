@@ -24,7 +24,7 @@ export const oiiaCombos: readonly Combo[] = [
   { name: 'Alarm Clock', bars: 0, form: true, steps: ['j1', 'j2', 'j3', 'j4', 'forwardS', 'launch', 'airS'] },
   { name: 'Up, Down, Around', bars: 0, form: true, steps: ['upS', 'launch', 'airJ', 'airJ2', 'airS'] },
   { name: 'Sunset Boulevard', bars: 1, form: true, steps: ['j1', 'j2', 'j3', 'j4', 'forwardS', 'launch', 'airJ', 'airJ2', 'airUlt'] },
-  { name: 'Sunrise Service', bars: 3, form: true, steps: ['rush', 'dashJ', 'j2', 'j3', 'j4', 'super'] },
+  { name: 'Sunrise Service', bars: 1, form: true, steps: ['rush', 'dashJ', 'j2', 'j3', 'j4', 'super'] },
   { name: 'Halo Effect', bars: 0, form: true, steps: ['j1', 'j2', 'j3', 'sweep', 'upS', 'extra', 'extra2'] },
   { name: 'Gold Rush', bars: 1, form: true, steps: ['j1', 'j2', 'j3', 'j4', 'downS', 'ult'] },
 ];
