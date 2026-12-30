@@ -16,6 +16,8 @@ const flat = (art: string, frames: readonly number[]) => Object.fromEntries(fram
 const ALL = [0, 1, 2, 3, 4, 5, 6, 7];
 /** Lướt 13 khung, mỗi khung một dáng: bật người rồi lao. */
 const lunge = (first: string, then: string) => [first, first, ...Array.from({ length: 11 }, () => then)];
+/** Giữ một dáng n khung liền. */
+const hold = (name: string, n: number): string[] => Array.from({ length: n }, () => name);
 export const source: PictureSource = {
   rig: pictureRig(cuts),
   poses: {
@@ -35,17 +37,17 @@ export const source: PictureSource = {
     ...flat('air', [0, 2, 3, 4, 6, 7]), air1: hit('airJ', 'air_1', [0, 6], 16), air5: hit('airJ2', 'air_5', [0, 4], 14),
     // chiêu
     ...flat('throw', [0, 1, 2, 5, 6, 7]), throw3: pic('throw_3', [6, 0]), throw4: pic('throw_4', [6, 0]),
-    ...flat('sneak', [0, 1, 4, 5, 7]), sneak2: pic('sneak_2', [0, 0], 0, [0.9, 0.86]), // co lại rồi biến mất
+    ...flat('sneak', [0, 1, 4, 5, 7]), sneak2: pic('sneak_2', [0, 0], 0, [0.9, 0.86]), doorKick: hit('forwardS', 'grab_6'), // co lại rồi biến mất, đạp cửa sau
     ...row('extra', 'dial', [0, 1, 4, 5, 6, 7], 5, 24),
-    rise0: pic('rise_0', [0, 0], 0, [1.06, 0.92]), ...flat('rise', [3, 4, 5, 6, 7]),
+    ...flat('rise', [3]),
     ...flat('trap', [0, 1, 2, 4, 5, 6]),
     grab0: pic('grab_0', [-6, 0]), grabJ: hit('throwJ', 'grab_1', [0, 0], 0, 1, 24), grabMiss: pic('grab_1', [0, 0], 8), tug: pic('grab_1', [-6, 0], -8), hoist: pic('lift_4'), hoist2: pic('lift_5', [0, 0], 3, [1.03, 0.97]), hoist3: pic('lift_3', [-2, 0], -4), boot: pic('grab_6', [4, 0]), dust: pic('grab_7'),
     ...flat('cloak', [0, 1, 2, 3, 5, 6, 7]), burst0: pic('trap_5', [0, 0], 0, [1.04, 0.96]), 
     ...flat('mask', [0, 2, 3]), mask1: pic('mask_0', [0, 1], 3, [1.03, 0.96]),
     // MƯA VÀNG
-    rainUp: pic('drop_4', [0, -3]), rainHover: pic('drop_5', [0, -2]), rainCall: pic('drop_4', [0, -5], -5), rainDown: pic('drop_6'), rainPoint: pic('drop_7'), rainSlam: pic('drop_7', [4, 2], 8), rainHold: pic('drop_7', [2, 0], 3),
+    rainUp: pic('drop_4', [0, -3]), rainHover: pic('drop_5', [0, -2]), rainCall: pic('drop_4', [0, -5], -5), rainPoint: pic('drop_7'), rainSlam: pic('drop_7', [4, 2], 8), rainHold: pic('drop_7', [2, 0], 3),
     // BA Ổ KHOÁ
-    ult1: pic('ult_1'), ultReady: pic('keyb_1', [-4, 0]), cool: pic('cool'), cool2: pic('cool', [0, 0], -3, 1.02),
+    ult1: pic('ult_1'), keyLock: pic('key_5', [10, 0]), cool: pic('cool'), cool2: pic('cool', [0, 0], -3, 1.02),
     crack0: pic('mask_2', [-4, 0], -5), crack1: hit('super', 'grab_1', [0, 0], 0, 1.04),
   },
   actions: {
@@ -64,19 +66,19 @@ export const source: PictureSource = {
     sweep: { startup: ['sweep1', 'sweep9', 'sweep2'], active: ['sweep3'], recovery: ['sweep3', 'sweep10', 'sweep11', 'sweep8', 'idle1'] },
     airJ: { startup: ['air0'], active: ['air1'], recovery: ['air2', 'air3', 'jump4'] }, airJ2: { startup: ['air4'], active: ['air5'], recovery: ['air6', 'air6', 'air7', 'jump5'] },
     neutralS: { startup: ['throw0', 'throw1', 'throw2'], active: ['throw3'], recovery: ['throw3', 'throw4', 'throw5', 'throw6', 'throw7'] },
-    forwardS: { startup: ['sneak0', 'sneak1', 'sneak2'], active: ['sneak4'], recovery: ['sneak4', 'sneak7', 'sneak5'] },
+    forwardS: { startup: ['sneak0', 'sneak1', 'sneak2', 'sneak4', 'sneak4', 'dust'], active: ['doorKick'], recovery: ['doorKick', 'doorKick', 'dust', 'sneak7', 'idle1'] },
     extra: { startup: ['dial0', 'dial1', 'dial4'], active: ['dial5'], recovery: ['dial5', 'dial6', 'dial7', 'idle1'] },
-    upS: { startup: ['rise0', 'throw1', 'throw2', 'throw3'], active: ['rise3', 'rise4', 'rise5', 'rise6'], recovery: ['rise7', 'jump4', 'jump5'] },
-    downS: { startup: ['trap0', 'trap1'], active: ['trap2'], recovery: ['trap2', 'trap4', 'trap5', 'trap6', 'idle1'] },
+    upS: { startup: ['throw1', 'throw2'], active: ['throw3', 'throw3', 'rise3', 'jump1', 'air0', 'air1', 'air1'], recovery: ['air2'] },
+    downS: { startup: ['trap0', 'trap1', 'trap1'], active: ['trap2'], recovery: ['trap2', 'trap4', 'trap5', 'trap6', 'idle1'] },
     support: { startup: ['cloak0', 'cloak1', 'cloak2'], active: ['cloak3'], recovery: ['cloak3', 'sneak5', 'sneak1', 'idle1'] },
     transform: { startup: ['mask0', 'mask1', 'mask2'], active: ['mask3'], recovery: ['mask3', 'mask3', 'cool', 'idle1'] },
     throwJ: { startup: ['grab0'], active: ['grabJ'], recovery: ['grabJ', 'grabMiss'], hold: ['tug', 'hoist3', 'hoist', 'hoist2', 'boot'], hit: ['boot', 'dust'],
       victim: [{ x: 32, y: 42, angle: 0 }, { x: 8, y: 104, angle: 90 }, { x: 4, y: 100, angle: 96 }, { x: 8, y: 106, angle: 84 }, { x: 44, y: 62, angle: 40 }] },
     burst: { startup: ['burst0'], active: ['cloak5'], recovery: ['cloak6', 'cloak6', 'cloak7', 'idle1'] },
-    airS: { startup: ['jump3', 'throw1', 'throw2'], active: ['throw3'], recovery: ['throw4', 'throw5', 'air3', 'jump4', 'jump5'] },
-    // mỗi ổ khoá một lần vặn núm: dial5 rơi đúng khung 16, 28, 40
-    ult: { startup: ['ult1', 'ultReady', 'dial0'], active: ['dial5', 'dial6', 'dial1', 'dial4', 'dial5', 'dial6', 'dial1', 'dial4', 'dial5', 'dial6', 'dial7'], recovery: ['dial7', 'cool', 'cool', 'cool2', 'idle1'] },
-    airUlt: { startup: ['jump1', 'rainUp'], active: ['rainHover', 'rainDown', 'rainCall', 'rainDown', 'rainPoint', 'rainCall', 'rainSlam'], recovery: ['rainHold', 'air3', 'jump4', 'jump5', 'land', 'land', 'crouch', 'jumpEnd'] },
+    airS: { startup: ['throw1', 'throw2'], active: ['throw3'], recovery: ['throw4', 'throw4', 'land', 'land', 'land', 'jumpEnd', 'jumpEnd', 'idle1'] },
+    // mỗi ổ khoá một lần vặn núm: dial5 rơi đúng khung 11, 23, 35; khung 58 cắm chìa khoá vàng, ổ khoá khổng lồ sập
+    ult: { startup: ['dust', 'dial0', 'coil'], active: [...[1, 2, 3].flatMap(() => ['dial5', 'dial5', 'dial6', 'dial6', 'dial1', 'dial4']), 'ult1', 'ult1', 'ult1', 'key0', 'key1', ...hold('keyLock', 3)], recovery: ['keyLock', 'keyLock', 'key7', 'cool', 'cool2', 'idle1'] },
+    airUlt: { startup: ['jump1', 'jump2'], active: [...hold('rainHover', 14), ...hold('rainCall', 14), ...hold('rainHover', 14), ...hold('rainUp', 10), ...hold('rainPoint', 4), ...hold('rainSlam', 5)], recovery: [...hold('rainHold', 6), ...hold('jump4', 6), ...hold('jump5', 6), ...hold('land', 7), ...hold('crouch', 4), ...hold('jumpEnd', 6), ...hold('idle1', 3)] },
     super: { startup: ['crack0'], active: ['crack1'], recovery: ['crack1', 'grabMiss', 'idle1'], hit: ['cool', 'cool2'] },
   },
 };

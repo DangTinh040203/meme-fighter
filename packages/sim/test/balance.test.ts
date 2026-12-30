@@ -15,7 +15,7 @@ test.each([
   ['doge', SKILL, 14, -7], // trúng xương là đủ giờ chạy tới đánh tiếp
   ['doge', UP | SKILL, null, -16],
   ['gigachad', SKILL, 31, -7],
-  ['locksmith', SKILL, -2, -8],
+  ['locksmith', SKILL, 20, -4],
 ] as const)('%s, phím %i: đúng lời/thiệt', (who, key, onHit, onBlock) => {
   const s = fight(who, 'gigachad', { gap: 40 });
   run(s, 1, key);

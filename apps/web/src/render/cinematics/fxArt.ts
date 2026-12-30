@@ -47,5 +47,18 @@ export const FX_ART = {
   twister: frames('d3twister'),
   burnhit: frames('d3burn'),
   fireball: frames('d3meteor'),
+  // thế giới két vàng của Safecracker
+  goldDial: frames('goldDial'),
+  dialTurn: frames('goldDial', 3),
+  backDoor: frames('backDoor'),
+  coinRain: ['coinRain1'],
+  jackpot: frames('jackpot'),
+  chainWrap: ['chainLock6'],
+  vaultOuter: ['vaultPart1'],
+  vaultGear: ['vaultPart2'],
+  vaultInner: ['vaultPart3'],
+  vaultWheel: ['vaultPart4'],
+  vaultLight: ['vaultPart5'],
+  tinySafe: ['vaultPart6'],
 } as const satisfies Record<string, readonly string[]>;
 export type FxName = keyof typeof FX_ART;

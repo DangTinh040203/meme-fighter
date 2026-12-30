@@ -72,7 +72,7 @@ const LAST_CALL = 200; // biến hình còn chừng này khung thì tung cú ch�
 const FINISHER = 300; // đối thủ còn chừng này máu thì cú chốt kết liễu được
 const REPEAT = 3; // không mở màn quá 3 lần liền bằng cùng một đòn
 const BLAST = 72 * PX; // Doge giả nổ tới chừng này kể từ tâm nó tới tâm đối thủ
-const HAZARD = 50 * PX; // tâm mình vào gần hơn chừng này là chạm phải Doge giả hoặc két
+const HAZARD = 58 * PX; // tâm mình vào gần hơn chừng này là chạm phải Doge giả hoặc két
 const BLINK = 20; // từ lúc bấm hiện ra sau lưng tới lúc đòn thứ hai chạm
 /** Bộ đòn tính theo trọng lực của sân, để máy đoán đúng chỗ rơi. */
 const floaty = (c: CharacterDef, pct?: number): CharacterDef => (pct === undefined ? c : { ...c, gravity: Math.trunc((c.gravity * pct) / 100) });
@@ -396,7 +396,9 @@ export function createAi(o: { level: AiLevel; seed: number; me: PlayerIndex }): 
     if (planned !== null) return planned;
     if (self.action === 'prejump') return jumpKeys;
     if (self.y > 0 && (self.action === 'jump' || self.action === 'move')) {
-      const hold = gap > 20 * PX ? jumpKeys & (Btn.LEFT | Btn.RIGHT) : 0;
+      // đang rơi xuống một cái két: lái ra khỏi miệng nó
+      const below = self.vy < 0 && seen.objects.find((q) => q.kind === 'trap' && !q.busy && Math.abs(q.x - self.x) < HAZARD);
+      const hold = below ? (below.x > self.x ? Btn.LEFT : Btn.RIGHT) : gap > 20 * PX ? jumpKeys & (Btn.LEFT | Btn.RIGHT) : 0;
       // tuyệt chiêu trên không: nối sau đòn đá trúng, hoặc bổ xuống người đang dở tay; không ném vào người đang rảnh vì sẽ bị đỡ
       const caught = seen.action === 'hitstun' || seen.action === 'dizzy',
         busy = caught || (theirMove !== null && !findBehavior(theirMove, 'counter') && seen.moveEnd - theirFrame >= 14);

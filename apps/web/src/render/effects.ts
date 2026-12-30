@@ -11,12 +11,20 @@ interface Words {
   /** hình nổ riêng của chiêu khi trúng: nằm lại dù người đánh đã huỷ sang chiêu khác */
   bursts?: Partial<Record<MoveId, readonly Omit<EffectSpec, 'x' | 'y'>[]>>;
 }
-export type Spark = 'wind' | 'goldWind' | 'marble' | DogeSpark;
+export type Spark = 'wind' | 'goldWind' | 'marble' | DogeSpark | CleanSpark;
 /** Doge: sao kem cam bắn mảnh xương; Swole Doge: nắm lửa đỏ */
 type DogeSpark = 'bone' | 'burn';
-const SPARK_TINT: Readonly<Record<Spark, number>> = { wind: 0x7fdcff, goldWind: 0xffd860, bone: 0xffc06a, burn: 0xff7a35, marble: 0xffe9b0 };
+/** Tia của Safecracker và Day Job: một hình vẽ riêng nằm gọn trên người, không kèm tia lửa. */
+type CleanSpark = 'lockWrap' | 'goldHit' | 'inkHit';
+const CLEAN: Readonly<Record<CleanSpark, { scale: number; grow: number; frames: number }>> = {
+  lockWrap: { scale: 1.3, grow: 0.95, frames: 34 },
+  goldHit: { scale: 0.5, grow: 0.8, frames: 16 },
+  inkHit: { scale: 0.55, grow: 0.95, frames: 18 },
+};
+const isClean = (s: Spark): s is CleanSpark => s in CLEAN;
+const SPARK_TINT: Readonly<Record<Exclude<Spark, CleanSpark>, number>> = { wind: 0x7fdcff, goldWind: 0xffd860, bone: 0xffc06a, burn: 0xff7a35, marble: 0xffe9b0 };
 /** tranh của Doge nở kín cả ô nên vẽ nhỏ lại, đừng che mất người đang ăn đòn */
-const SPARK_SIZE: Readonly<Record<Spark, number>> = { wind: 1, goldWind: 1, bone: 0.68, burn: 0.68, marble: 0.7 };
+const SPARK_SIZE: Readonly<Record<Exclude<Spark, CleanSpark>, number>> = { wind: 1, goldWind: 1, bone: 0.68, burn: 0.68, marble: 0.7 };
 const seq = (name: string, n: number) => Array.from({ length: n }, (_, i) => `${name}${i + 1}`);
 /** Các hình lần lượt của mỗi loại hiệu ứng, chia đều cho cả đoạn. */
 export const SPRITES = {
@@ -53,6 +61,10 @@ export const SPRITES = {
   slam: seq('g3Slam', 6),
   drive: seq('g3Drive', 6),
   aura: seq('aura', 6),
+  /** xích quấn quanh người, ổ khoá ở giữa */
+  lockWrap: seq('chainLock', 6).slice(3),
+  goldHit: seq('goldDial', 6).slice(3),
+  inkHit: seq('inkHit', 6),
   ground: seq('ground', 6),
 } as const;
 export interface EffectSpec {
@@ -139,6 +151,8 @@ function allEffects(e: GameEvent, pair: readonly [Words, Words], hit: Impact): E
         spark = e.move ? pair[e.fighter].sparks?.[e.move] : undefined;
       const word: EffectSpec[] =
         BIG.includes(e.move) && !hit.midway && !hit.prop ? [{ kind: 'word', ...at, frames: 40, text: own ?? w[e.frame % w.length]! }] : [];
+      if (spark && isClean(spark))
+        return [{ kind: spark, ...blow, ...CLEAN[spark], angle: 0, side: 0, ...(spark === 'lockWrap' ? { up: 44 } : {}) }, ...word];
       const burst = hit.midway || !e.move ? [] : (pair[e.fighter].bursts?.[e.move] ?? []).map((x) => ({ ...at, dir: hit.dir, ...x }));
       if (spark) {
         const last = n === 3 && !hit.midway;
@@ -252,15 +266,19 @@ function allEffects(e: GameEvent, pair: readonly [Words, Words], hit: Impact): E
       ];
     case 'trapShut':
       return [
-        { kind: 'smash', ...at, frames: 16, up: 24, scale: 0.9, shake: 6, punch: 1 },
+        // két của Safecracker sập bằng ánh vàng, không cháy
+        pair[e.fighter].sparks?.downS === 'goldHit'
+          ? { kind: 'goldHit', ...at, frames: 20, up: 30, scale: 0.6, grow: 0.8, shake: 3 }
+          : { kind: 'smash', ...at, frames: 16, up: 24, scale: 0.9, shake: 6, punch: 1 },
         { kind: 'ring', ...at, frames: 14, scale: 0.4, grow: 1.8, flat: 0.3 },
         ...both({ kind: 'chip', frames: 16, up: 20, scale: 1.2 }),
         { kind: 'word', ...at, frames: 48, text: own ?? 'GOTCHA!', size: 24 },
       ];
     case 'teleport': {
+      if (e.move === 'forwardS' && pair[e.fighter].sparks?.forwardS === 'goldHit') return []; // Safecracker đi qua cửa, không cần khói
       // người có gió riêng thì chớp trong một vòng gió nhỏ, không phun khói che mất hai người
       const wind = e.move ? pair[e.fighter].sparks?.[e.move] : undefined;
-      if (wind) return [{ kind: `${wind}Chip`, ...at, frames: 12, up: 36, scale: 0.45, grow: 0.8 }];
+      if (wind && !isClean(wind)) return [{ kind: `${wind}Chip`, ...at, frames: 12, up: 36, scale: 0.45, grow: 0.8 }];
       return [
         { kind: 'smoke', ...at, frames: 20, scale: 0.65, grow: 0.85 },
         ...both({ kind: 'kick', frames: 16, scale: 0.9, tint: 0x6a5a86 }),

@@ -41,12 +41,12 @@ Cách bấm theo kiểu Bleach vs Naruto.
 
 | | Doge (hiếu động) | Gigachad (trâu) | Safecracker (ranh ma) | Spin Cat (phân thân) |
 |---|---|---|---|---|
-| U | Boomerbone: xương trúng cả lúc bay đi lẫn lúc bay về, giữ U là Fetch! (chớp tới chỗ xương, hất đối thủ lên) | đấm "Loading...": giữ để gồng; trúng là địch đứng hình thật lâu, gồng đầy thì bay | Child Lock: ném ổ khoá, trúng thì khoá U 3 giây | Cat Sandwich: phân thân chạy từ sau lưng tới, kẹp hai bên |
-| A/D + U | Zoomies: chạy xuyên qua đối thủ nhiều vòng, sau đó nhanh hơn 5 giây | Wall Delivery: túm (cả người đang khựng), bế chạy rồi quật nảy lên | Back Door: hiện ra sau lưng, U nữa là vặn khoá | giống U |
-| W + U | tên lửa chở cả hai lên trời, giữ U là Bad Landing: dộng bụng xuống, địch nảy sàn, nối tiếp được | chụp người đang bay hay đang khựng, cắm đầu xuống; giữ U là hút lại bằng quai hàm | Grappling Key: quăng móc đu đi, không đánh ai | Spin Up: xoay bay lên, U nữa là Big Spin |
-| S + U | thả Doge giả phát nổ, bấm nữa thì tự kích nổ | gồng cơ: khí nổ hất địch lên, ai đánh vào thì bị phản đòn | đặt két bẫy, khoá 45 khung; trên không: Key Drop | OIIA!: hét hai nhịp, U nữa là hét to hơn |
+| U | Boomerbone: xương trúng cả lúc bay đi lẫn lúc bay về, giữ U là Fetch! (chớp tới chỗ xương, hất đối thủ lên) | đấm "Loading...": giữ để gồng; trúng là địch đứng hình thật lâu, gồng đầy thì bay | Child Lock: quăng xích có ổ khoá, trói đứng tại chỗ và khoá U 3 giây | Cat Sandwich: phân thân chạy từ sau lưng tới, kẹp hai bên |
+| A/D + U | Zoomies: chạy xuyên qua đối thủ nhiều vòng, sau đó nhanh hơn 5 giây | Wall Delivery: túm (cả người đang khựng), bế chạy rồi quật nảy lên | Back Door: qua cửa ra sau lưng rồi đạp cửa trúng họ, giữ U là vặn núm hất lên | giống U |
+| W + U | tên lửa chở cả hai lên trời, giữ U là Bad Landing: dộng bụng xuống, địch nảy sàn, nối tiếp được | chụp người đang bay hay đang khựng, cắm đầu xuống; giữ U là hút lại bằng quai hàm | Grappling Key: móc trúng thì giật cả hai lên trời, nối J J U | Spin Up: xoay bay lên, U nữa là Big Spin |
+| S + U | thả Doge giả phát nổ, bấm nữa thì tự kích nổ | gồng cơ: khí nổ hất địch lên, ai đánh vào thì bị phản đòn | đặt két bẫy, ngậm họ rồi nhả lên; trên không: Key Drop đóng đinh xuống sàn | OIIA!: hét hai nhịp, U nữa là hét to hơn |
 | W + I | ăn vặt, hồi 150 máu | 6 giây: tay dài hơn, đòn thường không bị cắt, đau hơn 10%, hút máu | tàng hình 4 giây | Moon Spin: hai con mèo ném cả mặt trăng xuống |
-| J + K | Swole Doge, bộ đòn khác hẳn: sóng BONK, húc tàu hoả, vòi rồng lửa kéo người vào, đạp từ mặt trăng, Swole Storm, mưa thiên thạch, phim riêng PLANET BONK | không có | Day Job: kỹ sư đánh xa bằng thước gấp, bản vẽ, con dấu REJECTED, thước dây kéo người, dàn giáo, máy bay giấy, Deadline, cà phê | OIIA Overdrive: mèo vàng, bộ chiêu mới hẳn: vuốt vàng năm nhát, chớp ra sau lưng, sao chổi, Falling Sun, S + I là luồng nắng dài hết màn hình |
+| J + K | Swole Doge, bộ đòn khác hẳn: sóng BONK, húc tàu hoả, vòi rồng lửa kéo người vào, đạp từ mặt trăng, Swole Storm, mưa thiên thạch, phim riêng PLANET BONK | không có | Day Job: kỹ sư đánh xa bằng thước gấp, thước dây kéo người lại, bản vẽ, con dấu khổng lồ, dàn giáo đội lên trời, quả tạ, máy bay giấy | OIIA Overdrive: mèo vàng, bộ chiêu mới hẳn: vuốt vàng năm nhát, chớp ra sau lưng, sao chổi, Falling Sun, S + I là luồng nắng dài hết màn hình |
 
 ## Sân đấu
 

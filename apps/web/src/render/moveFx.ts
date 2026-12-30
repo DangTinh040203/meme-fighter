@@ -31,6 +31,8 @@ export interface MoveFx {
   text?: true;
   /** `y` tính từ mặt sàn chứ không từ bàn chân: người ra đòn đang bay mà hiệu ứng nổ dưới đất */
   ground?: boolean;
+  /** toạ độ tính từ bàn chân đối thủ; họ không ở phía trước trong tầm chừng này px thì tính từ điểm cách mình chừng đó, sát sàn */
+  foe?: number;
   fade?: boolean;
   /** cộng ánh sáng vào nền thay vì che nền: quầng sáng, chớp */
   glow?: boolean;
@@ -58,3 +60,13 @@ export function fxTime(f: Readonly<FighterState>, x: Pick<MoveFx, 'at' | 'clock'
   return f.charge > 0 && f.actionFrame === findBehavior(m, 'charge')?.at ? f.charge - x.at : -1;
 }
 export type MoveFxTable = Partial<Record<MoveId, readonly MoveFx[]>>;
+interface Place {
+  x: number;
+  y: number;
+}
+/** Gốc toạ độ của hiệu ứng, px logic: chân người ra đòn, hoặc chân đối thủ nếu hiệu ứng có `foe`. */
+export function anchorOf(fx: MoveFx, me: Place, facing: number, foe: Place): Place {
+  if (fx.foe === undefined) return me;
+  const far = (foe.x - me.x) * facing;
+  return far > -60 && far <= fx.foe ? foe : { x: me.x + facing * fx.foe, y: 0 };
+}

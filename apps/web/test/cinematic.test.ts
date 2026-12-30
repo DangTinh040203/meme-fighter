@@ -49,6 +49,7 @@ const CALM_FILMS: readonly CharacterId[] = [
   'oiia',
   'doge',
   'gigachad',
+  'locksmith',
 ];
 /** Phim của dạng biến hình: ai có thì ghi ở đây, không có thì dạng đó dùng chung phim thường. */
 const formFilms = { doge: { write: swoleScene, beats: Object.values(SWOLE_HITS) } };

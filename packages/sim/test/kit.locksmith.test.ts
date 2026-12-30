@@ -71,11 +71,11 @@ describe.each([0, 1] as const)('Safecracker ở phía người chơi %i', (me) =
     expect(gapPx(k)).toBeLessThan(45);
     expect(['falling', 'knockdown']).not.toContain(foe(k).action);
   });
-  test('Child Lock: khoá U ba giây, đau ít; đỡ được thì không khoá', () => {
+  test('Child Lock: trói đứng tại chỗ, khoá U ba giây; đỡ được thì không khoá', () => {
     const k = side(me, 200);
     k.go(1, SKILL);
-    const e = k.go(50);
-    expect([mine(k, e, 'hit'), lost(k), foe(k).sealed > 120]).toEqual([1, 60, true]);
+    const e = k.go(40);
+    expect([mine(k, e, 'hit'), lost(k), foe(k).sealed > 120, foe(k).action, foe(k).y]).toEqual([1, 28, true, 'hitstun', 0]);
     k.until(() => isActionable(foe(k)));
     k.go(1, 0, SKILL);
     expect(foe(k).move).toBeNull();
@@ -88,25 +88,29 @@ describe.each([0, 1] as const)('Safecracker ở phía người chơi %i', (me) =
     expect(mine(b, b.go(60, 0, block(b)), 'block')).toBe(1);
     expect(foe(b).sealed).toBe(0);
   });
-  test('Grappling Key: bay tới trước 170 px, lên 120 px, không đánh ai, 10 khung đầu bất tử, còn trên không thì đánh tiếp được', () => {
-    const k = side(me, 400);
-    const from = self(k).x;
-    let top = 0;
-    k.go(1, UP | SKILL);
-    expect(self(k).stamina).toBe(850);
-    for (let n = 0; n < 32; n++) {
-      k.go(1);
-      top = Math.max(top, self(k).y);
-    }
-    expect([((self(k).x - from) * k.dir) / 100, top / 100, self(k).action]).toEqual([170, 120, 'jump']);
-    k.go(1, ATTACK);
-    expect(self(k).move).toBe('airJ');
-    const t = side(me, 40);
-    t.go(1, 0, ATTACK);
-    t.go(1, UP | SKILL);
-    expect(t.go(20).filter((e) => e.type === 'hit')).toHaveLength(0);
+  test('Child Lock: người đang bay thì bị giật xuống sàn mà vẫn đứng, đánh tiếp được', () => {
+    const k = side(me, 60);
+    Object.assign(foe(k), { action: 'hitstun', y: 5000, vy: 500, stun: 20 });
+    k.go(1, SKILL);
+    const e = k.go(34);
+    expect([mine(k, e, 'hit'), foe(k).action, foe(k).y]).toEqual([1, 'hitstun', 0]);
+    expect(e.some((x) => x.type === 'knockdown')).toBe(false);
   });
-  test('Key Drop: lơ lửng, chìa khoá rơi thẳng xuống trúng người đứng dưới; đỡ được, đứng xa thì hụt', () => {
+  test('Grappling Key: móc người cách 110 px, giật cả hai lên trời rồi J J đánh được luôn; hụt thì vẫn đu lên', () => {
+    const k = side(me, 110);
+    const e = k.go(1, UP | SKILL);
+    expect(self(k).stamina).toBe(850);
+    e.push(...k.go(44));
+    expect([mine(k, e, 'hit', 'upS'), self(k).action, foe(k).action]).toEqual([2, 'jump', 'hitstun']);
+    expect([self(k).y > 6000, foe(k).y > 6000, gapPx(k) < 45]).toEqual([true, true, true]);
+    expect(k.go(40, ATTACK).filter((x) => x.type === 'hit').map((x) => x.move)).toEqual(['airJ', 'airJ2']);
+    const miss = side(me, 400);
+    const from = self(miss).x;
+    miss.go(1, UP | SKILL);
+    miss.go(26);
+    expect([((self(miss).x - from) * miss.dir) / 100, Math.round(self(miss).y / 100)]).toEqual([70, 110]);
+  });
+  test('Key Drop: ba chùm chìa khoá rơi thẳng xuống; đỡ được, đứng xa thì hụt', () => {
     const drop = (gap: number, guard = false) => {
       const k = side(me, gap);
       Object.assign(self(k), { y: 9000, action: 'jump', airAttackUsed: false });
@@ -115,24 +119,42 @@ describe.each([0, 1] as const)('Safecracker ở phía người chơi %i', (me) =
       return [mine(k, e, 'hit', 'airS'), mine(k, e, 'block', 'airS'), lost(k)];
     };
     expect([drop(34), drop(34, true), drop(200)]).toEqual([
-      [1, 0, 70],
-      [0, 1, 7],
+      [3, 0, 39],
+      [0, 3, 3],
       [0, 0, 0],
     ]);
   });
-  test('Triple Lock: ba ổ khoá, trúng thì khoá U; đứng ngoài 230 px thì hụt; đỡ thì chỉ mòn máu', () => {
+  test('Key Drop: đóng đinh người đang bay xuống sàn, họ vẫn đứng khựng, chạm đất J J J nối được', () => {
+    const k = side(me, 34);
+    Object.assign(self(k), { y: 11000, action: 'jump', airAttackUsed: false });
+    Object.assign(foe(k), { action: 'hitstun', y: 11500, vy: 300, stun: 20 });
+    const e = k.go(1, SKILL);
+    for (let n = 0; n < 70 && self(k).y > 0; n++) e.push(...k.go(1));
+    expect([mine(k, e, 'hit', 'airS'), foe(k).action, foe(k).y]).toEqual([3, 'hitstun', 0]);
+    expect(k.go(45, ATTACK).filter((x) => x.type === 'hit').map((x) => x.move)).toEqual(['j1', 'j2', 'j3']);
+  });
+  test('Triple Lock: ba ổ khoá rồi ổ khoá khổng lồ, trúng thì khoá U; đứng ngoài 230 px thì hụt; đỡ thì chỉ mòn máu', () => {
     const cast = (gap: number, guard = false) => {
       const k = side(me, gap, false, METER_BAR);
       k.go(1, SUPER, guard ? block(k) : 0);
       const e = k.go(200, 0, guard ? block(k) : 0);
-      return [mine(k, e, 'hit'), mine(k, e, 'block'), lost(k), e.filter((x) => x.type === 'sealed').length];
+      return [mine(k, e, 'hit'), mine(k, e, 'block'), lost(k), e.some((x) => x.type === 'sealed')];
     };
     expect([cast(200), cast(300)]).toEqual([
-      [3, 0, 198, 1],
-      [0, 0, 0, 0],
+      [4, 0, 174, true],
+      [0, 0, 0, false],
     ]);
     const [hits, blocks, hp] = cast(200, true);
-    expect([hits, blocks, hp! <= 25]).toEqual([0, 3, true]);
+    expect([hits, blocks, Number(hp) <= 25]).toEqual([0, 4, true]);
+  });
+  test('Make It Rain: bảy nhịp xu rồi cả núi vàng, người đang bay cũng bị giữ trong mưa tới nhịp cuối', () => {
+    const k = side(me, 60, false, METER_BAR);
+    Object.assign(self(k), { y: 9000, action: 'jump' });
+    Object.assign(foe(k), { action: 'hitstun', y: 9500, vy: 300, stun: 20 });
+    k.go(1, SUPER);
+    const e = k.go(200);
+    expect([mine(k, e, 'hit', 'airUlt'), lost(k) > 140, lost(k) < 180]).toEqual([8, true, true]);
+    expect(e.some((x) => x.type === 'knockdown')).toBe(true);
   });
 });
 
@@ -166,13 +188,13 @@ describe.each([0, 1] as const)('Day Job ở phía người chơi %i', (me) => {
     expect(mine(k, k.go(40), 'hit')).toBe(3);
     expect(foe(k).action).toBe('hitstun');
   });
-  test('Rejected: U lần nữa thì đóng dấu; đỡ thì vỡ thủ; đứng ngoài tầm ngắn thì hụt', () => {
+  test('Rejected: U lần nữa thì con dấu nện xuống, hất nảy lên; đỡ thì vỡ thủ; đứng ngoài tầm ngắn thì hụt', () => {
     const stamp = (gap: number, guard = false) => {
       const k = side(me, gap, true);
       const g = guard ? block(k) : 0;
       k.go(1, SKILL, g);
-      k.until(() => self(k).actionFrame >= 29, 0, g);
-      k.go(1, SKILL, g);
+      k.until(() => self(k).actionFrame >= 30 && k.s.hitstop === 0, 0, g);
+      k.go(2, SKILL, g);
       expect(self(k).move).toBe('extra');
       const e = k.go(60, 0, g);
       return [mine(k, e, 'hit', 'extra'), mine(k, e, 'block', 'extra'), e.filter((x) => x.type === 'guardBreak').length];
@@ -188,7 +210,7 @@ describe.each([0, 1] as const)('Day Job ở phía người chơi %i', (me) => {
     k.go(1, k.to | SKILL);
     k.until((s) => s.events.some((e) => e.type === 'hit'));
     k.go(30);
-    expect([lost(k), gapPx(k) <= 80]).toEqual([70, true]);
+    expect([lost(k), gapPx(k) <= 80]).toEqual([37, true]);
     const b = side(me, 200, true);
     b.go(1, b.to | SKILL, block(b));
     b.until((s) => s.events.some((e) => e.type === 'block'), 0, block(b));
@@ -196,9 +218,9 @@ describe.each([0, 1] as const)('Day Job ở phía người chơi %i', (me) => {
     expect(isActionable(self(b))).toBe(false);
     const miss = side(me, 320, true);
     miss.go(1, miss.to | SKILL);
-    expect(miss.until(() => isActionable(self(miss)))).toBe(49);
+    expect(miss.until(() => isActionable(self(miss)))).toBe(43);
   });
-  test('Scaffold: đội thẳng lên 100 px, đập hai phát; đỡ được; đứng xa thì hụt', () => {
+  test('Scaffold: nâng cả hai lên 110 px, ba nhịp, xong là J J đánh trên trời được; đỡ được; đứng xa thì hụt', () => {
     const cast = (gap: number, guard = false) => {
       const k = side(me, gap, true);
       const x = self(k).x;
@@ -211,35 +233,50 @@ describe.each([0, 1] as const)('Day Job ở phía người chơi %i', (me) => {
       if (gap > 100) expect(self(k).x).toBe(x);
       return [mine(k, e, 'hit'), mine(k, e, 'block'), top / 100];
     };
-    expect([cast(40), cast(40, true)[1], cast(200)]).toEqual([[2, 0, 100], 2, [0, 0, 100]]);
+    expect([cast(60)[0], cast(60, true)[1], cast(200)]).toEqual([3, 3, [0, 0, 110]]);
+    const air = side(me, 60, true);
+    air.go(1, UP | SKILL);
+    const e = air.go(90, ATTACK);
+    expect(e.filter((x) => x.type === 'hit' && x.move !== 'upS').map((x) => x.move).slice(0, 2)).toEqual(['airJ', 'airJ2']);
   });
-  test('Express Install: két bập gần như ngay khi đối thủ đang đứng đó; đang nhảy thì không dính', () => {
-    const k = side(me, 60, true);
-    k.go(1, DOWN | SKILL);
-    const n = k.until((s) => s.events.some((e) => e.type === 'trapShut'));
-    expect([n < 40, lost(k)]).toEqual([true, 45]);
-    const j = side(me, 200, true);
-    j.go(1, DOWN | SKILL);
-    j.go(12);
-    foe(j).x = j.s.objects[0]!.x;
-    Object.assign(foe(j), { y: 9000, action: 'jump' });
-    expect(j.go(5).some((e) => e.type === 'trapShut')).toBe(false);
+  test('Wrecking Ball: quả tạ quét ngang 230 px, hất thẳng lên; đỡ được; đứng xa hay nhảy qua thì hụt', () => {
+    const swing = (gap: number, guard = false, high = 0) => {
+      const k = side(me, gap, true);
+      if (high) Object.assign(foe(k), { y: high, vy: 700, action: 'jump' });
+      k.go(1, DOWN | SKILL, guard ? block(k) : 0);
+      const e = k.go(40, 0, guard ? block(k) : 0);
+      return [mine(k, e, 'hit'), mine(k, e, 'block')];
+    };
+    expect([swing(50), swing(200), swing(200, true), swing(330), swing(90, false, 9000)]).toEqual([
+      [1, 0],
+      [1, 0],
+      [0, 1],
+      [0, 0],
+      [0, 0],
+    ]);
   });
-  test('Paper Planes: hai máy bay bay chéo xuống; đỡ được; đứng xa thì hụt', () => {
+  test('Paper Airline: máy bay húc ba nhịp, tung cao hơn chỗ cũ; mình xuống đất trước rồi W + J đón được', () => {
     const cast = (gap: number, guard = false) => {
       const k = side(me, gap, true);
       Object.assign(self(k), { y: 6000, action: 'jump', airAttackUsed: false });
       k.go(1, SKILL, guard ? block(k) : 0);
       const e = k.go(70, 0, guard ? block(k) : 0);
-      return [mine(k, e, 'projectileSpawn'), mine(k, e, 'hit'), mine(k, e, 'block')];
+      return [mine(k, e, 'hit'), mine(k, e, 'block')];
     };
-    expect([cast(90), cast(90, true), cast(400)]).toEqual([
-      [2, 2, 0],
-      [2, 0, 2],
-      [2, 0, 0],
+    expect([cast(90), cast(90, true), cast(500)]).toEqual([
+      [3, 0],
+      [0, 3],
+      [0, 0],
     ]);
+    const k = side(me, 40, true);
+    Object.assign(self(k), { y: 11000, action: 'jump', airAttackUsed: false });
+    Object.assign(foe(k), { action: 'hitstun', y: 11500, vy: 300, stun: 20 });
+    k.go(1, SKILL);
+    k.until(() => self(k).y === 0);
+    expect(foe(k).y).toBeGreaterThan(11500);
+    expect(mine(k, k.go(40, UP | ATTACK), 'hit', 'launch')).toBe(1);
   });
-  test('Deadline: chồng hồ sơ chậm dính vào người đập tám phát; đỡ thì chỉ mòn máu', () => {
+  test('Deadline: sóng hồ sơ giữ họ sáu nhịp rồi hạn chót giáng xuống; đỡ thì chỉ mòn máu', () => {
     const cast = (guard = false) => {
       const k = side(me, 200, true, METER_BAR);
       k.go(1, SUPER, guard ? block(k) : 0);
@@ -247,15 +284,15 @@ describe.each([0, 1] as const)('Day Job ở phía người chơi %i', (me) => {
       return [mine(k, e, 'hit'), mine(k, e, 'block'), lost(k)] as const;
     };
     const [hits, , hp] = cast();
-    expect([hits, hp >= 150 && hp <= 230]).toEqual([8, true]);
+    expect([hits, hp >= 150 && hp <= 230]).toEqual([7, true]);
     const [h2, b2, chip] = cast(true);
-    expect([h2, b2, chip <= 30]).toEqual([0, 8, true]);
+    expect([h2, b2, chip <= 30]).toEqual([0, 7, true]);
   });
   test('Falling Prices (trên không) và Load-Bearing Wall (cả sàn, đỡ được)', () => {
     const air = side(me, 150, true, METER_BAR);
     Object.assign(self(air), { y: 3000, action: 'jump' });
     air.go(1, SUPER);
-    expect(mine(air, air.go(200), 'hit', 'airUlt')).toBe(5);
+    expect(mine(air, air.go(200), 'hit', 'airUlt')).toBe(6);
     const far = side(me, 400, true, METER_BAR);
     Object.assign(self(far), { y: 3000, action: 'jump' });
     far.go(1, SUPER);
@@ -279,7 +316,7 @@ describe.each([0, 1] as const)('Day Job ở phía người chơi %i', (me) => {
     const k = side(me, 36, true);
     k.go(1, k.to | ATTACK, block(k));
     k.go(60, 0, block(k));
-    expect(lost(k)).toBe(68);
+    expect(lost(k)).toBe(59);
   });
 });
 

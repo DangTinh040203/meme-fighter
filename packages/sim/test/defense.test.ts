@@ -26,7 +26,7 @@ const types = (events: { type: string }[]) => events.map((e) => e.type);
 test.each([
   ['doge', 5],
   ['gigachad', 6],
-  ['locksmith', 10],
+  ['locksmith', 6],
 ] as const)('%s: chiêu lên bất tử từ khung 1 đến khung %i', (who, last) => {
   const s = fight(who, 'doge', { gap: 400 });
   run(s, 1, UP | SKILL);

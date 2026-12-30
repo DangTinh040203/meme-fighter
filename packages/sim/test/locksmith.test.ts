@@ -7,15 +7,15 @@ const { doge, gigachad, locksmith } = characters;
 const count = (events: GameEvent[], type: string) => events.filter((e) => e.type === type && e.fighter === 0).length;
 const foes = characterIds;
 
-test('Guess the Password: năm nhịp đúng mốc của cảnh, 360 máu; đứng xa thì trượt', () => {
+test('Guess the Password: sáu nhịp đúng mốc của cảnh, 360 máu; đứng xa thì trượt', () => {
   const s = fight('locksmith', 'gigachad', { gap: 84, meter: [METER_MAX, 0] });
   run(s, 1, DOWN | SUPER, DOWN);
   runUntil(s, (q) => q.cinematic !== null, 0, DOWN);
   const at: number[] = [];
   let frames = 0;
-  for (; s.cinematic && frames < 600; frames++) if (count(run(s, 1, 0, DOWN), 'cinematicHit')) at.push(frames + 1);
-  expect([frames, at, HP.gigachad - s.fighters[1].hp]).toEqual([480, [90, 170, 250, 330, 420], 360]);
-  const far = fight('locksmith', 'gigachad', { gap: 92, meter: [METER_MAX, 0] });
+  for (; s.cinematic && frames < 700; frames++) if (count(run(s, 1, 0, DOWN), 'cinematicHit')) at.push(frames + 1);
+  expect([frames, at, HP.gigachad - s.fighters[1].hp]).toEqual([620, [196, 296, 328, 360, 392, 470], 360]);
+  const far = fight('locksmith', 'gigachad', { gap: 96, meter: [METER_MAX, 0] });
   run(far, 1, DOWN | SUPER);
   run(far, 100);
   expect([far.cinematic, far.fighters[1].hp]).toEqual([null, HP.gigachad]);

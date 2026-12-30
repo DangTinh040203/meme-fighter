@@ -109,9 +109,12 @@ export function contactFrame(
     const spent = shot.returns ? flight - 1 : flight;
     return shot.range !== null && (shot.returns ? spent * shot.speed >= shot.range : spent * shot.speed > shot.range) ? 0 : shot.frame + flight;
   }
+  // bước qua cửa: sau khung đó thì luôn đứng ngay sau lưng họ, xa mấy cũng vậy
+  const step = findBehavior(m, 'teleport'),
+    door = step && !step.to && step.rise === undefined && step.reach === undefined ? step : null;
   for (const h of m.hitboxes)
     for (let f = h.from; f <= h.to; f++) {
-      const o = spot(f),
+      const o = door && f >= door.frame ? { gap: door.gap * PX, y: spot(f).y } : spot(f),
         part = dash && f >= dash.from ? (Math.min(f, dash.to) - dash.from + 1) / (dash.to - dash.from + 1) : 0;
       const laps = dash?.laps ?? 1,
         lap = Math.min(laps - 1, Math.max(0, Math.ceil(part * laps - 1e-9) - 1)), // vòng thứ mấy; hết một vòng là quay đầu

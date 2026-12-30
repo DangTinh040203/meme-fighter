@@ -235,10 +235,10 @@ describe('vật trên sàn', () => {
     expect([shot('doge', 0), shot('gigachad', 0), shot('locksmith', 0), shot('locksmith', 1)]).toEqual([
       'dogeBone',
       'wave1',
-      'locksmithLock1',
-      'blueprint1',
+      'chainLock1',
+      'planFly1',
     ]);
-    for (const n of ['wow1', 'wave1', 'locksmithLock1']) expect(hasFx(n)).toBe(true);
+    for (const n of ['wow1', 'wave1', 'chainLock1']) expect(hasFx(n)).toBe(true);
   });
   test('mỗi tư thế hoặc có đủ hình, hoặc chưa có hình nào', () => {
     for (const names of Object.values(PROP_SPRITES)) expect([0, names.length]).toContain(names.filter(hasFx).length);

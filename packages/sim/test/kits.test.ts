@@ -103,14 +103,15 @@ describe('Gigachad', () => {
 const gigaJ1 = characters.gigachad.moves.j1.damage;
 
 describe('Safecracker', () => {
-  test('Back Door: hiện ra sau lưng, quay mặt về đối thủ, tốn 200 thể lực', () => {
+  test('Back Door: hiện ra sau lưng, quay mặt về đối thủ, tốn 200 thể lực; đạp cửa trúng, U lần nữa thì hất lên', () => {
     const s = fight('locksmith', 'gigachad', { gap: 250 });
     run(s, 1, RIGHT | SKILL);
     expect(s.fighters[0].stamina).toBe(800);
     runUntil(s, has('teleport'));
     expect([px(s), s.fighters[0].facing]).toEqual([-45, -1]);
-    const e = [...run(s, 2), ...run(s, 1, SKILL), ...run(s, 20)];
-    expect(e.some((x) => x.type === 'hit' && x.move === 'extra')).toBe(true);
+    const e = [...run(s, 14), ...run(s, 1, SKILL), ...run(s, 30)];
+    expect(e.filter((x) => x.type === 'hit').map((x) => x.move)).toEqual(['forwardS', 'extra']);
+    expect(s.fighters[1].y).toBeGreaterThan(0);
   });
   test.each([
     ['trái', STAGE_LEFT, 1],
@@ -131,13 +132,13 @@ describe('Safecracker', () => {
     run(s, 1, RIGHT | SKILL);
     expect(s.fighters[0].move).toBe(null);
   });
-  test('Safe Trap: khoá 45 khung rồi hất lên; người đang nhảy không dính', () => {
+  test('Safe Trap: khoá 38 khung rồi hất lên; người đang nhảy không dính', () => {
     const s = fight('locksmith', 'gigachad', { gap: 200 });
     cast(s, DOWN | SKILL);
     runUntil(s, has('trapShut'), 0, LEFT);
-    expect(HP.gigachad - s.fighters[1].hp).toBe(40);
+    expect(HP.gigachad - s.fighters[1].hp).toBe(27);
     runUntil(s, (q) => q.hitstop === 0);
-    expect(runUntil(s, (q) => q.fighters[1].y > 0)).toBe(45);
+    expect(runUntil(s, (q) => q.fighters[1].y > 0)).toBe(38);
     expect(s.objects).toHaveLength(0);
     const t = fight('locksmith', 'gigachad', { gap: 200 });
     cast(t, DOWN | SKILL);
