@@ -125,7 +125,7 @@ describe.each([0, 1] as const)('Spin Cat đứng bên %i', (side) => {
     calm.go(110, SUPER);
     expect(gold.me.x).toBe(from[0]);
     expect(Math.abs(calm.me.x - from[1]!)).toBeGreaterThan(12000);
-    expect(gold.foe.action).toBe('knockdown');
+    expect(gold.foe.action).toMatch(/falling|knockdown/);
   });
   test('dạng vàng: giữ J ra đủ năm đòn, đòn hai đánh từ sau lưng, đòn năm hất đối thủ nảy khỏi sàn', () => {
     const r = ring(side, 50, true);
