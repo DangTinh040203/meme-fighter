@@ -3,7 +3,7 @@ import { LAUNCH_LOW } from '../constants.ts';
 import { makeNormals } from './normals.ts';
 import { beats } from './oiia.ts';
 
-const base = makeNormals({ damagePct: 108, startupAdd: 1, reachPct: 95 });
+const base = makeNormals({ damagePct: 94, startupAdd: 1, reachPct: 95 });
 const own = (id: NormalId, name: string, box: HitWindow['box'], more: Partial<MoveDef> = {}): MoveDef => ({
   ...base[id],
   name,
@@ -78,7 +78,7 @@ export const locksmith: CharacterDef = {
   id: 'locksmith',
   name: 'Safecracker',
   tagline: 'Cracks safes, jokes and ribs',
-  maxHp: 960,
+  maxHp: 940,
   run: 380,
   dash: 680,
   jumpVy: 980,

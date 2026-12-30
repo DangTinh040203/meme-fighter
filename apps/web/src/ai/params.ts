@@ -178,7 +178,7 @@ export const CHARS: Readonly<Record<CharacterId, CharParams>> = {
   locksmith: {
     near: 80,
     far: 180,
-    zeal: { easy: 66, normal: 44, hard: 60 },
+    zeal: { easy: 84, normal: 46, hard: 40 },
     openers: [
       ['neutralS', 100, 600, 8], // trúng là trói đứng và khoá U
       ['dash', 90, 300, 6],
