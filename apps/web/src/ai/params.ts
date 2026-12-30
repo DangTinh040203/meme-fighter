@@ -104,7 +104,7 @@ export const CHARS: Readonly<Record<CharacterId, CharParams>> = {
   doge: {
     near: 90,
     far: 280,
-    zeal: { easy: 73, normal: 57, hard: 90 },
+    zeal: { easy: 73, normal: 53, hard: 90 },
     openers: [
       ['neutralS', 90, 600, 5],
       ['dash', 100, 330, 5],
@@ -174,7 +174,7 @@ export const CHARS: Readonly<Record<CharacterId, CharParams>> = {
   gigachad: {
     near: 0,
     far: 60,
-    zeal: { easy: 100, normal: 70, hard: 8 },
+    zeal: { easy: 86, normal: 70, hard: 8 },
     openers: [
       ['neutralS', 70, 190, 5],
       ['dash', 75, 330, 9],
@@ -210,7 +210,7 @@ export const CHARS: Readonly<Record<CharacterId, CharParams>> = {
   locksmith: {
     near: 80,
     far: 180,
-    zeal: { easy: 85, normal: 46, hard: 170 },
+    zeal: { easy: 85, normal: 50, hard: 80 },
     openers: [
       ['neutralS', 100, 600, 8], // trúng là trói đứng và khoá U
       ['dash', 90, 300, 6],
@@ -278,7 +278,7 @@ export const CHARS: Readonly<Record<CharacterId, CharParams>> = {
   oiia: {
     near: 84,
     far: 250,
-    zeal: { easy: 84, normal: 70, hard: 62 },
+    zeal: { easy: 84, normal: 70, hard: 140 },
     openers: [
       ['j1', 0, 62, 10],
       ['neutralS', 80, 170, 6],
