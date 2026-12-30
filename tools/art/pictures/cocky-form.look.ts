@@ -14,7 +14,8 @@ export const look: Look = {
     const t = on(r, 34, 64) * on(r / (top + 1), 1.3, 1.65) * on(-(G - b) / Math.max(1, r - low), -0.16, -0.06), to = [r * 0.2 + b * 0.35, r * 0.42 + G * 0.35, Math.min(255, r * 0.98 + 20)];
     // vải đen: tối và gần như không màu
     const k = on(-Math.max(r, top), -100, -78) * on(low - Math.max(r, top), -26, -14), ink = [r * 0.8, G * 1.02 + 6, Math.min(255, b * 1.5 + 16)];
-    return [r, G, b].map((v, i) => v + (to[i]! - v) * t + (ink[i]! - v) * k * (1 - t));
+    const mix = (v: number, i: number) => v + (to[i]! - v) * t + (ink[i]! - v) * k * (1 - t);
+    return [mix(r, 0), mix(G, 1), mix(b, 2)];
   },
   portrait: { sheet: 'real/cf-face', size: 0.94, x: 0.55, y: 0 },
   poses: {
