@@ -1,6 +1,6 @@
 # Meme Fighter
 
-Game đối kháng 1 vs 1 chạy trên trình duyệt. Có bốn nhân vật Doge, Gigachad, Safecracker và Spin Cat: đánh với máy (Dễ, Vừa, Khó), 2 người 1 máy và luyện tập.
+Game đối kháng 1 vs 1 chạy trên trình duyệt. Có năm nhân vật Doge, Gigachad, Safecracker, Spin Cat và Cocky: đánh với máy (Dễ, Vừa, Khó), 2 người 1 máy và luyện tập.
 Chưa có chơi online.
 
 ## Chạy
@@ -39,14 +39,14 @@ Cách bấm theo kiểu Bleach vs Naruto.
 - Phím tắt của trình duyệt bị chặn khi chơi. Riêng Ctrl+W, Ctrl+T, Ctrl+N chỉ chặn được khi bấm **Fullscreen** (Chrome, Edge); giữ `Esc` để thoát toàn màn hình.
 - Chữ trong game là tiếng Anh. Đỡ đòn cũng được cộng nộ.
 
-| | Doge (hiếu động) | Gigachad (trâu) | Safecracker (ranh ma) | Spin Cat (phân thân) |
-|---|---|---|---|---|
-| U | Boomerbone: xương trúng cả lúc bay đi lẫn lúc bay về, giữ U là Fetch! (chớp tới chỗ xương, hất đối thủ lên) | đấm "Loading...": giữ để gồng; trúng là địch đứng hình thật lâu, gồng đầy thì bay | Child Lock: quăng xích có ổ khoá, trói đứng tại chỗ và khoá U 3 giây | Cat Sandwich: phân thân chạy từ sau lưng tới, kẹp hai bên |
-| A/D + U | Zoomies: chạy xuyên qua đối thủ nhiều vòng, sau đó nhanh hơn 5 giây | Wall Delivery: túm (cả người đang khựng), bế chạy rồi quật nảy lên | Back Door: qua cửa ra sau lưng rồi đạp cửa trúng họ, giữ U là vặn núm hất lên | giống U |
-| W + U | tên lửa chở cả hai lên trời, giữ U là Bad Landing: dộng bụng xuống, địch nảy sàn, nối tiếp được | chụp người đang bay hay đang khựng, cắm đầu xuống; giữ U là hút lại bằng quai hàm | Grappling Key: móc trúng thì giật cả hai lên trời, nối J J U | Spin Up: xoay bay lên, U nữa là Big Spin |
-| S + U | thả Doge giả phát nổ, bấm nữa thì tự kích nổ | gồng cơ: khí nổ hất địch lên, ai đánh vào thì bị phản đòn | đặt két bẫy, ngậm họ rồi nhả lên; trên không: Key Drop đóng đinh xuống sàn | OIIA!: hét hai nhịp, U nữa là hét to hơn |
-| W + I | ăn vặt, hồi 150 máu | 6 giây: tay dài hơn, đòn thường không bị cắt, đau hơn 10%, hút máu | tàng hình 4 giây | Moon Spin: hai con mèo ném cả mặt trăng xuống |
-| J + K | Swole Doge, bộ đòn khác hẳn: sóng BONK, húc tàu hoả, vòi rồng lửa kéo người vào, đạp từ mặt trăng, Swole Storm, mưa thiên thạch, phim riêng PLANET BONK | không có | Day Job: kỹ sư đánh xa bằng thước gấp, thước dây kéo người lại, bản vẽ, con dấu khổng lồ, dàn giáo đội lên trời, quả tạ, máy bay giấy | OIIA Overdrive: mèo vàng, bộ chiêu mới hẳn: vuốt vàng năm nhát, chớp ra sau lưng, sao chổi, Falling Sun, S + I là luồng nắng dài hết màn hình |
+| | Doge (hiếu động) | Gigachad (trâu) | Safecracker (ranh ma) | Spin Cat (phân thân) | Cocky (gà chọi, chỉ đánh bằng chân) |
+|---|---|---|---|---|---|
+| U | Boomerbone: xương trúng cả lúc bay đi lẫn lúc bay về, giữ U là Fetch! (chớp tới chỗ xương, hất đối thủ lên) | đấm "Loading...": giữ để gồng; trúng là địch đứng hình thật lâu, gồng đầy thì bay | Child Lock: quăng xích có ổ khoá, trói đứng tại chỗ và khoá U 3 giây | Cat Sandwich: phân thân chạy từ sau lưng tới, kẹp hai bên | Bag Head: ném túi cói trùm lên đầu, trúng rồi bấm U nữa là bay tới đạp |
+| A/D + U | Zoomies: chạy xuyên qua đối thủ nhiều vòng, sau đó nhanh hơn 5 giây | Wall Delivery: túm (cả người đang khựng), bế chạy rồi quật nảy lên | Back Door: qua cửa ra sau lưng rồi đạp cửa trúng họ, giữ U là vặn núm hất lên | giống U | Extra Crispy: tràng đá liên hoàn đẩy địch đi |
+| W + U | tên lửa chở cả hai lên trời, giữ U là Bad Landing: dộng bụng xuống, địch nảy sàn, nối tiếp được | chụp người đang bay hay đang khựng, cắm đầu xuống; giữ U là hút lại bằng quai hàm | Grappling Key: móc trúng thì giật cả hai lên trời, nối J J U | Spin Up: xoay bay lên, U nữa là Big Spin | Chickens Can Fly: đạp địch bay lên trời, U nữa là gót chân bổ xuống |
+| S + U | thả Doge giả phát nổ, bấm nữa thì tự kích nổ | gồng cơ: khí nổ hất địch lên, ai đánh vào thì bị phản đòn | đặt két bẫy, ngậm họ rồi nhả lên; trên không: Key Drop đóng đinh xuống sàn | OIIA!: hét hai nhịp, U nữa là hét to hơn | Scratch Ticket: bới đất, bụi làm địch loạng choạng; trên không: đẻ trứng nổ |
+| W + I | ăn vặt, hồi 150 máu | 6 giây: tay dài hơn, đòn thường không bị cắt, đau hơn 10%, hút máu | tàng hình 4 giây | Moon Spin: hai con mèo ném cả mặt trăng xuống | Cock-a-Doodle-Boom: gáy, giữ càng lâu càng mạnh, đang gáy mà bị đánh là mất hết |
+| J + K | Swole Doge, bộ đòn khác hẳn: sóng BONK, húc tàu hoả, vòi rồng lửa kéo người vào, đạp từ mặt trăng, Swole Storm, mưa thiên thạch, phim riêng PLANET BONK | không có | Day Job: kỹ sư đánh xa bằng thước gấp, thước dây kéo người lại, bản vẽ, con dấu khổng lồ, dàn giáo đội lên trời, quả tạ, máy bay giấy | OIIA Overdrive: mèo vàng, bộ chiêu mới hẳn: vuốt vàng năm nhát, chớp ra sau lưng, sao chổi, Falling Sun, S + I là luồng nắng dài hết màn hình | Grandpa Mode, lão gà miền Tây: ném nón xoáy, đi xuyên qua rồi đòn mới nổ, quàng khăn quật qua đầu, rải thóc gọi gà con, ngồi nón đáp xuống, trà đá hồi máu, một cú đá hết màn hình, túi khổng lồ, phim riêng Gone Fishing |
 
 ## Sân đấu
 

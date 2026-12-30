@@ -267,7 +267,7 @@ function charges(f: FighterState, foe: FighterState): boolean {
   const c = findBehavior(m, 'charge');
   if (!m || !c || f.actionFrame !== c.at || f.charge >= c.max || (c.quick && foe.action === 'hitstun')) return false;
   const normal = m.kind === 'light' || m.kind === 'heavy';
-  if (!(f.input & (normal ? Btn.ATTACK : Btn.SKILL)) || (normal && f.repeated)) return false; // giữ J để đánh cả chuỗi thì không gồng
+  if (!(f.input & (normal ? Btn.ATTACK : m.kind === 'special' ? Btn.SKILL : Btn.SUPER)) || (normal && f.repeated)) return false; // giữ J để đánh cả chuỗi thì không gồng
   f.charge++;
   if (f.move) restUntil(f, f.move, (f.readyAt[f.move] ?? 0) + 1);
   return true;

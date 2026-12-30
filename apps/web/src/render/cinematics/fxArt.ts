@@ -60,5 +60,17 @@ export const FX_ART = {
   vaultWheel: ['vaultPart4'],
   vaultLight: ['vaultPart5'],
   tinySafe: ['vaultPart6'],
+  // Cocky: sóng tiếng gáy, lông gà, bụi đường; lão gà miền Tây: nước sông
+  crowWave: frames('ckCrow'),
+  plume: frames('ckPlume'),
+  kickHit: frames('ckHit'),
+  kickArc: frames('ckArc'),
+  dirt: frames('ckHeel'),
+  headlight: ['ckHit1'],
+  waterArc: frames('cfArc', 4),
+  waterThrust: frames('cfThrust'),
+  waterLily: frames('cfLate'),
+  splash: frames('cfSplash'),
+  mist: frames('cfMist'),
 } as const satisfies Record<string, readonly string[]>;
 export type FxName = keyof typeof FX_ART;

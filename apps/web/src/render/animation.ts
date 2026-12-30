@@ -13,6 +13,8 @@ export interface Victim {
   x: number;
   y: number;
   angle: number;
+  /** nằm khuất trong túi của người túm: không vẽ */
+  hidden?: boolean;
 }
 export interface MoveClip {
   startup: Clip;
@@ -47,6 +49,7 @@ export interface SpriteState {
   flip: 1 | -1;
   angle: number;
   flash: boolean;
+  hidden?: boolean;
 }
 
 export interface Drawn {
@@ -154,6 +157,7 @@ export function spriteAt(arts: Arts, s: Readonly<GameState>, i: PlayerIndex): Sp
       flip: f.facing,
       angle,
       flash,
+      ...(v.hidden && { hidden: true as const }),
     };
   }
   return { frame, x: half(f.x), y: half(f.y), flip: f.facing, angle: 0, flash };

@@ -163,7 +163,7 @@ export function tween(src: Omit<CharacterSource, 'p2' | 'portrait'>, def: Charac
         const V = m.victim; let prev = V[0]!;
         out.victim = slots(V.map((_, i) => String(i)), n).flatMap((s, i) => {
           const a = prev, b = V[i]!, reach = Math.min(8, s.n); prev = b;
-          return Array.from({ length: s.n }, (_, j) => { const t = smooth(Math.min(1, (j + 1) / reach)); return { x: round(lerp(a.x, b.x, t)), y: round(lerp(a.y, b.y, t)), angle: round(lerp(a.angle, b.angle, t)) }; });
+          return Array.from({ length: s.n }, (_, j) => { const t = smooth(Math.min(1, (j + 1) / reach)); return { x: round(lerp(a.x, b.x, t)), y: round(lerp(a.y, b.y, t)), angle: round(lerp(a.angle, b.angle, t)), ...(b.hidden && { hidden: true as const }) }; });
         });
       }
     }

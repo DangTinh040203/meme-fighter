@@ -111,7 +111,7 @@ test('hai bên bấm đối xứng thì trận đối xứng, với đủ mọi 
     ATTACK | JUMP,
   ];
   const started = new Set<string>();
-  for (const c of ['doge', 'gigachad', 'locksmith', 'oiia'] as const)
+  for (const c of ['doge', 'gigachad', 'locksmith', 'oiia', 'cocky'] as const)
     for (let seed = 1; seed <= (c === 'gigachad' ? 8 : 4); seed++) { // đô vật ăn đòn được, nên cần thêm trận mới tới lúc bấm O
       const s = createMatch(c, c, { infiniteTime: true, autoRefill: true }),
         r = rng(seed * 977);
@@ -130,7 +130,7 @@ test('hai bên bấm đối xứng thì trận đối xứng, với đủ mọi 
         expect(p, `${c}, seed ${seed}, khung ${i}`).toEqual(q);
       }
     }
-  const all = (['doge', 'gigachad', 'locksmith', 'oiia'] as const).flatMap((c) => Object.keys(characters[c].moves).map((m) => `${c} ${m}`));
+  const all = (['doge', 'gigachad', 'locksmith', 'oiia', 'cocky'] as const).flatMap((c) => Object.keys(characters[c].moves).map((m) => `${c} ${m}`));
   // hai người cùng ra một đòn thì cùng dính đòn, nên đòn hai đòi phải trúng (`onHit`) hiếm khi ra ở đây: các test khác lo phần đó
   const reachable = (m: string) => {
     const [c, id] = m.split(' ') as [CharacterId, MoveId];

@@ -28,9 +28,10 @@ describe.each(sets)('$id', ({ id, look, source: src, cuts }) => {
       const box = def.moves[m].hitboxes[0]?.box, behaviors = def.moves[m].behaviors, grab = behaviors.find((b) => b.type === 'commandGrab');
       // thước, con dấu của Day Job và ổ khoá khổng lồ của Triple Lock là hiệu ứng, tầm được thử ở apps/web/test/locksmithFx.test.ts
       // luồng nắng của mèo vàng dài hết màn hình, tầm được thử ở apps/web/test/oiiaFx.test.ts
+      // bụi Cocky bới lên, khăn và sóng nước của lão gà: tầm được thử ở apps/web/test/cockyFx.test.ts
       // khí nổ quanh người lúc Gigachad gồng cơ, tầm được thử ở apps/web/test/gigachad.test.ts
       // lao người, mưa xương lúc lơ lửng (tầm được thử ở apps/web/test/airUlt.test.ts), sóng xung kích, tiếng thét của mèo, sóng dậm sàn, lực hút từ xa và cú gạt quanh thân có hiệu ứng riêng cho thấy tầm
-      if (m === 'burst' || (id === 'oiia' && m === 'downS') || (id === 'oiia-form' && m === 'super') || (id === 'gigachad' && (m === 'sweep' || m === 'downS')) || (id === 'locksmith' && m === 'ult') || (id === 'locksmith-form' && RULER.includes(m)) || def.moves[m].pullTo !== undefined || (!grab && (!box || behaviors.some((b) => b.type === 'dash' || b.type === 'projectile' || b.type === 'hover')))) continue;
+      if (m === 'burst' || (id === 'oiia' && m === 'downS') || (id === 'oiia-form' && m === 'super') || (id === 'gigachad' && (m === 'sweep' || m === 'downS')) || (id === 'locksmith' && m === 'ult') || (id === 'cocky' && m === 'downS') || (id === 'cocky-form' && (m === 'j2' || m === 'j3' || m === 'ult' || m === 'forwardS' || m === 'super')) || (id === 'locksmith-form' && RULER.includes(m)) || def.moves[m].pullTo !== undefined || (!grab && (!box || behaviors.some((b) => b.type === 'dash' || b.type === 'projectile' || b.type === 'hover')))) continue;
       const want = grab ? grab.range / 100 - 6 : box!.x + box!.w; expect(Math.abs(edge(names(clip.active)[0]!).right - want), `${id} ${m}`).toBeLessThanOrEqual(17);
     }
   });

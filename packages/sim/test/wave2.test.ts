@@ -6,7 +6,7 @@ const { RIGHT, DOWN, ATTACK, JUMP, SKILL, DASH, SUPER, BURST } = Btn;
 const types = (events: { type: string }[]) => events.map((e) => e.type);
 const landed = (move: string) => (s: GameState) => s.events.some((e) => e.type === 'hit' && e.move === move);
 
-describe.each(['doge', 'gigachad', 'locksmith', 'oiia'] as const)('%s', (who) => {
+describe.each(['doge', 'gigachad', 'locksmith', 'oiia', 'cocky'] as const)('%s', (who) => {
   test('I: tuyệt chiêu một vạch, trúng thì đau và ngã', () => {
     const s = fight(who, 'gigachad', { gap: 120, meter: [METER_BAR, 0] });
     run(s, 1, SUPER);

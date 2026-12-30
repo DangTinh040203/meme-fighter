@@ -1,5 +1,10 @@
 import type { CharacterId, MoveId } from '@meme/sim';
 import { formArt } from './formArt.ts';
+import cockyArt from '../art/cocky/animations.json' with { type: 'json' };
+import cockyPortraitP2 from '../art/cocky/portrait-p2.webp';
+import cockyPortrait from '../art/cocky/portrait.webp';
+import cockySpritesP2 from '../art/cocky/sprites-p2.webp';
+import cockySprites from '../art/cocky/sprites.webp';
 import dogeArt from '../art/doge/animations.json' with { type: 'json' };
 import dogePortraitP2 from '../art/doge/portrait-p2.webp';
 import dogePortrait from '../art/doge/portrait.webp';
@@ -25,6 +30,15 @@ import catCrater from '../art/scenes/catcrater.webp';
 import catEyes from '../art/scenes/cateyes.webp';
 import catOrbit from '../art/scenes/catorbit.webp';
 import catStorm from '../art/scenes/catstorm.webp';
+import cfEye from '../art/scenes/cf-eye.webp';
+import cfRain from '../art/scenes/cf-rain.webp';
+import cfRiver from '../art/scenes/cf-river.webp';
+import cfSplit from '../art/scenes/cf-split.webp';
+import ckAlley from '../art/scenes/ck-alley.webp';
+import ckHorizon from '../art/scenes/ck-horizon.webp';
+import ckRide from '../art/scenes/ck-ride.webp';
+import ckRoost from '../art/scenes/ck-roost.webp';
+import ckWires from '../art/scenes/ck-wires.webp';
 import d3boom from '../art/scenes/d3boom.webp';
 import d3crater from '../art/scenes/d3crater.webp';
 import d3lava from '../art/scenes/d3lava.webp';
@@ -44,6 +58,8 @@ import l3door from '../art/scenes/l3door.webp';
 import l3fall from '../art/scenes/l3fall.webp';
 import l3hall from '../art/scenes/l3hall.webp';
 import type { CharacterArt } from '../render/animation.ts';
+import { cockyScene } from '../render/cinematics/cocky.ts';
+import { cockyFormScene } from '../render/cinematics/cockyForm.ts';
 import { dogeScene } from '../render/cinematics/doge.ts';
 import { swoleScene } from '../render/cinematics/swole.ts';
 import { gigachadScene } from '../render/cinematics/gigachad.ts';
@@ -54,6 +70,7 @@ import type { MakeCinematic } from '../render/cinematics/types.ts';
 import type { EffectSpec, Spark } from '../render/effects.ts';
 import type { MoveFxTable } from '../render/moveFx.ts';
 import type { MovePaintTable } from '../render/movePaint.ts';
+import { cockyFx, oldMasterFx } from './cockyFx.ts';
 import { dogeFx, swoleFx } from './dogeFx.ts';
 import { gigachadBursts, gigachadFx, gigachadPower, gigachadSparks } from './gigachadFx.ts';
 import { dayJobFx, locksmithFx } from './locksmithFx.ts';
@@ -103,7 +120,9 @@ export interface FormSkin {
   aura: number;
 }
 const moonFilm = play(dogeScene),
-  bonkFilm = play(swoleScene, true);
+  bonkFilm = play(swoleScene, true),
+  wakeFilm = play(cockyScene),
+  fishFilm = play(cockyFormScene, true);
 export const skins: Record<CharacterId, Skin> = {
   doge: {
     color: 0xe8a33d,
@@ -323,6 +342,76 @@ export const skins: Record<CharacterId, Skin> = {
         throwJ: 'UP YOU GO!',
         airUlt: 'FALLING SUN!!!',
         super: 'TILL SUNRISE!!!',
+      },
+    },
+  },
+  cocky: {
+    color: 0xd9382e,
+    hitWords: ['CLUCK!', 'BAWK!', 'KICK!', 'LEG DAY!', 'PECK!'],
+    moveWords: {
+      launch: 'UP CLUCK!',
+      sweep: 'FREE RANGE!',
+      j4: 'DRUMSTICK!',
+      j5: '',
+      neutralS: 'BAG HEAD!',
+      extra: 'EAT MY FEET!',
+      forwardS: 'EXTRA CRISPY!',
+      upS: 'CHICKENS CAN FLY!',
+      extra2: 'BRIEFLY!',
+      downS: 'DUSTED!',
+      airS: 'EGG DROP!',
+      throwJ: 'PECKED!',
+      support: 'COCK-A-DOODLE-BOOM!',
+      transform: 'GRANDPA MODE',
+      ult: 'ONE TO GO!',
+      airUlt: 'DRUMSTICK SOLO!',
+      super: 'WAKE-UP CALL',
+    },
+    sparks: { j4: 'feather', launch: 'feather', sweep: 'feather', dashJ: 'feather', airJ2: 'feather', neutralS: 'feather', extra: 'feather', forwardS: 'feather', upS: 'feather', extra2: 'feather', downS: 'feather', airS: 'feather', support: 'feather', throwJ: 'feather', ult: 'feather', airUlt: 'feather' },
+    bursts: {
+      // cái túi trùm lên đầu người trúng, còn choáng thì còn trùm
+      neutralS: [{ kind: 'bagHead', frames: 60, worn: true }],
+    },
+    winQuote: 'You just got outworked by dinner.',
+    art: cockyArt,
+    fx: cockyFx,
+    cinematic: (...a) => (a[1].fighters[a[2]].form ? fishFilm : wakeFilm)(...a),
+    scenery: {
+      'scene-ck-alley': ckAlley,
+      'scene-ck-ride': ckRide,
+      'scene-ck-wires': ckWires,
+      'scene-ck-horizon': ckHorizon,
+      'scene-ck-roost': ckRoost,
+      'scene-cf-river': cfRiver,
+      'scene-cf-eye': cfEye,
+      'scene-cf-split': cfSplit,
+      'scene-cf-rain': cfRain,
+    },
+    looks: [
+      { color: 0xd9382e, sprites: cockySprites, portrait: cockyPortrait },
+      { color: 0x2f7be8, sprites: cockySpritesP2, portrait: cockyPortraitP2 },
+    ],
+    form: {
+      ...formArt('cocky'),
+      fx: oldMasterFx,
+      aura: 0x59d6b8,
+      sparks: { j1: 'river', j2: 'river', j3: 'river', neutralS: 'river', forwardS: 'river', upS: 'river', downS: 'river', airS: 'river', launch: 'river', sweep: 'river', dashJ: 'river', throwJ: 'river', ult: 'river', airUlt: 'river' },
+      moveWords: {
+        launch: 'RUSH HOUR',
+        sweep: 'LOW TIDE',
+        j4: '',
+        neutralS: 'HAT TRICK',
+        extra: '',
+        forwardS: 'WALK IT OFF',
+        upS: 'SCARF IT DOWN',
+        extra2: '',
+        downS: 'CHICK MAGNET',
+        airS: 'HAVE A SEAT',
+        throwJ: 'RESPECT YOUR ELDERS',
+        support: 'ICED TEA BREAK',
+        ult: 'JUST THE ONE.',
+        airUlt: 'BAGGED LUNCH.',
+        super: 'GONE FISHING.',
       },
     },
   },

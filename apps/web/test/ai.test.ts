@@ -105,30 +105,29 @@ test('không đứng đơ, không nép tường, không lặp một đòn', { ti
         if (foe !== nobody) expect(share, `${level} ${pair[0]} lặp đòn`).toBeLessThanOrEqual(0.75);
       }
 });
-test('Vừa và Khó có dùng tuyệt chiêu trên không, và phần lớn là trúng', { timeout: 60_000 }, () => {
-  for (const level of ['normal', 'hard'] as const)
-    for (const me of characterIds) {
-      let used = 0,
-        landed = 0;
-      // đánh tới khi đủ 16 lần dùng: Gigachad ít khi dùng, vài trận thì tỉ lệ chỉ là may rủi
-      for (let seed = 1; seed <= 72 && used < 16; seed++) {
-        let open = false;
-        play([me, 'gigachad'], ai(level), ai(level), seed * 7919, (s) => {
-          for (const e of s.events) {
-            if (e.fighter !== 0 || e.move !== 'airUlt') continue;
-            if (e.type === 'moveStart') {
-              used++;
-              open = true;
-            } else if (e.type === 'hit' && open) {
-              landed++;
-              open = false;
-            }
+test.each(['normal', 'hard'] as const)('%s có dùng tuyệt chiêu trên không, và phần lớn là trúng', { timeout: 90_000 }, (level) => {
+  for (const me of characterIds) {
+    let used = 0,
+      landed = 0;
+    // đánh tới khi đủ 16 lần dùng: Gigachad ít khi dùng, vài trận thì tỉ lệ chỉ là may rủi
+    for (let seed = 1; seed <= 72 && used < 16; seed++) {
+      let open = false;
+      play([me, 'gigachad'], ai(level), ai(level), seed * 7919, (s) => {
+        for (const e of s.events) {
+          if (e.fighter !== 0 || e.move !== 'airUlt') continue;
+          if (e.type === 'moveStart') {
+            used++;
+            open = true;
+          } else if (e.type === 'hit' && open) {
+            landed++;
+            open = false;
           }
-        });
-      }
-      expect(used, `${level} ${me}`).toBeGreaterThanOrEqual(3);
-      expect(landed / used, `${level} ${me}`).toBeGreaterThanOrEqual(0.6);
+        }
+      });
     }
+    expect(used, `${level} ${me}`).toBeGreaterThanOrEqual(3);
+    expect(landed / used, `${level} ${me}`).toBeGreaterThanOrEqual(0.6);
+  }
 });
 test('Khó dùng đủ bộ chiêu mới, và có tự cho Doge giả nổ', { timeout: 30_000 }, () => {
   for (const me of characterIds) {

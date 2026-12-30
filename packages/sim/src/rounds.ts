@@ -1,7 +1,8 @@
 import { advanceFighter, isActionable, knockDown } from './actions.ts';
+import { freeHeld } from './behaviors/grab.ts';
 import { INTRO_FRAMES, ROUND_END_FRAMES, ROUND_FRAMES, WINS_NEEDED } from './constants.ts';
 import { moveFighter, separate } from './movement.ts';
-import { createFighter, defOf, emit } from './state.ts';
+import { createFighter, defOf, emit, otherPlayer } from './state.ts';
 import type { GameState, Winner } from './types.ts';
 export function stepIntro(s: GameState): void {
   s.phaseFrame++;
@@ -21,6 +22,9 @@ function endRound(s: GameState, w: Winner): void {
   s.objects = [];
   s.hitstop = 0;
   s.freeze = 0;
+  // hết giờ lúc còn đang ôm người: thả ra, không thì họ bị treo giữa trời (hay nằm luôn trong túi) tới hết trận
+  for (const f of s.fighters) f.holdLeft = 0;
+  freeHeld(s);
   emit(s, 'roundEnd', w === 1 ? 1 : 0);
 }
 export function checkRoundOver(s: GameState): void {
@@ -51,7 +55,7 @@ export function stepRoundEnd(s: GameState): void {
     f.vx = isActionable(f) ? 0 : f.vx;
     if (!isActionable(f)) advanceFighter(s, i);
     f.input = keep;
-    moveFighter(s, i);
+    moveFighter(s, i, s.fighters[otherPlayer(i)].x);
   }
   separate(s);
   if (s.phaseFrame < ROUND_END_FRAMES) return;

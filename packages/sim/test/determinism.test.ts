@@ -66,10 +66,10 @@ test('state chỉ chứa số nguyên, không có -0', () => {
   expect([...bad]).toEqual([]);
 });
 
-test('input đối xứng cho trận đấu đối xứng, không thiên vị P1', () => {
+test('input đối xứng cho trận đấu đối xứng, không thiên vị P1', { timeout: 30_000 }, () => {
   const flip = (i: number) => (i & ~3) | ((i & 1) << 1) | ((i & 2) >> 1);
   const view = (s: GameState) => s.fighters.map((f, i) => [i === 0 ? f.x : 64000 - f.x, f.y, f.hp, f.action]);
-  for (const c of ['doge', 'gigachad', 'locksmith', 'oiia'] as const)
+  for (const c of ['doge', 'gigachad', 'locksmith', 'oiia', 'cocky'] as const)
     for (let seed = 1; seed <= 6; seed++) {
       const s = createMatch(c, c),
         r = rng(seed * 977);

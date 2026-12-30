@@ -7,6 +7,7 @@ export const HP = {
   gigachad: characters.gigachad.maxHp,
   locksmith: characters.locksmith.maxHp,
   oiia: characters.oiia.maxHp,
+  cocky: characters.cocky.maxHp,
 } as const;
 
 export interface FightOptions {
