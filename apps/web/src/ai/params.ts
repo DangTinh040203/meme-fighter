@@ -144,7 +144,7 @@ export const CHARS: Readonly<Record<CharacterId, CharParams>> = {
   gigachad: {
     near: 0,
     far: 60,
-    zeal: { easy: 80, hard: 20 },
+    zeal: { easy: 80, hard: 8 },
     openers: [
       ['neutralS', 70, 190, 5],
       ['dash', 75, 330, 9],

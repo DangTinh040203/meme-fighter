@@ -67,7 +67,7 @@ export const gigachadFx: MoveFxTable = {
   j2: [cone(11, 36, 66, 0.6)],
   j3: [cone(13, 26, 54, 0.75), puff(13, -14)],
   launch: [struck(once('g3Rise', 9, 20, 34, 0, 1.03, { behind: true })), puff(10, 4)],
-  sweep: [struck(once('g3Quake', 10, 24, 0, 0, 1.3, { sfx: 'boom' }))],
+  sweep: [struck(once('g3Quake', 10, 24, 0, 0, 1.45, { sfx: 'boom' }))],
   dashJ: [rush(3, -62, 46, 1), cone(9, 24, 54, 0.45), puff(8, -16)],
   airJ: [cone(7, 14, 26, 0.32, { angle: 24 })],
   airJ2: [once('g3Rise', 9, 16, 30, 96, 0.67, { angle: 150, behind: true, follow: true })],
@@ -99,7 +99,7 @@ export const gigachadFx: MoveFxTable = {
   ],
   support: [
     once('g3Stance', 4, 26, 0, 0, 1.23, { behind: true }),
-    once('g3Quake', 5, 24, 0, 0, 0.91, { behind: true }),
+    once('g3Quake', 5, 24, 0, 0, 1.01, { behind: true }),
     loop('g3Aura', 2, 30, 0, -4, 1.44, { behind: true, fade: true }),
   ],
   downS: [struck(once('g3Stance', 6, 22, 6, 0, 1.04, { sfx: 'boom', behind: true })), puff(7, -36, 1.4, { vx: -2 }), puff(7, 40, 1.4, { vx: 2 })],
@@ -107,7 +107,7 @@ export const gigachadFx: MoveFxTable = {
   // rơi thẳng kèm vệt gió, chạm đất thì sóng gạch chạy ra hai bên tới đúng 150 px
   airS: [
     rush(9, 0, 110, 1.2, { frames: 24, angle: 90 }),
-    struck(once('g3Quake', 33, 26, 0, -4, 1.62, { ground: true, behind: true, sfx: 'boom' }), 2),
+    struck(once('g3Quake', 33, 26, 0, -4, 1.8, { ground: true, behind: true, sfx: 'boom' }), 2),
     struck(once('g3Slam', 33, 26, 0, 0, 0.78, { ground: true, behind: true })),
   ],
   // đi bộ tới trong hào quang, đặt một ngón tay lên trán, im lặng, rồi búng
@@ -116,17 +116,17 @@ export const gigachadFx: MoveFxTable = {
     ...[8, 22, 36].map((at, i) => puff(at, i % 2 ? 12 : -12, 1)), // bước đi không rung màn hình
     once('g3Hit', 49, 20, 58, 76, 0.36, { scaleTo: 0.54 }),
     loop('g3Pull', 52, 22, 58, 74, 1, { scaleTo: 0.12, spin: -5, sfx: 'whoosh' }),
-    struck(once('g3Flick', 73, 36, 84, 72, 1.25, { scaleTo: 2.1, behind: true, shake: 4, sfx: 'boom' }), 2),
+    struck(once('g3Flick', 73, 36, 84, 72, 1.29, { scaleTo: 2.16, behind: true, shake: 4, sfx: 'boom' }), 2),
     struck(once('g3Punch', 73, 18, 142, 74, 1.01, { behind: true })),
-    once('g3Quake', 75, 30, 40, 0, 1.43, { behind: true }),
+    once('g3Quake', 75, 30, 40, 0, 1.6, { behind: true }),
   ],
   // sao băng cẩm thạch: người nằm trong đầu sao băng, đuôi lửa kéo về phía sau
   airUlt: [
     loop('g3Aura', 1, 22, 0, -6, 1.56, { behind: true }),
     loop('g3Pull', 1, 20, 0, 50, 1.5, { scaleTo: 0.5, spin: -5, behind: true }),
     loop('g3Meteor', DIVE, 27, -46, 92, 1.45, { each: 3, angle: 10, behind: true, sfx: 'whoosh' }),
-    once('g3Crater', CRASH, 40, 0, 0, 1.5, { ground: true, behind: true, shake: 4, sfx: 'boom' }),
-    once('g3Quake', CRASH, 30, 0, 0, 1.69, { ground: true }),
+    once('g3Crater', CRASH, 40, 0, 0, 1.65, { ground: true, behind: true, shake: 4, sfx: 'boom' }),
+    once('g3Quake', CRASH, 30, 0, 0, 1.88, { ground: true }),
   ],
   super: [loop('g3Pull', 1, 14, 0, 58, 1.5, { scaleTo: 0.3, spin: -6, behind: true }), loop('g3Aura', 1, 20, 0, -4, 1.1, { behind: true })],
 };
@@ -139,7 +139,7 @@ export const gigachadPower: MoveFxTable = {
   dashJ: [cone(10, 46, 54, 0.9)],
   launch: [once('g3Rise', 11, 22, 56, 0, 1.29, { behind: true })],
   neutralS: [cone(17, 70, 56, 1.1, { frames: 22 })],
-  sweep: [once('g3Quake', 12, 26, 0, 0, 1.76, { behind: true })],
+  sweep: [once('g3Quake', 12, 26, 0, 0, 1.96, { behind: true })],
   airJ: [cone(8, 26, 26, 0.5, { angle: 24 })],
   airJ2: [once('g3Rise', 11, 18, 44, 100, 0.9, { angle: 150, behind: true, follow: true })],
   downS: [once('g3Stance', 8, 24, 6, 0, 1.49, { behind: true })],

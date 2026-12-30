@@ -40,7 +40,6 @@ export const look: Look = {
     ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7].map((i) => [`load_${i}`, ck('punch2', i, 3.9)])),
     ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7].map((i) => [`carry_${i}`, ck('carry', i, 3.9)])),
     ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7].map((i) => [`catch_${i}`, ck('catch', i, 3.8, i >= 1 && i <= 3 ? UP : undefined)])),
-    ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7].map((i) => [`slap_${i}`, ck('slap', i, 3.9)])),
     ...row('stomp', 'stomp', BIG, [0, 1, 2, 3, 4, 5, 6, 7]), ...row('grab', 'grab', SMALL, [0, 1, 2]), grab_3: at('grab', 3, 3.4), grab_4: at('grab', 4, 3.4), grab_5: at('grab', 5, SMALL), grab_6: at('grab', 6, SMALL), grab_7: at('grab', 7, SMALL),
     ...row('pull', 'pull', SMALL, [0, 1, 2, 3, 4, 5, 6, 7]), ...row('chin', 'chin', SMALL, [0, 1]), ...Object.fromEntries([2, 3, 4, 5].map((i) => [`chin_${i}`, at('chin', i, SMALL, MID)])), chin_6: at('chin', 6, SMALL), chin_7: at('chin', 7, SMALL),
     ...row('sigma', 'sigma', SMALL, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]), burst_0: at('misc', 0, SMALL), burst_1: at('misc', 1, SMALL), ...row('pose', 'pose', SMALL, [0, 1, 2, 3, 4]), pose_5: at('pose', 5, 3.45), pose_6: at('pose', 6, SMALL), pose_7: at('pose', 7, SMALL),

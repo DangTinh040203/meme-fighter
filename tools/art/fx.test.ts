@@ -16,7 +16,8 @@ test('xương của doge to bằng hitbox', () => {
 });
 test('ảnh hiệu ứng đã commit đủ mọi hình, nằm gọn trong 4096 px, không quá nặng', () => {
   expect(sheet.poses).toEqual([...painted.flatMap(([name]) => frames(name)), ...flat]); 
-  const more = JSON.parse(readFileSync(new URL('more.json', dir), 'utf8')) as typeof sheet; expect([...sheet.poses, ...more.poses]).toEqual(expect.arrayContaining(Object.values(SPRITES).flat()));
+  const more = JSON.parse(readFileSync(new URL('more.json', dir), 'utf8')) as typeof sheet; const own = JSON.parse(readFileSync(new URL('gigachad.json', dir), 'utf8')) as typeof sheet; // tia trúng đòn riêng của Gigachad
+  expect([...sheet.poses, ...more.poses, ...own.poses]).toEqual(expect.arrayContaining(Object.values(SPRITES).flat()));
   expect(more.poses).toEqual(swirls.flatMap(([name]) => frames(name))); expect(readFileSync(new URL('more.webp', dir)).length).toBeLessThan(3_500_000);
   for (const [x, y, w, h] of more.frames) expect(Math.max(x! + w!, y! + h!)).toBeLessThanOrEqual(4096);
   for (const [x, y, w, h] of sheet.frames) expect(Math.max(x! + w!, y! + h!)).toBeLessThanOrEqual(4096);

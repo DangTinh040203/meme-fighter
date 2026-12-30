@@ -42,7 +42,7 @@ export const source: PictureSource = {
     catch0: pic('catch_0'), catch1: pic('catch_1'), catch2: pic('catch_2'), catch3: pic('catch_3'), catch4: pic('catch_4', [6, 0]), catch5: pic('catch_5'), catch6: pic('catch_6'), arch: pic('loft_2', [-4, 0]), miss: pic('loft_3'), swing: pic('smash_3', [2, 0]), pound: pic('smash_4', [6, 0]),
     // Respectfully, No: đi bộ tới, đặt một ngón tay lên trán rồi búng
     tap0: pic('tap_0'), tap1: hit('ult', 'finger_2', [0, 0], 0, 1, 6), tap2: hit('ult', 'tap_2', [0, 0], 0, 1, 6), tap3: pic('tap_3', [4, 0]),
-    ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7].map((i) => [`walk${i}`, pic(`stride_${i}`)])), raise: pic('slap_3'), windup: pic('slap_4', [-4, 0]), swat: pic('slap_5', [10, 0]), slapping: hit('ult', 'slap_6', [0, 0], 3, 1.04, 30), slapped: pic('slap_6', [10, 0]), lookaway: pic('slap_7', [6, 0]),
+    ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7].map((i) => [`walk${i}`, pic(`stride_${i}`)])),
     // ném thường và Gigachad Mode
     grabMiss: pic('grab_1', [14, 0], 4, [1.02, 0.97]),
     hug: pic('grab_2'),
@@ -87,7 +87,7 @@ export const source: PictureSource = {
     // rơi ở 23 ô đầu của phần ra đòn, chạm đất thì sim nhảy tới khung 33: sang dáng đáp
     airS: { startup: ['meteor0', 'arch'], active: [...Array.from({ length: 24 }, (_, i) => (i < 6 ? 'swing' : 'catch3')), ...Array.from({ length: 5 }, () => 'catch4')], recovery: ['catch4', 'pound', 'catch5', 'idle1'] },
     // đi bộ 40 khung (mỗi mục 2 khung), đưa ngón tay lên trán ở khung 49, giữ yên, búng ở khung 73
-    ult: { startup: [...WALK, ...WALK, 'tap0', 'tap0', 'tap1', 'tap1'], active: ['tap1', 'tap1', 'tap1', 'tap1', 'tap2'], recovery: ['tap2', 'tap2', 'tap3', 'tap3', 'dusting', 'idle1'] },
+    ult: { startup: [...WALK, ...WALK, 'tap0', 'tap0'], active: ['tap1', 'tap1', 'tap1', 'tap1', 'tap2'], recovery: ['tap2', 'tap2', 'tap3', 'tap3', 'dusting', 'idle1'] },
     // lao ở 26 khung đầu của phần ra đòn (13 ô), chạm đất là sang ô thứ 14
     airUlt: { startup: ['meteor0', 'meteor1', 'meteor2', 'meteor3'], active: [...Array.from({ length: 13 }, (_, i) => (i < 4 ? 'meteor4' : 'meteor5')), 'crash', 'crash', 'crash'], recovery: ['crash2', 'crash3', 'up4', 'wipe', 'dust', 'idle1'] },
     super: { startup: ['mode0'], active: ['mode1'], recovery: ['mode1', 'grabMiss', 'stop', 'idle1'], hit: ['toss', 'dust'] },

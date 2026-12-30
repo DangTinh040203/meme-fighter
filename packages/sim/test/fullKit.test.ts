@@ -54,7 +54,7 @@ const scenes: [name: string, p1: CharacterId, p2: CharacterId, start: FightOptio
     { gap: 120 },
     [
       [1, 0, SKILL],
-      [14, 0, 0],
+      [7, 0, 0],
       [1, SKILL, 0],
     ],
     'armor',
