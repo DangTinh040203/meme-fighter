@@ -475,7 +475,7 @@ export const dogeScene = ({ foe, calm }: Cast): Scene => {
         y: 182,
         angle: (f) => f * 0.5,
         scale: 1.6,
-        alpha: (f) => 0.45 * (1 - smooth(span(f, boom + 10, CRATER))),
+        alpha: (f) => 0.22 * (1 - smooth(span(f, boom + 10, CRATER))),
       },
       ...[0, 14].map((late): Layer => ({
         kind: 'fx',
@@ -491,6 +491,7 @@ export const dogeScene = ({ foe, calm }: Cast): Scene => {
           [boom + late, 0.8],
           [boom + late + 60, 9, 'out'],
         ],
+        alpha: 0.6,
       })),
       {
         kind: 'paint',
@@ -641,8 +642,8 @@ export const dogeScene = ({ foe, calm }: Cast): Scene => {
       whip(STRATO, 'y', [0xfff1dc, 0xf2c9a0, 0xffffff], calm),
       flash(sonic, 1, 12, calm, 0.35, 0xfff1dc),
       whip(MOON, 'y', [0x071233, 0x22407a, 0xd8e6ff], calm),
-      flash(boom, 8, 34, calm),
-      flash(CRATER, 10, 26, calm, 1, 0xe9f0ff),
+      flash(boom, 6, 16, calm, 0.6, 0xffe8c8), // chớp nhẹ và ngắn, xem khỏi chói mắt
+      flash(CRATER, 10, 18, calm, 0.6, 0xc9d6f5),
       flash(LENGTH, 10, 1, calm),
     ],
   };

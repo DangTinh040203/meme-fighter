@@ -104,7 +104,7 @@ export const CHARS: Readonly<Record<CharacterId, CharParams>> = {
   doge: {
     near: 90,
     far: 280,
-    zeal: { easy: 73, normal: 48, hard: 90 },
+    zeal: { easy: 73, normal: 57, hard: 90 },
     openers: [
       ['neutralS', 90, 600, 5],
       ['dash', 100, 330, 5],
@@ -127,15 +127,15 @@ export const CHARS: Readonly<Record<CharacterId, CharParams>> = {
       dashJ: ['upS', 'neutralS', 'j2'],
       sweep: ['forwardS', 'upS', 'downS', 'neutralS'],
       neutralS: ['extra', 'super'],
-      extra: ['super', 'ult', 'upS', 'launch', 'downS'],
+      extra: ['super', 'ult', 'upS'],
       upS: ['extra2'],
-      extra2: ['ult', 'forwardS', 'neutralS', 'j1'],
-      forwardS: ['launch', 'neutralS', 'downS'],
-      downS: ['super', 'neutralS', 'upS'],
+      extra2: ['ult'], // dừng ở đây là trọn một combo mẫu
+      forwardS: ['downS', 'launch'],
+      downS: ['super', 'upS', 'neutralS'],
     },
     tricks: [
       TRANSFORM,
-      ['support', 80, (v) => v.hp < 62 && v.bars >= 1 && (v.gap > 280 || (v.down && v.gap > 90))],
+      ['support', 90, (v) => v.hp < 70 && v.bars >= 1 && (v.gap > 220 || (v.down && v.gap > 60))],
       ['downS', 5, (v) => !v.placed && v.gap < 150 && (v.coming || v.down)],
     ],
     // Swole Doge: sóng BONK kéo người lại, tàu hoả và cú đạp để áp sát, vòi rồng khi đã ở gần

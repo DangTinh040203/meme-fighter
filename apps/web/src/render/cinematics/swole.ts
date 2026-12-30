@@ -522,8 +522,8 @@ export const swoleScene = ({ foe, calm }: Cast): Scene => {
       whip(BAT, 'y', [0x071233, 0x22407a, 0xd8e6ff], calm),
       flash(bonk, 1, 10, calm, 0.6, 0xffe2b0),
       whip(FLY, 'x', [0x5a1c0a, 0xf08a3c, 0xffe9c8], calm),
-      flash(core, 8, 30, calm, 1, 0xfff4e0),
-      flash(ASH, 10, 22, calm, 0.9, 0xffc98a),
+      flash(core, 6, 16, calm, 0.6, 0xffe0b0),
+      flash(ASH, 10, 18, calm, 0.6, 0xffb070),
       flash(SWOLE_LENGTH, 10, 1, calm),
     ],
   };
