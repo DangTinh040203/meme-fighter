@@ -9,8 +9,12 @@ interface Words {
   /** chiêu nào trúng thì nổ gió xoáy thay cho tia lửa cam */
   sparks?: Partial<Record<MoveId, Spark>>;
 }
-export type Spark = 'wind' | 'goldWind';
-const SPARK_TINT: Readonly<Record<Spark, number>> = { wind: 0x7fdcff, goldWind: 0xffd860 };
+export type Spark = 'wind' | 'goldWind' | DogeSpark;
+/** Doge: sao kem cam bắn mảnh xương; Swole Doge: nắm lửa đỏ */
+type DogeSpark = 'bone' | 'burn';
+const SPARK_TINT: Readonly<Record<Spark, number>> = { wind: 0x7fdcff, goldWind: 0xffd860, bone: 0xffc06a, burn: 0xff7a35 };
+/** tranh của Doge nở kín cả ô nên vẽ nhỏ lại, đừng che mất người đang ăn đòn */
+const SPARK_SIZE: Readonly<Record<Spark, number>> = { wind: 1, goldWind: 1, bone: 0.68, burn: 0.68 };
 const seq = (name: string, n: number) => Array.from({ length: n }, (_, i) => `${name}${i + 1}`);
 /** Các hình lần lượt của mỗi loại hiệu ứng, chia đều cho cả đoạn. */
 export const SPRITES = {
@@ -35,6 +39,12 @@ export const SPRITES = {
   /** nhịp giữa: chỉ sợi gió và tia văng ra, không thêm quả cầu nào nữa */
   windChip: seq('windHit', 6).slice(3),
   goldWindChip: seq('goldWindHit', 6).slice(3),
+  bone: seq('d3bonehit', 6),
+  boneChip: seq('d3bonehit', 6).slice(0, 5),
+  burn: seq('d3burn', 6),
+  burnChip: seq('d3burn', 6).slice(0, 5),
+  /** Doge giả nổ: tranh riêng của Doge */
+  decoy: seq('d3boom', 6),
   aura: seq('aura', 6),
   ground: seq('ground', 6),
 } as const;
@@ -128,10 +138,10 @@ function allEffects(e: GameEvent, pair: readonly [Words, Words], hit: Impact): E
             ...blow,
             angle: (e.frame * 47) % 360,
             frames: last ? 26 : 12,
-            shake: last ? 5 : 0,
+            shake: last ? (spark === 'bone' || spark === 'burn' ? 4 : 5) : 0,
             side: hit.dir * 10,
-            scale: last ? 0.8 : 0.45,
-            grow: last ? 1.5 : 0.95,
+            scale: (last ? 0.8 : 0.45) * SPARK_SIZE[spark],
+            grow: (last ? 1.5 : 0.95) * SPARK_SIZE[spark],
             punch: last ? 0.7 : 0,
           },
           { kind: 'streak', ...blow, frames: 8 + n * 2, scale: 0.3 + 0.15 * n, grow: 0.5 + 0.2 * n, tint: SPARK_TINT[spark] },
@@ -210,7 +220,7 @@ function allEffects(e: GameEvent, pair: readonly [Words, Words], hit: Impact): E
     case 'objectBlow':
       return [
         { kind: 'flash', ...at, frames: 4, shake: 7, punch: 1.2 },
-        { kind: 'boom', ...at, frames: 30, up: 42, scale: 1, grow: 1.35 },
+        { kind: pair[e.fighter].sparks?.downS === 'bone' ? 'decoy' : 'boom', ...at, frames: 30, up: 42, scale: 1, grow: 1.35 },
         { kind: 'ring', ...at, frames: 16, up: 40, scale: 0.4, grow: 2.4 },
         { kind: 'ground', ...at, frames: 22, scale: 1.1 },
         ...both({ kind: 'chip', frames: 20, up: 36, scale: 1.4 }),
@@ -248,6 +258,9 @@ function allEffects(e: GameEvent, pair: readonly [Words, Words], hit: Impact): E
     case 'buff': {
       const id = BUFFS[e.value] ?? 'haste',
         color = STATUS_COLOR[id];
+      // Zoomies: đang lao đi mới được tăng tốc, vệt gió đã nói đủ rồi
+      if (id === 'haste' && pair[e.fighter].sparks?.forwardS === 'bone')
+        return [{ kind: 'ring', ...at, frames: 12, up: 34, scale: 0.3, grow: 1, tint: color }];
       if (id === 'stealth')
         return [
           { kind: 'smoke', ...at, frames: 30, scale: 1.1, grow: 1.5 },

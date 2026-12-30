@@ -1,9 +1,8 @@
 import { expect, test } from 'vitest';
-import { characterIds, characters, createMatch } from '@meme/sim';
+import { characterIds, characters, createMatch, forms } from '@meme/sim';
 import type { GameEvent } from '@meme/sim';
 import { shoutFor } from '../src/audio/cues.ts';
 import { skins } from '../src/characters/skins.ts';
-import { HEROES, SLAM, SLAM_X, SMALL, flight } from '../src/render/airUlts/boneRain.ts';
 import { CRASH, DIVE } from '../src/render/airUlts/sigmaMeteor.ts';
 import type { Pen } from '../src/render/cinematics/engine.ts';
 import { fxAt } from '../src/render/fxSheets.ts';
@@ -81,20 +80,28 @@ test('nét vẽ chỉ phụ thuộc thời điểm, không số nào hỏng, kh�
   }
 });
 test('mưa xương: khúc to nào cũng rơi đúng lúc và đúng vùng trúng đòn, khúc khổng lồ là nhịp chốt', () => {
-  const boxes = characters.doge.moves.airUlt.hitboxes;
-  expect(HEROES).toHaveLength(boxes.length - 1);
-  HEROES.forEach((b, i) => {
-    const w = boxes[i]!;
-    expect(b.land).toBeGreaterThanOrEqual(w.from);
-    expect(b.land).toBeLessThanOrEqual(w.to);
-    expect(b.x).toBeGreaterThanOrEqual(w.box.x);
-    expect(b.x).toBeLessThanOrEqual(w.box.x + w.box.w);
-    expect(flight(b, b.land)).toMatchObject({ x: b.x, up: 0 });
-  });
-  const last = boxes.at(-1)!;
-  expect(SLAM).toBe(last.from);
-  expect(Math.abs(SLAM_X - (last.box.x + last.box.w / 2))).toBeLessThanOrEqual(10);
-  expect(Math.max(...SMALL.map((b) => b.land))).toBeLessThan(SLAM);
+  // Doge thường rơi xương, Swole Doge rơi thiên thạch: tranh vẽ sẵn, khai trong characters/dogeFx.ts
+  for (const [rain, boxes, shot] of [
+    [skins.doge.fx.airUlt!, characters.doge.moves.airUlt.hitboxes, 'd3bone1'],
+    [skins.doge.form!.fx!.airUlt!, forms.doge!.moves.airUlt.hitboxes, 'd3meteor1'],
+  ] as const) {
+    const falling = rain
+      .filter((x) => x.sprites[0] === shot && !x.behind && x.alpha === undefined)
+      .map((x) => ({ land: x.at + x.frames, x: x.x + x.vx! * x.frames, up: x.y + x.vy! * x.frames, scale: x.scale! }));
+    expect(falling).toHaveLength(boxes.length);
+    falling.forEach((b, i) => {
+      const w = boxes[i]!;
+      expect(b.land).toBeGreaterThanOrEqual(w.from);
+      expect(b.land).toBeLessThanOrEqual(w.to);
+      expect(b.x).toBeGreaterThanOrEqual(w.box.x);
+      expect(b.x).toBeLessThanOrEqual(w.box.x + w.box.w);
+      expect(b.up).toBeLessThanOrEqual(60); // vừa tới sàn
+    });
+    const last = boxes.at(-1)!;
+    expect(falling.at(-1)!.land).toBe(last.from);
+    expect(falling.at(-1)!.scale).toBeGreaterThan(2.5 * falling[0]!.scale);
+    expect(Math.abs(falling.at(-1)!.x - (last.box.x + last.box.w / 2))).toBeLessThanOrEqual(10);
+  }
 });
 test('sao băng: lao và chạm đất đúng mốc của sim', () => {
   const d = characters.gigachad.moves.airUlt,

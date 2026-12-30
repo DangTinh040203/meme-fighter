@@ -137,9 +137,9 @@ export function shotLook(s: Readonly<GameState>, p: Readonly<GameState['projecti
     return { sprite: 'spinner1', y: y + 12, scale: 0.62, angle: spin };
   }
   if (s.fighters[p.owner].char === 'doge' && p.move !== 'ult') {
-    // Swole: sóng đất bò sát sàn, đợt thứ hai to hơn. Doge thường: khúc xương xoay tít
-    if (p.form) return { ...still, sprite: `ground${1 + (Math.trunc(p.age / 3) % 6)}`, y: 4, scale: p.move === 'extra' ? 1.5 : 1 };
-    if (p.move === 'neutralS') return { sprite: 'dogeBone', y: y + 32, dx: 28, scale: 1, angle: p.age * 27 };
+    // Swole: sóng lửa bò sát sàn, dâng dần, đợt thứ hai to hơn. Doge thường: khúc xương xoay tít trong vệt sáng
+    if (p.form) return { ...still, sprite: `d3wave${Math.min(4, 1 + Math.trunc(p.age / 5))}`, y: -4, scale: p.move === 'extra' ? 1.5 : 1.05 };
+    if (p.move === 'neutralS') return { sprite: `d3bone${1 + (Math.trunc(p.age / 2) % 6)}`, y: y + 36, dx: 28, scale: 1, angle: 0 };
   }
   const sprite = shotSprites(s, p)[Math.trunc((p.traveled + (s.fighters[p.owner].char === 'locksmith' ? p.age * 300 : 0)) / 1800) % 3]!;
   // Day Job: ba bản vẽ bay ở ba độ cao cho dễ đếm; chồng hồ sơ Deadline vẽ đúng cỡ hộp đạn

@@ -109,15 +109,15 @@ test('đỡ chiêu mất 10% sát thương và có thể bị hạ gục', () =>
     run(s, 40, 0, DOWN);
     return s;
   };
-  expect(blockBoom(1100).fighters[1].hp).toBe(1094);
-  expect(blockBoom(6).phase).toBe('roundEnd');
+  expect(blockBoom(1100).fighters[1].hp).toBe(1095);
+  expect(blockBoom(5).phase).toBe('roundEnd');
 });
 
 test.each([
-  ['doge', 'neutralS', 0, 38],
-  ['doge', 'forwardS', RIGHT, 14],
-  ['doge', 'upS', UP, 43],
-  ['doge', 'downS', DOWN, 24],
+  ['doge', 'neutralS', 0, 33],
+  ['doge', 'forwardS', RIGHT, 55],
+  ['doge', 'upS', UP, 53],
+  ['doge', 'downS', DOWN, 22],
   ['gigachad', 'neutralS', 0, 40],
   ['gigachad', 'forwardS', RIGHT, 51],
   ['gigachad', 'upS', UP, 44],

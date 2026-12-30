@@ -1,6 +1,6 @@
 import { isAirMove, toNeutral } from './actions.ts';
 import { arenaOf, weighted } from './arena.ts';
-import { dashStep } from './behaviors/dash.ts';
+import { dashStep, runsThrough } from './behaviors/dash.ts';
 import { hoverStep, landMove } from './behaviors/hover.ts';
 import { overlaps, pushRect } from './boxes.ts';
 import { STAGE_LEFT, STAGE_RIGHT, WALL_BOUNCE_VY } from './constants.ts';
@@ -66,7 +66,7 @@ export function moveFighter(s: GameState, i: PlayerIndex): void {
 export function separate(s: GameState): void {
   const [a, b] = s.fighters;
   if (a.action === 'grabbed' || b.action === 'grabbed') return;
-  if (a.action === 'dash' || b.action === 'dash') return; // lướt thì xuyên qua nhau
+  if (a.action === 'dash' || b.action === 'dash' || runsThrough(a) || runsThrough(b)) return; // lướt thì xuyên qua nhau
   const ra = pushRect(a);
   const rb = pushRect(b);
   if (!overlaps(ra, rb)) return;

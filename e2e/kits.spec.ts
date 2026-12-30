@@ -31,6 +31,24 @@ async function enter(page: Page, right: number) {
   };
 }
 
+test('vừa J + K xong bấm S + I thì ra PLANET BONK, không phải phim lên mặt trăng', async ({ page }) => {
+  const g = await enter(page, 0);
+  await g.place(300, 1600);
+  await g.chord('KeyJ', 'KeyK');
+  await g.until('me.form === 1');
+  await g.calm();
+  await page.evaluate(`Object.assign(${state}.fighters[0], { x: 28000, meter: 1600 })`);
+  await page.evaluate(`Object.assign(${state}.fighters[1], { x: 35000, hp: 1000 })`);
+  await g.chord('KeyS', 'KeyI');
+  await g.until('s.cinematic && s.cinematic.frame >= 40');
+  await g.photo('swole-film');
+  await g.until('s.cinematic && s.cinematic.frame >= 430');
+  await g.photo('swole-film-core');
+  await page.waitForFunction(`!${state}.cinematic`, undefined, { timeout: 15000 });
+  expect(await page.evaluate(`1000 - ${state}.fighters[1].hp`)).toBe(370); // phim lên mặt trăng là 340
+  expect(g.errors).toEqual([]);
+});
+
 test('Doge bấm phím thật: Boomerbone + Fetch!, tên lửa + Bad Landing, Zoomies, Doge giả, Snack, Swole Doge', async ({ page }) => {
   const g = await enter(page, 0);
   await g.place(300);

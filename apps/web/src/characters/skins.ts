@@ -25,19 +25,21 @@ import catCrater from '../art/scenes/catcrater.webp';
 import catEyes from '../art/scenes/cateyes.webp';
 import catOrbit from '../art/scenes/catorbit.webp';
 import catStorm from '../art/scenes/catstorm.webp';
-import crater from '../art/scenes/crater.webp';
+import d3boom from '../art/scenes/d3boom.webp';
+import d3crater from '../art/scenes/d3crater.webp';
+import d3lava from '../art/scenes/d3lava.webp';
+import d3moon from '../art/scenes/d3moon.webp';
+import d3pad from '../art/scenes/d3pad.webp';
+import d3planet from '../art/scenes/d3planet.webp';
+import d3strato from '../art/scenes/d3strato.webp';
 import gym from '../art/scenes/gym.webp';
-import moon from '../art/scenes/moon.webp';
-import sky from '../art/scenes/sky.webp';
-import space from '../art/scenes/space.webp';
 import temple from '../art/scenes/temple.webp';
-import launchpad from '../art/stages/launchpad.webp';
-import { boneRain } from '../render/airUlts/boneRain.ts';
 import { makeItRain } from '../render/airUlts/makeItRain.ts';
 import { loadingPunch } from '../render/airUlts/loadingPunch.ts';
 import { sigmaMeteor } from '../render/airUlts/sigmaMeteor.ts';
 import type { CharacterArt } from '../render/animation.ts';
 import { dogeScene } from '../render/cinematics/doge.ts';
+import { swoleScene } from '../render/cinematics/swole.ts';
 import { gigachadScene } from '../render/cinematics/gigachad.ts';
 import { play } from '../render/cinematics/player.ts';
 import { locksmithScene } from '../render/cinematics/locksmith.ts';
@@ -91,6 +93,8 @@ export interface FormSkin {
   /** màu hào quang quanh người */
   aura: number;
 }
+const moonFilm = play(dogeScene),
+  bonkFilm = play(swoleScene, true);
 export const skins: Record<CharacterId, Skin> = {
   doge: {
     color: 0xe8a33d,
@@ -115,9 +119,19 @@ export const skins: Record<CharacterId, Skin> = {
     winQuote: 'such win. very fighter. wow.',
     art: dogeArt,
     fx: dogeFx,
-    paint: { airUlt: boneRain },
-    cinematic: play(dogeScene),
-    scenery: { 'stage-launchpad': launchpad, 'scene-sky': sky, 'scene-space': space, 'scene-moon': moon, 'scene-crater': crater },
+    // đòn nào có tranh riêng thì trúng cũng nổ tranh của Doge, không dùng tia lửa chung
+    sparks: { neutralS: 'bone', forwardS: 'bone', extra: 'bone', upS: 'bone', extra2: 'bone', downS: 'bone', ult: 'bone', airUlt: 'bone' },
+    // dạng cơ bắp có phim riêng, đóng bằng bộ hình của dạng đó
+    cinematic: (...a) => (a[1].fighters[a[2]].form ? bonkFilm : moonFilm)(...a),
+    scenery: {
+      'scene-d3pad': d3pad,
+      'scene-d3strato': d3strato,
+      'scene-d3moon': d3moon,
+      'scene-d3boom': d3boom,
+      'scene-d3crater': d3crater,
+      'scene-d3lava': d3lava,
+      'scene-d3planet': d3planet,
+    },
     looks: [
       { color: 0xffc46b, sprites: dogeSprites, portrait: dogePortrait },
       { color: 0xb7aac9, sprites: dogeSpritesP2, portrait: dogePortraitP2 },
@@ -127,6 +141,7 @@ export const skins: Record<CharacterId, Skin> = {
       fx: swoleFx,
       scale: 1.15,
       aura: 0xffb52e,
+      sparks: { neutralS: 'burn', forwardS: 'burn', extra: 'burn', upS: 'burn', extra2: 'burn', downS: 'burn', airS: 'burn', ult: 'burn', airUlt: 'burn' },
       moveWords: {
         launch: 'PROTEIN UPPERCUT',
         sweep: 'FLOOR SLAP',

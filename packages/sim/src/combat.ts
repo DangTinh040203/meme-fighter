@@ -153,7 +153,7 @@ function applyContact(s: GameState, c: Contact, outcome: Outcome): void {
     toAir(a);
     a.airAttackUsed = false;
     a.vy = m.bounceUp;
-  } else if (acting && m.hitboxes.length < 2) stopDashOnContact(a, m);
+  } else if (acting && (m.hitboxes.length < 2 || (findBehavior(m, 'dash')?.laps && (c.last || outcome === 'block')))) stopDashOnContact(a, m);
 }
 export function strikeContact(s: GameState, i: PlayerIndex): Contact | null {
   const a = s.fighters[i];

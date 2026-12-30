@@ -36,6 +36,8 @@ export const look: Look = {
     ...six('boop', 'real/df-jab', 4.4, [0, 2]), ...six('leap', 'real/df-jab', 4.3, [4, 5, 6, 7], 0.45),
     ...six('tackle', 'real/df-throw', 4.4, [0, 1, 2, 3], 0.5), ...six('pitch', 'real/df-throw', 4.4, [4, 5, 6, 7]),
     ...six('floor', 'real/df-rise', 8.6, [0, 3, 4, 5, 6, 7], 0.5),
+    // mặc đồ phi hành gia, chỉ dùng trong phim TO THE MOON
+    ...six('film', 'd3-film', 8.4, [0, 1, 2, 3, 4, 5, 6, 7], 0.5),
     ...six('swim', 'real/df-air', 4.4, [0, 1, 2, 3], 0.5), ...six('ball', 'real/df-air', 4.4, [4, 5, 6, 7], 0.5),
   },
 };

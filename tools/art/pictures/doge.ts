@@ -24,6 +24,8 @@ const AIR: readonly (readonly [art: string, move?: Vec, rot?: number, scale?: nu
 const air = (i: number, move: Vec = [0, 0], rot = 0) => { const [art, at = [0, 0], turn = 0, scale = 1] = AIR[i]!; return pic(art, [at[0] + move[0], at[1] + move[1]], turn + rot, scale); };
 /** cả chuỗi vẽ sẵn, giữ nguyên hình; `lift`: khung nào đang nhún thì nhấc khỏi sàn */
 const all = <K extends string>(art: K, frames: readonly number[], lift: Readonly<Record<number, Vec>> = {}) => Object.fromEntries(frames.map((i) => [`${art}${i}`, pic(`${art}_${i}`, lift[i])])) as Record<`${K}${number}`, Pose>;
+/** cùng một dáng trong `n` ô liền nhau: để đặt dáng đúng khung khi mỗi ô là 2 khung */
+const hold = <K extends string>(pose: K, n: number): K[] => Array.from({ length: n }, () => pose);
 export const source: PictureSource = {
   rig: { ink: '', line: 0, picture: true, limbs: {}, parts: { body: { at: [0, 0], z: 0, art: Object.fromEntries(Object.keys(cuts).map((k) => [k, { shape: '' }])) } } },
   poses: {
@@ -78,11 +80,12 @@ export const source: PictureSource = {
     airJ: { startup: ['swim0', 'swim1'], active: ['paddle1', 'swim2', 'paddle2'], recovery: ['swim2', 'swim3', 'jumpDown'] },
     airJ2: { startup: ['ball0', 'ball1'], active: ['loafDown'], recovery: ['loafDown', 'ball2', 'ball3', 'jumpDown'] },
     neutralS: { startup: ['pitch0', 'pitch0', 'pitch1'], active: ['pitch2'], recovery: ['pitch2', 'pitch2', 'pitch3', 'pitch3', 'up5', 'idle1'] },
-    forwardS: { startup: ['zoomies0', 'zoomies1', 'zoomies2'], active: ['zoomies3'], recovery: ['zoomies4', 'zoomies5', 'zoomies6', 'zoomies7'] },
+    // năm lượt chạy, mỗi lượt 7 khung: quay đầu, vươn dài, rút chân
+    forwardS: { startup: ['zoomies0'], active: Array.from({ length: 5 }, () => ['zoomies1', 'dash1', 'run5'] as const).flat(), recovery: ['zoomies3', 'zoomies2', 'zoomies4', 'zoomies5', 'zoomies6', 'zoomies7', 'idle1'] },
     extra: { startup: ['fetch0'], active: ['fetch2'], recovery: ['fetch2', 'fetch1', 'fetch3'] },
     // bổ nhào; khung 19 (chạm sàn) rơi vào dáng cắm mặt
     extra2: { startup: ['plunge0'], active: ['plunge1', 'plunge2', 'plunge1', 'plunge2', 'plunge1', 'plunge2', 'plunge1', 'plant', 'plant'], recovery: ['plant', 'plant', 'getUp', 'jumpDown'] },
-    upS: { startup: ['rocket0'], active: { poses: ['rocket1', 'rocket2'], each: 2 }, recovery: ['rocket3', 'jumpDown', 'getUp'] },
+    upS: { startup: ['rocket0'], active: { poses: ['rocket1', 'rocket2'], each: 2 }, recovery: ['rocket3', 'rocket3', 'jumpDown', 'jumpDown', 'getUp', 'idle1'] },
     downS: { startup: ['decoy0'], active: ['decoy1'], recovery: ['decoy3', 'decoy4', 'decoy5', 'decoy6', 'decoy7', 'decoy2'] },
     support: { startup: ['snack0'], active: ['snack1'], recovery: ['snack2', 'snack1', 'snack3', 'snack2', 'snack3', 'snack4', 'snack5', 'snack6', 'snack7'] },
     // từ khung 13 trở đi là hình của dạng cơ bắp (doge-form.ts)
@@ -91,9 +94,21 @@ export const source: PictureSource = {
       victim: [{ x: 30, y: 38, angle: 0 }, { x: 34, y: 38, angle: 8 }, { x: 33, y: 41, angle: 14 }, { x: 34, y: 38, angle: 8 }, { x: 33, y: 41, angle: 14 }, { x: 2, y: 112, angle: 70 }] },
     burst: { startup: ['guardLow'], active: ['shake2', 'shake1'], recovery: ['shake2', 'shake1', 'shake2', 'idle1'] },
     airS: { startup: ['stomp0'], active: ['stomp1'], recovery: ['stomp2', 'stomp3', 'jumpDown'] },
-    ult: { startup: ['gong0', 'gong1', 'gong2'], active: ['punch1', 'punch2', 'punch3', 'punch4', 'punch1', 'punch2', 'punch3', 'punch5', 'call', 'mega0', 'mega0', 'mega1', 'mega1'], recovery: ['mega1', 'megaRest', 'gong2', 'gong1', 'deflate', 'deflate', 'idle1'] },
-    // mỗi ô 7 khung: năm nhịp xương, gọi khúc khổng lồ, giáng xuống; chạm đất ở khung 82
-    airUlt: { startup: ['air0', 'air1', 'air2'], active: ['rain1', 'rain2', 'rain3', 'rain2', 'rain1', 'rainCall', 'rainSlam'], recovery: ['rainHold', 'airFall', 'airFall', 'airFall', 'airLand', 'airLand', 'deflate', 'idle1'] },
+    // mỗi ô 2 khung: sáu cú đấm từ khung 16, năm cú từ khung 53, lấy đà từ khung 84, gậy trúng ở khung 104
+    ult: {
+      startup: ['gong0', 'gong1', 'gong2'],
+      active: [
+        ...(['punch1', 'punch2', 'punch3', 'punch4', 'punch1', 'punch2'] as const).flatMap((p) => hold(p, 3)), 'punch5',
+        ...(['punch3', 'punch4', 'punch1', 'punch2', 'punch5'] as const).flatMap((p) => hold(p, 3)), ...hold('call', 4), ...hold('mega0', 6), ...hold('mega1', 3),
+      ],
+      recovery: ['mega1', 'megaRest', 'megaRest', 'gong2', 'gong1', 'deflate', 'idle1'],
+    },
+    // mỗi ô 2 khung: sáu nhịp xương từ khung 15, gọi khúc khổng lồ từ khung 55, giáng xuống ở khung 71; chạm đất ở khung 96
+    airUlt: {
+      startup: ['air0', 'air1', 'air2'],
+      active: [...(['rain1', 'rain2', 'rain3', 'rain2', 'rain1'] as const).flatMap((p) => hold(p, 4)), ...hold('rainCall', 6), ...hold('rainSlam', 5)],
+      recovery: [...hold('rainHold', 3), ...hold('airFall', 7), ...hold('airLand', 4), ...hold('deflate', 3), ...hold('idle1', 2)],
+    },
     super: { startup: ['leash0'], active: ['leash1'], recovery: ['leash1', 'zoom3', 'idle1'], hit: ['win1', 'win2'] },
   },
 };

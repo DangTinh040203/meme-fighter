@@ -50,7 +50,8 @@ export type Behavior =
   | { type: 'object'; frame: number; kind: ObjectKind; x: number; life: number; arm: number; wary: number; touch: Box; blast: Box }
   /** bấm U trong khoảng này thì ra `extra` (hoặc `extra2`); `onHit`: phải trúng rồi mới được */
   | { type: 'followUp'; from: number; onHit: boolean; into?: 'extra' | 'extra2' }
-  | { type: 'dash'; from: number; to: number; dx: number; dy: number; stopOnContact: boolean }
+  /** `laps`: chia quãng đường làm ngần này lượt, hết mỗi lượt thì quay đầu chạy ngược lại, xuyên qua người. Bị đỡ hay trúng nhịp cuối thì đứng lại ngay */
+  | { type: 'dash'; from: number; to: number; dx: number; dy: number; stopOnContact: boolean; laps?: number }
   /** lơ lửng tại chỗ, không rơi; đang thấp hơn `minY` thì bay dần lên tới đó, nên vừa rời đất đã bấm vẫn ra đủ đòn */
   | { type: 'hover'; from: number; to: number; minY: number }
   /**

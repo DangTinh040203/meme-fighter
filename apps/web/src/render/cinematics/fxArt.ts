@@ -32,5 +32,14 @@ export const FX_ART = {
   /** kính đã nứt, còn nguyên trên khung */
   pane: ['shatter2'],
   shards: ['shatter3', 'shatter4', 'shatter5', 'shatter6'],
+  // tranh riêng của Doge và Swole Doge
+  jet: frames('d3jet'),
+  liftoff: frames('d3liftoff', 5),
+  bonehit: frames('d3bonehit'),
+  slam: frames('d3slam'),
+  erupt: frames('d3erupt'),
+  twister: frames('d3twister'),
+  burnhit: frames('d3burn'),
+  fireball: frames('d3meteor'),
 } as const satisfies Record<string, readonly string[]>;
 export type FxName = keyof typeof FX_ART;

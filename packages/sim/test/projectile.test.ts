@@ -64,7 +64,7 @@ test('nhảy qua được đạn', () => {
   expect(s.fighters[1].hp).toBe(HP.gigachad);
 });
 
-test('To The Moon: bay cao 90 px, trúng thì đối thủ ngã', () => {
+test('To The Moon: bay cao 115 px, trúng thì đối thủ bay theo rồi ngã', () => {
   const s = fight('doge', 'gigachad', { gap: 400 });
   run(s, 1, UP | SKILL);
   let top = 0;
@@ -72,11 +72,11 @@ test('To The Moon: bay cao 90 px, trúng thì đối thủ ngã', () => {
     run(s, 1);
     top = Math.max(top, s.fighters[0].y);
   }
-  expect(top).toBe(9000);
+  expect(top).toBe(11500);
   const g = fight('doge', 'gigachad', { gap: 40 });
   run(g, 1, UP | SKILL);
   runUntil(g, (q) => q.fighters[1].action === 'knockdown');
-  expect([g.fighters[1].hp, g.fighters[1].action]).toEqual([HP.gigachad - 110, 'knockdown']);
+  expect([g.fighters[1].hp, g.fighters[1].action]).toEqual([HP.gigachad - 80, 'knockdown']);
 });
 
 test('To The Moon đánh bật đối thủ nhảy vào mà không mất máu', () => {
@@ -85,5 +85,5 @@ test('To The Moon đánh bật đối thủ nhảy vào mà không mất máu', 
   run(s, 18, 0, LEFT);
   run(s, 1, UP | SKILL, Btn.ATTACK);
   run(s, 25);
-  expect([s.fighters[0].hp, s.fighters[1].hp]).toEqual([940, HP.gigachad - 110]);
+  expect([s.fighters[0].hp, s.fighters[1].hp]).toEqual([940, HP.gigachad - 52]);
 });

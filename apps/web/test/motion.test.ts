@@ -61,7 +61,8 @@ test('tuyệt chiêu: bóng của cú trước lưu lại sau lưng, máy quay t
   const ghosts = ghostsAt(at(30), 0);
   expect(ghosts.map((g) => g.back)).toEqual([3, 6, 9]);
   for (const g of ghosts) expect(g.x).toBeLessThan(0);
-  expect(warpAt(at(20), 0, 99).dx).toBeGreaterThan(warpAt(at(23), 0, 99).dx);
+  const punch = characters.doge.moves.ult.hitboxes[1]!.from; // vừa vào cú đấm thì chồm tới nhiều nhất
+  expect(warpAt(at(punch), 0, 99).dx).toBeGreaterThan(warpAt(at(punch + 3), 0, 99).dx);
   expect(pushFor(scene({}))).toBeNull();
   let v = REST;
   for (let i = 0; i < 60; i++) {

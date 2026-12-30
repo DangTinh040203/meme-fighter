@@ -113,12 +113,16 @@ export function contactFrame(
     for (let f = h.from; f <= h.to; f++) {
       const o = spot(f),
         part = dash && f >= dash.from ? (Math.min(f, dash.to) - dash.from + 1) / (dash.to - dash.from + 1) : 0;
-      const dx = (dash?.dx ?? 0) * part,
+      const laps = dash?.laps ?? 1,
+        lap = Math.min(laps - 1, Math.max(0, Math.ceil(part * laps - 1e-9) - 1)), // vòng thứ mấy; hết một vòng là quay đầu
+        way = lap % 2 ? -1 : 1,
+        dx = ((dash?.dx ?? 0) / laps) * (lap % 2 ? lap + 1 - part * laps : part * laps - lap),
+        near = way > 0 ? h.box.x : -h.box.x - h.box.w,
         dy = (dash?.dy ?? 0) * part,
         top = o.y + (o.y > 0 ? defender.air.h : defender.stand.h) * PX;
       if (
-        dx + (h.box.x + h.box.w) * PX > o.gap - half &&
-        dx + h.box.x * PX < o.gap + half &&
+        dx + (near + h.box.w) * PX > o.gap - half &&
+        dx + near * PX < o.gap + half &&
         dy + h.box.y * PX < top &&
         o.y < dy + (h.box.y + h.box.h) * PX
       )

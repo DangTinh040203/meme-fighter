@@ -11,6 +11,9 @@ const hit = (m: MoveId, art: string, move: Vec = [0, 0], rot = 0, scale: number 
 const run = <K extends string>(m: MoveId, art: K, frames: readonly number[], peak: number, most?: number) => sequence(cuts, forms.doge!, m, art, frames, peak, most);
 /** cả chuỗi giữ nguyên: tên0, tên1... */
 const all = (name: string, art: string, frames: readonly number[], move: Vec = [0, 0], rot = 0) => Object.fromEntries(frames.map((i) => [`${name}${i}`, pic(`${art}_${i}`, move, rot)]));
+/** cùng một dáng trong `n` ô liền nhau: để đặt dáng đúng khung khi mỗi ô là 2 khung */
+const hold = <K extends string>(pose: K, n: number): K[] => Array.from({ length: n }, () => pose);
+const WHIRL = ['whirl1', 'whirl2', 'whirl3', 'whirl4', 'whirl5', 'whirl6'] as const;
 export const source: PictureSource = {
   rig: pictureRig(cuts),
   poses: {
@@ -50,6 +53,8 @@ export const source: PictureSource = {
     forwardS: { startup: ['bull0'], active: { poses: ['bull1', 'bull2'], each: 4 }, recovery: ['brake', 'bull3', 'bull3', 'idle1'] },
     extra: { startup: ['bonk2', 'club1', 'club2', 'swing0', 'swing1'], active: ['slam0'], recovery: ['slam1', 'slam2', 'club3', 'club4', 'bonk3'] },
     upS: { startup: ['whirl0'], active: { poses: ['whirl1', 'whirl2', 'whirl3', 'whirl4', 'whirl5', 'whirl6'], each: 2 }, recovery: ['whirl4', 'whirl5', 'whirl6', 'whirl7', 'whirl7', 'whack2', 'idle1'] },
+    // Down, Boy!: vung gậy quật xuống ở khung 10, dộng thêm một nhịp ở khung 20
+    extra2: { startup: ['swing0', 'swing1', 'swing1'], active: ['slam0', 'slam0', 'slam1', 'slam1', 'slam0', 'slam2', 'slam2'], recovery: ['slam2', 'club3', 'club4', 'bonk3', 'idle1'] },
     // bật lên, giơ bàn chân khổng lồ rồi rơi cả người xuống
     downS: { startup: ['stomp0', 'stomp0', 'stomp1', 'stomp1', 'stomp2', 'stomp2'], active: ['stomp3'], recovery: ['stomp3', 'stomp3', 'rise', 'idle1'] },
     support: { startup: ['snack4'], active: ['snack0'], recovery: ['snack1', 'snack0', 'snack1', 'snack0', 'snack1', 'snack2', 'snack2', 'snack3', 'snack5'] },
@@ -58,10 +63,15 @@ export const source: PictureSource = {
       victim: [{ x: 34, y: 42, angle: 0 }, { x: 38, y: 44, angle: 8 }, { x: 34, y: 42, angle: 2 }, { x: 38, y: 44, angle: 10 }, { x: 34, y: 42, angle: 4 }, { x: 4, y: 126, angle: 70 }] },
     burst: { startup: ['burst0'], active: ['burst1'], recovery: ['burst2', 'burst2', 'idle1'] },
     // nhảy sấp; khung 19 (chạm sàn) rơi vào dáng nằm bẹp
-    airS: { startup: ['flop0', 'flop1'], active: ['flop2', 'flop2', 'flop2', 'flop2', 'flop3', 'flop3', 'flop3'], recovery: ['flop3', 'flop3', 'up3', 'rise'] },
-    ult: { startup: ['gong', 'gong2', 'whirl0'], active: { poses: ['whirl1', 'whirl2', 'whirl3', 'whirl4', 'whirl5', 'whirl6'], each: 2 }, recovery: ['roar', 'flexed', 'win2', 'idle1'] },
-    // cùng nhịp với Bone Rain của Doge thường: năm nhịp xương, gọi khúc khổng lồ, giáng xuống
-    airUlt: { startup: ['storm0', 'storm1', 'storm2'], active: ['storm5', 'storm6', 'storm5', 'storm6', 'storm5', 'storm3', 'storm4'], recovery: ['storm5', 'storm7', 'storm7', 'storm7', 'land', 'land', 'rise', 'idle1'] },
+    airS: { startup: ['flop0', 'flop1'], active: [...hold('flop2', 10), ...hold('flop3', 5)], recovery: ['flop3', 'flop3', 'up3', 'rise'] },
+    // mỗi ô 2 khung: xoay từ khung 19, gồng nén lại từ khung 85, gầm ở khung 96
+    ult: { startup: ['gong', 'gong2', 'whirl0'], active: [...Array.from({ length: 33 }, (_, i) => WHIRL[i % 6]!), ...hold('flexed', 5), ...hold('roar', 4)], recovery: ['roar', 'roar', 'win2', 'win2', 'idle1'] },
+    // mỗi ô 2 khung: năm thiên thạch từ khung 17 (cách 10), gọi quả to nhất từ khung 63, giáng xuống ở khung 78; chạm đất ở khung 104
+    airUlt: {
+      startup: ['storm0', 'storm1', 'storm2'],
+      active: [...(['storm5', 'storm6', 'storm5', 'storm6'] as const).flatMap((p) => hold(p, 5)), ...hold('storm5', 3), ...hold('storm3', 6), ...hold('storm4', 5)],
+      recovery: [...hold('storm5', 2), ...hold('storm7', 8), ...hold('land', 5), ...hold('rise', 3), ...hold('idle1', 3)],
+    },
     super: { startup: ['jab1'], active: ['leash'], recovery: ['leash', 'jab3', 'idle1'], hit: ['win1', 'win2'] },
   },
 };
